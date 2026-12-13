@@ -1,0 +1,243 @@
+{
+  "floors": [
+    {
+      "floor": 1,
+      "name": "1층: 폐허 예배당",
+      "enemies": [
+        "skeleton_swordsman",
+        "crypt_archer"
+      ],
+      "elite": "bone_warden"
+    },
+    {
+      "floor": 2,
+      "name": "2층: 납골당",
+      "enemies": [
+        "crypt_archer",
+        "ghoul_stalker"
+      ],
+      "elite": "rival_rogue"
+    },
+    {
+      "floor": 3,
+      "name": "3층: 혈월의 제단",
+      "enemies": [
+        "ghoul_stalker",
+        "bone_warden"
+      ],
+      "elite": "blood_moon_knight"
+    }
+  ],
+  "units": {
+    "skeleton_swordsman": {
+      "id": "skeleton_swordsman",
+      "name": "해골 검사",
+      "title": "일반 언데드",
+      "icon": "💀",
+      "maxHp": 32,
+      "preferredRange": 1,
+      "rewardGold": 25,
+      "pattern": [
+        {
+          "type": "attack",
+          "damage": 7,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "녹슨 검격"
+        },
+        {
+          "type": "defend_attack",
+          "damage": 5,
+          "block": 5,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "방패 베기"
+        },
+        {
+          "type": "heavy",
+          "damage": 11,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "내려찍기"
+        }
+      ]
+    },
+    "crypt_archer": {
+      "id": "crypt_archer",
+      "name": "묘지 해골 궁수",
+      "title": "원거리 언데드",
+      "icon": "🏹",
+      "maxHp": 28,
+      "preferredRange": 3,
+      "rewardGold": 30,
+      "pattern": [
+        {
+          "type": "attack",
+          "damage": 8,
+          "minRange": 2,
+          "maxRange": 4,
+          "name": "뼈 화살"
+        },
+        {
+          "type": "retreat_shot",
+          "damage": 6,
+          "moveAway": 1,
+          "minRange": 1,
+          "maxRange": 4,
+          "name": "후퇴 사격"
+        },
+        {
+          "type": "heavy",
+          "damage": 12,
+          "minRange": 2,
+          "maxRange": 4,
+          "name": "관통 조준"
+        }
+      ]
+    },
+    "ghoul_stalker": {
+      "id": "ghoul_stalker",
+      "name": "어둠 구울",
+      "title": "기동형 괴수",
+      "icon": "🧟",
+      "maxHp": 42,
+      "preferredRange": 1,
+      "rewardGold": 40,
+      "pattern": [
+        {
+          "type": "lunge",
+          "damage": 9,
+          "moveTowards": 2,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "도약 할퀴기"
+        },
+        {
+          "type": "attack",
+          "damage": 11,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "광란의 물어뜯기"
+        },
+        {
+          "type": "defend_attack",
+          "damage": 7,
+          "block": 7,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "웅크린 반격"
+        }
+      ]
+    },
+    "bone_warden": {
+      "id": "bone_warden",
+      "name": "납골당 파수꾼",
+      "title": "엘리트 기사",
+      "icon": "🛡️",
+      "maxHp": 54,
+      "preferredRange": 1,
+      "rewardGold": 65,
+      "isElite": true,
+      "pattern": [
+        {
+          "type": "defend_attack",
+          "damage": 8,
+          "block": 10,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "철퇴 수비"
+        },
+        {
+          "type": "heavy",
+          "damage": 15,
+          "minRange": 1,
+          "maxRange": 1,
+          "knockback": 1,
+          "name": "파쇄 강타"
+        },
+        {
+          "type": "lunge",
+          "damage": 10,
+          "moveTowards": 1,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "갑옷 돌진"
+        }
+      ]
+    },
+    "rival_rogue": {
+      "id": "rival_rogue",
+      "name": "라이벌: 그림자 약탈자",
+      "title": "적대 모험가 (AI)",
+      "icon": "🥷",
+      "maxHp": 50,
+      "preferredRange": 1,
+      "rewardGold": 90,
+      "isRival": true,
+      "isElite": true,
+      "scoutInfo": "장비: 희귀 단검 | 퍽: 배후 습격",
+      "pattern": [
+        {
+          "type": "lunge",
+          "damage": 10,
+          "moveTowards": 2,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "그림자 습격"
+        },
+        {
+          "type": "retreat_shot",
+          "damage": 8,
+          "moveAway": 1,
+          "minRange": 1,
+          "maxRange": 3,
+          "name": "연막 투척"
+        },
+        {
+          "type": "heavy",
+          "damage": 14,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "급소 찌르기"
+        }
+      ]
+    },
+    "blood_moon_knight": {
+      "id": "blood_moon_knight",
+      "name": "혈월의 기사단장",
+      "title": "3층 보스",
+      "icon": "👑",
+      "maxHp": 78,
+      "preferredRange": 1,
+      "rewardGold": 160,
+      "isElite": true,
+      "isBoss": true,
+      "pattern": [
+        {
+          "type": "lunge",
+          "damage": 12,
+          "moveTowards": 1,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "혈월 돌진"
+        },
+        {
+          "type": "defend_attack",
+          "damage": 10,
+          "block": 12,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "피의 방벽"
+        },
+        {
+          "type": "heavy",
+          "damage": 18,
+          "minRange": 1,
+          "maxRange": 2,
+          "knockback": 1,
+          "name": "단죄의 참격"
+        }
+      ]
+    }
+  }
+}

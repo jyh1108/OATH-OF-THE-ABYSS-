@@ -1,0 +1,188 @@
+{
+  "cards": [
+    {
+      "id": "strike_slash",
+      "name": "강철 베기",
+      "type": "attack",
+      "cost": 1,
+      "minRange": 1,
+      "maxRange": 1,
+      "damage": 7,
+      "desc": "사거리 1칸. 적에게 7 피해를 줍니다.",
+      "icon": "⚔️"
+    },
+    {
+      "id": "pommel_bash",
+      "name": "자루 치기",
+      "type": "attack",
+      "cost": 1,
+      "minRange": 1,
+      "maxRange": 1,
+      "damage": 5,
+      "draw": 1,
+      "desc": "사거리 1칸. 5 피해 + 카드 1장 드로우.",
+      "icon": "🗡️"
+    },
+    {
+      "id": "lunging_thrust",
+      "name": "돌진 찌르기",
+      "type": "attack",
+      "cost": 1,
+      "minRange": 1,
+      "maxRange": 2,
+      "damage": 6,
+      "moveSelf": 1,
+      "desc": "사거리 1~2칸. 앞으로 1칸 전진 후 6 피해.",
+      "icon": "🔱"
+    },
+    {
+      "id": "heavy_cleave",
+      "name": "분쇄 일격",
+      "type": "attack",
+      "cost": 2,
+      "minRange": 1,
+      "maxRange": 1,
+      "damage": 14,
+      "knockback": 1,
+      "desc": "사거리 1칸. 14 피해 + 적을 1칸 밀쳐냄 (벽 충돌 시 +5 피해).",
+      "icon": "🪓"
+    },
+    {
+      "id": "halberd_sweep",
+      "name": "미늘창 휩쓸기",
+      "type": "attack",
+      "cost": 1,
+      "minRange": 1,
+      "maxRange": 2,
+      "damage": 8,
+      "desc": "사거리 1~2칸. 긴 리치로 8 피해를 줍니다.",
+      "icon": "⚔️"
+    },
+    {
+      "id": "halberd_hook",
+      "name": "갈고리 당기기",
+      "type": "attack",
+      "cost": 1,
+      "minRange": 2,
+      "maxRange": 3,
+      "damage": 6,
+      "pull": 1,
+      "desc": "사거리 2~3칸. 6 피해 + 적을 1칸 끌어당깁니다.",
+      "icon": "🪝"
+    },
+    {
+      "id": "quick_dagger",
+      "name": "재빠른 단검",
+      "type": "attack",
+      "cost": 0,
+      "minRange": 1,
+      "maxRange": 1,
+      "damage": 4,
+      "desc": "0코스트. 사거리 1칸. 4 피해를 줍니다.",
+      "icon": "🔪"
+    },
+    {
+      "id": "flank_step",
+      "name": "배후 침투",
+      "type": "move",
+      "cost": 1,
+      "minRange": 1,
+      "maxRange": 2,
+      "flipBehind": true,
+      "damage": 4,
+      "desc": "사거리 1~2칸. 적의 등 뒤 칸으로 넘어가며 4 피해.",
+      "icon": "💨"
+    },
+    {
+      "id": "iron_guard",
+      "name": "철벽 방어",
+      "type": "defense",
+      "cost": 1,
+      "block": 7,
+      "desc": "방어도 7을 얻습니다.",
+      "icon": "🛡️"
+    },
+    {
+      "id": "shield_slam",
+      "name": "방패 강타",
+      "type": "attack",
+      "cost": 1,
+      "minRange": 1,
+      "maxRange": 1,
+      "damage": 4,
+      "block": 5,
+      "knockback": 1,
+      "desc": "사거리 1칸. 방어도 5, 4 피해 + 1칸 밀쳐냄.",
+      "icon": "🛡️"
+    },
+    {
+      "id": "brace_stance",
+      "name": "굳건한 태세",
+      "type": "defense",
+      "cost": 2,
+      "block": 13,
+      "draw": 1,
+      "desc": "방어도 13을 얻고 카드 1장을 뽑습니다.",
+      "icon": "🏰"
+    },
+    {
+      "id": "evasive_roll",
+      "name": "회피 구르기",
+      "type": "move",
+      "cost": 1,
+      "moveSelf": -1,
+      "block": 5,
+      "desc": "뒤로 1칸 후퇴하며 방어도 5를 얻습니다.",
+      "icon": "🌀"
+    },
+    {
+      "id": "step_forward",
+      "name": "전진 보법",
+      "type": "move",
+      "cost": 0,
+      "moveSelf": 1,
+      "desc": "0코스트. 적 방향으로 1칸 이동합니다.",
+      "icon": "➡️"
+    },
+    {
+      "id": "step_back",
+      "name": "후퇴 보법",
+      "type": "move",
+      "cost": 0,
+      "moveSelf": -1,
+      "desc": "0코스트. 뒤로 1칸 물러납니다.",
+      "icon": "⬅️"
+    },
+    {
+      "id": "war_cry",
+      "name": "전장의 함성",
+      "type": "skill",
+      "cost": 1,
+      "energy": 1,
+      "draw": 2,
+      "desc": "행동력 +1, 카드 2장 드로우.",
+      "icon": "📯"
+    },
+    {
+      "id": "throwing_axe",
+      "name": "투척 도끼",
+      "type": "attack",
+      "cost": 1,
+      "minRange": 2,
+      "maxRange": 3,
+      "damage": 8,
+      "desc": "사거리 2~3칸. 원거리에서 8 피해를 줍니다.",
+      "icon": "🪓"
+    },
+    {
+      "id": "heavy_burden",
+      "name": "무거운 짐",
+      "type": "curse",
+      "cost": 1,
+      "unplayable": false,
+      "exhaust": true,
+      "desc": "가방 무게 초과 방해 카드. 1코스트로 소멸하거나 손패를 막습니다.",
+      "icon": "🪨"
+    }
+  ]
+}

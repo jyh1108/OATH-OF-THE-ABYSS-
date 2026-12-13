@@ -1,0 +1,207 @@
+{
+  "items": [
+    {
+      "id": "wpn_longsword_basic",
+      "name": "녹슨 장검 (기본)",
+      "slot": "weapon",
+      "rarity": "common",
+      "freeBasic": true,
+      "weight": 2,
+      "value": 0,
+      "bonusHp": 0,
+      "cards": [
+        "strike_slash",
+        "strike_slash",
+        "pommel_bash",
+        "lunging_thrust"
+      ],
+      "desc": "균형 잡힌 1~2칸 검술 덱. 파산 시 언제든 무료 지급."
+    },
+    {
+      "id": "wpn_greataxe_iron",
+      "name": "철제 전투도끼",
+      "slot": "weapon",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "weight": 4,
+      "value": 65,
+      "bonusHp": 5,
+      "cards": [
+        "heavy_cleave",
+        "heavy_cleave",
+        "strike_slash",
+        "throwing_axe"
+      ],
+      "desc": "근접 폭딜과 넉백 벽충돌 특화 도끼."
+    },
+    {
+      "id": "wpn_halberd_steel",
+      "name": "강철 미늘창",
+      "slot": "weapon",
+      "rarity": "rare",
+      "freeBasic": false,
+      "weight": 4,
+      "value": 120,
+      "bonusHp": 5,
+      "cards": [
+        "halberd_sweep",
+        "halberd_sweep",
+        "halberd_hook",
+        "lunging_thrust"
+      ],
+      "desc": "2~3칸 거리 조절에 특화된 장병기."
+    },
+    {
+      "id": "off_shield_basic",
+      "name": "낡은 원형 방패 (기본)",
+      "slot": "offhand",
+      "rarity": "common",
+      "freeBasic": true,
+      "weight": 2,
+      "value": 0,
+      "bonusHp": 5,
+      "isShield": true,
+      "cards": [
+        "iron_guard",
+        "iron_guard",
+        "shield_slam"
+      ],
+      "desc": "안정적인 방어와 밀쳐내기 제공."
+    },
+    {
+      "id": "off_dagger_twin",
+      "name": "쌍수용 보조 단검",
+      "slot": "offhand",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "weight": 1,
+      "value": 70,
+      "bonusHp": 0,
+      "isShield": false,
+      "cards": [
+        "quick_dagger",
+        "quick_dagger",
+        "flank_step"
+      ],
+      "desc": "방패 없음 판정! '쌍수 광기' 퍽과 강력한 시너지."
+    },
+    {
+      "id": "off_tower_shield",
+      "name": "성채의 대형 방패",
+      "slot": "offhand",
+      "rarity": "rare",
+      "freeBasic": false,
+      "weight": 4,
+      "value": 115,
+      "bonusHp": 12,
+      "isShield": true,
+      "cards": [
+        "iron_guard",
+        "brace_stance",
+        "shield_slam"
+      ],
+      "desc": "높은 방어도로 '철벽 반격' 빌드에 최적화."
+    },
+    {
+      "id": "arm_chain_basic",
+      "name": "헤진 사슬 갑옷 (기본)",
+      "slot": "armor",
+      "rarity": "common",
+      "freeBasic": true,
+      "weight": 3,
+      "value": 0,
+      "bonusHp": 10,
+      "cards": [
+        "iron_guard",
+        "step_forward",
+        "step_back"
+      ],
+      "desc": "기본 체력과 이동 카드를 제공하는 표준 갑옷."
+    },
+    {
+      "id": "arm_leather_scout",
+      "name": "추적자 가죽 외투",
+      "slot": "armor",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "weight": 1,
+      "value": 60,
+      "bonusHp": 5,
+      "cards": [
+        "evasive_roll",
+        "step_forward",
+        "step_back",
+        "war_cry"
+      ],
+      "desc": "가볍고 기동성 중심의 전투 카드 제공."
+    },
+    {
+      "id": "arm_plate_knight",
+      "name": "흑철 판금 갑옷",
+      "slot": "armor",
+      "rarity": "rare",
+      "freeBasic": false,
+      "weight": 5,
+      "value": 130,
+      "bonusHp": 20,
+      "cards": [
+        "brace_stance",
+        "iron_guard",
+        "step_forward"
+      ],
+      "desc": "무겁지만 압도적인 최대 체력과 방어 카드 제공."
+    }
+  ],
+  "treasures": [
+    {
+      "id": "loot_ruby",
+      "name": "핏빛 루비",
+      "type": "gem",
+      "safeAllowed": true,
+      "weight": 1,
+      "value": 55,
+      "icon": "💎",
+      "desc": "안전 보관함 수납 가능. 탈출 시 골드로 정산."
+    },
+    {
+      "id": "loot_chalice",
+      "name": "고대 은성배",
+      "type": "treasure",
+      "safeAllowed": false,
+      "weight": 3,
+      "value": 90,
+      "icon": "🏆",
+      "desc": "무겁지만 값비싼 성배. 안전 보관함 불가."
+    },
+    {
+      "id": "loot_key",
+      "name": "납골당 황동 열쇠",
+      "type": "key",
+      "safeAllowed": true,
+      "weight": 1,
+      "value": 40,
+      "icon": "🗝️",
+      "desc": "안전 보관함 수납 가능. 희귀 재료."
+    },
+    {
+      "id": "loot_torch_oil",
+      "name": "정제 횃불 기름",
+      "type": "consumable",
+      "safeAllowed": true,
+      "weight": 1,
+      "value": 25,
+      "icon": "🔥",
+      "desc": "던전에서 즉시 사용 시 횃불 +35% 회복."
+    },
+    {
+      "id": "loot_potion",
+      "name": "응급 치유 물약",
+      "type": "consumable",
+      "safeAllowed": false,
+      "weight": 1,
+      "value": 30,
+      "icon": "🧪",
+      "desc": "던전에서 즉시 사용 시 체력 +18 회복."
+    }
+  ]
+}

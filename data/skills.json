@@ -1,0 +1,25 @@
+{
+  "skills": [
+    {
+      "id": "skill_second_wind",
+      "name": "불굴의 숨결",
+      "cooldown": 3,
+      "icon": "💚",
+      "desc": "체력을 10 회복하고 방어도 4를 얻습니다. (쿨타임 3턴)"
+    },
+    {
+      "id": "skill_tactical_charge",
+      "name": "전술 돌진",
+      "cooldown": 2,
+      "icon": "⚡",
+      "desc": "적 방향으로 1칸 무료 이동하고 방어도 6을 얻습니다. (쿨타임 2턴)"
+    },
+    {
+      "id": "skill_hone_blade",
+      "name": "칼날 연마",
+      "cooldown": 3,
+      "icon": "🔥",
+      "desc": "이번 턴 다음 공격 카드의 피해량이 2배가 됩니다. (쿨타임 3턴)"
+    }
+  ]
+}
