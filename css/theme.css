@@ -1,0 +1,103 @@
+:root {
+  --bg-void: #0d0c10;
+  --bg-panel: #17151d;
+  --bg-panel-alt: #201d28;
+  --border-stone: #342f42;
+  --border-gold: #8c6d3b;
+  --text-main: #e8e1d5;
+  --text-muted: #9d94a8;
+  --accent-torch: #e3963e;
+  --accent-blood: #c23b3b;
+  --accent-portal: #3a8ee6;
+  --accent-shield: #5c9ead;
+  --accent-emerald: #47a36a;
+  --rarity-common: #a8a29e;
+  --rarity-uncommon: #4ade80;
+  --rarity-rare: #60a5fa;
+  --shadow-deep: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  background: radial-gradient(circle at top, #1d1926 0%, var(--bg-void) 70%);
+  color: var(--text-main);
+  min-height: 100vh;
+  line-height: 1.45;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border-stone);
+  background: var(--bg-panel-alt);
+  color: var(--text-main);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent-torch);
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #9a541a, #6e2d1b);
+  border-color: var(--accent-torch);
+  color: #fff6e8;
+}
+
+.btn-portal {
+  background: linear-gradient(135deg, #1d5796, #143661);
+  border-color: var(--accent-portal);
+  color: #e9f5ff;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #8b2020, #551414);
+  border-color: var(--accent-blood);
+  color: #ffecec;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-stone);
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: var(--shadow-deep);
+}
+
+.panel h2, .panel h3 {
+  color: var(--accent-torch);
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #282334;
+  border: 1px solid var(--border-stone);
+  color: var(--text-muted);
+}
+
+.rarity-common { color: var(--rarity-common); }
+.rarity-uncommon { color: var(--rarity-uncommon); }
+.rarity-rare { color: var(--rarity-rare); }
+.muted { color: var(--text-muted); font-size: 0.88rem; }
+.hidden { display: none !important; }
