@@ -47,6 +47,102 @@
       "cooldown": 2,
       "icon": "☠️",
       "desc": "이번 턴 모든 공격 카드가 적에게 중독 +2를 추가로 부여합니다."
+    },
+    {
+      "id": "skill_sanctuary_vow",
+      "classId": "sanctum_inquisitor",
+      "name": "성역 선포",
+      "cooldown": 3,
+      "icon": "⚜️",
+      "desc": "방어도 9를 얻고 체력을 5 회복합니다. (쿨타임 3턴)"
+    },
+    {
+      "id": "skill_cinder_judgment",
+      "classId": "sanctum_inquisitor",
+      "name": "잿빛 심판",
+      "cooldown": 2,
+      "icon": "🔥",
+      "desc": "적에게 화상 +3을 부여하고 횃불을 +6% 회복합니다. (쿨타임 2턴)"
+    },
+    {
+      "id": "skill_purifying_flame",
+      "classId": "sanctum_inquisitor",
+      "name": "정화의 불꽃",
+      "cooldown": 3,
+      "icon": "☀️",
+      "desc": "적의 현재 화상 수치×2만큼 방어 무시 피해를 주고 방어도 4를 얻습니다. (쿨타임 3턴)"
+    },
+    {
+      "id": "skill_rune_surge",
+      "classId": "abyss_runecaster",
+      "name": "룬 과부하",
+      "cooldown": 2,
+      "icon": "🔮",
+      "desc": "룬 충전 +3을 얻고 카드 1장을 뽑습니다. (쿨타임 2턴)"
+    },
+    {
+      "id": "skill_blink_shift",
+      "classId": "abyss_runecaster",
+      "name": "공간 도약",
+      "cooldown": 3,
+      "icon": "✨",
+      "desc": "뒤로 최대 2칸 순간이동하고 방어도 5를 얻습니다. (쿨타임 3턴)"
+    },
+    {
+      "id": "skill_arcane_detonate",
+      "classId": "abyss_runecaster",
+      "name": "비전 폭파",
+      "cooldown": 3,
+      "icon": "💥",
+      "desc": "모든 룬 충전을 소모해 스택당 4의 방어 무시 피해를 줍니다. (쿨타임 3턴)"
+    },
+    {
+      "id": "skill_hunters_mark",
+      "classId": "abyss_hunter",
+      "name": "사냥감 표식",
+      "cooldown": 2,
+      "icon": "🎯",
+      "desc": "적에게 표식 2회 부여(받는 공격 피해 1.5배) + 카드 1장 드로우. (쿨타임 2턴)"
+    },
+    {
+      "id": "skill_tactical_vault",
+      "classId": "abyss_hunter",
+      "name": "도약 사격",
+      "cooldown": 2,
+      "icon": "🏹",
+      "desc": "뒤로 1칸 후퇴하며 거리 무관 5 피해를 줍니다. (쿨타임 2턴)"
+    },
+    {
+      "id": "skill_volley_prep",
+      "classId": "abyss_hunter",
+      "name": "속사 장전",
+      "cooldown": 3,
+      "icon": "⚡",
+      "desc": "행동력 +1, 이번 턴 다음 공격 카드의 피해 +5. (쿨타임 3턴)"
+    },
+    {
+      "id": "skill_blood_pact",
+      "classId": "blood_oathbound",
+      "name": "피의 계약",
+      "cooldown": 2,
+      "icon": "🩸",
+      "desc": "체력을 5 소모해 행동력 +1, 카드 2장을 뽑습니다. (쿨타임 2턴)"
+    },
+    {
+      "id": "skill_crimson_siphon",
+      "classId": "blood_oathbound",
+      "name": "선혈 흡수",
+      "cooldown": 3,
+      "icon": "🦇",
+      "desc": "거리 무관 적에게 6 피해를 주고 체력을 6 회복합니다. (쿨타임 3턴)"
+    },
+    {
+      "id": "skill_hemorrhage_burst",
+      "classId": "blood_oathbound",
+      "name": "고통의 폭발",
+      "cooldown": 3,
+      "icon": "💀",
+      "desc": "잃은 체력의 30%(최소 6, 최대 20)만큼 적에게 즉시 피해를 줍니다. (쿨타임 3턴)"
     }
   ]
 }

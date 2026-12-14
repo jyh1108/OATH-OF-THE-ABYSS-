@@ -5,7 +5,8 @@ import {
   saveProfile,
   addCharacterToAccount,
   deleteCharacterFromAccount,
-  getActiveCharacter
+  getActiveCharacter,
+  MAX_CHARACTER_SLOTS
 } from "./state.js";
 import { recordQuestEvent } from "./engine/quests.js";
 import { initScreenManager } from "./screenManager.js";
@@ -111,7 +112,7 @@ function renderTopStatus() {
     const count = app.account ? app.account.characters.length : 0;
     topStatusEl.innerHTML = `
       <span class="stat-pill">👤 <strong>${userLabel}</strong></span>
-      <span class="stat-pill hide-narrow">⚔️ 캐릭터 ${count}/4</span>
+      <span class="stat-pill hide-narrow">⚔️ 캐릭터 ${count}/${MAX_CHARACTER_SLOTS}</span>
       <button id="btn-logout" class="btn-top-action">로그아웃</button>
     `;
     topStatusEl.querySelector("#btn-logout").addEventListener("click", () => {

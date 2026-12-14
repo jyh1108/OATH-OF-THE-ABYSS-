@@ -418,6 +418,70 @@
         "mat_abyss_shard": 1
       },
       "desc": "희귀 갑옷 [흑철 판금 갑옷]을 제작해 창고에 보관합니다."
+    },
+    {
+      "id": "craft_sanctum_aegis",
+      "name": "성역의 성서 방패 주조",
+      "icon": "⚜️",
+      "resultKind": "equipment",
+      "resultId": "off_sanctum_aegis",
+      "reqFacility": "forge",
+      "reqLevel": 2,
+      "gold": 45,
+      "materials": {
+        "mat_scrap_iron": 4,
+        "mat_ember_core": 2,
+        "mat_abyss_shard": 1
+      },
+      "desc": "희귀 방패 [성역의 성서 방패]를 제작해 창고에 보관합니다."
+    },
+    {
+      "id": "craft_astral_scepter",
+      "name": "성좌의 심연 홀 세공",
+      "icon": "🔮",
+      "resultKind": "equipment",
+      "resultId": "wpn_astral_scepter",
+      "reqFacility": "forge",
+      "reqLevel": 2,
+      "gold": 45,
+      "materials": {
+        "mat_ash_timber": 3,
+        "mat_ember_core": 2,
+        "mat_abyss_shard": 2
+      },
+      "desc": "희귀 지팡이 [성좌의 심연 홀]을 제작해 창고에 보관합니다."
+    },
+    {
+      "id": "craft_obsidian_longbow",
+      "name": "흑요석 장궁 제작",
+      "icon": "🏹",
+      "resultKind": "equipment",
+      "resultId": "wpn_obsidian_longbow",
+      "reqFacility": "forge",
+      "reqLevel": 2,
+      "gold": 45,
+      "materials": {
+        "mat_ash_timber": 4,
+        "mat_scrap_iron": 2,
+        "mat_abyss_shard": 1
+      },
+      "desc": "희귀 장궁 [흑요석 장궁]을 제작해 창고에 보관합니다."
+    },
+    {
+      "id": "craft_soulreaver_blade",
+      "name": "영혼포식 혈검 연성",
+      "icon": "🩸",
+      "resultKind": "equipment",
+      "resultId": "wpn_soulreaver_blade",
+      "reqFacility": "forge",
+      "reqLevel": 2,
+      "gold": 50,
+      "materials": {
+        "mat_scrap_iron": 4,
+        "mat_crypt_herb": 3,
+        "mat_abyss_shard": 2
+      },
+      "desc": "희귀 혈검 [영혼포식 혈검]을 제작해 창고에 보관합니다."
     }
   ]
 }

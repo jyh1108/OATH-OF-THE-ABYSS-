@@ -13,9 +13,13 @@ export class Unit {
     this.team = team;
     this.isShield = isShield;
     this.doubleNextAttack = false;
+    this.bonusNextAttack = 0;
     this.stealth = 0;
     this.poison = 0;
     this.poisonCoat = 0;
+    this.burn = 0;
+    this.mark = 0;
+    this.runeCharge = 0;
   }
 
   gainBlock(amount) {
@@ -36,7 +40,7 @@ export class Unit {
 
   heal(amount) {
     const before = this.hp;
-    this.hp = Math.min(this.maxHp, this.hp + amount);
+    this.hp = Math.min(this.maxHp, this.hp + Math.max(0, amount));
     return this.hp - before;
   }
 

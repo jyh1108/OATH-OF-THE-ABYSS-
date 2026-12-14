@@ -7,7 +7,7 @@ import {
 const ACCOUNT_KEY_PREFIX = "oath_abyss_account_v3_";
 const LEGACY_V2_KEY = "oath_abyss_save_v2";
 const LEGACY_V1_KEY = "crypt_extraction_save_v1";
-export const MAX_CHARACTER_SLOTS = 4;
+export const MAX_CHARACTER_SLOTS = 6;
 
 let currentAccountKey = `${ACCOUNT_KEY_PREFIX}guest`;
 let cachedAccount = null;

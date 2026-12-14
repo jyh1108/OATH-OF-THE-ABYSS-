@@ -659,3 +659,70 @@
     font-size: 0.68rem;
   }
 }
+
+/* v0.9 6직업 풀 로스터 테마 & 6슬롯 초상화 독 최적화 */
+.cs-stage.theme-sanctum {
+  border-color: rgba(250, 204, 21, 0.62);
+  background:
+    radial-gradient(circle at 72% 45%, rgba(250, 204, 21, 0.22) 0%, rgba(180, 83, 9, 0.14) 38%, rgba(10, 9, 14, 0.88) 78%),
+    linear-gradient(125deg, rgba(28, 22, 14, 0.92) 0%, rgba(10, 9, 15, 0.95) 100%);
+}
+
+.cs-stage.theme-arcane {
+  border-color: rgba(56, 189, 248, 0.62);
+  background:
+    radial-gradient(circle at 72% 45%, rgba(56, 189, 248, 0.22) 0%, rgba(30, 58, 138, 0.16) 38%, rgba(8, 10, 18, 0.88) 78%),
+    linear-gradient(125deg, rgba(12, 20, 34, 0.92) 0%, rgba(8, 10, 16, 0.95) 100%);
+}
+
+.cs-stage.theme-hunter {
+  border-color: rgba(52, 211, 153, 0.62);
+  background:
+    radial-gradient(circle at 72% 45%, rgba(52, 211, 153, 0.2) 0%, rgba(6, 78, 59, 0.16) 38%, rgba(8, 13, 12, 0.88) 78%),
+    linear-gradient(125deg, rgba(12, 24, 21, 0.92) 0%, rgba(8, 11, 12, 0.95) 100%);
+}
+
+.cs-stage.theme-blood {
+  border-color: rgba(244, 63, 94, 0.65);
+  background:
+    radial-gradient(circle at 72% 45%, rgba(244, 63, 94, 0.24) 0%, rgba(136, 19, 55, 0.18) 38%, rgba(12, 6, 10, 0.88) 78%),
+    linear-gradient(125deg, rgba(28, 10, 16, 0.92) 0%, rgba(11, 7, 10, 0.95) 100%);
+}
+
+.cs-portrait-dock {
+  gap: clamp(4px, 0.95vw, 11px);
+  overflow-x: auto;
+  overflow-y: visible;
+  padding-top: 12px;
+  margin-top: -12px;
+  scrollbar-width: none;
+}
+
+.cs-portrait-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.cs-portrait-btn {
+  flex: 0 0 auto;
+}
+
+.cs-portrait-frame {
+  width: clamp(36px, 6.4vh, 54px);
+  height: clamp(36px, 6.4vh, 54px);
+}
+
+.cs-portrait-name {
+  font-size: clamp(0.58rem, 0.85vw, 0.68rem);
+  max-width: 66px;
+}
+
+@media (max-height: 520px) {
+  .cs-portrait-frame {
+    width: 34px;
+    height: 34px;
+  }
+  .cs-portrait-name {
+    font-size: 0.56rem;
+    max-width: 56px;
+  }
+}

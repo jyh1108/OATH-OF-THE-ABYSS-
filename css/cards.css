@@ -239,3 +239,8 @@
   .card-desc { font-size: 0.69rem; }
   .combat-log { max-height: 76px; font-size: 0.74rem; }
 }
+
+/* v0.9 신규 직업 상태이상 칩 */
+.status-chip.burn { background: #451a03; color: #fde047; border: 1px solid #f59e0b; }
+.status-chip.mark { background: #064e3b; color: #6ee7b7; border: 1px solid #34d399; }
+.status-chip.rune { background: #0c4a6e; color: #bae6fd; border: 1px solid #38bdf8; }

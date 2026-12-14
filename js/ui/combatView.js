@@ -42,7 +42,9 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
                     <div class="unit-stats">❤️ ${player.hp}/${player.maxHp} · 🛡️ ${player.block}</div>
                     <div class="status-row">
                       ${player.stealth > 0 ? `<span class="status-chip stealth">🌑 은신 ${player.stealth}</span>` : ""}
+                      ${player.runeCharge > 0 ? `<span class="status-chip rune">🔮 룬 ${player.runeCharge}</span>` : ""}
                       ${player.doubleNextAttack ? `<span class="status-chip buff">🔥 2배</span>` : ""}
+                      ${player.bonusNextAttack > 0 ? `<span class="status-chip buff">⚡ +${player.bonusNextAttack}</span>` : ""}
                       ${player.poisonCoat > 0 ? `<span class="status-chip poison">☠️ 독+${player.poisonCoat}</span>` : ""}
                     </div>
                   </div>
@@ -58,6 +60,8 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
                     <div class="unit-stats">❤️ ${enemy.hp}/${enemy.maxHp} · 🛡️ ${enemy.block}</div>
                     <div class="status-row">
                       ${enemy.poison > 0 ? `<span class="status-chip poison">☠️ 중독 ${enemy.poison}</span>` : ""}
+                      ${enemy.burn > 0 ? `<span class="status-chip burn">🔥 화상 ${enemy.burn}</span>` : ""}
+                      ${enemy.mark > 0 ? `<span class="status-chip mark">🎯 표식 ${enemy.mark}</span>` : ""}
                     </div>
                     <div class="intent-badge">${intentText}</div>
                   </div>

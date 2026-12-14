@@ -94,6 +94,34 @@ class SoundEngine {
       }, 45);
       return;
     }
+    if (themeKey === "sanctum") {
+      this.playTone({ freq: 440, endFreq: 660, duration: 0.16, type: "sine", gain: 0.055 });
+      setTimeout(() => {
+        this.playTone({ freq: 880, endFreq: 1100, duration: 0.2, type: "triangle", gain: 0.045 });
+      }, 50);
+      return;
+    }
+    if (themeKey === "arcane") {
+      this.playTone({ freq: 360, endFreq: 740, duration: 0.14, type: "sine", gain: 0.055 });
+      setTimeout(() => {
+        this.playTone({ freq: 1040, endFreq: 680, duration: 0.16, type: "sine", gain: 0.045 });
+      }, 55);
+      return;
+    }
+    if (themeKey === "hunter") {
+      this.playTone({ freq: 780, endFreq: 240, duration: 0.09, type: "triangle", gain: 0.06 });
+      setTimeout(() => {
+        this.playTone({ freq: 520, endFreq: 390, duration: 0.09, type: "sawtooth", gain: 0.035 });
+      }, 40);
+      return;
+    }
+    if (themeKey === "blood") {
+      this.playTone({ freq: 120, endFreq: 72, duration: 0.2, type: "sawtooth", gain: 0.065 });
+      setTimeout(() => {
+        this.playTone({ freq: 240, endFreq: 165, duration: 0.16, type: "triangle", gain: 0.05 });
+      }, 50);
+      return;
+    }
     if (themeKey === "locked") {
       this.playTone({ freq: 140, endFreq: 95, duration: 0.12, type: "square", gain: 0.04 });
       return;
