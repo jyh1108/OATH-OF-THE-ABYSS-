@@ -69,6 +69,35 @@ class SoundEngine {
     }, 35);
   }
 
+  playClassSelect(themeKey = "iron") {
+    if (themeKey === "shadow") {
+      this.playTone({ freq: 520, endFreq: 260, duration: 0.12, type: "sine", gain: 0.055 });
+      setTimeout(() => {
+        this.playTone({ freq: 860, endFreq: 620, duration: 0.14, type: "triangle", gain: 0.045 });
+      }, 45);
+      return;
+    }
+    if (themeKey === "locked") {
+      this.playTone({ freq: 140, endFreq: 95, duration: 0.12, type: "square", gain: 0.04 });
+      return;
+    }
+    // iron / default: 묵직한 강철 + 화로 북소리
+    this.playTone({ freq: 155, endFreq: 88, duration: 0.18, type: "triangle", gain: 0.075 });
+    setTimeout(() => {
+      this.playTone({ freq: 720, endFreq: 420, duration: 0.11, type: "sawtooth", gain: 0.038 });
+    }, 35);
+  }
+
+  playConfirmOath() {
+    this.playTone({ freq: 130, endFreq: 196, duration: 0.24, type: "sawtooth", gain: 0.055 });
+    setTimeout(() => {
+      this.playTone({ freq: 392, endFreq: 523, duration: 0.26, type: "triangle", gain: 0.065 });
+    }, 70);
+    setTimeout(() => {
+      this.playTone({ freq: 659, endFreq: 784, duration: 0.22, type: "sine", gain: 0.05 });
+    }, 145);
+  }
+
   playDeploy() {
     this.playTone({ freq: 145, endFreq: 85, duration: 0.28, type: "sawtooth", gain: 0.06 });
     setTimeout(() => {

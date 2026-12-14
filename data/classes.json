@@ -3,8 +3,20 @@
     {
       "id": "iron_mercenary",
       "name": "철갑 용병",
+      "title": "불굴의 강철 서약자",
       "role": "전사 · 1~2칸 공수 밸런스",
       "icon": "🛡️",
+      "themeKey": "iron",
+      "themeColor": "#e3963e",
+      "rangeTag": "1~2칸 근·중거리",
+      "difficulty": "입문 추천 · ★★☆",
+      "traits": [
+        "철벽 방어",
+        "벽 충돌 넉백",
+        "쌍수 전환"
+      ],
+      "oathQuote": "강철이 부러지기 전까지, 심연은 한 걸음도 넘지 못한다.",
+      "lore": "무너진 국경 성채의 마지막 생존자. 두꺼운 방패로 적의 맹공을 받아내 반격하고, 묵직한 넉백으로 적을 벽에 몰아붙여 분쇄합니다.",
       "baseHp": 48,
       "starter": {
         "weapon": "wpn_longsword_basic",
@@ -29,8 +41,20 @@
     {
       "id": "shadow_raider",
       "name": "그림자 약탈자",
+      "title": "어둠 속의 독니 도굴꾼",
       "role": "도적 · 1칸 배후 · 은신·독·파밍",
       "icon": "🥷",
+      "themeKey": "shadow",
+      "themeColor": "#a78bfa",
+      "rangeTag": "1칸 초근접 · 배후",
+      "difficulty": "숙련자 · ★★★",
+      "traits": [
+        "은신 기습",
+        "방어무시 중독",
+        "연막 안전도주"
+      ],
+      "oathQuote": "횃불이 꺼지는 순간이 바로 사냥이 시작되는 시간이다.",
+      "lore": "어둠을 두려워하지 않고 역이용하는 지하묘지 도굴꾼. 적의 등 뒤로 파고들어 치명적인 독을 스며들게 하고, 위기 시 연막으로 전장을 이탈합니다.",
       "baseHp": 40,
       "starter": {
         "weapon": "wpn_dirk_basic",
@@ -52,6 +76,48 @@
         "perk_pack_mule"
       ],
       "desc": "어둠과 은신, 중독, 배후 기습으로 싸우며 함정과 전리품 파밍에 특화된 도적."
+    }
+  ],
+  "upcomingClasses": [
+    {
+      "id": "sanctum_inquisitor",
+      "name": "성역의 심판관",
+      "title": "잿빛 화염의 성기사",
+      "role": "성기사 · 1~2칸 신성·회복·심판",
+      "icon": "⚜️",
+      "themeKey": "sanctum",
+      "themeColor": "#facc15",
+      "rangeTag": "1~2칸 근·중거리",
+      "difficulty": "업데이트 예정",
+      "traits": [
+        "성역 결계",
+        "신성 화염",
+        "자가 치유"
+      ],
+      "oathQuote": "봉인된 성서의 서약이 곧 심연에 울려 퍼질 것입니다.",
+      "lore": "잿빛 화염으로 언데드를 정화하고 횃불을 유지하는 성전사. 추후 업데이트에서 전용 망치·성서 덱과 함께 해금됩니다.",
+      "unlockHint": "Phase 2 직업 확장 업데이트 예정",
+      "baseHp": 52
+    },
+    {
+      "id": "abyss_runecaster",
+      "name": "심연의 룬술사",
+      "title": "금기의 공허 마도사",
+      "role": "마도사 · 2~4칸 원거리·저주·결계",
+      "icon": "🔮",
+      "themeKey": "arcane",
+      "themeColor": "#38bdf8",
+      "rangeTag": "2~4칸 원거리 제어",
+      "difficulty": "업데이트 예정",
+      "traits": [
+        "원거리 폭격",
+        "거리 조작",
+        "룬 과부하"
+      ],
+      "oathQuote": "고대 룬의 봉인이 풀릴 때, 거리 자체가 무기가 된다.",
+      "lore": "적과의 거리를 유지하며 5칸 전장을 지배하는 원거리 마도사. 추후 업데이트에서 마도서·지팡이 장비 덱과 함께 해금됩니다.",
+      "unlockHint": "Phase 2 직업 확장 업데이트 예정",
+      "baseHp": 36
     }
   ]
 }

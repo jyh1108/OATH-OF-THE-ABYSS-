@@ -19,6 +19,7 @@ export async function loadGameData() {
 
   const raw = Object.fromEntries(entries);
   const classMap = Object.fromEntries(raw.classes.classes.map((c) => [c.id, c]));
+  const upcomingClasses = raw.classes.upcomingClasses || [];
   const cardMap = Object.fromEntries(raw.cards.cards.map((c) => [c.id, c]));
   const itemMap = Object.fromEntries(raw.equipment.items.map((i) => [i.id, i]));
   const treasureMap = Object.fromEntries(raw.equipment.treasures.map((t) => [t.id, t]));
@@ -31,6 +32,7 @@ export async function loadGameData() {
   return {
     classes: raw.classes.classes,
     classMap,
+    upcomingClasses,
     cards: raw.cards.cards,
     cardMap,
     items: raw.equipment.items,

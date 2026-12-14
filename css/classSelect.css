@@ -1,0 +1,559 @@
+/* =========================================================
+   슬레이 더 스파이어 스타일 풀스크린 다크 판타지 직업 선택 화면
+   - 100dvh 가로모드 뷰포트 완벽 맞춤 (모바일/데스크톱 무잘림)
+   - 직업별 동적 배경 스포트라이트 & 시그니처 오라 전환
+   ========================================================= */
+
+.cs-stage {
+  --cs-accent: #e3963e;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(6px, 1.2vh, 12px);
+  padding: clamp(8px, 1.5vh, 16px) clamp(10px, 1.8vw, 22px);
+  border-radius: 14px;
+  border: 1px solid rgba(148, 114, 60, 0.55);
+  overflow: hidden;
+  box-shadow: var(--shadow-deep), inset 0 0 60px rgba(0, 0, 0, 0.72);
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+.cs-stage > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 직업별 시그니처 배경 테마 */
+.cs-stage.theme-iron {
+  border-color: rgba(227, 150, 62, 0.62);
+  background:
+    radial-gradient(circle at 72% 45%, rgba(227, 150, 62, 0.22) 0%, rgba(139, 32, 32, 0.14) 36%, rgba(10, 9, 14, 0.86) 78%),
+    linear-gradient(125deg, rgba(22, 16, 20, 0.92) 0%, rgba(11, 10, 16, 0.94) 100%);
+}
+
+.cs-stage.theme-shadow {
+  border-color: rgba(167, 139, 250, 0.62);
+  background:
+    radial-gradient(circle at 72% 45%, rgba(167, 139, 250, 0.22) 0%, rgba(132, 204, 22, 0.08) 38%, rgba(9, 8, 15, 0.88) 78%),
+    linear-gradient(125deg, rgba(19, 15, 29, 0.92) 0%, rgba(10, 9, 15, 0.95) 100%);
+}
+
+.cs-stage.theme-sanctum {
+  border-color: rgba(250, 204, 21, 0.42);
+  background:
+    radial-gradient(circle at 72% 45%, rgba(250, 204, 21, 0.14) 0%, rgba(30, 24, 38, 0.45) 42%, rgba(9, 8, 14, 0.92) 80%);
+}
+
+.cs-stage.theme-arcane {
+  border-color: rgba(56, 189, 248, 0.42);
+  background:
+    radial-gradient(circle at 72% 45%, rgba(56, 189, 248, 0.14) 0%, rgba(20, 26, 44, 0.48) 42%, rgba(9, 8, 14, 0.92) 80%);
+}
+
+/* 상단 리본 */
+.cs-top-ribbon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: clamp(4px, 0.8vh, 8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 2;
+}
+
+.cs-ribbon-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cs-step-tag {
+  font-size: clamp(0.66rem, 1.05vw, 0.78rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--cs-accent);
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--cs-accent);
+  background: rgba(15, 13, 22, 0.78);
+  white-space: nowrap;
+}
+
+.cs-ribbon-sub {
+  font-size: clamp(0.7rem, 1.1vw, 0.82rem);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-key-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+/* 중앙 2단 메인: 좌측 캐릭터 브리핑 + 우측 대형 영웅 무대 */
+.cs-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.95fr);
+  gap: clamp(10px, 2vw, 24px);
+  align-items: stretch;
+  z-index: 2;
+}
+
+.cs-info-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(5px, 1.05vh, 11px);
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(8px, 1.4vh, 16px) clamp(10px, 1.5vw, 18px);
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(20, 17, 28, 0.86) 0%, rgba(12, 10, 18, 0.74) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(4px);
+  animation: csInfoSlide 0.28s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+
+@keyframes csInfoSlide {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.cs-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cs-epithet {
+  font-size: clamp(0.68rem, 1.05vw, 0.8rem);
+  font-weight: 700;
+  color: var(--cs-accent);
+  letter-spacing: 0.06em;
+}
+
+.cs-diff-badge {
+  font-size: 0.68rem;
+}
+
+.cs-current-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(71, 163, 106, 0.2);
+  border: 1px solid var(--accent-emerald);
+  color: #86efac;
+}
+
+.cs-class-name {
+  font-size: clamp(1.25rem, 2.7vw, 2.05rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: 0.03em;
+  color: #fff5e1;
+  text-shadow: 0 0 22px color-mix(in srgb, var(--cs-accent) 55%, transparent);
+}
+
+.cs-class-role {
+  font-size: clamp(0.74rem, 1.1vw, 0.86rem);
+  color: var(--text-muted);
+  margin-top: -2px;
+}
+
+/* 스탯 4칸 스트립 */
+.cs-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cs-stat-box {
+  background: rgba(14, 12, 20, 0.84);
+  border: 1px solid rgba(72, 64, 92, 0.72);
+  border-radius: 8px;
+  padding: clamp(4px, 0.8vh, 7px) 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cs-stat-label {
+  font-size: 0.64rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.cs-stat-val {
+  font-size: clamp(0.72rem, 1.1vw, 0.86rem);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-lore {
+  font-size: clamp(0.72rem, 1.1vw, 0.85rem);
+  color: #dbd3c7;
+  line-height: 1.48;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cs-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cs-trait-chip {
+  font-size: clamp(0.64rem, 0.95vw, 0.74rem);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cs-accent) 16%, #14111d);
+  border: 1px solid color-mix(in srgb, var(--cs-accent) 52%, transparent);
+  color: #f3ece0;
+  font-weight: 600;
+}
+
+.cs-trait-chip.locked {
+  opacity: 0.7;
+}
+
+.cs-section-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 4px;
+  letter-spacing: 0.03em;
+}
+
+.cs-relic-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cs-relic-card {
+  background: rgba(18, 15, 26, 0.9);
+  border: 1px solid rgba(80, 70, 102, 0.75);
+  border-radius: 8px;
+  padding: clamp(5px, 0.8vh, 8px) 8px;
+  min-width: 0;
+}
+
+.cs-relic-slot {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.cs-relic-name {
+  font-size: clamp(0.68rem, 1.02vw, 0.78rem);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.cs-skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cs-skill-chip {
+  font-size: clamp(0.66rem, 0.98vw, 0.76rem);
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(24, 21, 34, 0.92);
+  border: 1px solid rgba(90, 78, 114, 0.75);
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.cs-locked-banner {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(34, 28, 48, 0.7);
+  border: 1px dashed var(--cs-accent);
+}
+
+/* 우측 대형 영웅 스플래시 스테이지 */
+.cs-hero-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+.cs-art-stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--cs-accent) 34%, transparent);
+  background: radial-gradient(ellipse at 50% 60%, rgba(28, 22, 38, 0.55) 0%, rgba(10, 9, 15, 0.78) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cs-art-stage.is-locked {
+  cursor: default;
+}
+
+.cs-scene-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cs-spotlight {
+  position: absolute;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cs-accent) 28%, transparent) 0%, transparent 70%);
+  filter: blur(12px);
+  pointer-events: none;
+  z-index: 1;
+  animation: spotlightPulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes spotlightPulse {
+  from { transform: scale(0.95); opacity: 0.75; }
+  to   { transform: scale(1.06); opacity: 1; }
+}
+
+.cs-hero-figure {
+  position: relative;
+  width: clamp(136px, 34vh, 250px);
+  height: clamp(136px, 34vh, 250px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  animation: csHeroReveal 0.34s cubic-bezier(0.18, 0.88, 0.25, 1.06) both;
+}
+
+@keyframes csHeroReveal {
+  from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.cs-art-stage.flourish .hero-svg {
+  animation: heroFlourish 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.cs-oath-quote {
+  font-size: clamp(0.68rem, 1.05vw, 0.8rem);
+  color: #d6cbb9;
+  font-style: italic;
+  text-align: center;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 98%;
+}
+
+/* 하단 슬더슬 스타일 초상화 독 & 액션 바 */
+.cs-bottom-bar {
+  display: grid;
+  grid-template-columns: minmax(108px, auto) minmax(0, 1fr) minmax(156px, auto);
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 18px);
+  padding-top: clamp(4px, 0.9vh, 10px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 3;
+}
+
+.cs-back-btn {
+  padding: clamp(7px, 1.2vh, 11px) clamp(10px, 1.4vw, 16px);
+  font-size: clamp(0.74rem, 1.1vw, 0.86rem);
+  white-space: nowrap;
+  background: rgba(24, 20, 34, 0.9);
+}
+
+.cs-portrait-dock {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(7px, 1.4vw, 14px);
+  min-width: 0;
+}
+
+.cs-portrait-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(16, 14, 24, 0.88);
+  border: 2px solid rgba(72, 64, 92, 0.8);
+  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cs-portrait-btn:hover {
+  transform: translateY(-3px);
+  border-color: var(--slot-accent);
+}
+
+.cs-portrait-btn.selected {
+  transform: translateY(-4px) scale(1.04);
+  border-color: var(--slot-accent);
+  background: rgba(34, 27, 46, 0.96);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--slot-accent) 48%, transparent);
+}
+
+.cs-portrait-btn.locked {
+  opacity: 0.72;
+}
+
+.cs-portrait-btn.locked.selected {
+  opacity: 0.95;
+}
+
+.cs-select-arrow {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.62rem;
+  color: var(--slot-accent);
+  text-shadow: 0 0 8px var(--slot-accent);
+  pointer-events: none;
+}
+
+.cs-portrait-frame {
+  position: relative;
+  width: clamp(42px, 7.6vh, 62px);
+  height: clamp(42px, 7.6vh, 62px);
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cs-portrait-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cs-lock-tag {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(10, 9, 15, 0.88);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.cs-portrait-name {
+  font-size: clamp(0.62rem, 0.95vw, 0.72rem);
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  max-width: 78px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-confirm-btn {
+  padding: clamp(8px, 1.4vh, 13px) clamp(12px, 1.8vw, 22px);
+  font-size: clamp(0.76rem, 1.18vw, 0.94rem);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* 모바일 가로 화면(높이 520px 이하) 컴팩트 무잘림 최적화 */
+@media (max-height: 520px) {
+  .cs-stage {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .cs-top-ribbon {
+    padding-bottom: 3px;
+  }
+  .cs-ribbon-sub {
+    display: none;
+  }
+  .cs-info-col {
+    gap: 4px;
+    padding: 7px 10px;
+  }
+  .cs-class-name {
+    font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+  }
+  .cs-lore {
+    -webkit-line-clamp: 2;
+    font-size: 0.7rem;
+    line-height: 1.35;
+  }
+  .cs-skills-section {
+    display: none;
+  }
+  .cs-hero-figure {
+    width: clamp(112px, 31vh, 172px);
+    height: clamp(112px, 31vh, 172px);
+  }
+  .cs-oath-quote {
+    font-size: 0.66rem;
+  }
+  .cs-portrait-frame {
+    width: 38px;
+    height: 38px;
+  }
+  .cs-portrait-name {
+    font-size: 0.6rem;
+    max-width: 64px;
+  }
+  .cs-select-arrow {
+    top: -11px;
+    font-size: 0.54rem;
+  }
+}
+
+@media (max-height: 390px) {
+  .cs-traits {
+    display: none;
+  }
+  .cs-oath-quote {
+    display: none;
+  }
+}

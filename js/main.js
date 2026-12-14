@@ -1,5 +1,5 @@
 import { loadGameData } from "./dataLoader.js";
-import { loadProfile, saveProfile } from "./state.js";
+import { loadProfile, saveProfile, switchClass } from "./state.js";
 import { recordQuestEvent } from "./engine/quests.js";
 import { initScreenManager } from "./screenManager.js";
 import { initAtmosphereCanvas } from "./ui/atmosphereCanvas.js";
@@ -22,6 +22,10 @@ import {
   settleDeath
 } from "./engine/dungeon.js";
 import { renderLogin } from "./ui/loginView.js";
+import {
+  renderClassSelect,
+  detachClassSelectListeners
+} from "./ui/classSelectView.js";
 import { renderLobby } from "./ui/lobbyView.js";
 import { renderDungeon } from "./ui/dungeonView.js";
 import { renderInventoryOverlay } from "./ui/inventoryView.js";
@@ -32,7 +36,8 @@ const app = {
   data: null,
   profile: loadProfile(),
   auth: null, // { userId, isGuest }
-  screen: "login", // "login" | "lobby" | "dungeon" | "combat"
+  screen: "login", // "login" | "classSelect" | "lobby" | "dungeon" | "combat"
+  classSelectState: { selectedId: null, from: "login" },
   run: null,
   combat: null,
   activeRoom: null,
@@ -41,7 +46,6 @@ const app = {
   lobbyState: { tab: "hub", merchantNpc: "npc_guild" },
   screenMgr: null
 };
-
 
 const ICON_SND_ON = `
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -78,10 +82,29 @@ const topStatusEl = document.getElementById("top-status");
 const invRootEl = document.getElementById("inventory-root");
 
 function renderTopStatus() {
-  if (app.screen !== "lobby") rootEl.classList.remove("hub-fit");
+  if (app.screen !== "lobby" && app.screen !== "classSelect") {
+    rootEl.classList.remove("hub-fit");
+  }
 
   if (app.screen === "login") {
     topStatusEl.innerHTML = `<span class="stat-pill">🔒 임시 로그인 대기</span>`;
+    return;
+  }
+
+  if (app.screen === "classSelect") {
+    const userLabel = app.auth ? app.auth.userId : "게스트";
+    topStatusEl.innerHTML = `
+      <span class="stat-pill">👤 <strong>${userLabel}</strong></span>
+      <span class="stat-pill">💰 <strong>${app.profile.gold}G</strong></span>
+      <span class="stat-pill hide-narrow">⚔️ 직업 서약 단계</span>
+      <button id="btn-logout" class="btn-top-action">로그아웃</button>
+    `;
+    topStatusEl.querySelector("#btn-logout").addEventListener("click", () => {
+      detachClassSelectListeners();
+      app.auth = null;
+      app.screen = "login";
+      render();
+    });
     return;
   }
 
@@ -142,6 +165,9 @@ function renderInventory() {
 }
 
 function render() {
+  if (app.screen !== "classSelect") {
+    detachClassSelectListeners();
+  }
   renderTopStatus();
 
   if (app.screen === "login") {
@@ -151,9 +177,43 @@ function render() {
       root: rootEl,
       onLoginSuccess: (session) => {
         app.auth = session;
+        app.classSelectState = {
+          selectedId: app.profile.classId || app.data.classes[0].id,
+          from: "login"
+        };
+        app.screen = "classSelect";
+        if (app.screenMgr) app.screenMgr.requestFullscreen();
+        render();
+      }
+    });
+  } else if (app.screen === "classSelect") {
+    app.inventoryOpen = false;
+    renderInventory();
+    renderClassSelect({
+      root: rootEl,
+      profile: app.profile,
+      data: app.data,
+      selectedId: app.classSelectState.selectedId || app.profile.classId,
+      from: app.classSelectState.from,
+      onSelectPreview: (classId) => {
+        app.classSelectState.selectedId = classId;
+        render();
+      },
+      onConfirm: (classId) => {
+        if (app.profile.classId !== classId) {
+          switchClass(app.profile, classId, app.data);
+        }
         app.lobbyState.tab = "hub";
         app.screen = "lobby";
-        if (app.screenMgr) app.screenMgr.requestFullscreen();
+        render();
+      },
+      onBack: () => {
+        if (app.classSelectState.from === "lobby") {
+          app.screen = "lobby";
+        } else {
+          app.auth = null;
+          app.screen = "login";
+        }
         render();
       }
     });
@@ -166,6 +226,14 @@ function render() {
       data: app.data,
       lobbyState: app.lobbyState,
       onStartRun: startDungeonRun,
+      onOpenClassSelect: () => {
+        app.classSelectState = {
+          selectedId: app.profile.classId,
+          from: "lobby"
+        };
+        app.screen = "classSelect";
+        render();
+      },
       onProfileChange: render
     });
   } else if (app.screen === "dungeon") {

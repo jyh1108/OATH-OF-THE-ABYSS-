@@ -1,8 +1,7 @@
 import {
   buildEquipmentDeckIds,
   calcBaseMaxHp,
-  resetProfile,
-  switchClass
+  resetProfile
 } from "../state.js";
 import { countClaimableQuests, getQuestProgress } from "../engine/quests.js";
 import { renderHeroAltarArt } from "./heroArt.js";
@@ -17,6 +16,7 @@ export function renderLobby({
   data,
   lobbyState,
   onStartRun,
+  onOpenClassSelect,
   onProfileChange
 }) {
   const goHub = () => {
@@ -153,15 +153,9 @@ export function renderLobby({
       <section class="hub-center-stage">
         <div class="stage-top-bar">
           <div class="class-switcher">
-            ${data.classes
-              .map(
-                (c) => `
-                <button class="class-pill-btn ${c.id === curClass.id ? "selected" : ""}" data-class="${c.id}">
-                  ${c.icon} ${c.name}
-                </button>
-              `
-              )
-              .join("")}
+            <button id="btn-change-class" class="class-pill-btn selected" title="직업 선택 화면으로 이동">
+              🔄 직업 변경 (${curClass.icon} ${curClass.name})
+            </button>
           </div>
           <span class="badge stage-stat-badge">❤️ ${maxHp} · 🃏 ${deckIds.length}장</span>
         </div>
@@ -261,13 +255,13 @@ export function renderLobby({
     });
   });
 
-  root.querySelectorAll("[data-class]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      soundFx.playSteel();
-      switchClass(profile, btn.dataset.class, data);
-      onProfileChange();
+  const changeClassBtn = root.querySelector("#btn-change-class");
+  if (changeClassBtn && onOpenClassSelect) {
+    changeClassBtn.addEventListener("click", () => {
+      soundFx.playClick();
+      onOpenClassSelect();
     });
-  });
+  }
 
   const heroWrap = root.querySelector("#hero-svg-wrap");
   if (heroWrap) {
