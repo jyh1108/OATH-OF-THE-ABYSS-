@@ -9,6 +9,7 @@ import {
   calcBaseMaxHp,
   hasShieldEquipped,
   getEquippedSlotInstance,
+  buildEquipmentDeckIds,
   MAX_CHARACTER_SLOTS
 } from "./state.js";
 import { recordQuestEvent } from "./engine/quests.js";
@@ -38,7 +39,10 @@ import {
   calcProfileEquipmentStats,
   checkDungeonEntry,
   getSlotIcon,
-  formatAffixList
+  formatAffixList,
+  getWeaponSetKeys,
+  getSlotSetNum,
+  canEquipItemToSlot
 } from "./engine/equipmentStats.js";
 import { markRoomVisited } from "./engine/mapGenerator.js";
 import {
@@ -295,11 +299,15 @@ function renderInventory() {
     onInvAction: handleInvAction,
     onDragMove: handleInvDragMove,
     onDragMerge: handleInvDragMerge,
-    onDragEquip: ({ fromZone, uid }) => {
-      if (fromZone === "bag") equipBagItemInRun(uid);
+    onDragEquip: ({ fromZone, uid, fromSlotKey, slotKey }) => {
+      if (fromZone === "bag") equipBagItemInRun(uid, slotKey);
+      else if (fromZone === "equip" && fromSlotKey) moveEquippedInRun(fromSlotKey, slotKey);
     },
     onDragUnequip: ({ slotKey, toZone, spot }) => {
       if (toZone === "bag") unequipSlotToBagInRun(slotKey, spot);
+    },
+    onSwitchWeaponSet: (setNum) => {
+      switchWeaponSetInRun(setNum);
     }
   });
 }
@@ -533,16 +541,11 @@ function startDungeonRun(mode = "normal") {
   render();
 }
 
-function syncRunEquipmentStats(oldEquipDef, newEquipDef) {
-  if (oldEquipDef && Array.isArray(oldEquipDef.cards)) {
-    oldEquipDef.cards.forEach((cid) => {
-      const idx = app.run.deckIds.indexOf(cid);
-      if (idx !== -1) app.run.deckIds.splice(idx, 1);
-    });
-  }
-  if (newEquipDef && Array.isArray(newEquipDef.cards)) {
-    newEquipDef.cards.forEach((cid) => app.run.deckIds.push(cid));
-  }
+function syncRunEquipmentStats() {
+  // 현재 활성 무기 세트 + 방어구/장신구 카드 + 이번 탐험 드래프트 카드로 덱 정확히 재구성
+  const baseEqCards = buildEquipmentDeckIds(app.profile, app.data);
+  const drafted = Array.isArray(app.run.draftedCardIds) ? app.run.draftedCardIds : [];
+  app.run.deckIds = [...baseEqCards, ...drafted];
 
   const prevMaxHp = app.run.maxHp;
   app.run.equipStats = calcProfileEquipmentStats(app.profile, app.data);
@@ -557,57 +560,203 @@ function syncRunEquipmentStats(oldEquipDef, newEquipDef) {
   saveProfile(app.profile);
 }
 
-function equipBagItemInRun(bagUid) {
+function makeBagEquipPayload(inst) {
+  return {
+    kind: "equipment",
+    instId: inst.instId,
+    id: inst.id,
+    name: inst.name,
+    icon: getSlotIcon(inst.slot),
+    slot: inst.slot,
+    twoHanded: Boolean(inst.twoHanded),
+    rarity: inst.rarity,
+    affixes: Array.isArray(inst.affixes) ? inst.affixes : [],
+    freeBasic: Boolean(inst.freeBasic),
+    maxStack: 1,
+    qty: 1,
+    w: inst.w,
+    h: inst.h,
+    weight: inst.weight,
+    value: inst.value,
+    safeAllowed: false,
+    desc: inst.desc
+  };
+}
+
+function switchWeaponSetInRun(setNum) {
+  if (!app.run || app.screen === "combat") return;
+  const nextSet = setNum === 2 ? 2 : 1;
+  if (app.profile.activeWeaponSet === nextSet) return;
+  app.profile.activeWeaponSet = nextSet;
+  syncRunEquipmentStats();
+  updateBurdenCards(app.run);
+  soundFx.playSteel();
+  render();
+}
+
+function equipBagItemInRun(bagUid, preferredSlotKey = null) {
   if (!app.run || app.screen === "combat") return false;
   const item = app.run.bagGrid.items.find((i) => i.uid === bagUid);
   if (!item || item.kind !== "equipment") return false;
-  const slot = item.slot;
   const newDef = app.data.itemMap[item.id];
   if (!newDef) return false;
 
-  const prevInst = getEquippedSlotInstance(app.profile, slot, app.data);
-
-  removeItemFromGrid(app.run.bagGrid, item.uid);
-  if (prevInst) {
-    const placedPrev = addItemToGrid(app.run.bagGrid, {
-      kind: "equipment",
-      instId: prevInst.instId,
-      id: prevInst.id,
-      name: prevInst.name,
-      icon: getSlotIcon(prevInst.slot),
-      slot: prevInst.slot,
-      rarity: prevInst.rarity,
-      affixes: Array.isArray(prevInst.affixes) ? prevInst.affixes : [],
-      freeBasic: Boolean(prevInst.freeBasic),
-      maxStack: 1,
-      qty: 1,
-      w: prevInst.w,
-      h: prevInst.h,
-      weight: prevInst.weight,
-      value: prevInst.value,
-      safeAllowed: false,
-      desc: prevInst.desc
-    });
-    if (!placedPrev) {
-      addItemToGrid(app.run.bagGrid, item);
-      soundFx.playClassSelect("locked");
-      showModal({
-        title: "🎒 가방 공간 부족",
-        bodyHtml: "<p>기존 장착 장비를 넣을 가방 빈 칸이 부족합니다. 가방을 비우거나 자동정리 후 교체해 주세요.</p>",
-        actions: [{ label: "확인", className: "btn-primary" }]
-      });
-      return false;
+  let targetSlot = preferredSlotKey;
+  if (!targetSlot) {
+    if (newDef.slot === "weapon") {
+      targetSlot = app.profile.activeWeaponSet === 2 ? "weapon2" : "weapon";
+    } else if (newDef.slot === "offhand") {
+      targetSlot = app.profile.activeWeaponSet === 2 ? "offhand2" : "offhand";
+    } else if (newDef.slot === "ring") {
+      targetSlot = !app.profile.equipped.ring ? "ring" : !app.profile.equipped.ring2 ? "ring2" : "ring";
+    } else {
+      targetSlot = newDef.slot;
     }
   }
 
-  app.profile.equipped[slot] = {
+  if (!canEquipItemToSlot({ kind: "equipment", ...newDef }, targetSlot)) return false;
+
+  // 교체로 인해 가방으로 돌아올 기존 장착 아이템 목록 수집
+  const toReturn = [];
+  const setNum = getSlotSetNum(targetSlot);
+  if (setNum > 0) {
+    const { mainKey, offKey } = getWeaponSetKeys(setNum);
+    const prevMain = getEquippedSlotInstance(app.profile, mainKey, app.data);
+    const prevOff = getEquippedSlotInstance(app.profile, offKey, app.data);
+    if (newDef.slot === "weapon" && newDef.twoHanded) {
+      if (prevMain) toReturn.push({ key: mainKey, inst: prevMain });
+      if (prevOff) toReturn.push({ key: offKey, inst: prevOff });
+    } else if (newDef.slot === "weapon") {
+      if (prevMain) toReturn.push({ key: mainKey, inst: prevMain });
+    } else if (newDef.slot === "offhand") {
+      if (prevMain && prevMain.twoHanded) toReturn.push({ key: mainKey, inst: prevMain });
+      if (prevOff) toReturn.push({ key: offKey, inst: prevOff });
+    }
+  } else {
+    const prevInst = getEquippedSlotInstance(app.profile, targetSlot, app.data);
+    if (prevInst) toReturn.push({ key: targetSlot, inst: prevInst });
+  }
+
+  // 가방에서 새 장비를 꺼낸 뒤, 돌아올 기존 장비들이 전부 들어가는지 트랜잭션 검증
+  removeItemFromGrid(app.run.bagGrid, item.uid);
+  const addedUids = [];
+  let allFit = true;
+  for (const entry of toReturn) {
+    const placed = addItemToGrid(app.run.bagGrid, makeBagEquipPayload(entry.inst));
+    if (!placed) {
+      allFit = false;
+      break;
+    }
+    addedUids.push(placed.uid);
+  }
+
+  if (!allFit) {
+    // 롤백
+    addedUids.forEach((u) => removeItemFromGrid(app.run.bagGrid, u));
+    addItemToGrid(app.run.bagGrid, item);
+    soundFx.playClassSelect("locked");
+    showModal({
+      title: "🎒 가방 공간 부족",
+      bodyHtml: "<p>기존 장착 장비를 넣을 가방 빈 칸이 부족합니다. 가방을 비우거나 자동정리 후 교체해 주세요.</p>",
+      actions: [{ label: "확인", className: "btn-primary" }]
+    });
+    return false;
+  }
+
+  // 장착 확정
+  const newInstObj = {
     instId: item.instId || `run_${Date.now().toString(36)}`,
     id: newDef.id,
     rarity: item.rarity || newDef.rarity,
     affixes: Array.isArray(item.affixes) ? item.affixes : []
   };
-  syncRunEquipmentStats(prevInst, newDef);
-  app.run.selectedInv = { zone: "equip", slotKey: slot };
+
+  if (setNum > 0) {
+    const { mainKey, offKey } = getWeaponSetKeys(setNum);
+    if (newDef.slot === "weapon" && newDef.twoHanded) {
+      app.profile.equipped[mainKey] = newInstObj;
+      app.profile.equipped[offKey] = null;
+    } else if (newDef.slot === "weapon") {
+      app.profile.equipped[mainKey] = newInstObj;
+    } else if (newDef.slot === "offhand") {
+      const curMain = getEquippedSlotInstance(app.profile, mainKey, app.data);
+      if (curMain && curMain.twoHanded) app.profile.equipped[mainKey] = null;
+      app.profile.equipped[offKey] = newInstObj;
+    }
+  } else {
+    app.profile.equipped[targetSlot] = newInstObj;
+  }
+
+  syncRunEquipmentStats();
+  app.run.selectedInv = null;
+  updateBurdenCards(app.run);
+  soundFx.playSteel();
+  render();
+  return true;
+}
+
+function moveEquippedInRun(fromSlotKey, toSlotKey) {
+  if (!app.run || app.screen === "combat") return false;
+  const srcInst = getEquippedSlotInstance(app.profile, fromSlotKey, app.data);
+  if (!srcInst || !canEquipItemToSlot({ kind: "equipment", ...srcInst }, toSlotKey)) return false;
+
+  const toSetNum = getSlotSetNum(toSlotKey);
+  if (toSetNum > 0 && toSetNum === getSlotSetNum(fromSlotKey)) return false;
+
+  const srcObj = {
+    instId: srcInst.instId,
+    id: srcInst.id,
+    rarity: srcInst.rarity,
+    affixes: Array.isArray(srcInst.affixes) ? srcInst.affixes : []
+  };
+
+  if (toSetNum > 0) {
+    const { mainKey, offKey } = getWeaponSetKeys(toSetNum);
+    const dstMain = getEquippedSlotInstance(app.profile, mainKey, app.data);
+    const dstOff = getEquippedSlotInstance(app.profile, offKey, app.data);
+    const toReturn = [];
+    if (srcInst.slot === "weapon" && srcInst.twoHanded) {
+      if (dstMain) toReturn.push(dstMain);
+      if (dstOff) toReturn.push(dstOff);
+    } else if (srcInst.slot === "weapon") {
+      if (dstMain) toReturn.push(dstMain);
+    } else if (srcInst.slot === "offhand") {
+      if (dstMain && dstMain.twoHanded) toReturn.push(dstMain);
+      if (dstOff) toReturn.push(dstOff);
+    }
+
+    const addedUids = [];
+    let allFit = true;
+    for (const rInst of toReturn) {
+      const placed = addItemToGrid(app.run.bagGrid, makeBagEquipPayload(rInst));
+      if (!placed) { allFit = false; break; }
+      addedUids.push(placed.uid);
+    }
+    if (!allFit) {
+      addedUids.forEach((u) => removeItemFromGrid(app.run.bagGrid, u));
+      soundFx.playClassSelect("locked");
+      return false;
+    }
+
+    app.profile.equipped[fromSlotKey] = null;
+    if (srcInst.slot === "weapon" && srcInst.twoHanded) {
+      app.profile.equipped[mainKey] = srcObj;
+      app.profile.equipped[offKey] = null;
+    } else if (srcInst.slot === "weapon") {
+      app.profile.equipped[mainKey] = srcObj;
+    } else if (srcInst.slot === "offhand") {
+      const curMain = getEquippedSlotInstance(app.profile, mainKey, app.data);
+      if (curMain && curMain.twoHanded) app.profile.equipped[mainKey] = null;
+      app.profile.equipped[offKey] = srcObj;
+    }
+  } else {
+    const dstRaw = app.profile.equipped[toSlotKey] || null;
+    app.profile.equipped[toSlotKey] = srcObj;
+    app.profile.equipped[fromSlotKey] = dstRaw;
+  }
+
+  syncRunEquipmentStats();
+  app.run.selectedInv = null;
   updateBurdenCards(app.run);
   soundFx.playSteel();
   render();
@@ -637,6 +786,7 @@ function unequipSlotToBagInRun(slotKey, targetSpot = null) {
     name: eqInst.name,
     icon: getSlotIcon(eqInst.slot),
     slot: eqInst.slot,
+    twoHanded: Boolean(eqInst.twoHanded),
     rarity: eqInst.rarity,
     affixes: Array.isArray(eqInst.affixes) ? eqInst.affixes : [],
     freeBasic: Boolean(eqInst.freeBasic),
@@ -655,7 +805,7 @@ function unequipSlotToBagInRun(slotKey, targetSpot = null) {
   placed.rotated = Boolean(spot.autoRotated);
 
   app.profile.equipped[slotKey] = null;
-  syncRunEquipmentStats(eqInst, null);
+  syncRunEquipmentStats();
   app.run.selectedInv = { zone: "bag", uid: placed.uid };
   updateBurdenCards(app.run);
   soundFx.playSteel();
@@ -748,6 +898,12 @@ function handleInvAction(action) {
 
   if (action === "equip" && sel.zone === "bag") {
     equipBagItemInRun(item.uid);
+    return;
+  } else if (action === "equip-s1" && sel.zone === "bag") {
+    equipBagItemInRun(item.uid, item.slot === "offhand" ? "offhand" : "weapon");
+    return;
+  } else if (action === "equip-s2" && sel.zone === "bag") {
+    equipBagItemInRun(item.uid, item.slot === "offhand" ? "offhand2" : "weapon2");
     return;
   } else if (action === "rotate") {
     if (rotateItemInGrid(fromGrid, item.uid)) {

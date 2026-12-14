@@ -1,25 +1,60 @@
 import { getRarityInfo, normalizeRarity } from "./rarity.js";
 
 /**
- * 10개 장비 슬롯 정의
- * - 전투 무구: weapon, offhand
+ * 13개 장비 슬롯 정의 (다크 판타지 인체 대칭 배치 + 1/2번 무기 세트)
+ * - 1번 무기 세트: weapon, offhand (양손무기 착용 시 2칸 점유)
+ * - 2번 무기 세트: weapon2, offhand2 (양손무기 착용 시 2칸 점유)
  * - 방어구 5부위: head, chest, legs, hands, feet
- * - 장신구 3부위: neck, ring, cloak
+ * - 장신구 4부위: neck, cloak, ring(좌), ring2(우)
  */
 export const EQUIP_SLOT_DEFS = [
-  { key: "head",    label: "머리",   icon: "🪖", group: "armor" },
-  { key: "cloak",   label: "망토",   icon: "🧥", group: "accessory" },
-  { key: "chest",   label: "가슴",   icon: "🥋", group: "armor" },
-  { key: "neck",    label: "목걸이", icon: "📿", group: "accessory" },
-  { key: "hands",   label: "장갑",   icon: "🧤", group: "armor" },
-  { key: "ring",    label: "반지",   icon: "💍", group: "accessory" },
-  { key: "legs",    label: "다리",   icon: "🦵", group: "armor" },
-  { key: "feet",    label: "신발",   icon: "👢", group: "armor" },
-  { key: "weapon",  label: "무기",   icon: "⚔️", group: "combat" },
-  { key: "offhand", label: "보조",   icon: "🛡️", group: "combat" }
+  { key: "weapon",   label: "1번 주무기",   icon: "⚔️", group: "set1", baseSlot: "weapon", setNum: 1 },
+  { key: "offhand",  label: "1번 보조무기", icon: "🛡️", group: "set1", baseSlot: "offhand", setNum: 1 },
+  { key: "weapon2",  label: "2번 주무기",   icon: "⚔️", group: "set2", baseSlot: "weapon", setNum: 2 },
+  { key: "offhand2", label: "2번 보조무기", icon: "🛡️", group: "set2", baseSlot: "offhand", setNum: 2 },
+  { key: "head",     label: "머리",         icon: "🪖", group: "armor", baseSlot: "head" },
+  { key: "neck",     label: "목걸이",       icon: "📿", group: "accessory", baseSlot: "neck" },
+  { key: "chest",    label: "가슴",         icon: "🥋", group: "armor", baseSlot: "chest" },
+  { key: "cloak",    label: "망토",         icon: "🧥", group: "accessory", baseSlot: "cloak" },
+  { key: "hands",    label: "장갑",         icon: "🧤", group: "armor", baseSlot: "hands" },
+  { key: "ring",     label: "반지 1",       icon: "💍", group: "accessory", baseSlot: "ring" },
+  { key: "ring2",    label: "반지 2",       icon: "💍", group: "accessory", baseSlot: "ring" },
+  { key: "legs",     label: "다리",         icon: "🦵", group: "armor", baseSlot: "legs" },
+  { key: "feet",     label: "신발",         icon: "👢", group: "armor", baseSlot: "feet" }
 ];
 
 export const EQUIP_SLOT_KEYS = EQUIP_SLOT_DEFS.map((s) => s.key);
+export const ARMOR_ACC_SLOT_KEYS = ["head", "neck", "chest", "cloak", "hands", "ring", "ring2", "legs", "feet"];
+
+export function getWeaponSetKeys(setNum = 1) {
+  return setNum === 2
+    ? { mainKey: "weapon2", offKey: "offhand2" }
+    : { mainKey: "weapon", offKey: "offhand" };
+}
+
+export function getSlotSetNum(slotKey) {
+  if (slotKey === "weapon" || slotKey === "offhand") return 1;
+  if (slotKey === "weapon2" || slotKey === "offhand2") return 2;
+  return 0;
+}
+
+export function canEquipItemToSlot(item, targetSlotKey) {
+  if (!item || item.kind !== "equipment") return false;
+  const itemSlot = normalizeSlotKey(item.slot);
+  if (itemSlot === "weapon") {
+    if (targetSlotKey === "weapon" || targetSlotKey === "weapon2") return true;
+    // 양손무기는 보조칸에 올려도 해당 세트의 양손 장착으로 자연스럽게 처리
+    if (item.twoHanded && (targetSlotKey === "offhand" || targetSlotKey === "offhand2")) return true;
+    return false;
+  }
+  if (itemSlot === "offhand") {
+    return targetSlotKey === "offhand" || targetSlotKey === "offhand2";
+  }
+  if (itemSlot === "ring") {
+    return targetSlotKey === "ring" || targetSlotKey === "ring2";
+  }
+  return itemSlot === targetSlotKey;
+}
 
 export const DUNGEON_MODES = {
   normal: {
@@ -39,7 +74,7 @@ export const DUNGEON_MODES = {
     id: "highroller",
     name: "하이롤러",
     icon: "🩸",
-    maxRarityRank: 5, // 전설까지 무제한
+    maxRarityRank: 5,
     maxGearScore: 9999,
     minGearScore: 60,
     enemyHpMult: 1.45,
@@ -61,7 +96,6 @@ export const STAT_LABELS = {
   firstTurnDraw: { label: "1턴 추가 드로우", icon: "🃏", suffix: "" }
 };
 
-// 랜덤 추가 옵션 풀 (등급에 따라 수치 스케일링)
 const AFFIX_POOL = [
   { stat: "maxHp",         min: 2, max: 4, scaleByRank: true },
   { stat: "attackPower",   min: 1, max: 1, scaleByRank: false, highBonus: 1 },
@@ -70,7 +104,7 @@ const AFFIX_POOL = [
   { stat: "bonusWeight",   min: 1, max: 2, scaleByRank: false, highBonus: 1 },
   { stat: "torchSave",     min: 4, max: 7, scaleByRank: false, highBonus: 4 },
   { stat: "goldBonus",     min: 5, max: 8, scaleByRank: true },
-  { stat: "firstTurnDraw", min: 1, max: 1, scaleByRank: false, minRank: 4 } // 영웅/전설 전용
+  { stat: "firstTurnDraw", min: 1, max: 1, scaleByRank: false, minRank: 4 }
 ];
 
 export function makeInstId() {
@@ -83,20 +117,16 @@ export function normalizeSlotKey(slot) {
 
 export function getSlotIcon(slot) {
   const norm = normalizeSlotKey(slot);
-  const found = EQUIP_SLOT_DEFS.find((s) => s.key === norm);
+  const found = EQUIP_SLOT_DEFS.find((s) => s.key === norm || s.baseSlot === norm);
   return found ? found.icon : "🛡️";
 }
 
 export function getSlotLabel(slot) {
   const norm = normalizeSlotKey(slot);
-  const found = EQUIP_SLOT_DEFS.find((s) => s.key === norm);
+  const found = EQUIP_SLOT_DEFS.find((s) => s.key === norm || s.baseSlot === norm);
   return found ? found.label : "장비";
 }
 
-/**
- * 등급에 따른 랜덤 추가 옵션(affixes) 추첨
- * - 초라한(0개) / 일반(1개) / 희귀(2개) / 영웅(3개) / 전설(4개)
- */
 export function rollRandomAffixes(rarity) {
   const info = getRarityInfo(rarity);
   const count = info.affixCount || 0;
@@ -117,9 +147,6 @@ export function rollRandomAffixes(rarity) {
   });
 }
 
-/**
- * 새 장비 인스턴스 생성 (등급별 고정 스탯은 equipment.json 정의 참조, 추가 옵션은 인스턴스에 저장)
- */
 export function rollEquipmentInstance(itemDef, rarityOverride = null) {
   if (!itemDef) return null;
   const rarity = normalizeRarity(rarityOverride || itemDef.rarity);
@@ -132,9 +159,6 @@ export function rollEquipmentInstance(itemDef, rarityOverride = null) {
   };
 }
 
-/**
- * 문자열 ID 또는 인스턴스 객체를 안전하게 표준 장비 인스턴스로 정규화
- */
 export function normalizeEquipInstance(entry, data) {
   if (!entry) return null;
   if (typeof entry === "string") {
@@ -207,7 +231,9 @@ export function formatAffixList(affixes = []) {
 }
 
 /**
- * 캐릭터의 10슬롯 장착 장비 전체에서 합산 능력치 + 장비 점수(GS) 계산
+ * 캐릭터의 장착 장비 합산 능력치 + 장비 점수(GS) 계산
+ * - 전투/탐험 능력치: 방어구/장신구 전체 + 현재 활성 무기 세트(1 또는 2)
+ * - 장비 점수(GS) 및 최고 등급: 1번·2번 무기 세트 포함 전체 착용 장비 합산 (일반 던전 우회 방지)
  */
 export function calcProfileEquipmentStats(profile, data) {
   const totals = {
@@ -226,6 +252,10 @@ export function calcProfileEquipmentStats(profile, data) {
 
   if (!profile || !profile.equipped || !data || !data.itemMap) return totals;
 
+  const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
+  const { mainKey, offKey } = getWeaponSetKeys(activeSet);
+  const activeStatSlots = new Set([...ARMOR_ACC_SLOT_KEYS, mainKey, offKey]);
+
   EQUIP_SLOT_KEYS.forEach((slotKey) => {
     const entry = profile.equipped[slotKey];
     if (!entry) return;
@@ -237,10 +267,14 @@ export function calcProfileEquipmentStats(profile, data) {
     const rarId = normalizeRarity((typeof entry === "object" && entry.rarity) || def.rarity);
     const rarInfo = getRarityInfo(rarId);
 
+    // 장비 점수와 최고 등급은 1·2번 세트 전체 반영
     if (!def.freeBasic) {
       totals.gearScore += rarInfo.gearScore;
       totals.highestRarityRank = Math.max(totals.highestRarityRank, rarInfo.rank);
     }
+
+    // 실제 스탯은 방어구·장신구 + 현재 활성 무기 세트만 적용
+    if (!activeStatSlots.has(slotKey)) return;
 
     const fixed = getBaseFixedStats(def);
     Object.keys(STAT_LABELS).forEach((k) => {
@@ -255,14 +289,10 @@ export function calcProfileEquipmentStats(profile, data) {
     });
   });
 
-  // 횃불 절약 최대 40% 캡
   totals.torchSave = Math.min(40, totals.torchSave);
   return totals;
 }
 
-/**
- * 일반 / 하이롤러 던전 입장 자격 검증 (등급 상한 + 장비 점수 컷)
- */
 export function checkDungeonEntry(profile, data, modeId = "normal") {
   const mode = DUNGEON_MODES[modeId] || DUNGEON_MODES.normal;
   const stats = calcProfileEquipmentStats(profile, data);
@@ -285,7 +315,6 @@ export function checkDungeonEntry(profile, data, modeId = "normal") {
     return { ok: true, stats, reason: "" };
   }
 
-  // highroller
   if (stats.gearScore < mode.minGearScore) {
     return {
       ok: false,

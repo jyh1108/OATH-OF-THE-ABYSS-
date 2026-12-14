@@ -1,6 +1,7 @@
 import { getRarityInfo } from "../engine/rarity.js";
 import {
   EQUIP_SLOT_DEFS,
+  getWeaponSetKeys,
   calcProfileEquipmentStats,
   getBaseFixedStats,
   formatStatEntries,
@@ -13,22 +14,15 @@ import { renderEmptySlotSilhouetteSvg, renderItemArtSvg } from "./itemArt.js";
 function renderPaperdollRuneBackdrop() {
   return `
     <svg class="pd-rune-backdrop" viewBox="0 0 360 360" aria-hidden="true">
-      <circle cx="180" cy="180" r="158" fill="none" stroke="rgba(196, 146, 72, 0.2)" stroke-width="1.4" />
-      <circle cx="180" cy="180" r="144" fill="none" stroke="rgba(196, 146, 72, 0.25)" stroke-width="1" stroke-dasharray="6 7" />
-      <circle cx="180" cy="180" r="118" fill="none" stroke="rgba(196, 146, 72, 0.16)" stroke-width="1.1" />
-      <circle cx="180" cy="180" r="90" fill="none" stroke="rgba(196, 146, 72, 0.14)" stroke-width="1" stroke-dasharray="12 8" />
-      <polygon points="180,26 312,256 48,256" fill="none" stroke="rgba(196, 146, 72, 0.1)" stroke-width="1" />
-      <polygon points="180,334 312,104 48,104" fill="none" stroke="rgba(196, 146, 72, 0.1)" stroke-width="1" />
+      <circle cx="180" cy="180" r="158" fill="none" stroke="rgba(196, 146, 72, 0.18)" stroke-width="1.3" />
+      <circle cx="180" cy="180" r="144" fill="none" stroke="rgba(196, 146, 72, 0.22)" stroke-width="1" stroke-dasharray="6 7" />
+      <circle cx="180" cy="180" r="114" fill="none" stroke="rgba(196, 146, 72, 0.15)" stroke-width="1" />
+      <polygon points="180,26 312,256 48,256" fill="none" stroke="rgba(196, 146, 72, 0.09)" stroke-width="1" />
+      <polygon points="180,334 312,104 48,104" fill="none" stroke="rgba(196, 146, 72, 0.09)" stroke-width="1" />
     </svg>
   `;
 }
 
-/**
- * 1000012533.png 기반 좌측 통합 패널:
- * - 상단: 룬 마법진 배경 위 10슬롯 인체 페이퍼돌 + 퍽 문장 2개 + 보급/장비점수 소켓
- * - 중단: [스킬1] [캐릭터 명판] [스킬2]
- * - 하단: ◆ 직업 능력치 ◆ 장부
- */
 export function renderLeftEquipmentSheet({
   profile,
   data,
@@ -41,13 +35,37 @@ export function renderLeftEquipmentSheet({
   onShowDeckBtn = true
 }) {
   const curClass = data.classMap[profile.classId] || data.classes[0];
+  const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
   const eqStats = calcProfileEquipmentStats(profile, data);
   const perks = (profile.selectedPerks || []).map((id) => data.perkMap[id]).filter(Boolean);
   const skills = (profile.selectedSkills || []).map((id) => data.skillMap[id]).filter(Boolean);
   const supPot = (profile.supplies && profile.supplies.loot_potion) || 0;
   const supOil = (profile.supplies && profile.supplies.loot_torch_oil) || 0;
 
-  const renderEquipSocket = (slotKey) => {
+  const buildDragAttrs = (slotKey, eq) => {
+    const canDrag = !readOnly && (allowStarterDrag || !eq.freeBasic);
+    if (!canDrag) return "";
+    const rarInfo = getRarityInfo(eq.rarity);
+    return `data-equipped-drag-slot="${slotKey}" data-equipped-item='${JSON.stringify({
+      instId: eq.instId,
+      id: eq.id,
+      name: eq.name,
+      icon: getSlotIcon(eq.slot),
+      rarity: rarInfo.id,
+      affixes: eq.affixes || [],
+      slot: eq.slot,
+      twoHanded: Boolean(eq.twoHanded),
+      freeBasic: Boolean(eq.freeBasic),
+      w: eq.w,
+      h: eq.h,
+      weight: eq.weight,
+      value: eq.value,
+      safeAllowed: false,
+      desc: eq.desc
+    }).replace(/'/g, "&#39;")}'`;
+  };
+
+  const renderSingleSocket = (slotKey, extraClass = "") => {
     const slot = EQUIP_SLOT_DEFS.find((s) => s.key === slotKey);
     if (!slot) return "";
     const eq = getEquippedSlotInstance(profile, slot.key, data);
@@ -57,48 +75,29 @@ export function renderLeftEquipmentSheet({
       return `
         <button
           type="button"
-          class="oath-slot area-${slot.key} empty ${isSel ? "selected" : ""}"
+          class="oath-slot area-${slot.key} ${extraClass} empty ${isSel ? "selected" : ""}"
           data-equip-slot="${slot.key}"
           data-slot-label="${slot.label}"
           title="${slot.label} 슬롯 (드래그하여 장착)"
         >
           <div class="oath-slot-art">
-            ${renderEmptySlotSilhouetteSvg(slot.key)}
+            ${renderEmptySlotSilhouetteSvg(slot.baseSlot || slot.key)}
           </div>
-          <span class="oath-slot-hint">${slot.label}</span>
+          <span class="oath-slot-hint">${slot.label.replace(/^[12]번 /, "")}</span>
         </button>
       `;
     }
 
     const rarInfo = getRarityInfo(eq.rarity);
     const affixCnt = Array.isArray(eq.affixes) ? eq.affixes.length : 0;
-    const canDrag = !readOnly && (allowStarterDrag || !eq.freeBasic);
-    const dragAttrs = canDrag
-      ? `data-equipped-drag-slot="${slot.key}" data-equipped-item='${JSON.stringify({
-          instId: eq.instId,
-          id: eq.id,
-          name: eq.name,
-          icon: getSlotIcon(eq.slot),
-          rarity: rarInfo.id,
-          affixes: eq.affixes || [],
-          slot: eq.slot,
-          freeBasic: Boolean(eq.freeBasic),
-          w: eq.w,
-          h: eq.h,
-          weight: eq.weight,
-          value: eq.value,
-          safeAllowed: false,
-          desc: eq.desc
-        }).replace(/'/g, "&#39;")}'`
-      : "";
 
     return `
       <button
         type="button"
-        class="oath-slot area-${slot.key} filled rarity-box-${rarInfo.id} ${isSel ? "selected" : ""}"
+        class="oath-slot area-${slot.key} ${extraClass} filled rarity-box-${rarInfo.id} ${isSel ? "selected" : ""}"
         data-equip-slot="${slot.key}"
         data-slot-label="${slot.label}"
-        ${dragAttrs}
+        ${buildDragAttrs(slot.key, eq)}
         title="${eq.name} (${rarInfo.label}${rarInfo.gearScore > 0 ? ` · ${rarInfo.gearScore}GS` : ""})"
       >
         <div class="oath-slot-art">
@@ -110,14 +109,75 @@ export function renderLeftEquipmentSheet({
     `;
   };
 
-  const renderPerkEmblem = (idx, areaCls) => {
+  /**
+   * 1번 / 2번 무기 세트 박스 렌더링:
+   * - 양손무기(twoHanded: true) 장착 시 주무기+보조무기 2칸을 하나로 통합 표시!
+   * - 한손무기 장착 또는 비어있을 시 좌(주무기) | 우(보조무기) 2칸 분리 표시!
+   */
+  const renderWeaponSetBox = (setNum) => {
+    const { mainKey, offKey } = getWeaponSetKeys(setNum);
+    const mainEq = getEquippedSlotInstance(profile, mainKey, data);
+    const isActive = activeSet === setNum;
+    const isTwoHanded = Boolean(mainEq && mainEq.twoHanded);
+
+    let innerHtml = "";
+    if (isTwoHanded) {
+      const rarInfo = getRarityInfo(mainEq.rarity);
+      const affixCnt = Array.isArray(mainEq.affixes) ? mainEq.affixes.length : 0;
+      const isSel = selected && selected.zone === "equip" && selected.slotKey === mainKey;
+      innerHtml = `
+        <button
+          type="button"
+          class="oath-slot wset-merged-2h filled rarity-box-${rarInfo.id} ${isSel ? "selected" : ""}"
+          data-equip-slot="${mainKey}"
+          data-merged-set="${setNum}"
+          data-slot-label="${setNum}번 양손무기"
+          ${buildDragAttrs(mainKey, mainEq)}
+          title="${mainEq.name} (양손무기 · 보조칸 점유 · ${rarInfo.label})"
+        >
+          <span class="wset-2h-badge">양손</span>
+          ${affixCnt > 0 ? `<span class="oath-slot-affix">+${affixCnt}</span>` : ""}
+          <div class="oath-slot-art wset-2h-art">
+            ${renderItemArtSvg({ kind: "equipment", ...mainEq })}
+          </div>
+          <span class="wset-2h-name rarity-${rarInfo.id}">${mainEq.name}</span>
+          ${rarInfo.gearScore > 0 ? `<span class="oath-slot-num rarity-${rarInfo.id}">${rarInfo.gearScore}</span>` : ""}
+        </button>
+      `;
+    } else {
+      innerHtml = `
+        <div class="wset-dual-halves">
+          ${renderSingleSocket(mainKey, "wset-half")}
+          ${renderSingleSocket(offKey, "wset-half")}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="oath-weapon-set area-wset${setNum} ${isActive ? "is-active-set" : ""}">
+        <button
+          type="button"
+          class="wset-tab-badge ${isActive ? "active" : ""}"
+          data-switch-wset="${setNum}"
+          ${readOnly ? "disabled" : ""}
+          title="${setNum}번 무기 세트 활성화 (클릭하여 전환)"
+        >
+          ${setNum}
+        </button>
+        ${innerHtml}
+      </div>
+    `;
+  };
+
+  const renderPerkCell = (idx, areaCls) => {
     const p = perks[idx];
     if (!p) {
-      return `<div class="oath-ornament ${areaCls} empty" title="빈 퍽 슬롯"><span>✦</span></div>`;
+      return `<div class="oath-perk-box ${areaCls} empty" title="빈 출정 퍽 슬롯"><span>✦</span></div>`;
     }
     return `
-      <div class="oath-ornament ${areaCls} filled" title="출정 퍽 · ${p.name}: ${p.desc}">
-        <span>${p.name.slice(0, 2)}</span>
+      <div class="oath-perk-box ${areaCls} filled" title="출정 퍽 · ${p.name}: ${p.desc}">
+        <strong>${p.name.slice(0, 2)}</strong>
+        <span>퍽</span>
       </div>
     `;
   };
@@ -134,69 +194,66 @@ export function renderLeftEquipmentSheet({
     { label: "방어 숙련", value: `+${eqStats.blockPower}`, hi: eqStats.blockPower > 0 },
     { label: "전투 시작 방어", value: `+${eqStats.startBlock}`, hi: eqStats.startBlock > 0 },
     { label: "체력", value: hpDisplay, hi: true },
-    { label: "가방 허용 무게", value: `${10 + eqStats.bonusWeight}`, hi: eqStats.bonusWeight > 0 },
-    { label: "횃불 절약 / 골드", value: `${eqStats.torchSave}% / +${eqStats.goldBonus}%`, hi: eqStats.torchSave > 0 || eqStats.goldBonus > 0 }
+    { label: "허용 무게", value: `${10 + eqStats.bonusWeight}`, hi: eqStats.bonusWeight > 0 },
+    { label: "횃불/골드", value: `${eqStats.torchSave}%/+${eqStats.goldBonus}%`, hi: eqStats.torchSave > 0 || eqStats.goldBonus > 0 }
   ];
 
   return `
     <div class="oath-left-sheet">
-      <!-- 상단: 룬 마법진 + 인체 10슬롯 페이퍼돌 -->
+      <!-- 상단: 첫 번째 사진과 동일한 5열 대칭 인체 13슬롯 페이퍼돌 -->
       <div class="oath-paperdoll-stage">
         ${renderPaperdollRuneBackdrop()}
 
-        <div class="oath-pd-grid">
-          <!-- 좌상단: 무기 | 보조 쌍둥이 세로 소켓 -->
-          <div class="oath-twin-weapons">
-            ${renderEquipSocket("weapon")}
-            ${renderEquipSocket("offhand")}
-          </div>
+        <div class="oath-pd-grid-v2">
+          <!-- 상단 1~3행: 좌측 1번 무기세트 | 중앙 머리+목걸이 | 우측 2번 무기세트 -->
+          ${renderWeaponSetBox(1)}
+          ${renderSingleSocket("head")}
+          ${renderSingleSocket("neck")}
+          ${renderWeaponSetBox(2)}
 
-          <!-- 상단 중앙: 머리 & 목걸이 -->
-          ${renderEquipSocket("head")}
-          ${renderEquipSocket("neck")}
-
-          <!-- 우상단: 망토 세로 소켓 -->
-          ${renderEquipSocket("cloak")}
-
-          <!-- 중단 좌우 & 중앙: 장갑 | 가슴 | 신발 -->
-          ${renderEquipSocket("hands")}
-          ${renderEquipSocket("chest")}
-          ${renderEquipSocket("feet")}
-
-          <!-- 허리 좌우 퍽 문장 -->
-          ${renderPerkEmblem(0, "area-perkL")}
-          ${renderPerkEmblem(1, "area-perkR")}
-
-          <!-- 하단 중앙: 다리 -->
-          ${renderEquipSocket("legs")}
-
-          <!-- 좌하단: 반지 + 출정 보급 상태 -->
-          ${renderEquipSocket("ring")}
-          <div class="oath-util-slot area-utilL" title="출정 보급함 (연금 작업대 제작)">
-            <span class="util-ico">🧪</span>
-            <span class="oath-slot-num">${supPot}</span>
-          </div>
-          <div class="oath-util-slot area-utilL2" title="출정 횃불 기름 보급함">
-            <span class="util-ico">🔥</span>
-            <span class="oath-slot-num">${supOil}</span>
-          </div>
-
-          <!-- 우하단: 장비 점수(GS) 문장 + 시작 덱 보기 -->
-          <div class="oath-util-slot area-utilR gs-box" title="현재 착용 장비 점수 (일반 ≤120GS / 하이롤러 ≥60GS)">
-            <span class="gs-mini-lbl">GS</span>
+          <!-- 중단 4~5행 (가슴 행): 퍽1 | GS문장 | 가슴 | 망토 | 퍽2 -->
+          ${renderPerkCell(0, "area-perk1")}
+          <div class="oath-gs-box area-gs" title="총 장비 점수(1·2번 세트 포함) · 현재 ${activeSet}번 무기 활성">
+            <span class="gs-mini-lbl">장비점수</span>
             <strong class="gs-mini-num">${eqStats.gearScore}</strong>
+            <span class="gs-set-tag">${activeSet}번 활성</span>
           </div>
-          ${
-            onShowDeckBtn
-              ? `<button type="button" id="btn-open-sheet-deck" class="oath-util-slot area-utilR2 deck-box" title="현재 덱 카드 목록 보기 (${deckCount}장)">
-                  <span class="util-ico">🃏</span>
-                  <span class="oath-slot-num">${deckCount}</span>
-                </button>`
-              : `<div class="oath-util-slot area-utilR2" title="착용 장비 수">
-                  <span class="gs-mini-lbl">착용</span>
-                  <strong class="gs-mini-num" style="font-size:0.72rem;">${eqStats.equippedCount}/10</strong>
-                </div>`
-          }
+          ${renderSingleSocket("chest")}
+          ${renderSingleSocket("cloak")}
+          ${renderPerkCell(1, "area-perk2")}
+
+          <!-- 하단 6~8행 (다리 행): 좌측 벨트3 | 반지1+장갑 | 다리 | 반지2+신발 | 우측 벨트4 -->
+          <div class="oath-belt area-belt3" title="출정 보급함 (연금 작업대 제작)">
+            <span class="belt-num">3</span>
+            <div class="belt-cell" title="출정 물약 보급"><span>🧪</span><small>${supPot}</small></div>
+            <div class="belt-cell" title="출정 횃불 기름 보급"><span>🔥</span><small>${supOil}</small></div>
+          </div>
+
+          ${renderSingleSocket("ring")}
+          ${renderSingleSocket("hands")}
+          ${renderSingleSocket("legs")}
+          ${renderSingleSocket("ring2")}
+          ${renderSingleSocket("feet")}
+
+          <div class="oath-belt area-belt4">
+            <span class="belt-num">4</span>
+            <button
+              type="button"
+              class="belt-cell belt-btn"
+              data-switch-wset="${activeSet === 1 ? 2 : 1}"
+              ${readOnly ? "disabled" : ""}
+              title="활성 무기 세트 전환 (1번 ↔ 2번)"
+            >
+              <span>🔄</span><small>${activeSet}번</small>
+            </button>
+            ${
+              onShowDeckBtn
+                ? `<button type="button" id="btn-open-sheet-deck" class="belt-cell belt-btn" title="현재 덱 카드 목록 보기 (${deckCount}장)">
+                    <span>🃏</span><small>${deckCount}</small>
+                  </button>`
+                : `<div class="belt-cell" title="현재 덱 장수"><span>🃏</span><small>${deckCount}</small></div>`
+            }
+          </div>
         </div>
       </div>
 
@@ -205,7 +262,7 @@ export function renderLeftEquipmentSheet({
         ${renderSkillBox(0)}
         <div class="oath-nameplate-box">
           <strong>${profile.name}</strong>
-          <span>${curClass.icon} ${curClass.name} · 탈출 ${profile.runsCleared}회</span>
+          <span>${curClass.icon} ${curClass.name} · ${activeSet}번 무기 세트</span>
         </div>
         ${renderSkillBox(1)}
       </div>
@@ -233,7 +290,14 @@ export function renderLeftEquipmentSheet({
 export function renderEquipStatBlockHtml(itemDef, affixes = []) {
   const fixedList = formatStatEntries(getBaseFixedStats(itemDef));
   const affixList = formatAffixList(affixes);
+  const handBadge =
+    itemDef && itemDef.slot === "weapon"
+      ? `<span class="badge" style="margin-bottom:4px;color:${itemDef.twoHanded ? "#fb923c" : "#93c5fd"};">${
+          itemDef.twoHanded ? "⚔️ 양손무기 (보조칸 동시 점유)" : "🗡️ 한손무기 (보조무기 착용 가능)"
+        }</span>`
+      : "";
   return `
+    ${handBadge}
     ${
       fixedList.length
         ? `<div class="insp-stat-block fixed">

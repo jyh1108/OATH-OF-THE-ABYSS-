@@ -18,11 +18,12 @@
         "pommel_bash",
         "lunging_thrust"
       ],
-      "desc": "균형 잡힌 1~2칸 검술 덱. 파산 시 무료 지급.",
+      "desc": "[한손무기] 균형 잡힌 1~2칸 검술 덱. 파산 시 무료 지급.",
       "classId": "iron_mercenary",
       "baseStats": {
         "attackPower": 0
-      }
+      },
+      "twoHanded": false
     },
     {
       "id": "wpn_dirk_basic",
@@ -42,11 +43,12 @@
         "flank_step",
         "shadow_ambush"
       ],
-      "desc": "배후 침투와 중독, 은신 연계를 지원하는 도적 기본 무기.",
+      "desc": "[한손무기] 배후 침투와 중독, 은신 연계를 지원하는 도적 기본 무기.",
       "classId": "shadow_raider",
       "baseStats": {
         "attackPower": 0
-      }
+      },
+      "twoHanded": false
     },
     {
       "id": "wpn_greataxe_iron",
@@ -65,11 +67,12 @@
         "strike_slash",
         "throwing_axe"
       ],
-      "desc": "근접 폭딜과 넉백 벽충돌 특화 도끼 (가방 2×2).",
+      "desc": "[양손무기] 근접 폭딜과 넉백 벽충돌 특화 도끼 (가방 2×2).",
       "classId": "iron_mercenary",
       "baseStats": {
-        "attackPower": 1
-      }
+        "attackPower": 2
+      },
+      "twoHanded": true
     },
     {
       "id": "wpn_nightfang_blade",
@@ -88,11 +91,12 @@
         "shadow_ambush",
         "throwing_knife"
       ],
-      "desc": "강력한 중독 누적과 은신 급습에 특화된 희귀 단검 (가방 1×2).",
+      "desc": "[한손무기] 강력한 중독 누적과 은신 급습에 특화된 희귀 단검 (가방 1×2).",
       "classId": "shadow_raider",
       "baseStats": {
         "attackPower": 2
-      }
+      },
+      "twoHanded": false
     },
     {
       "id": "wpn_halberd_steel",
@@ -111,11 +115,12 @@
         "halberd_hook",
         "lunging_thrust"
       ],
-      "desc": "2~3칸 거리 조절에 특화된 장병기 (가방 1×3).",
+      "desc": "[양손무기] 2~3칸 거리 조절에 특화된 장병기 (가방 1×3).",
       "classId": "iron_mercenary",
       "baseStats": {
-        "attackPower": 2
-      }
+        "attackPower": 3
+      },
+      "twoHanded": true
     },
     {
       "id": "off_shield_basic",
@@ -332,11 +337,12 @@
         "cinder_wave",
         "radiant_verdict"
       ],
-      "desc": "신성 화상과 방어 비례 강타를 제공하는 성기사 기본 무기.",
+      "desc": "[한손무기] 신성 화상과 방어 비례 강타를 제공하는 성기사 기본 무기.",
       "classId": "sanctum_inquisitor",
       "baseStats": {
         "attackPower": 0
-      }
+      },
+      "twoHanded": false
     },
     {
       "id": "off_censer_basic",
@@ -405,11 +411,12 @@
         "cinder_wave",
         "radiant_verdict"
       ],
-      "desc": "화상 누적과 횃불 회복을 동시에 챙기는 성화 철퇴 (가방 1×2).",
+      "desc": "[한손무기] 화상 누적과 횃불 회복을 동시에 챙기는 성화 철퇴 (가방 1×2).",
       "classId": "sanctum_inquisitor",
       "baseStats": {
         "attackPower": 1
-      }
+      },
+      "twoHanded": false
     },
     {
       "id": "off_sanctum_aegis",
@@ -477,11 +484,12 @@
         "force_pulse",
         "void_lance"
       ],
-      "desc": "2~4칸 원거리 포격과 룬 폭발을 담당하는 마도사 기본 지팡이.",
+      "desc": "[한손무기] 2~4칸 원거리 포격과 룬 폭발을 담당하는 마도사 기본 지팡이.",
       "classId": "abyss_runecaster",
       "baseStats": {
         "attackPower": 0
-      }
+      },
+      "twoHanded": false
     },
     {
       "id": "off_grimoire_basic",
@@ -575,11 +583,12 @@
         "void_lance",
         "void_lance"
       ],
-      "desc": "공허의 창 2장을 담아 압도적인 룬 폭딜을 뿜는 희귀 지팡이 (가방 1×3).",
+      "desc": "[양손무기] 공허의 창 2장을 담아 압도적인 룬 폭딜을 뿜는 희귀 지팡이 (가방 1×3).",
       "classId": "abyss_runecaster",
       "baseStats": {
-        "attackPower": 2
-      }
+        "attackPower": 3
+      },
+      "twoHanded": true
     },
     {
       "id": "arm_voidweaver_mantle",
@@ -623,11 +632,12 @@
         "snare_shot",
         "piercing_snipe"
       ],
-      "desc": "2~4칸 원거리 사격과 표식 저격을 제공하는 사냥꾼 기본 석궁.",
+      "desc": "[한손무기] 2~4칸 원거리 사격과 표식 저격을 제공하는 사냥꾼 기본 석궁.",
       "classId": "abyss_hunter",
       "baseStats": {
         "attackPower": 0
-      }
+      },
+      "twoHanded": false
     },
     {
       "id": "off_quiver_basic",
@@ -696,11 +706,12 @@
         "quick_reload",
         "snare_shot"
       ],
-      "desc": "빠른 재장전과 연속 사격에 특화된 고급 연발 석궁 (가방 2×2).",
+      "desc": "[한손무기] 빠른 재장전과 연속 사격에 특화된 고급 연발 석궁 (가방 2×2).",
       "classId": "abyss_hunter",
       "baseStats": {
         "attackPower": 1
-      }
+      },
+      "twoHanded": false
     },
     {
       "id": "wpn_obsidian_longbow",
@@ -719,11 +730,12 @@
         "piercing_snipe",
         "piercing_snipe"
       ],
-      "desc": "표식+관통 저격 콤보로 원거리에서 적을 단숨에 꿰뚫는 희귀 장궁 (가방 1×3).",
+      "desc": "[양손무기] 표식+관통 저격 콤보로 원거리에서 적을 단숨에 꿰뚫는 희귀 장궁 (가방 1×3).",
       "classId": "abyss_hunter",
       "baseStats": {
-        "attackPower": 2
-      }
+        "attackPower": 3
+      },
+      "twoHanded": true
     },
     {
       "id": "off_bear_trap_kit",
@@ -768,11 +780,12 @@
         "crimson_reap",
         "abyss_execution"
       ],
-      "desc": "자해 폭딜과 생명 수확 흡혈을 오가는 혈기사 기본 무기.",
+      "desc": "[한손무기] 자해 폭딜과 생명 수확 흡혈을 오가는 혈기사 기본 무기.",
       "classId": "blood_oathbound",
       "baseStats": {
         "attackPower": 0
-      }
+      },
+      "twoHanded": false
     },
     {
       "id": "off_blood_talisman_basic",
@@ -866,11 +879,12 @@
         "abyss_execution",
         "abyss_execution"
       ],
-      "desc": "심연의 처형 2장으로 극한의 폭딜과 흡혈을 동시에 터뜨리는 희귀 혈검 (가방 1×3).",
+      "desc": "[양손무기] 심연의 처형 2장으로 극한의 폭딜과 흡혈을 동시에 터뜨리는 희귀 혈검 (가방 1×3).",
       "classId": "blood_oathbound",
       "baseStats": {
-        "attackPower": 2
-      }
+        "attackPower": 3
+      },
+      "twoHanded": true
     },
     {
       "id": "arm_crimson_cuirass",
@@ -912,11 +926,12 @@
         "lunging_thrust",
         "battle_forged"
       ],
-      "desc": "영웅 등급 대검. 방어 비례 분쇄와 전투 힘 강화를 겸비 (가방 2×3).",
+      "desc": "[양손무기] 영웅 등급 대검. 방어 비례 분쇄와 전투 힘 강화를 겸비 (가방 2×3).",
       "classId": "iron_mercenary",
       "baseStats": {
-        "attackPower": 3
-      }
+        "attackPower": 4
+      },
+      "twoHanded": true
     },
     {
       "id": "wpn_phantom_stiletto",
@@ -935,11 +950,12 @@
         "twin_fangs",
         "smoke_step"
       ],
-      "desc": "영웅 등급 단검. 은신 암살과 중독 2배 폭발에 특화 (가방 1×2).",
+      "desc": "[한손무기] 영웅 등급 단검. 은신 암살과 중독 2배 폭발에 특화 (가방 1×2).",
       "classId": "shadow_raider",
       "baseStats": {
         "attackPower": 3
-      }
+      },
+      "twoHanded": false
     },
     {
       "id": "wpn_seraphic_mace",
@@ -958,11 +974,12 @@
         "ash_consecration",
         "holy_smite"
       ],
-      "desc": "영웅 등급 성전 무기. 화상 2배 증폭과 천벌 일격을 구사 (가방 1×2).",
+      "desc": "[한손무기] 영웅 등급 성전 무기. 화상 2배 증폭과 천벌 일격을 구사 (가방 1×2).",
       "classId": "sanctum_inquisitor",
       "baseStats": {
         "attackPower": 3
-      }
+      },
+      "twoHanded": false
     },
     {
       "id": "wpn_singularity_staff",
@@ -981,11 +998,12 @@
         "arcane_barrage",
         "rune_spark"
       ],
-      "desc": "영웅 등급 지팡이. 룬 5중첩 초신성 폭파와 연타를 구사 (가방 1×3).",
+      "desc": "[양손무기] 영웅 등급 지팡이. 룬 5중첩 초신성 폭파와 연타를 구사 (가방 1×3).",
       "classId": "abyss_runecaster",
       "baseStats": {
-        "attackPower": 3
-      }
+        "attackPower": 4
+      },
+      "twoHanded": true
     },
     {
       "id": "wpn_starfall_arbalest",
@@ -1004,11 +1022,12 @@
         "eagle_focus",
         "rapid_bolts"
       ],
-      "desc": "영웅 등급 쇠뇌. 표식 치명타 저격과 포식자 본능을 겸비 (가방 2×2).",
+      "desc": "[양손무기] 영웅 등급 쇠뇌. 표식 치명타 저격과 포식자 본능을 겸비 (가방 2×2).",
       "classId": "abyss_hunter",
       "baseStats": {
-        "attackPower": 3
-      }
+        "attackPower": 4
+      },
+      "twoHanded": true
     },
     {
       "id": "wpn_hemorrhage_reaper",
@@ -1027,11 +1046,12 @@
         "vampiric_sweep",
         "crimson_fang"
       ],
-      "desc": "영웅 등급 대낫. 선혈 폭풍 3연타와 불멸 혈약을 품은 마병기 (가방 2×3).",
+      "desc": "[양손무기] 영웅 등급 대낫. 선혈 폭풍 3연타와 불멸 혈약을 품은 마병기 (가방 2×3).",
       "classId": "blood_oathbound",
       "baseStats": {
-        "attackPower": 3
-      }
+        "attackPower": 4
+      },
+      "twoHanded": true
     },
     {
       "id": "wpn_sovereign_greatsword",
@@ -1050,11 +1070,12 @@
         "solar_flare",
         "war_cry"
       ],
-      "desc": "전설 등급 무기. 압도적 화력과 불락의 방어·행동력을 동시에 부여 (가방 2×3).",
+      "desc": "[양손무기] 전설 등급 무기. 압도적 화력과 불락의 방어·행동력을 동시에 부여 (가방 2×3).",
       "classId": "neutral",
       "baseStats": {
-        "attackPower": 5
-      }
+        "attackPower": 6
+      },
+      "twoHanded": true
     },
     {
       "id": "off_eye_of_abyss",

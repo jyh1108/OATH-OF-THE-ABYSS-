@@ -34,6 +34,7 @@ function renderGridItems(grid, zone, selected) {
           data-inv-uid="${it.uid}"
           title="${it.name} (${it.w}×${it.h})${maxStack > 1 ? ` · ${qty}/${maxStack}개` : ""}"
         >
+          ${it.twoHanded ? '<span class="tetris-2h-pill">양손</span>' : ""}
           <div class="tetris-art-wrap">${renderItemArtSvg(it)}</div>
           <span class="tetris-item-name rarity-${rar}">${it.name}</span>
           <span class="tetris-item-size">${it.w}×${it.h}</span>
@@ -101,7 +102,7 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
         !readOnly
           ? `
         <div class="inv-inspector-actions">
-          ${sel.zone === "bag" && selectedItem.kind === "equipment" ? `<button class="btn-primary" data-inv-action="equip">⚔️ 장착</button>` : ""}
+          ${sel.zone === "bag" && selectedItem.kind === "equipment" ? (selectedItem.slot === "weapon" || selectedItem.slot === "offhand" ? `<button class="btn-primary" data-inv-action="equip-s1">1번 장착</button><button class="btn-primary" data-inv-action="equip-s2">2번 장착</button>` : `<button class="btn-primary" data-inv-action="equip">⚔️ 장착</button>`) : ""}
           ${selectedItem.type === "consumable" ? `<button class="btn-primary" data-inv-action="use">즉시 사용</button>` : ""}
           ${canRotate ? `<button data-inv-action="rotate">🔄 회전</button>` : ""}
           ${sel.zone === "bag" && selectedItem.safeAllowed ? `<button class="btn-portal" data-inv-action="to-safe">🔒 보관함</button>` : ""}
@@ -128,7 +129,8 @@ export function renderInventoryOverlay({
   onDragMove,
   onDragMerge,
   onDragEquip,
-  onDragUnequip
+  onDragUnequip,
+  onSwitchWeaponSet
 }) {
   if (!isOpen || !run) {
     detachInventoryDrag();
@@ -229,6 +231,13 @@ export function renderInventoryOverlay({
   root.querySelector("#btn-close-inv").addEventListener("click", () => {
     detachInventoryDrag();
     onClose();
+  });
+
+  root.querySelectorAll("[data-switch-wset]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (onSwitchWeaponSet) onSwitchWeaponSet(Number(btn.dataset.switchWset) === 2 ? 2 : 1);
+    });
   });
 
   root.querySelectorAll("[data-inv-action]").forEach((btn) => {

@@ -4,6 +4,7 @@
  */
 import { resolveSmartPlacement, getItemMaxStack } from "../engine/gridInventory.js";
 import { getRarityInfo } from "../engine/rarity.js";
+import { canEquipItemToSlot } from "../engine/equipmentStats.js";
 import { renderItemArtSvg } from "./itemArt.js";
 import { soundFx } from "../soundFx.js";
 
@@ -93,19 +94,38 @@ export function bindTetrisInventoryDrag({
     if (!dragState) return null;
     const { item, sourceType, fromZone } = dragState;
 
-    // 1) 10개 장착 장비 슬롯 위 확인
+    // 1) 13개 장착 장비 슬롯 위 확인 (양손무기 통합 슬롯 포함)
     const equipSlots = Array.from(container.querySelectorAll("[data-equip-slot]"));
     for (const slotEl of equipSlots) {
       const r = slotEl.getBoundingClientRect();
       if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
-        const slotKey = slotEl.dataset.equipSlot;
-        const canEquip = item.kind === "equipment" && (item.slot === slotKey || (item.slot === "armor" && slotKey === "chest"));
+        const rawSlotKey = slotEl.dataset.equipSlot;
+        const mergedSet = Number(slotEl.dataset.mergedSet || 0);
+        let targetSlotKey = rawSlotKey;
+
+        // 양손무기가 점유 중인 통합 슬롯에 보조무기(방패 등)를 드롭하면 해당 세트의 보조칸으로 자동 매핑
+        if (mergedSet > 0 && item.kind === "equipment" && item.slot === "offhand") {
+          targetSlotKey = mergedSet === 2 ? "offhand2" : "offhand";
+        }
+
+        const canEquip = canEquipItemToSlot(item, targetSlotKey);
         slotEl.classList.add(canEquip ? "equip-drop-valid" : "equip-drop-invalid");
+
+        let label = "❌ 장착 불가 부위";
+        if (canEquip) {
+          if (item.slot === "weapon" && item.twoHanded) {
+            const setN = targetSlotKey === "weapon2" || targetSlotKey === "offhand2" ? 2 : 1;
+            label = `⚔️ ${setN}번 세트 양손 장착`;
+          } else {
+            label = `⚔️ ${slotEl.dataset.slotLabel || "장비"} 장착`;
+          }
+        }
+
         return {
           type: "equip",
           valid: canEquip,
-          slotKey,
-          label: canEquip ? `⚔️ ${slotEl.dataset.slotLabel || "장비"} 장착` : "❌ 장착 불가 부위"
+          slotKey: targetSlotKey,
+          label
         };
       }
     }
@@ -310,6 +330,14 @@ export function bindTetrisInventoryDrag({
           slotKey: d.slotKey,
           toZone: drop.toZone,
           spot: drop.spot
+        });
+      }
+    } else if (d.sourceType === "equip" && drop.type === "equip" && d.slotKey !== drop.slotKey) {
+      if (onDropToEquip) {
+        onDropToEquip({
+          fromZone: "equip",
+          fromSlotKey: d.slotKey,
+          slotKey: drop.slotKey
         });
       }
     }

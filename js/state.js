@@ -11,6 +11,8 @@ import {
 } from "./engine/gridInventory.js";
 import {
   EQUIP_SLOT_KEYS,
+  ARMOR_ACC_SLOT_KEYS,
+  getWeaponSetKeys,
   normalizeEquipInstance,
   rollEquipmentInstance,
   calcProfileEquipmentStats,
@@ -43,6 +45,8 @@ export function createEmptyEquippedMap() {
   return {
     weapon: null,
     offhand: null,
+    weapon2: null,
+    offhand2: null,
     head: null,
     chest: null,
     legs: null,
@@ -50,6 +54,7 @@ export function createEmptyEquippedMap() {
     feet: null,
     neck: null,
     ring: null,
+    ring2: null,
     cloak: null
   };
 }
@@ -110,6 +115,7 @@ export function createCharacterFromClass(classId, rawName, data) {
       loot_potion: 0,
       loot_torch_oil: 0
     },
+    activeWeaponSet: 1,
     equipped,
     selectedSkills: [...(cls.defaultSkills || [])],
     selectedPerks: [...(cls.defaultPerks || [])],
@@ -162,6 +168,8 @@ function hydrateCharacter(rawChar, data) {
     name: rawChar.name || base.name,
     stash,
     stashLayout: Array.isArray(rawChar.stashLayout) ? rawChar.stashLayout : [],
+    activeWeaponSet: 1,
+    activeWeaponSet: rawChar.activeWeaponSet === 2 ? 2 : 1,
     equipped,
     selectedSkills: Array.isArray(rawChar.selectedSkills) ? rawChar.selectedSkills : base.selectedSkills,
     selectedPerks: Array.isArray(rawChar.selectedPerks) ? rawChar.selectedPerks : base.selectedPerks,
@@ -393,13 +401,20 @@ export function getEquippedSlotInstance(profile, slotKey, data) {
   return { ...def, instId: inst.instId, rarity: inst.rarity, affixes: inst.affixes };
 }
 
+export function getActiveEquippedItems(profile, data) {
+  const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
+  const { mainKey, offKey } = getWeaponSetKeys(activeSet);
+  const keys = [mainKey, offKey, ...ARMOR_ACC_SLOT_KEYS];
+  return keys.map((slotKey) => getEquippedSlotInstance(profile, slotKey, data)).filter(Boolean);
+}
+
 export function getEquippedItems(profile, data) {
   return EQUIP_SLOT_KEYS.map((slotKey) => getEquippedSlotInstance(profile, slotKey, data)).filter(Boolean);
 }
 
 export function buildEquipmentDeckIds(profile, data) {
   const deck = [];
-  getEquippedItems(profile, data).forEach((item) => {
+  getActiveEquippedItems(profile, data).forEach((item) => {
     if (Array.isArray(item.cards)) {
       item.cards.forEach((cid) => deck.push(cid));
     }
@@ -415,6 +430,8 @@ export function calcBaseMaxHp(profile, data) {
 }
 
 export function hasShieldEquipped(profile, data) {
-  const off = getEquippedSlotInstance(profile, "offhand", data);
+  const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
+  const { offKey } = getWeaponSetKeys(activeSet);
+  const off = getEquippedSlotInstance(profile, offKey, data);
   return Boolean(off && off.isShield);
 }

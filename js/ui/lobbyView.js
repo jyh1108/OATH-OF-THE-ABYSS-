@@ -3,7 +3,7 @@ import {
   calcBaseMaxHp,
   getEquippedSlotInstance
 } from "../state.js";
-import { calcProfileEquipmentStats } from "../engine/equipmentStats.js";
+import { calcProfileEquipmentStats, getWeaponSetKeys } from "../engine/equipmentStats.js";
 import { countClaimableQuests } from "../engine/quests.js";
 import {
   countUpgradeableFacilities,
@@ -145,13 +145,15 @@ export function renderLobby({
   const hideoutLv = getTotalHideoutLevel(profile);
   const upgradeableCount = countUpgradeableFacilities(profile, data);
 
-  const eqWeapon = getEquippedSlotInstance(profile, "weapon", data);
-  const eqOff = getEquippedSlotInstance(profile, "offhand", data);
+  const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
+  const { mainKey, offKey } = getWeaponSetKeys(activeSet);
+  const eqWeapon = getEquippedSlotInstance(profile, mainKey, data);
+  const eqOff = getEquippedSlotInstance(profile, offKey, data);
   const eqArmor = getEquippedSlotInstance(profile, "chest", data);
   const eqStats = calcProfileEquipmentStats(profile, data);
 
   const existingHub = root.querySelector(".sanctuary-hub");
-  const hubKey = `${profile.id}|${profile.classId}|${eqStats.gearScore}|${eqStats.equippedCount}|${eqWeapon ? eqWeapon.instId : ""}|${eqOff ? eqOff.instId : ""}|${eqArmor ? eqArmor.instId : ""}|${hideoutLv}|${claimableCount}|${upgradeableCount}|${profile.stash.length}`;
+  const hubKey = `${profile.id}|${profile.classId}|s${activeSet}|${eqStats.gearScore}|${eqStats.equippedCount}|${eqWeapon ? eqWeapon.instId : ""}|${eqOff ? eqOff.instId : ""}|${eqArmor ? eqArmor.instId : ""}|${hideoutLv}|${claimableCount}|${upgradeableCount}|${profile.stash.length}`;
 
   if (existingHub && existingHub.dataset.hubKey === hubKey) {
     existingHub.querySelectorAll(".hub-nav-btn[data-select-menu]").forEach((btn) => {
@@ -279,7 +281,7 @@ export function renderLobby({
           </button>
           <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqOff ? eqOff.name : "보조 비어 있음"}">
             <div class="loadout-mini-label">🛡️ 보조</div>
-            <div class="loadout-mini-val rarity-${eqOff ? eqOff.rarity : "poor"}">${eqOff ? eqOff.name : "비어 있음"}</div>
+            <div class="loadout-mini-val rarity-${eqOff ? eqOff.rarity : "poor"}">${eqWeapon && eqWeapon.twoHanded ? "양손 점유" : eqOff ? eqOff.name : "비어 있음"}</div>
           </button>
           <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqArmor ? eqArmor.name : "갑옷 비어 있음"}">
             <div class="loadout-mini-label">🥋 갑옷</div>

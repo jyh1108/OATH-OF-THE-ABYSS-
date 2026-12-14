@@ -163,6 +163,7 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
       name: chosen.name,
       icon: getSlotIcon(chosen.slot),
       slot: chosen.slot,
+      twoHanded: Boolean(chosen.twoHanded),
       rarity: inst.rarity,
       affixes: inst.affixes,
       maxStack: 1,
