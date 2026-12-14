@@ -56,6 +56,7 @@ export function createDungeonRun(profile, data) {
     hasShield: hasShieldEquipped(profile, data),
     hideoutBonuses,
     inscriptions: [],
+    lastEventText: "지하묘지 입구에 발을 디뎠습니다. 방향을 선택해 탐험을 시작하세요.",
     map: generateFloorMap(1, data)
   };
 
@@ -66,6 +67,7 @@ export function createDungeonRun(profile, data) {
 export function descendToNextFloor(run, data) {
   run.floor += 1;
   run.map = generateFloorMap(run.floor, data);
+  run.lastEventText = `${run.floor}층 심층에 도착했습니다. 사방이 짙은 어둠에 잠겨 있습니다.`;
 }
 
 export function updateBurdenCards(run) {

@@ -24,7 +24,7 @@ import {
   findAutoPlacement,
   getGridStats
 } from "./engine/gridInventory.js";
-import { revealAdjacent } from "./engine/mapGenerator.js";
+import { markRoomVisited } from "./engine/mapGenerator.js";
 import {
   createDungeonRun,
   descendToNextFloor,
@@ -41,7 +41,8 @@ import {
   detachClassSelectListeners
 } from "./ui/classSelectView.js";
 import { renderLobby } from "./ui/lobbyView.js";
-import { renderDungeon } from "./ui/dungeonView.js";
+import { renderDungeon, detachDungeonListeners } from "./ui/dungeonView.js";
+import { renderMapOverlay } from "./ui/mapView.js";
 import { renderInventoryOverlay } from "./ui/inventoryView.js";
 import { renderCombat } from "./ui/combatView.js";
 import { showModal } from "./ui/modalView.js";
@@ -67,6 +68,7 @@ const app = {
   combat: null,
   activeRoom: null,
   inventoryOpen: false,
+  mapOpen: false,
   pendingLootModal: null,
   lobbyState: { tab: "hub", selectedMenu: "pve", merchantNpc: "npc_guild", hideoutTab: "facilities" },
   screenMgr: null
@@ -105,6 +107,7 @@ function initSoundButton() {
 const rootEl = document.getElementById("app-root");
 const topStatusEl = document.getElementById("top-status");
 const invRootEl = document.getElementById("inventory-root");
+const mapRootEl = document.getElementById("map-root");
 
 function spendRunGold(amount) {
   const total = app.profile.gold + app.run.goldEarned;
@@ -173,23 +176,55 @@ function renderTopStatus() {
       <span class="stat-pill">❤️ ${app.run.hp}/${app.run.maxHp}</span>
       <span class="stat-pill">🔥 ${app.run.torch}%</span>
       <span class="stat-pill">💰 ${app.run.goldEarned}G</span>
+      <button id="btn-top-map" class="btn-top-action">🗺️ 지도</button>
       <button id="btn-top-deck" class="btn-top-action hide-narrow">🃏 덱 (${app.run.deckIds.length})</button>
       <button id="btn-top-inventory" class="btn-primary btn-top-action">
         🎒 인벤토리 (${bagStats.usedCells}/${bagStats.totalCells})
       </button>
     `;
+    topStatusEl.querySelector("#btn-top-map").addEventListener("click", () => {
+      soundFx.playClick();
+      app.inventoryOpen = false;
+      app.mapOpen = !app.mapOpen;
+      renderInventory();
+      renderMap();
+    });
     const deckBtn = topStatusEl.querySelector("#btn-top-deck");
     if (deckBtn) {
       deckBtn.addEventListener("click", () => {
         soundFx.playClick();
+        app.mapOpen = false;
+        renderMap();
         showDeckViewerModal({ run: app.run, data: app.data, mode: "view" });
       });
     }
     topStatusEl.querySelector("#btn-top-inventory").addEventListener("click", () => {
+      app.mapOpen = false;
       app.inventoryOpen = !app.inventoryOpen;
+      renderMap();
       renderInventory();
     });
   }
+}
+
+function renderMap() {
+  renderMapOverlay({
+    root: mapRootEl,
+    run: app.run,
+    data: app.data,
+    isOpen: app.mapOpen,
+    onClose: () => {
+      soundFx.playClick();
+      app.mapOpen = false;
+      renderMap();
+    }
+  });
+}
+
+function isAnyOverlayOpen() {
+  const modalRoot = document.getElementById("modal-root");
+  const modalOpen = modalRoot && !modalRoot.classList.contains("hidden");
+  return Boolean(app.mapOpen || app.inventoryOpen || modalOpen);
 }
 
 function renderInventory() {
@@ -234,11 +269,16 @@ function render() {
   if (app.screen !== "classSelect") {
     detachClassSelectListeners();
   }
+  if (app.screen !== "dungeon") {
+    detachDungeonListeners();
+  }
   renderTopStatus();
 
   if (app.screen === "login") {
     app.inventoryOpen = false;
+    app.mapOpen = false;
     renderInventory();
+    renderMap();
     renderLogin({
       root: rootEl,
       onLoginSuccess: (session) => {
@@ -251,7 +291,9 @@ function render() {
     });
   } else if (app.screen === "classSelect") {
     app.inventoryOpen = false;
+    app.mapOpen = false;
     renderInventory();
+    renderMap();
     renderClassSelect({
       root: rootEl,
       account: app.account,
@@ -314,7 +356,9 @@ function render() {
     });
   } else if (app.screen === "lobby") {
     app.inventoryOpen = false;
+    app.mapOpen = false;
     renderInventory();
+    renderMap();
     renderLobby({
       root: rootEl,
       profile: app.profile,
@@ -330,16 +374,32 @@ function render() {
       run: app.run,
       data: app.data,
       onMoveRoom: handleMoveRoom,
+      onUseCurrentRoom: () => {
+        const { r, c } = app.run.map.playerPos;
+        triggerRoomEvent(app.run.map.grid[r][c]);
+      },
+      onOpenMap: () => {
+        app.inventoryOpen = false;
+        app.mapOpen = !app.mapOpen;
+        renderInventory();
+        renderMap();
+      },
       onOpenInventory: () => {
+        app.mapOpen = false;
         app.inventoryOpen = true;
+        renderMap();
         renderInventory();
       },
       onOpenDeck: () => {
+        app.mapOpen = false;
+        renderMap();
         soundFx.playClick();
         showDeckViewerModal({ run: app.run, data: app.data, mode: "view" });
-      }
+      },
+      isOverlayActive: isAnyOverlayOpen
     });
     renderInventory();
+    renderMap();
   } else if (app.screen === "combat") {
     renderCombat({
       root: rootEl,
@@ -364,12 +424,14 @@ function render() {
       }
     });
     renderInventory();
+    renderMap();
   }
 }
 
 function startDungeonRun() {
   app.run = createDungeonRun(app.profile, app.data);
   app.inventoryOpen = false;
+  app.mapOpen = false;
   app.screen = "dungeon";
   if (app.screenMgr) app.screenMgr.requestFullscreen();
   render();
@@ -667,11 +729,17 @@ function openDungeonMerchant(cell) {
 }
 
 function handleMoveRoom(r, c) {
+  const prevPos = app.run.map.playerPos;
   const cell = app.run.map.grid[r][c];
   app.run.map.playerPos = { r, c };
   consumeTorchOnMove(app.run, cell.cleared);
-  revealAdjacent(app.run.map.grid, r, c);
+  markRoomVisited(app.run.map, prevPos.r, prevPos.c, r, c);
   app.activeRoom = cell;
+  app.mapOpen = false;
+  triggerRoomEvent(cell);
+}
+
+function triggerRoomEvent(cell) {
 
   if (cell.type === "portal") {
     showModal({
@@ -738,6 +806,7 @@ function handleMoveRoom(r, c) {
   }
 
   if (cell.cleared) {
+    app.run.lastEventText = "이미 탐색을 마친 조용한 석실로 돌아왔습니다.";
     render();
     return;
   }
@@ -748,6 +817,7 @@ function handleMoveRoom(r, c) {
     const totalHeal = 18 + bonusHeal;
     app.run.hp = Math.min(app.run.maxHp, app.run.hp + totalHeal);
     app.run.torch = Math.min(100, app.run.torch + 28);
+    app.run.lastEventText = `모닥불에서 휴식해 체력 +${totalHeal}, 횃불 +28% 회복했습니다.`;
     showModal({
       title: "🔥 꺼져가는 모닥불",
       bodyHtml: `<p>불빛 아래 숨을 돌렸습니다. (체력 +${totalHeal}${bonusHeal > 0 ? ` [화로 +${bonusHeal}]` : ""}, 횃불 +28%)</p>`,
@@ -760,6 +830,7 @@ function handleMoveRoom(r, c) {
     cell.cleared = true;
     const mat1 = rollMaterialDrop(app.data, app.run.floor, false);
     const mat2 = rollMaterialDrop(app.data, app.run.floor, app.run.floor >= 2);
+    app.run.lastEventText = "폐허 잔해에서 하이드아웃 재료를 채집했습니다.";
     promptLootModal({
       title: "⛏️ 고대 폐허 잔해 채집!",
       extraHtml: "<p class='muted'>하이드아웃 시설 증축과 장비 제작에 필요한 재료를 발견했습니다.</p>",
@@ -783,6 +854,7 @@ function handleMoveRoom(r, c) {
       return;
     }
     app.run.hp = Math.max(1, app.run.hp - 8);
+    app.run.lastEventText = "어둠 속 가시 함정을 밟아 체력 -8 피해를 입었습니다.";
     showModal({
       title: "⚠️ 바닥 가시 함정 발동!",
       bodyHtml: "<p>어둠 속 함정을 밟았습니다! (체력 -8)</p>",
@@ -801,6 +873,7 @@ function handleMoveRoom(r, c) {
     cell.cleared = true;
     const loot = rollLootDrop(app.data, false, app.run.classId);
     const mat = rollMaterialDrop(app.data, app.run.floor, false);
+    app.run.lastEventText = "잠긴 보물 상자를 열어 전리품을 발견했습니다.";
     promptLootModal({ title: "🧰 잠긴 보물 상자!", loots: [loot, mat], onDone: render });
     return;
   }
@@ -873,6 +946,7 @@ function handleMoveRoom(r, c) {
 
 function startCombat(enemyDef) {
   app.inventoryOpen = false;
+  app.mapOpen = false;
   app.combat = new CombatSession({ run: app.run, enemyDef, data: app.data });
   app.screen = "combat";
   render();
@@ -896,6 +970,7 @@ function handleCombatUpdate() {
     if (enemyDef.isElite) recordQuestEvent(app.profile, "eliteKill", 1);
     if (app.activeRoom) app.activeRoom.cleared = true;
     app.run.goldEarned += enemyDef.rewardGold;
+    app.run.lastEventText = `${enemyDef.name}을(를) 처치하고 +${enemyDef.rewardGold}G를 획득했습니다.`;
     app.combat = null;
     app.screen = "dungeon";
     render();
@@ -982,9 +1057,14 @@ function handleCombatUpdate() {
 }
 
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && app.inventoryOpen) {
-    app.inventoryOpen = false;
-    render();
+  if (e.key === "Escape") {
+    if (app.mapOpen) {
+      app.mapOpen = false;
+      renderMap();
+    } else if (app.inventoryOpen) {
+      app.inventoryOpen = false;
+      render();
+    }
   }
 });
 

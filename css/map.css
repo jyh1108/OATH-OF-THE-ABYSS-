@@ -1,117 +1,409 @@
-.map-header {
+/* =========================================================
+   v0.11 1인칭 블라인드 던전 탐험 & 안개(Fog of War) 지도 팝업
+   ========================================================= */
+
+.explore-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 340px);
+  gap: 12px;
+  align-items: start;
+}
+
+.explore-main-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.explore-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 8px;
 }
 
-.map-grid-5x5 {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
-  margin: 8px 0;
-  background: #100e16;
-  padding: 8px;
+/* 1인칭 석조 복도 스테이지 */
+.corridor-stage {
+  position: relative;
+  width: 100%;
   border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 114, 60, 0.48);
+  background: #08070d;
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85);
+}
+
+.corridor-svg {
+  width: 100%;
+  height: clamp(118px, 27vh, 195px);
+  display: block;
+}
+
+.scene-pulse {
+  animation: sceneObjectPulse 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes sceneObjectPulse {
+  from { opacity: 0.72; }
+  to   { opacity: 1; }
+}
+
+.corridor-overlay-caption {
+  padding: 8px 12px;
+  background: linear-gradient(180deg, rgba(16, 14, 22, 0.92), rgba(11, 9, 15, 0.98));
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.corridor-room-desc {
+  font-size: 0.82rem;
+  color: var(--text-main);
+}
+
+.corridor-last-log {
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: var(--accent-torch);
+}
+
+.room-special-bar {
+  display: flex;
+  gap: 8px;
+}
+
+.room-special-bar button {
+  width: 100%;
+  padding: 9px 12px;
+}
+
+.dir-section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--accent-torch);
+}
+
+/* 4방향 이동 선택지 카드 그리드 */
+.dir-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dir-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  text-align: left;
+  background: linear-gradient(150deg, #211c2d 0%, #14111c 100%);
+  border: 1px solid #483e5e;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.dir-choice-btn.unknown {
+  border-color: rgba(227, 150, 62, 0.55);
+  background: linear-gradient(150deg, #241d2c 0%, #13101a 100%);
+}
+
+.dir-choice-btn.unknown:hover {
+  border-color: var(--accent-torch);
+  box-shadow: 0 0 16px rgba(227, 150, 62, 0.22);
+  transform: translateY(-2px);
+}
+
+.dir-choice-btn.visited {
+  border-color: rgba(71, 163, 106, 0.55);
+  background: linear-gradient(150deg, #192420 0%, #121817 100%);
+}
+
+.dir-choice-btn.visited:hover {
+  border-color: var(--accent-emerald);
+  box-shadow: 0 0 14px rgba(71, 163, 106, 0.22);
+}
+
+.dir-choice-btn.blocked {
+  background: #100e15;
+  border-color: #231f2e;
+  border-style: dashed;
+  opacity: 0.42;
+}
+
+.dir-choice-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dir-arrow {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.dir-choice-head strong {
+  font-size: 0.86rem;
+  flex: 1 1 auto;
+}
+
+.dir-badge-unknown {
+  color: #fde68a;
+  border-color: rgba(227, 150, 62, 0.55);
+  background: rgba(154, 84, 26, 0.24);
+  font-size: 0.66rem;
+}
+
+.dir-badge-visited {
+  color: #86efac;
+  border-color: rgba(71, 163, 106, 0.55);
+  background: rgba(22, 54, 36, 0.55);
+  font-size: 0.66rem;
+}
+
+.dir-choice-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* 우측 탐험 도구 & 횃불 박스 */
+.dungeon-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.explore-tools-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.explore-tool-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  text-align: left;
+  border-radius: 9px;
+}
+
+.explore-tool-btn strong {
+  display: block;
+  font-size: 0.84rem;
+}
+
+.explore-tool-btn .muted {
+  display: block;
+  font-size: 0.71rem;
+}
+
+.explore-tool-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.torch-meter-box {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 9px;
+  background: #12101a;
   border: 1px solid var(--border-stone);
 }
 
-.map-cell {
+.torch-meter-box.danger {
+  border-color: var(--accent-blood);
+  background: rgba(65, 16, 22, 0.35);
+}
+
+/* =========================================================
+   별도 팝업형 안개 지도 (Fog of War Map Modal)
+   ========================================================= */
+.map-modal-box {
+  width: 100%;
+  max-width: 680px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: linear-gradient(170deg, #191623 0%, #100e17 100%);
+  border: 1px solid var(--border-gold);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: var(--shadow-deep);
+}
+
+.map-modal-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.fmap-board-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.fmap-compass-top,
+.fmap-compass-bot,
+.fmap-compass-side {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.fmap-board-mid {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.fmap-grid-5x5 {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  background: #09080e;
+  padding: 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 114, 60, 0.38);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9);
+}
+
+.fmap-cell {
+  position: relative;
   aspect-ratio: 1 / 1;
-  min-height: 46px;
+  min-height: 44px;
   border-radius: 7px;
-  border: 1px solid #2c2738;
-  background: #181521;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 3px;
-  position: relative;
+  padding: 2px;
   text-align: center;
-  gap: 2px;
+  gap: 1px;
+  overflow: visible;
 }
 
-.map-cell.wall {
-  background: #0b0a0f;
-  border-color: #191622;
+/* 완전 안개 처리 셀 (벽·포털·계단·보스 구분 불가) */
+.fmap-cell.fog-unknown {
+  background: radial-gradient(circle at 50% 45%, #12101a 0%, #09080d 100%);
+  border: 1px solid #1a1724;
+  color: #363047;
+}
+
+.fmap-fog-mark {
+  font-size: 0.95rem;
+  font-weight: 800;
   opacity: 0.45;
-  cursor: default;
 }
 
-.map-cell.fog {
-  background: #12101a;
-  color: #554d66;
-  border-style: dashed;
+/* 내가 직접 다녀간 길 */
+.fmap-cell.visited {
+  background: #221d2d;
+  border: 1px solid rgba(148, 114, 60, 0.62);
+  box-shadow: inset 0 0 10px rgba(227, 150, 62, 0.12);
 }
 
-.map-cell.cleared {
-  background: #1a1824;
-  border-color: #3a344c;
-  opacity: 0.85;
-}
-
-.map-cell.current {
-  border: 2px solid var(--accent-torch);
-  background: #2f2536;
-  box-shadow: 0 0 10px rgba(227, 150, 62, 0.35);
-}
-
-.map-cell.movable {
-  border-color: var(--accent-emerald);
-  background: #1c2824;
-  cursor: pointer;
-}
-
-.map-cell.movable:hover {
-  border-color: var(--accent-torch);
-  transform: scale(1.03);
-}
-
-.map-cell.beacon-portal {
+.fmap-cell.visited.is-portal {
   border-color: var(--accent-portal);
-  box-shadow: inset 0 0 10px rgba(58, 142, 230, 0.25);
+  background: #172438;
 }
 
-.map-cell.beacon-stairs {
+.fmap-cell.visited.is-stairs {
   border-color: var(--accent-blood);
-  box-shadow: inset 0 0 10px rgba(201, 61, 61, 0.25);
+  background: #2f171c;
 }
 
-.map-icon { font-size: 1.15rem; line-height: 1; }
-.map-label { font-size: 0.62rem; color: var(--text-muted); }
-
-.map-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  margin-top: 8px;
+.fmap-cell.current {
+  border: 2px solid var(--accent-torch);
+  background: linear-gradient(160deg, #3a2a3f, #241b2c);
+  box-shadow: 0 0 14px rgba(227, 150, 62, 0.55);
+  z-index: 2;
 }
 
-.dungeon-side-stack {
+/* 지나온 통로 연결선 */
+.fmap-link {
+  position: absolute;
+  background: var(--accent-torch);
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fmap-link.link-n { width: 3px; height: 8px; top: -7px; left: 50%; transform: translateX(-50%); }
+.fmap-link.link-s { width: 3px; height: 8px; bottom: -7px; left: 50%; transform: translateX(-50%); }
+.fmap-link.link-w { height: 3px; width: 8px; left: -7px; top: 50%; transform: translateY(-50%); }
+.fmap-link.link-e { height: 3px; width: 8px; right: -7px; top: 50%; transform: translateY(-50%); }
+
+.fmap-icon { font-size: 1rem; line-height: 1; }
+.fmap-label {
+  font-size: 0.54rem;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96%;
+}
+
+.fmap-side-info {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
-.inv-launch-box {
+.fmap-stat-card,
+.fmap-legend-box {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #13111b;
+  border: 1px solid var(--border-stone);
+}
+
+.fmap-stat-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 9px;
-  background: var(--bg-panel-alt);
-  border: 1px solid var(--border-gold);
-  flex-wrap: wrap;
+  font-size: 0.8rem;
+  padding: 3px 0;
 }
 
-@media (max-height: 500px) {
-  .map-cell { min-height: 40px; }
-  .map-icon { font-size: 1rem; }
-  .map-label { font-size: 0.56rem; }
+.fmap-legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* 모바일 가로 화면(높이 520px 이하) 컴팩트 최적화 */
+@media (max-height: 520px) {
+  .explore-layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(210px, 280px);
+    gap: 8px;
+  }
+  .explore-main-panel { gap: 6px; }
+  .corridor-svg { height: 92px; }
+  .corridor-overlay-caption { padding: 5px 9px; }
+  .corridor-room-desc { font-size: 0.74rem; }
+  .dir-choice-grid { gap: 6px; }
+  .dir-choice-btn { padding: 7px 9px; }
+  .dir-choice-head strong { font-size: 0.78rem; }
+  .dir-choice-sub { font-size: 0.67rem; }
+  .explore-tool-btn { padding: 6px 8px; }
+  .fmap-cell { min-height: 36px; }
+  .map-modal-box { padding: 12px; }
 }
