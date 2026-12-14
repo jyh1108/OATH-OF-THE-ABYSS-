@@ -1,19 +1,27 @@
-import { buildEquipmentDeckIds, calcBaseMaxHp, saveProfile, resetProfile } from "../state.js";
+import {
+  buildEquipmentDeckIds,
+  calcBaseMaxHp,
+  saveProfile,
+  resetProfile,
+  switchClass
+} from "../state.js";
 
 export function renderLobby({ root, profile, data, onStartRun, onProfileChange }) {
+  const curClass = data.classMap[profile.classId] || data.classes[0];
   const deckIds = buildEquipmentDeckIds(profile, data);
   const maxHp = calcBaseMaxHp(profile, data);
 
   const ownedIds = new Set([
-    "wpn_longsword_basic",
-    "off_shield_basic",
-    "arm_chain_basic",
+    curClass.starter.weapon,
+    curClass.starter.offhand,
+    curClass.starter.armor,
     ...profile.stash,
     profile.equipped.weapon,
     profile.equipped.offhand,
     profile.equipped.armor
   ]);
 
+  const classSkills = data.skills.filter((s) => s.classId === curClass.id);
   const slotDefs = [
     { key: "weapon", label: "무기" },
     { key: "offhand", label: "방패 / 보조무기" },
@@ -23,11 +31,22 @@ export function renderLobby({ root, profile, data, onStartRun, onProfileChange }
   root.innerHTML = `
     <div class="lobby-grid">
       <section class="panel">
-        <h2>⚔️ 은신처 — 장비 장착 (시작 덱 구성)</h2>
-        <p class="muted" style="margin-bottom: 12px;">
-          장착한 장비가 곧 던전 시작 덱이 됩니다. 사망 시 유료 장비는 소실되며 기본 장비는 무료 지급됩니다.
-        </p>
+        <h2>🎭 직업 선택</h2>
+        <div class="class-grid">
+          ${data.classes
+            .map(
+              (c) => `
+              <button class="choice-btn ${c.id === curClass.id ? "selected" : ""}" data-class="${c.id}">
+                <strong>${c.icon} ${c.name}</strong>
+                <span class="badge">${c.role}</span>
+                <span class="muted">${c.desc}</span>
+              </button>
+            `
+            )
+            .join("")}
+        </div>
 
+        <h2>⚔️ 은신처 — 장비 장착 (= 시작 덱 구성)</h2>
         ${slotDefs
           .map((slot) => {
             const current = data.itemMap[profile.equipped[slot.key]];
@@ -41,7 +60,7 @@ export function renderLobby({ root, profile, data, onStartRun, onProfileChange }
                   <strong class="rarity-${current.rarity}" style="margin-left:6px;">${current.name}</strong>
                   <div class="muted">${current.desc}</div>
                 </div>
-                <select data-slot="${slot.key}" style="background:#14121a;color:#e8e1d5;border:1px solid #342f42;padding:6px;border-radius:6px;">
+                <select data-slot="${slot.key}" style="background:#14121a;color:#eae3d7;border:1px solid #353044;padding:6px;border-radius:6px;">
                   ${candidates
                     .map(
                       (c) =>
@@ -54,7 +73,7 @@ export function renderLobby({ root, profile, data, onStartRun, onProfileChange }
           })
           .join("")}
 
-        <h3 style="margin-top:16px;">🃏 현재 시작 덱 미리보기 (${deckIds.length}장 · 최대 체력 ${maxHp})</h3>
+        <h3 style="margin-top:14px;">🃏 시작 덱 (${deckIds.length}장 · 최대 체력 ${maxHp})</h3>
         <div class="deck-preview-list">
           ${deckIds
             .map((cid) => {
@@ -64,7 +83,7 @@ export function renderLobby({ root, profile, data, onStartRun, onProfileChange }
             .join("")}
         </div>
 
-        <h3 style="margin-top:18px;">🏪 암시장 상점 (보유 골드: ${profile.gold}G)</h3>
+        <h3 style="margin-top:16px;">🏪 암시장 상점 (보유 골드: ${profile.gold}G)</h3>
         <div class="choice-grid">
           ${data.items
             .filter((i) => !i.freeBasic)
@@ -73,6 +92,7 @@ export function renderLobby({ root, profile, data, onStartRun, onProfileChange }
               return `
                 <button class="choice-btn" data-buy="${item.id}" ${hasIt || profile.gold < item.value ? "disabled" : ""}>
                   <strong class="rarity-${item.rarity}">${item.name}</strong>
+                  <span class="badge">${item.w}×${item.h} 칸 · 무게 ${item.weight}</span>
                   <span class="muted">${item.desc}</span>
                   <span style="color:var(--accent-torch);font-size:0.82rem;">
                     ${hasIt ? "보유 중" : `${item.value}G 구매`}
@@ -85,9 +105,9 @@ export function renderLobby({ root, profile, data, onStartRun, onProfileChange }
       </section>
 
       <section class="panel">
-        <h2>🔥 출정 스킬 선택 (${profile.selectedSkills.length} / 2)</h2>
+        <h2>🔥 ${curClass.name} 출정 스킬 (${profile.selectedSkills.length} / 2)</h2>
         <div class="choice-grid">
-          ${data.skills
+          ${classSkills
             .map((s) => {
               const active = profile.selectedSkills.includes(s.id);
               return `
@@ -116,28 +136,31 @@ export function renderLobby({ root, profile, data, onStartRun, onProfileChange }
             .join("")}
         </div>
 
-        <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
           <button id="btn-enter-dungeon" class="btn-primary" style="padding: 13px; font-size: 1rem;">
-            🕯️ 저주받은 지하묘지 출정 (1층 진입)
+            🕯️ 저주받은 지하묘지 출정 (5×5 던전)
           </button>
-          <button id="btn-reset-save" style="font-size:0.82rem;">세이브 초기화</button>
+          <button id="btn-reset-save" style="font-size:0.8rem;">세이브 초기화</button>
         </div>
       </section>
     </div>
   `;
+
+  root.querySelectorAll("[data-class]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      switchClass(profile, btn.dataset.class, data);
+      onProfileChange();
+    });
+  });
 
   root.querySelectorAll("select[data-slot]").forEach((sel) => {
     sel.addEventListener("change", (e) => {
       const slot = e.target.dataset.slot;
       const prevId = profile.equipped[slot];
       const nextId = e.target.value;
-      if (prevId && !data.itemMap[prevId].freeBasic) {
-        profile.stash.push(prevId);
-      }
+      if (prevId && !data.itemMap[prevId].freeBasic) profile.stash.push(prevId);
       const stashIdx = profile.stash.indexOf(nextId);
-      if (stashIdx !== -1) {
-        profile.stash.splice(stashIdx, 1);
-      }
+      if (stashIdx !== -1) profile.stash.splice(stashIdx, 1);
       profile.equipped[slot] = nextId;
       saveProfile(profile);
       onProfileChange();
@@ -173,11 +196,8 @@ export function renderLobby({ root, profile, data, onStartRun, onProfileChange }
     btn.addEventListener("click", () => {
       const pid = btn.dataset.perk;
       const idx = profile.selectedPerks.indexOf(pid);
-      if (idx >= 0) {
-        profile.selectedPerks.splice(idx, 1);
-      } else if (profile.selectedPerks.length < 3) {
-        profile.selectedPerks.push(pid);
-      }
+      if (idx >= 0) profile.selectedPerks.splice(idx, 1);
+      else if (profile.selectedPerks.length < 3) profile.selectedPerks.push(pid);
       saveProfile(profile);
       onProfileChange();
     });

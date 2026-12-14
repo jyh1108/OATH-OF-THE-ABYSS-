@@ -32,7 +32,6 @@
     "skeleton_swordsman": {
       "id": "skeleton_swordsman",
       "name": "해골 검사",
-      "title": "일반 언데드",
       "icon": "💀",
       "maxHp": 32,
       "preferredRange": 1,
@@ -65,7 +64,6 @@
     "crypt_archer": {
       "id": "crypt_archer",
       "name": "묘지 해골 궁수",
-      "title": "원거리 언데드",
       "icon": "🏹",
       "maxHp": 28,
       "preferredRange": 3,
@@ -98,7 +96,6 @@
     "ghoul_stalker": {
       "id": "ghoul_stalker",
       "name": "어둠 구울",
-      "title": "기동형 괴수",
       "icon": "🧟",
       "maxHp": 42,
       "preferredRange": 1,
@@ -132,7 +129,6 @@
     "bone_warden": {
       "id": "bone_warden",
       "name": "납골당 파수꾼",
-      "title": "엘리트 기사",
       "icon": "🛡️",
       "maxHp": 54,
       "preferredRange": 1,
@@ -168,14 +164,13 @@
     "rival_rogue": {
       "id": "rival_rogue",
       "name": "라이벌: 그림자 약탈자",
-      "title": "적대 모험가 (AI)",
       "icon": "🥷",
       "maxHp": 50,
       "preferredRange": 1,
       "rewardGold": 90,
       "isRival": true,
       "isElite": true,
-      "scoutInfo": "장비: 희귀 단검 | 퍽: 배후 습격",
+      "scoutInfo": "장비: 밤송곳니 독단검 | 퍽: 배후 습격",
       "pattern": [
         {
           "type": "lunge",
@@ -205,7 +200,6 @@
     "blood_moon_knight": {
       "id": "blood_moon_knight",
       "name": "혈월의 기사단장",
-      "title": "3층 보스",
       "icon": "👑",
       "maxHp": 78,
       "preferredRange": 1,

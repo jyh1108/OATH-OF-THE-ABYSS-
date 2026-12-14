@@ -1,0 +1,117 @@
+.inv-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tetris-wrap {
+  position: relative;
+  margin-top: 8px;
+  background: #100e16;
+  border: 1px solid var(--border-stone);
+  border-radius: 8px;
+  padding: 6px;
+}
+
+.tetris-bg-grid {
+  display: grid;
+  gap: 4px;
+}
+
+.tetris-bg-grid.bag-5x4 {
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(4, 52px);
+}
+
+.tetris-bg-grid.safe-2x2 {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 52px);
+  max-width: 210px;
+}
+
+.tetris-slot {
+  background: #181522;
+  border: 1px dashed #2e293d;
+  border-radius: 5px;
+}
+
+.tetris-items-layer {
+  position: absolute;
+  inset: 6px;
+  display: grid;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.tetris-items-layer.bag-5x4 {
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(4, 52px);
+}
+
+.tetris-items-layer.safe-2x2 {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 52px);
+  max-width: 210px;
+}
+
+.tetris-item {
+  pointer-events: auto;
+  border-radius: 6px;
+  border: 1px solid #594e70;
+  background: linear-gradient(180deg, #2d273c, #1f1b2b);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  text-align: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.tetris-item.kind-equipment {
+  border-color: var(--rarity-rare);
+  background: linear-gradient(180deg, #243047, #171e2d);
+}
+
+.tetris-item.type-consumable {
+  border-color: var(--accent-emerald);
+  background: linear-gradient(180deg, #1f3428, #14221a);
+}
+
+.tetris-item.safe-ok {
+  border-color: var(--accent-torch);
+}
+
+.tetris-item.selected {
+  box-shadow: 0 0 0 2px #fff1c9;
+  z-index: 3;
+}
+
+.tetris-item-icon { font-size: 1.25rem; line-height: 1.1; }
+.tetris-item-name {
+  font-size: 0.65rem;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.inv-inspector {
+  margin-top: 10px;
+  padding: 10px;
+  background: #13111a;
+  border: 1px solid var(--border-stone);
+  border-radius: 8px;
+  font-size: 0.84rem;
+}
+
+.inv-inspector-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}

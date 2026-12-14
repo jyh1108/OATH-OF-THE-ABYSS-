@@ -44,7 +44,7 @@
       "maxRange": 1,
       "damage": 14,
       "knockback": 1,
-      "desc": "사거리 1칸. 14 피해 + 적을 1칸 밀쳐냄 (벽 충돌 시 +5 피해).",
+      "desc": "사거리 1칸. 14 피해 + 1칸 밀쳐냄 (벽 충돌 시 +5 피해).",
       "icon": "🪓"
     },
     {
@@ -82,6 +82,30 @@
       "icon": "🔪"
     },
     {
+      "id": "venom_stab",
+      "name": "독니 찌르기",
+      "type": "attack",
+      "cost": 1,
+      "minRange": 1,
+      "maxRange": 1,
+      "damage": 4,
+      "poison": 3,
+      "desc": "사거리 1칸. 4 피해 + 적에게 중독 3 부여 (방어 무시 지속피해).",
+      "icon": "🧪"
+    },
+    {
+      "id": "shadow_ambush",
+      "name": "그림자 급습",
+      "type": "attack",
+      "cost": 1,
+      "minRange": 1,
+      "maxRange": 2,
+      "damage": 7,
+      "stealthBonus": 6,
+      "desc": "사거리 1~2칸. 7 피해. 은신 상태라면 +6 추가 피해.",
+      "icon": "🌑"
+    },
+    {
       "id": "flank_step",
       "name": "배후 침투",
       "type": "move",
@@ -89,9 +113,21 @@
       "minRange": 1,
       "maxRange": 2,
       "flipBehind": true,
-      "damage": 4,
-      "desc": "사거리 1~2칸. 적의 등 뒤 칸으로 넘어가며 4 피해.",
+      "damage": 5,
+      "desc": "사거리 1~2칸. 적의 등 뒤 칸으로 넘어가며 5 피해 (배후 판정).",
       "icon": "💨"
+    },
+    {
+      "id": "throwing_knife",
+      "name": "암습 투척검",
+      "type": "attack",
+      "cost": 1,
+      "minRange": 2,
+      "maxRange": 3,
+      "damage": 5,
+      "poison": 2,
+      "desc": "사거리 2~3칸. 원거리 5 피해 + 중독 2 부여.",
+      "icon": "🎯"
     },
     {
       "id": "iron_guard",
@@ -134,6 +170,16 @@
       "block": 5,
       "desc": "뒤로 1칸 후퇴하며 방어도 5를 얻습니다.",
       "icon": "🌀"
+    },
+    {
+      "id": "feint_parry",
+      "name": "단검 흘리기",
+      "type": "defense",
+      "cost": 1,
+      "block": 5,
+      "draw": 1,
+      "desc": "방어도 5를 얻고 카드 1장을 뽑습니다.",
+      "icon": "✨"
     },
     {
       "id": "step_forward",
@@ -179,7 +225,6 @@
       "name": "무거운 짐",
       "type": "curse",
       "cost": 1,
-      "unplayable": false,
       "exhaust": true,
       "desc": "가방 무게 초과 방해 카드. 1코스트로 소멸하거나 손패를 막습니다.",
       "icon": "🪨"

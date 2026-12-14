@@ -2,9 +2,15 @@ import { loadGameData } from "./dataLoader.js";
 import { loadProfile, saveProfile } from "./state.js";
 import { CombatSession } from "./engine/combat.js";
 import {
+  addItemToGrid,
+  removeItemFromGrid,
+  findAutoPlacement
+} from "./engine/gridInventory.js";
+import { revealAdjacent } from "./engine/mapGenerator.js";
+import {
   createDungeonRun,
+  descendToNextFloor,
   consumeTorchOnMove,
-  refreshRoomChoices,
   rollLootDrop,
   updateBurdenCards,
   settleExtraction,
@@ -18,9 +24,10 @@ import { showModal } from "./ui/modalView.js";
 const app = {
   data: null,
   profile: loadProfile(),
-  screen: "lobby", // "lobby" | "dungeon" | "combat"
+  screen: "lobby",
   run: null,
-  combat: null
+  combat: null,
+  activeRoom: null
 };
 
 const rootEl = document.getElementById("app-root");
@@ -30,13 +37,13 @@ function renderTopStatus() {
   if (app.screen === "lobby") {
     topStatusEl.innerHTML = `
       <span class="stat-pill">💰 골드: <strong>${app.profile.gold}G</strong></span>
-      <span class="stat-pill">🌀 탈출: ${app.profile.runsCleared}회 | 💀 사망: ${app.profile.runsFailed}회</span>
+      <span class="stat-pill">🌀 탈출 ${app.profile.runsCleared} | 💀 사망 ${app.profile.runsFailed}</span>
     `;
   } else if (app.run) {
     topStatusEl.innerHTML = `
-      <span class="stat-pill">❤️ 체력: <strong>${app.run.hp}/${app.run.maxHp}</strong></span>
-      <span class="stat-pill">🔥 횃불: <strong>${app.run.torch}%</strong></span>
-      <span class="stat-pill">💰 획득 골드: <strong>${app.run.goldEarned}G</strong></span>
+      <span class="stat-pill">❤️ ${app.run.hp}/${app.run.maxHp}</span>
+      <span class="stat-pill">🔥 횃불 ${app.run.torch}%</span>
+      <span class="stat-pill">💰 ${app.run.goldEarned}G</span>
     `;
   }
 }
@@ -57,9 +64,12 @@ function render() {
       root: rootEl,
       run: app.run,
       data: app.data,
-      onSelectRoom: handleSelectRoom,
-      onUseBagItem: handleUseBagItem,
-      onMoveToSafe: handleMoveToSafe
+      onMoveRoom: handleMoveRoom,
+      onSelectInv: (zone, uid) => {
+        app.run.selectedInv = { zone, uid };
+        render();
+      },
+      onInvAction: handleInvAction
     });
   } else if (app.screen === "combat") {
     renderCombat({
@@ -71,6 +81,10 @@ function render() {
       },
       onUseSkill: (sid) => {
         app.combat.useSkill(sid);
+        handleCombatUpdate();
+      },
+      onSmokeEscape: () => {
+        app.combat.triggerSmokeEscape();
         handleCombatUpdate();
       },
       onEndTurn: () => {
@@ -87,57 +101,129 @@ function startDungeonRun() {
   render();
 }
 
-function advanceRoomStep() {
-  app.run.roomStep += 1;
-  refreshRoomChoices(app.run, app.data);
-  app.screen = "dungeon";
-  render();
-}
-
-function handleUseBagItem(idx) {
-  const item = app.run.bag[idx];
+function handleInvAction(action) {
+  const sel = app.run.selectedInv;
+  if (!sel) return;
+  const fromGrid = sel.zone === "bag" ? app.run.bagGrid : app.run.safeGrid;
+  const item = fromGrid.items.find((i) => i.uid === sel.uid);
   if (!item) return;
-  if (item.id === "loot_potion") {
-    app.run.hp = Math.min(app.run.maxHp, app.run.hp + 18);
-  } else if (item.id === "loot_torch_oil") {
-    app.run.torch = Math.min(100, app.run.torch + 35);
+
+  if (action === "use") {
+    if (item.id === "loot_potion") app.run.hp = Math.min(app.run.maxHp, app.run.hp + 18);
+    if (item.id === "loot_torch_oil") app.run.torch = Math.min(100, app.run.torch + 35);
+    removeItemFromGrid(fromGrid, item.uid);
+    app.run.selectedInv = null;
+  } else if (action === "to-safe") {
+    if (item.safeAllowed && findAutoPlacement(app.run.safeGrid, item.w, item.h)) {
+      removeItemFromGrid(app.run.bagGrid, item.uid);
+      addItemToGrid(app.run.safeGrid, item);
+      app.run.selectedInv = null;
+    } else {
+      showModal({
+        title: "🔒 안전 보관함 공간 부족",
+        bodyHtml: "<p>2×2 안전 보관함에 빈 자리가 부족합니다.</p>",
+        actions: [{ label: "확인", className: "btn-primary" }]
+      });
+    }
+  } else if (action === "to-bag") {
+    if (findAutoPlacement(app.run.bagGrid, item.w, item.h)) {
+      removeItemFromGrid(app.run.safeGrid, item.uid);
+      addItemToGrid(app.run.bagGrid, item);
+      app.run.selectedInv = null;
+    }
+  } else if (action === "drop") {
+    removeItemFromGrid(fromGrid, item.uid);
+    app.run.selectedInv = null;
   }
-  app.run.bag.splice(idx, 1);
+
   updateBurdenCards(app.run);
   render();
 }
 
-function handleMoveToSafe(idx) {
-  const item = app.run.bag[idx];
-  if (!item || !item.safeAllowed || app.run.safePouch.length >= app.run.safeCapacity) return;
-  app.run.bag.splice(idx, 1);
-  app.run.safePouch.push(item);
-  updateBurdenCards(app.run);
-  render();
+function promptLootModal({ title, extraHtml = "", loot, onDone }) {
+  const fits = Boolean(findAutoPlacement(app.run.bagGrid, loot.w, loot.h));
+  showModal({
+    title,
+    bodyHtml: `
+      ${extraHtml}
+      <p style="margin-top:8px;">
+        ${loot.icon} <strong>${loot.name}</strong>
+        <span class="badge">${loot.w}×${loot.h}칸 · 무게 ${loot.weight} · ${loot.value}G</span>
+      </p>
+      <p class="muted" style="margin-top:4px;">${loot.desc}</p>
+      ${!fits ? '<p style="color:#ff8585;margin-top:8px;">⚠️ 테트리스 가방에 들어갈 빈 칸이 부족합니다!</p>' : ""}
+    `,
+    actions: [
+      { label: "두고 가기", onClick: onDone },
+      {
+        label: fits ? "가방에 수납" : "가방 공간 부족",
+        className: "btn-primary",
+        disabled: !fits,
+        onClick: () => {
+          addItemToGrid(app.run.bagGrid, loot);
+          updateBurdenCards(app.run);
+          onDone();
+        }
+      }
+    ]
+  });
 }
 
-function handleSelectRoom(room) {
-  consumeTorchOnMove(app.run);
+function handleMoveRoom(r, c) {
+  const cell = app.run.map.grid[r][c];
+  app.run.map.playerPos = { r, c };
+  consumeTorchOnMove(app.run, cell.cleared);
+  revealAdjacent(app.run.map.grid, r, c);
+  app.activeRoom = cell;
 
-  if (room.type === "portal") {
-    const res = settleExtraction(app.profile, app.run);
-    saveProfile(app.profile);
+  if (cell.type === "portal") {
     showModal({
-      title: "🌀 파란 포털 탈출 성공!",
-      bodyHtml: `
-        <p>무사히 은신처로 귀환했습니다.</p>
-        <p style="margin-top:8px;">💰 정산 골드: <strong>+${res.totalGold}G</strong></p>
-        <p style="margin-top:6px;">🛡️ 창고 보관 장비: ${
-          res.extractedEquip.length ? res.extractedEquip.join(", ") : "없음"
-        }</p>
-      `,
+      title: "🌀 파란 탈출 포털",
+      bodyHtml: "<p>지금 탈출하면 가방과 보관함의 모든 장비·전리품·골드를 안전하게 은신처로 가져갑니다.</p>",
       actions: [
+        { label: "더 탐색하기", onClick: render },
         {
-          label: "은신처로 돌아가기",
+          label: "은신처로 탈출!",
           className: "btn-portal",
           onClick: () => {
-            app.run = null;
-            app.screen = "lobby";
+            const res = settleExtraction(app.profile, app.run);
+            saveProfile(app.profile);
+            showModal({
+              title: "🌀 탈출 성공!",
+              bodyHtml: `
+                <p>💰 정산 골드: <strong>+${res.totalGold}G</strong></p>
+                <p style="margin-top:6px;">🛡️ 창고 보관 장비: ${
+                  res.extractedEquip.length ? res.extractedEquip.join(", ") : "없음"
+                }</p>
+              `,
+              actions: [{
+                label: "은신처로 돌아가기",
+                className: "btn-portal",
+                onClick: () => {
+                  app.run = null;
+                  app.screen = "lobby";
+                  render();
+                }
+              }]
+            });
+          }
+        }
+      ]
+    });
+    return;
+  }
+
+  if (cell.type === "stairs") {
+    showModal({
+      title: `🩸 붉은 계단 (${app.run.floor + 1}층 하강)`,
+      bodyHtml: "<p>더 깊은 층으로 내려가면 고가치 보상과 강한 적이 기다립니다. 사망 시 모든 장비를 잃습니다.</p>",
+      actions: [
+        { label: "아직 머무르기", onClick: render },
+        {
+          label: `${app.run.floor + 1}층으로 하강`,
+          className: "btn-danger",
+          onClick: () => {
+            descendToNextFloor(app.run, app.data);
             render();
           }
         }
@@ -146,42 +232,77 @@ function handleSelectRoom(room) {
     return;
   }
 
-  if (room.type === "stairs") {
-    app.run.floor += 1;
-    app.run.roomStep = 1;
-    refreshRoomChoices(app.run, app.data);
+  if (cell.cleared) {
     render();
     return;
   }
 
-  if (room.type === "campfire") {
+  if (cell.type === "campfire") {
+    cell.cleared = true;
     app.run.hp = Math.min(app.run.maxHp, app.run.hp + 18);
-    app.run.torch = Math.min(100, app.run.torch + 25);
+    app.run.torch = Math.min(100, app.run.torch + 28);
     showModal({
-      title: "🔥 모닥불 휴식",
-      bodyHtml: "<p>따뜻한 불빛 아래 상처를 치료했습니다. (체력 +18, 횃불 +25%)</p>",
-      actions: [{ label: "계속 탐색", className: "btn-primary", onClick: advanceRoomStep }]
+      title: "🔥 꺼져가는 모닥불",
+      bodyHtml: "<p>불빛 아래 숨을 돌렸습니다. (체력 +18, 횃불 +28%)</p>",
+      actions: [{ label: "계속 탐색", className: "btn-primary", onClick: render }]
     });
     return;
   }
 
-  if (room.type === "treasure") {
-    const loot = rollLootDrop(app.run, app.data, false);
-    showModal({
-      title: "🧰 보물 상자 발견!",
-      bodyHtml: `
-        <p>${loot.icon} <strong>${loot.name}</strong> (무게 ${loot.weight} · 가치 ${loot.value}G)</p>
-        <p class="muted" style="margin-top:6px;">${loot.desc}</p>
-      `,
-      actions: [
-        { label: "두고 가기", onClick: advanceRoomStep },
-        {
-          label: "가방에 챙기기",
+  if (cell.type === "trap") {
+    cell.cleared = true;
+    if (app.run.perks.includes("perk_pack_mule")) {
+      showModal({
+        title: "⚠️ 바닥 가시 함정 — 해제 성공!",
+        bodyHtml: "<p><strong>능숙한 도굴꾼</strong> 퍽 덕분에 함정을 가볍게 해제하고 동전 +20G를 챙겼습니다.</p>",
+        actions: [{
+          label: "계속 탐색",
           className: "btn-primary",
+          onClick: () => { app.run.goldEarned += 20; render(); }
+        }]
+      });
+      return;
+    }
+    app.run.hp = Math.max(1, app.run.hp - 8);
+    showModal({
+      title: "⚠️ 바닥 가시 함정 발동!",
+      bodyHtml: "<p>어둠 속 함정을 밟았습니다! (체력 -8)</p>",
+      actions: [{ label: "상처를 감싸고 이동", className: "btn-danger", onClick: render }]
+    });
+    return;
+  }
+
+  if (cell.type === "merchant") {
+    cell.cleared = true;
+    showModal({
+      title: "⚖️ 심연의 떠돌이 상인",
+      bodyHtml: `<p>현재 탐험 획득 골드: <strong>${app.run.goldEarned}G</strong> (은신처 골드 ${app.profile.gold}G 사용 가능)</p>`,
+      actions: [
+        { label: "그냥 지나가기", onClick: render },
+        {
+          label: "응급 물약 구매 (25G)",
+          className: "btn-primary",
+          disabled: app.profile.gold + app.run.goldEarned < 25,
           onClick: () => {
-            app.run.bag.push(loot);
+            if (app.run.goldEarned >= 25) app.run.goldEarned -= 25;
+            else app.profile.gold -= 25;
+            const pot = app.data.treasureMap.loot_potion;
+            addItemToGrid(app.run.bagGrid, { kind: "treasure", ...pot });
             updateBurdenCards(app.run);
-            advanceRoomStep();
+            saveProfile(app.profile);
+            render();
+          }
+        },
+        {
+          label: "횃불 기름 구매 (20G)",
+          className: "btn-primary",
+          disabled: app.profile.gold + app.run.goldEarned < 20,
+          onClick: () => {
+            if (app.run.goldEarned >= 20) app.run.goldEarned -= 20;
+            else app.profile.gold -= 20;
+            app.run.torch = Math.min(100, app.run.torch + 40);
+            saveProfile(app.profile);
+            render();
           }
         }
       ]
@@ -189,7 +310,15 @@ function handleSelectRoom(room) {
     return;
   }
 
-  if (room.type === "altar") {
+  if (cell.type === "treasure") {
+    cell.cleared = true;
+    const loot = rollLootDrop(app.data, false);
+    promptLootModal({ title: "🧰 잠긴 보물 상자!", loot, onDone: render });
+    return;
+  }
+
+  if (cell.type === "altar") {
+    cell.cleared = true;
     const pool = app.data.inscriptions
       .filter((i) => !app.run.inscriptions.includes(i.id))
       .sort(() => Math.random() - 0.5)
@@ -199,29 +328,29 @@ function handleSelectRoom(room) {
       app.run.hp = Math.min(app.run.maxHp, app.run.hp + 12);
       showModal({
         title: "🔮 고대 각인 제단",
-        bodyHtml: "<p>모든 각인을 이미 보유 중입니다. 제단의 기운으로 체력이 +12 회복되었습니다.</p>",
-        actions: [{ label: "계속 탐색", className: "btn-primary", onClick: advanceRoomStep }]
+        bodyHtml: "<p>모든 각인을 보유 중이어서 체력 +12를 회복했습니다.</p>",
+        actions: [{ label: "계속 탐색", className: "btn-primary", onClick: render }]
       });
       return;
     }
 
     showModal({
       title: "🔮 고대 각인 제단 (3택 1)",
-      bodyHtml: `<p class="muted">이번 던전 탐험 동안 유지되는 로그라이크 패시브를 선택하세요.</p>`,
+      bodyHtml: "<p class='muted'>이번 탐험 동안 유지되는 로그라이크 패시브를 고르세요.</p>",
       actions: pool.map((insc) => ({
-        label: `${insc.name} (${insc.desc})`,
+        label: `${insc.name} — ${insc.desc}`,
         className: "btn-primary",
         onClick: () => {
           app.run.inscriptions.push(insc.id);
-          advanceRoomStep();
+          render();
         }
       }))
     });
     return;
   }
 
-  if (room.type === "combat" || room.type === "elite") {
-    const enemyDef = app.data.enemyUnits[room.enemyId];
+  if (cell.type === "combat" || cell.type === "elite" || cell.type === "boss") {
+    const enemyDef = app.data.enemyUnits[cell.enemyId];
     if (enemyDef.isRival) {
       showModal({
         title: "🥷 적대 모험가 조우!",
@@ -230,15 +359,15 @@ function handleSelectRoom(room) {
           <p class="muted" style="margin-top:6px;">정찰 정보: ${enemyDef.scoutInfo}</p>
         `,
         actions: [
-          { label: "은밀히 도주 (횃불 -10%)", onClick: () => {
-            app.run.torch = Math.max(0, app.run.torch - 10);
-            advanceRoomStep();
-          }},
           {
-            label: "교전 및 약탈!",
-            className: "btn-danger",
-            onClick: () => startCombat(enemyDef)
-          }
+            label: "은밀히 도주 (횃불 -10%)",
+            onClick: () => {
+              app.run.torch = Math.max(0, app.run.torch - 10);
+              cell.cleared = true;
+              render();
+            }
+          },
+          { label: "교전 및 약탈!", className: "btn-danger", onClick: () => startCombat(enemyDef) }
         ]
       });
       return;
@@ -254,31 +383,30 @@ function startCombat(enemyDef) {
 }
 
 function handleCombatUpdate() {
+  if (app.combat.status === "escaped") {
+    app.combat = null;
+    app.screen = "dungeon";
+    showModal({
+      title: "💨 연막 도주 성공!",
+      bodyHtml: "<p>연막 탄환을 터뜨리고 전투에서 무사히 빠져나왔습니다.</p>",
+      actions: [{ label: "던전 지도로 복귀", className: "btn-portal", onClick: render }]
+    });
+    return;
+  }
+
   if (app.combat.status === "victory") {
     const enemyDef = app.combat.enemyDef;
-    const loot = rollLootDrop(app.run, app.data, Boolean(enemyDef.isElite));
+    if (app.activeRoom) app.activeRoom.cleared = true;
+    const loot = rollLootDrop(app.data, Boolean(enemyDef.isElite));
     app.run.goldEarned += enemyDef.rewardGold;
     app.combat = null;
+    app.screen = "dungeon";
 
-    showModal({
+    promptLootModal({
       title: `🏆 전투 승리! (${enemyDef.name} 처치)`,
-      bodyHtml: `
-        <p>획득 골드: <strong>+${enemyDef.rewardGold}G</strong></p>
-        <p style="margin-top:8px;">드롭 전리품: ${loot.icon} <strong>${loot.name}</strong> (무게 ${loot.weight})</p>
-        <p class="muted">${loot.desc}</p>
-      `,
-      actions: [
-        { label: "전리품 버리고 이동", onClick: advanceRoomStep },
-        {
-          label: "가방에 챙기기",
-          className: "btn-primary",
-          onClick: () => {
-            app.run.bag.push(loot);
-            updateBurdenCards(app.run);
-            advanceRoomStep();
-          }
-        }
-      ]
+      extraHtml: `<p>획득 골드: <strong>+${enemyDef.rewardGold}G</strong></p>`,
+      loot,
+      onDone: render
     });
     return;
   }
@@ -291,23 +419,21 @@ function handleCombatUpdate() {
     showModal({
       title: "💀 탐험 실패 — 사망",
       bodyHtml: `
-        <p>던전에서 쓰러졌습니다. 가방 속 전리품은 모두 소실되었습니다.</p>
+        <p>던전에서 쓰러졌습니다. 가방 전리품은 모두 소실되었습니다.</p>
         <p style="margin-top:8px;">🔒 안전 보관함 보존 골드: <strong>+${res.savedGold}G</strong></p>
         <p style="margin-top:6px;">💔 소실된 유료 장비: ${
           res.lostGear.length ? res.lostGear.join(", ") : "없음 (기본 장비 무료 복구)"
         }</p>
       `,
-      actions: [
-        {
-          label: "은신처에서 재정비",
-          className: "btn-danger",
-          onClick: () => {
-            app.run = null;
-            app.screen = "lobby";
-            render();
-          }
+      actions: [{
+        label: "은신처에서 재정비",
+        className: "btn-danger",
+        onClick: () => {
+          app.run = null;
+          app.screen = "lobby";
+          render();
         }
-      ]
+      }]
     });
     return;
   }
@@ -322,14 +448,8 @@ async function init() {
   } catch (err) {
     rootEl.innerHTML = `
       <div class="panel" style="max-width:560px;margin:40px auto;">
-        <h2>⚠️ 로컬 파일 직접 실행 제한 안내</h2>
-        <p style="margin-top:8px;">
-          브라우저 보안 정책으로 인해 <code>index.html</code>을 더블클릭(<code>file://</code>)으로 열면 JSON 데이터 로딩이 차단될 수 있습니다.
-        </p>
-        <p style="margin-top:8px;color:var(--accent-torch);">
-          GitHub Pages에 업로드하거나 VS Code Live Server로 실행하면 즉시 정상 작동합니다!
-        </p>
-        <p class="muted" style="margin-top:10px;">오류 상세: ${err.message}</p>
+        <h2>⚠️ 데이터 로드 오류</h2>
+        <p class="muted" style="margin-top:8px;">${err.message}</p>
       </div>
     `;
   }

@@ -2,14 +2,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 20px;
-  background: rgba(13, 12, 16, 0.92);
+  padding: 10px 16px;
+  background: rgba(12, 11, 16, 0.94);
   border-bottom: 1px solid var(--border-stone);
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 20;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .brand {
@@ -18,24 +18,22 @@
   gap: 10px;
 }
 
-.brand-emblem {
-  font-size: 1.7rem;
-}
+.brand-emblem { font-size: 1.65rem; }
 
 .brand h1 {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   letter-spacing: 0.08em;
   color: var(--accent-torch);
 }
 
 .subtitle {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
 .top-status {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   align-items: center;
 }
@@ -43,15 +41,15 @@
 .stat-pill {
   background: var(--bg-panel-alt);
   border: 1px solid var(--border-stone);
-  padding: 5px 10px;
+  padding: 4px 9px;
   border-radius: 6px;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .app-root {
-  max-width: 1180px;
-  margin: 18px auto 40px;
-  padding: 0 16px;
+  max-width: 1200px;
+  margin: 16px auto 40px;
+  padding: 0 12px;
 }
 
 .loading-box {
@@ -60,15 +58,34 @@
   color: var(--text-muted);
 }
 
-/* Lobby grid */
 .lobby-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 16px;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 14px;
 }
 
-@media (max-width: 860px) {
-  .lobby-grid { grid-template-columns: 1fr; }
+.dungeon-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 880px) {
+  .lobby-grid,
+  .dungeon-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 520px) {
+  .class-grid { grid-template-columns: 1fr; }
 }
 
 .slot-row {
@@ -81,11 +98,12 @@
   border-radius: 8px;
   margin-bottom: 8px;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .choice-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -100,89 +118,45 @@
 
 .choice-btn.selected {
   border-color: var(--accent-torch);
-  background: #2c2433;
+  background: #2e2536;
   box-shadow: 0 0 0 1px var(--accent-torch);
 }
 
-/* Dungeon layout */
-.dungeon-layout {
-  display: grid;
-  grid-template-columns: 1.4fr 0.9fr;
-  gap: 16px;
-}
-
-@media (max-width: 860px) {
-  .dungeon-layout { grid-template-columns: 1fr; }
-}
-
-.room-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.room-card {
-  padding: 16px;
-  border-radius: 10px;
-  background: var(--bg-panel-alt);
-  border: 1px solid var(--border-stone);
+.deck-preview-list {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-}
-
-.room-card .room-icon { font-size: 1.8rem; }
-.room-card.portal { border-color: var(--accent-portal); }
-.room-card.stairs { border-color: var(--accent-blood); }
-
-/* Bag & Safe */
-.bag-list {
-  display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 8px;
-}
-
-.bag-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  background: #14121a;
-  border: 1px solid var(--border-stone);
-  border-radius: 6px;
-  font-size: 0.84rem;
 }
 
 /* Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 4, 8, 0.78);
+  background: rgba(5, 4, 8, 0.8);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 50;
-  padding: 16px;
+  z-index: 60;
+  padding: 14px;
 }
 
 .modal-box {
   width: 100%;
-  max-width: 560px;
+  max-width: 540px;
+  max-height: 88vh;
+  overflow-y: auto;
   background: var(--bg-panel);
   border: 1px solid var(--border-gold);
   border-radius: 12px;
-  padding: 20px;
+  padding: 18px;
   box-shadow: var(--shadow-deep);
 }
 
 .modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  margin-top: 16px;
+  gap: 8px;
+  margin-top: 14px;
   flex-wrap: wrap;
 }

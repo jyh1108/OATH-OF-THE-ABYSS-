@@ -1,6 +1,5 @@
 /**
- * 대칭 전투 유닛 구조 (플레이어 · 몬스터 · AI 라이벌 공용)
- * 추후 PvP/고스트 매칭 확장을 위해 동일한 필드를 사용합니다.
+ * 대칭 전투 유닛 (플레이어 · 몬스터 · 라이벌 공용)
  */
 export class Unit {
   constructor({ id, name, icon, maxHp, hp, pos, team, isShield = false }) {
@@ -10,26 +9,29 @@ export class Unit {
     this.maxHp = maxHp;
     this.hp = hp ?? maxHp;
     this.block = 0;
-    this.pos = pos; // 0 ~ 4 (5칸 횡스크롤)
-    this.team = team; // "player" | "enemy"
+    this.pos = pos; // 0 ~ 4
+    this.team = team;
     this.isShield = isShield;
     this.doubleNextAttack = false;
+    this.stealth = 0;
+    this.poison = 0;
+    this.poisonCoat = 0;
   }
 
   gainBlock(amount) {
     this.block += Math.max(0, amount);
   }
 
-  takeDamage(rawDamage) {
+  takeDamage(rawDamage, ignoreBlock = false) {
+    if (ignoreBlock) {
+      this.hp = Math.max(0, this.hp - rawDamage);
+      return { blocked: 0, hpLoss: rawDamage, fullyBlocked: false };
+    }
     const blocked = Math.min(this.block, rawDamage);
     this.block -= blocked;
     const hpLoss = Math.max(0, rawDamage - blocked);
     this.hp = Math.max(0, this.hp - hpLoss);
-    return {
-      blocked,
-      hpLoss,
-      fullyBlocked: rawDamage > 0 && hpLoss === 0
-    };
+    return { blocked, hpLoss, fullyBlocked: rawDamage > 0 && hpLoss === 0 };
   }
 
   heal(amount) {

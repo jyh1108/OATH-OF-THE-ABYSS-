@@ -2,10 +2,13 @@
   "items": [
     {
       "id": "wpn_longsword_basic",
-      "name": "녹슨 장검 (기본)",
+      "name": "녹슨 장검 (전사 기본)",
       "slot": "weapon",
       "rarity": "common",
       "freeBasic": true,
+      "starterFor": "iron_mercenary",
+      "w": 1,
+      "h": 2,
       "weight": 2,
       "value": 0,
       "bonusHp": 0,
@@ -15,7 +18,27 @@
         "pommel_bash",
         "lunging_thrust"
       ],
-      "desc": "균형 잡힌 1~2칸 검술 덱. 파산 시 언제든 무료 지급."
+      "desc": "균형 잡힌 1~2칸 검술 덱. 파산 시 무료 지급."
+    },
+    {
+      "id": "wpn_dirk_basic",
+      "name": "무딘 암살 단도 (도적 기본)",
+      "slot": "weapon",
+      "rarity": "common",
+      "freeBasic": true,
+      "starterFor": "shadow_raider",
+      "w": 1,
+      "h": 2,
+      "weight": 1,
+      "value": 0,
+      "bonusHp": 0,
+      "cards": [
+        "quick_dagger",
+        "venom_stab",
+        "flank_step",
+        "shadow_ambush"
+      ],
+      "desc": "배후 침투와 중독, 은신 연계를 지원하는 도적 기본 무기."
     },
     {
       "id": "wpn_greataxe_iron",
@@ -23,6 +46,8 @@
       "slot": "weapon",
       "rarity": "uncommon",
       "freeBasic": false,
+      "w": 2,
+      "h": 2,
       "weight": 4,
       "value": 65,
       "bonusHp": 5,
@@ -32,7 +57,26 @@
         "strike_slash",
         "throwing_axe"
       ],
-      "desc": "근접 폭딜과 넉백 벽충돌 특화 도끼."
+      "desc": "근접 폭딜과 넉백 벽충돌 특화 도끼 (가방 2×2)."
+    },
+    {
+      "id": "wpn_nightfang_blade",
+      "name": "밤송곳니 독단검",
+      "slot": "weapon",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 1,
+      "h": 2,
+      "weight": 2,
+      "value": 115,
+      "bonusHp": 2,
+      "cards": [
+        "venom_stab",
+        "venom_stab",
+        "shadow_ambush",
+        "throwing_knife"
+      ],
+      "desc": "강력한 중독 누적과 은신 급습에 특화된 희귀 단검 (가방 1×2)."
     },
     {
       "id": "wpn_halberd_steel",
@@ -40,6 +84,8 @@
       "slot": "weapon",
       "rarity": "rare",
       "freeBasic": false,
+      "w": 1,
+      "h": 3,
       "weight": 4,
       "value": 120,
       "bonusHp": 5,
@@ -49,14 +95,17 @@
         "halberd_hook",
         "lunging_thrust"
       ],
-      "desc": "2~3칸 거리 조절에 특화된 장병기."
+      "desc": "2~3칸 거리 조절에 특화된 장병기 (가방 1×3)."
     },
     {
       "id": "off_shield_basic",
-      "name": "낡은 원형 방패 (기본)",
+      "name": "낡은 원형 방패 (전사 기본)",
       "slot": "offhand",
       "rarity": "common",
       "freeBasic": true,
+      "starterFor": "iron_mercenary",
+      "w": 2,
+      "h": 2,
       "weight": 2,
       "value": 0,
       "bonusHp": 5,
@@ -69,11 +118,33 @@
       "desc": "안정적인 방어와 밀쳐내기 제공."
     },
     {
+      "id": "off_parry_dagger_basic",
+      "name": "패링 단검 (도적 기본)",
+      "slot": "offhand",
+      "rarity": "common",
+      "freeBasic": true,
+      "starterFor": "shadow_raider",
+      "w": 1,
+      "h": 2,
+      "weight": 1,
+      "value": 0,
+      "bonusHp": 0,
+      "isShield": false,
+      "cards": [
+        "quick_dagger",
+        "feint_parry",
+        "throwing_knife"
+      ],
+      "desc": "노방패 판정! 드로우와 원거리 중독 견제 제공."
+    },
+    {
       "id": "off_dagger_twin",
       "name": "쌍수용 보조 단검",
       "slot": "offhand",
       "rarity": "uncommon",
       "freeBasic": false,
+      "w": 1,
+      "h": 2,
       "weight": 1,
       "value": 70,
       "bonusHp": 0,
@@ -83,7 +154,7 @@
         "quick_dagger",
         "flank_step"
       ],
-      "desc": "방패 없음 판정! '쌍수 광기' 퍽과 강력한 시너지."
+      "desc": "노방패 판정! '쌍수 광기' 및 '배후 습격'과 시너지 (가방 1×2)."
     },
     {
       "id": "off_tower_shield",
@@ -91,6 +162,8 @@
       "slot": "offhand",
       "rarity": "rare",
       "freeBasic": false,
+      "w": 2,
+      "h": 2,
       "weight": 4,
       "value": 115,
       "bonusHp": 12,
@@ -100,14 +173,17 @@
         "brace_stance",
         "shield_slam"
       ],
-      "desc": "높은 방어도로 '철벽 반격' 빌드에 최적화."
+      "desc": "높은 방어도로 '철벽 반격' 빌드에 최적화 (가방 2×2)."
     },
     {
       "id": "arm_chain_basic",
-      "name": "헤진 사슬 갑옷 (기본)",
+      "name": "헤진 사슬 갑옷 (전사 기본)",
       "slot": "armor",
       "rarity": "common",
       "freeBasic": true,
+      "starterFor": "iron_mercenary",
+      "w": 2,
+      "h": 2,
       "weight": 3,
       "value": 0,
       "bonusHp": 10,
@@ -119,11 +195,32 @@
       "desc": "기본 체력과 이동 카드를 제공하는 표준 갑옷."
     },
     {
+      "id": "arm_cloak_basic",
+      "name": "어둠 망토 (도적 기본)",
+      "slot": "armor",
+      "rarity": "common",
+      "freeBasic": true,
+      "starterFor": "shadow_raider",
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 0,
+      "bonusHp": 4,
+      "cards": [
+        "evasive_roll",
+        "step_forward",
+        "step_back"
+      ],
+      "desc": "가볍고 회피 구르기를 제공하는 도적 기본 의복."
+    },
+    {
       "id": "arm_leather_scout",
       "name": "추적자 가죽 외투",
       "slot": "armor",
       "rarity": "uncommon",
       "freeBasic": false,
+      "w": 2,
+      "h": 2,
       "weight": 1,
       "value": 60,
       "bonusHp": 5,
@@ -133,7 +230,7 @@
         "step_back",
         "war_cry"
       ],
-      "desc": "가볍고 기동성 중심의 전투 카드 제공."
+      "desc": "가볍고 기동성 중심의 전투 카드 제공 (가방 2×2)."
     },
     {
       "id": "arm_plate_knight",
@@ -141,6 +238,8 @@
       "slot": "armor",
       "rarity": "rare",
       "freeBasic": false,
+      "w": 2,
+      "h": 3,
       "weight": 5,
       "value": 130,
       "bonusHp": 20,
@@ -149,7 +248,7 @@
         "iron_guard",
         "step_forward"
       ],
-      "desc": "무겁지만 압도적인 최대 체력과 방어 카드 제공."
+      "desc": "크고 무겁지만(2×3) 압도적인 최대 체력과 방어 카드 제공."
     }
   ],
   "treasures": [
@@ -158,50 +257,84 @@
       "name": "핏빛 루비",
       "type": "gem",
       "safeAllowed": true,
+      "w": 1,
+      "h": 1,
       "weight": 1,
       "value": 55,
       "icon": "💎",
-      "desc": "안전 보관함 수납 가능. 탈출 시 골드로 정산."
+      "desc": "1×1 크기. 안전 보관함 수납 가능. 탈출 시 골드 정산."
+    },
+    {
+      "id": "loot_ring",
+      "name": "심연의 은반지",
+      "type": "gem",
+      "safeAllowed": true,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 45,
+      "icon": "💍",
+      "desc": "1×1 크기. 안전 보관함 수납 가능."
     },
     {
       "id": "loot_chalice",
       "name": "고대 은성배",
       "type": "treasure",
       "safeAllowed": false,
+      "w": 2,
+      "h": 2,
       "weight": 3,
-      "value": 90,
+      "value": 95,
       "icon": "🏆",
-      "desc": "무겁지만 값비싼 성배. 안전 보관함 불가."
+      "desc": "2×2 크기. 부피가 크지만 고가의 보물. 안전 보관함 불가."
+    },
+    {
+      "id": "loot_crown",
+      "name": "부서진 왕관",
+      "type": "treasure",
+      "safeAllowed": false,
+      "w": 2,
+      "h": 1,
+      "weight": 2,
+      "value": 80,
+      "icon": "👑",
+      "desc": "2×1 크기. 가로로 긴 고대 왕관. 안전 보관함 불가."
     },
     {
       "id": "loot_key",
       "name": "납골당 황동 열쇠",
       "type": "key",
       "safeAllowed": true,
+      "w": 1,
+      "h": 1,
       "weight": 1,
       "value": 40,
       "icon": "🗝️",
-      "desc": "안전 보관함 수납 가능. 희귀 재료."
+      "desc": "1×1 크기. 안전 보관함 수납 가능."
     },
     {
       "id": "loot_torch_oil",
       "name": "정제 횃불 기름",
       "type": "consumable",
       "safeAllowed": true,
+      "w": 1,
+      "h": 1,
       "weight": 1,
       "value": 25,
       "icon": "🔥",
-      "desc": "던전에서 즉시 사용 시 횃불 +35% 회복."
+      "desc": "1×1 크기. 즉시 사용 시 횃불 +35% 회복."
     },
     {
       "id": "loot_potion",
       "name": "응급 치유 물약",
       "type": "consumable",
       "safeAllowed": false,
+      "w": 1,
+      "h": 1,
       "weight": 1,
       "value": 30,
       "icon": "🧪",
-      "desc": "던전에서 즉시 사용 시 체력 +18 회복."
+      "desc": "1×1 크기. 즉시 사용 시 체력 +18 회복."
     }
   ]
 }

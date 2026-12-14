@@ -10,13 +10,15 @@ export class CombatSession {
     this.maxEnergy = 3;
     this.energy = 3;
     this.movedThisTurn = false;
+    this.canSmokeEscape = false;
     this.logs = [];
-    this.status = "ongoing"; // "ongoing" | "victory" | "defeat"
+    this.status = "ongoing"; // "ongoing" | "victory" | "defeat" | "escaped"
 
+    const cls = data.classMap[run.classId] || data.classes[0];
     this.player = new Unit({
       id: "player",
-      name: "철갑 용병",
-      icon: "🛡️",
+      name: cls.name,
+      icon: cls.icon,
       maxHp: run.maxHp,
       hp: run.hp,
       pos: 1,
@@ -41,21 +43,21 @@ export class CombatSession {
       this.player.gainBlock(10);
       this.addLog("석화 피부 각인 발동! 방어도 +10");
     }
+    if (this.hasInscription("insc_toxic_mist")) {
+      this.enemy.poison += 3;
+      this.addLog("맹독 안개 각인 발동! 적 중독 +3");
+    }
+    if (this.hasInscription("insc_phantom_step")) {
+      this.player.stealth += 1;
+      this.addLog("환영 걸음 각인 발동! 은신 1회 획득");
+    }
 
     this.startPlayerTurn();
   }
 
-  hasPerk(id) {
-    return this.run.perks.includes(id);
-  }
-
-  hasInscription(id) {
-    return this.run.inscriptions.includes(id);
-  }
-
-  distance() {
-    return Math.abs(this.player.pos - this.enemy.pos);
-  }
+  hasPerk(id) { return this.run.perks.includes(id); }
+  hasInscription(id) { return this.run.inscriptions.includes(id); }
+  distance() { return Math.abs(this.player.pos - this.enemy.pos); }
 
   addLog(msg) {
     this.logs.unshift(`[${this.turn}턴] ${msg}`);
@@ -74,6 +76,8 @@ export class CombatSession {
   startPlayerTurn() {
     this.player.block = 0;
     this.player.doubleNextAttack = false;
+    this.player.poisonCoat = 0;
+    this.canSmokeEscape = false;
     this.energy = this.maxEnergy;
     this.movedThisTurn = false;
 
@@ -81,7 +85,6 @@ export class CombatSession {
       this.player.gainBlock(3);
       this.addLog("꺼지지 않는 등불 발동! 방어도 +3");
     }
-
     const drawCount = 5 + (this.hasInscription("insc_swift_boots") ? 1 : 0);
     this.deck.draw(drawCount);
   }
@@ -100,13 +103,39 @@ export class CombatSession {
     return { ok: true };
   }
 
+  /**
+   * 카드 호버 시 5칸 바닥에 표시할 사거리·이동 예상 칸 계산
+   */
+  getCardPreview(card) {
+    const rangeTiles = [];
+    let moveTile = null;
+    const p = this.player.pos;
+    const e = this.enemy.pos;
+    const dir = e >= p ? 1 : -1;
+
+    if (card.moveSelf) {
+      const step = card.moveSelf > 0 ? dir : -dir;
+      const cand = p + step;
+      if (cand >= 0 && cand <= 4 && cand !== e) moveTile = cand;
+    }
+    if (card.flipBehind) {
+      const behind = e + dir;
+      if (behind >= 0 && behind <= 4) moveTile = behind;
+    }
+    if (card.minRange && card.maxRange) {
+      for (let t = 0; t <= 4; t++) {
+        const d = Math.abs(t - p);
+        if (d >= card.minRange && d <= card.maxRange) rangeTiles.push(t);
+      }
+    }
+    return { rangeTiles, moveTile, enemyHit: rangeTiles.includes(e) };
+  }
+
   moveUnit(unit, targetUnit, deltaTowardTarget) {
     const dir = targetUnit.pos >= unit.pos ? 1 : -1;
     const step = deltaTowardTarget > 0 ? dir : -dir;
-    const steps = Math.abs(deltaTowardTarget);
     let moved = 0;
-
-    for (let i = 0; i < steps; i++) {
+    for (let i = 0; i < Math.abs(deltaTowardTarget); i++) {
       const next = unit.pos + step;
       if (next < 0 || next > 4 || next === targetUnit.pos) break;
       unit.pos = next;
@@ -121,11 +150,8 @@ export class CombatSession {
     const next = this.enemy.pos + step;
     let wallHit = false;
 
-    if (next < 0 || next > 4) {
-      wallHit = true;
-    } else if (next !== this.player.pos) {
-      this.enemy.pos = next;
-    }
+    if (next < 0 || next > 4) wallHit = true;
+    else if (next !== this.player.pos) this.enemy.pos = next;
 
     let extra = 0;
     if (wallHit) {
@@ -136,23 +162,31 @@ export class CombatSession {
       extra += 5;
       this.addLog("충격파 각인! 강제 이동 추가 피해 5");
     }
-    if (extra > 0) {
-      this.enemy.takeDamage(extra);
-    }
+    if (extra > 0) this.enemy.takeDamage(extra);
   }
 
-  calcPlayerDamage(baseDamage, isBackstab = false) {
-    let dmg = baseDamage;
+  calcPlayerDamage(card, isBackstab = false) {
+    let dmg = card.damage || 0;
+    const wasStealth = this.player.stealth > 0;
+
+    if (wasStealth && card.stealthBonus) dmg += card.stealthBonus;
     if (!this.player.isShield && this.hasPerk("perk_dual_frenzy")) dmg += 2;
     if (this.hasPerk("perk_weapon_master") && (this.distance() >= 2 || isBackstab)) dmg += 3;
+    if (this.hasPerk("perk_backstab_ambush") && (isBackstab || wasStealth)) dmg += 4;
     if (this.hasPerk("perk_dark_eyes") && this.run.torch <= 30) dmg += 3;
     if (this.hasInscription("insc_blood_edge")) dmg += 2;
+
+    if (wasStealth) {
+      dmg = Math.round(dmg * 1.5);
+      this.player.stealth -= 1;
+      this.addLog("은신 기습 발동! 피해량 1.5배!");
+    }
     if (this.player.doubleNextAttack) {
       dmg *= 2;
       this.player.doubleNextAttack = false;
-      this.addLog("칼날 연마 효과 발동! 피해량 2배!");
+      this.addLog("칼날 연마 발동! 피해량 2배!");
     }
-    return dmg;
+    return { dmg, wasStealth };
   }
 
   playCard(uid) {
@@ -181,18 +215,23 @@ export class CombatSession {
         this.onPlayerMoved();
         this.addLog("적의 등 뒤 칸으로 배후 침투!");
       } else {
-        this.addLog("적 등 뒤에 공간이 없어 정면 타격!");
+        this.addLog("적 등 뒤 벽에 막혀 정면 타격!");
       }
     }
 
-    if (card.block) {
-      this.player.gainBlock(card.block);
-    }
+    if (card.block) this.player.gainBlock(card.block);
 
     if (card.damage) {
-      const finalDmg = this.calcPlayerDamage(card.damage, isBackstab);
-      const res = this.enemy.takeDamage(finalDmg);
-      this.addLog(`${card.name} → ${finalDmg} 피해 (체력 -${res.hpLoss})`);
+      const { dmg, wasStealth } = this.calcPlayerDamage(card, isBackstab);
+      const res = this.enemy.takeDamage(dmg);
+      this.addLog(`${card.name} → ${dmg} 피해 (체력 -${res.hpLoss})`);
+
+      let addPoison = (card.poison || 0) + this.player.poisonCoat;
+      if (this.hasPerk("perk_backstab_ambush") && (isBackstab || wasStealth)) addPoison += 1;
+      if (addPoison > 0 && this.enemy.isAlive()) {
+        this.enemy.poison += addPoison;
+        this.addLog(`중독 +${addPoison} 부여! (현재 중독 ${this.enemy.poison})`);
+      }
     } else if (card.type === "curse") {
       this.addLog("무거운 짐을 털어내어 소멸시켰습니다.");
     } else {
@@ -212,7 +251,7 @@ export class CombatSession {
   onPlayerMoved() {
     if (!this.movedThisTurn && !this.player.isShield && this.hasPerk("perk_dual_frenzy")) {
       this.deck.draw(1);
-      this.addLog("쌍수 광기 발동! 첫 이동 보너스 카드 1장 드로우");
+      this.addLog("쌍수 광기 발동! 첫 이동 드로우 +1");
     }
     this.movedThisTurn = true;
   }
@@ -226,18 +265,38 @@ export class CombatSession {
     if (skillId === "skill_second_wind") {
       const healed = this.player.heal(10);
       this.player.gainBlock(4);
-      this.addLog(`출정 스킬 [불굴의 숨결]: 체력 +${healed}, 방어도 +4`);
+      this.addLog(`[불굴의 숨결] 체력 +${healed}, 방어도 +4`);
     } else if (skillId === "skill_tactical_charge") {
       const moved = this.moveUnit(this.player, this.enemy, 1);
       this.player.gainBlock(6);
       if (moved > 0) this.onPlayerMoved();
-      this.addLog("출정 스킬 [전술 돌진]: 1칸 전진 + 방어도 6");
+      this.addLog("[전술 돌진] 1칸 전진 + 방어도 6");
     } else if (skillId === "skill_hone_blade") {
       this.player.doubleNextAttack = true;
-      this.addLog("출정 스킬 [칼날 연마]: 다음 공격 피해 2배!");
+      this.addLog("[칼날 연마] 다음 공격 피해 2배!");
+    } else if (skillId === "skill_shadow_veil") {
+      this.run.torch = Math.max(0, this.run.torch - 8);
+      this.player.stealth += 1;
+      this.addLog("[그림자 장막] 횃불 -8%, 은신 1회 획득!");
+    } else if (skillId === "skill_smoke_bomb") {
+      const moved = this.moveUnit(this.player, this.enemy, -1);
+      this.player.gainBlock(6);
+      this.canSmokeEscape = true;
+      if (moved > 0) this.onPlayerMoved();
+      this.addLog("[연막 탄환] 1칸 후퇴 + 방어도 6! (연막 도주 활성화)");
+    } else if (skillId === "skill_coat_poison") {
+      this.player.poisonCoat += 2;
+      this.addLog("[독 바르기] 이번 턴 모든 공격에 중독 +2 추가!");
     }
 
     this.skillCooldowns[skillId] = def.cooldown;
+    return true;
+  }
+
+  triggerSmokeEscape() {
+    if (!this.canSmokeEscape || this.status !== "ongoing") return false;
+    this.run.hp = this.player.hp;
+    this.status = "escaped";
     return true;
   }
 
@@ -257,40 +316,46 @@ export class CombatSession {
 
   executeEnemyTurn() {
     this.enemy.block = 0;
+
+    // 중독 피해 (방어도 무시)
+    if (this.enemy.poison > 0) {
+      const pDmg = this.enemy.poison;
+      this.enemy.takeDamage(pDmg, true);
+      this.enemy.poison = Math.max(0, this.enemy.poison - 1);
+      this.addLog(`중독 발동! ${this.enemy.name}에게 방어 무시 피해 ${pDmg}`);
+      if (!this.enemy.isAlive()) return;
+    }
+
     const intent = this.getCurrentEnemyIntent();
     this.enemyIntentIndex += 1;
 
-    if (intent.moveTowards) {
-      this.moveUnit(this.enemy, this.player, intent.moveTowards);
-    }
+    if (intent.moveTowards) this.moveUnit(this.enemy, this.player, intent.moveTowards);
 
-    // 사거리가 안 맞으면 적도 스스로 거리 조절
     const dist = this.distance();
-    if (dist > intent.maxRange) {
-      this.moveUnit(this.enemy, this.player, 1);
-    } else if (dist < intent.minRange) {
-      this.moveUnit(this.enemy, this.player, -1);
-    }
+    if (dist > intent.maxRange) this.moveUnit(this.enemy, this.player, 1);
+    else if (dist < intent.minRange) this.moveUnit(this.enemy, this.player, -1);
 
-    if (intent.block) {
-      this.enemy.gainBlock(intent.block);
-    }
+    if (intent.block) this.enemy.gainBlock(intent.block);
 
     const newDist = this.distance();
     if (newDist >= intent.minRange && newDist <= intent.maxRange) {
-      const res = this.player.takeDamage(intent.damage);
-      this.addLog(`${this.enemy.name}의 [${intent.name}]! ${intent.damage} 피해 (막음 ${res.blocked}, 피해 ${res.hpLoss})`);
+      if (this.player.stealth > 0) {
+        this.player.stealth -= 1;
+        this.addLog(`은신 회피! ${this.enemy.name}의 [${intent.name}]을(를) 완전히 흘려냈습니다!`);
+      } else {
+        const res = this.player.takeDamage(intent.damage);
+        this.addLog(`${this.enemy.name}의 [${intent.name}]! ${intent.damage} 피해 (막음 ${res.blocked}, 피해 ${res.hpLoss})`);
 
-      if (res.fullyBlocked && this.hasPerk("perk_iron_counter")) {
-        this.enemy.takeDamage(6);
-        this.addLog("철벽 반격 발동! 적에게 6 반격 피해!");
-      }
-
-      if (intent.knockback && this.player.isAlive()) {
-        this.moveUnit(this.player, this.enemy, -intent.knockback);
+        if (res.fullyBlocked && this.hasPerk("perk_iron_counter")) {
+          this.enemy.takeDamage(6);
+          this.addLog("철벽 반격 발동! 적에게 6 반격 피해!");
+        }
+        if (intent.knockback && this.player.isAlive()) {
+          this.moveUnit(this.player, this.enemy, -intent.knockback);
+        }
       }
     } else {
-      this.addLog(`${this.enemy.name}이(가) 거리를 조절했으나 사거리가 닿지 않았습니다!`);
+      this.addLog(`${this.enemy.name}이(가) 거리를 좁혔으나 사거리가 닿지 않았습니다!`);
     }
 
     if (intent.moveAway && this.enemy.isAlive()) {

@@ -9,15 +9,12 @@ export function shuffle(list) {
 
 export class DeckManager {
   constructor(cardIds, cardMap, burdenCount = 0) {
-    this.cardMap = cardMap;
     let uid = 1;
     const allIds = [...cardIds];
     for (let i = 0; i < burdenCount; i++) {
       allIds.push("heavy_burden");
     }
-    this.drawPile = shuffle(
-      allIds.map((id) => ({ uid: uid++, ...cardMap[id] }))
-    );
+    this.drawPile = shuffle(allIds.map((id) => ({ uid: uid++, ...cardMap[id] })));
     this.hand = [];
     this.discardPile = [];
     this.exhaustPile = [];

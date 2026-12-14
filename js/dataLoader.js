@@ -1,9 +1,6 @@
-/**
- * data/*.json 파일을 비동기로 불러와 통합 데이터 객체를 반환합니다.
- * GitHub Pages(HTTPS) 환경에서 바로 작동합니다.
- */
 export async function loadGameData() {
   const files = {
+    classes: "./data/classes.json",
     cards: "./data/cards.json",
     equipment: "./data/equipment.json",
     skills: "./data/skills.json",
@@ -14,15 +11,13 @@ export async function loadGameData() {
   const entries = await Promise.all(
     Object.entries(files).map(async ([key, path]) => {
       const res = await fetch(path);
-      if (!res.ok) {
-        throw new Error(`데이터 로드 실패: ${path} (${res.status})`);
-      }
+      if (!res.ok) throw new Error(`데이터 로드 실패: ${path} (${res.status})`);
       return [key, await res.json()];
     })
   );
 
   const raw = Object.fromEntries(entries);
-
+  const classMap = Object.fromEntries(raw.classes.classes.map((c) => [c.id, c]));
   const cardMap = Object.fromEntries(raw.cards.cards.map((c) => [c.id, c]));
   const itemMap = Object.fromEntries(raw.equipment.items.map((i) => [i.id, i]));
   const treasureMap = Object.fromEntries(raw.equipment.treasures.map((t) => [t.id, t]));
@@ -33,6 +28,8 @@ export async function loadGameData() {
   );
 
   return {
+    classes: raw.classes.classes,
+    classMap,
     cards: raw.cards.cards,
     cardMap,
     items: raw.equipment.items,

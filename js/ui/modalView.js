@@ -14,6 +14,7 @@ export function showModal({ title, bodyHtml, actions }) {
     const btn = document.createElement("button");
     btn.textContent = act.label;
     if (act.className) btn.className = act.className;
+    if (act.disabled) btn.disabled = true;
     btn.addEventListener("click", () => {
       closeModal();
       if (act.onClick) act.onClick();

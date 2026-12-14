@@ -1,16 +1,18 @@
 :root {
-  --bg-void: #0d0c10;
-  --bg-panel: #17151d;
-  --bg-panel-alt: #201d28;
-  --border-stone: #342f42;
-  --border-gold: #8c6d3b;
-  --text-main: #e8e1d5;
-  --text-muted: #9d94a8;
+  --bg-void: #0c0b10;
+  --bg-panel: #17151e;
+  --bg-panel-alt: #211d2a;
+  --border-stone: #353044;
+  --border-gold: #94723c;
+  --text-main: #eae3d7;
+  --text-muted: #9e95aa;
   --accent-torch: #e3963e;
-  --accent-blood: #c23b3b;
+  --accent-blood: #c93d3d;
   --accent-portal: #3a8ee6;
   --accent-shield: #5c9ead;
   --accent-emerald: #47a36a;
+  --accent-poison: #84cc16;
+  --accent-stealth: #a78bfa;
   --rarity-common: #a8a29e;
   --rarity-uncommon: #4ade80;
   --rarity-rare: #60a5fa;
@@ -25,7 +27,7 @@
 
 body {
   font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  background: radial-gradient(circle at top, #1d1926 0%, var(--bg-void) 70%);
+  background: radial-gradient(circle at top, #1f1a29 0%, var(--bg-void) 72%);
   color: var(--text-main);
   min-height: 100vh;
   line-height: 1.45;
@@ -37,8 +39,8 @@ button {
   border: 1px solid var(--border-stone);
   background: var(--bg-panel-alt);
   color: var(--text-main);
-  padding: 8px 14px;
-  border-radius: 6px;
+  padding: 8px 13px;
+  border-radius: 7px;
   font-weight: 600;
   transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
 }
@@ -49,7 +51,7 @@ button:hover:not(:disabled) {
 }
 
 button:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
@@ -75,20 +77,20 @@ button:disabled {
   background: var(--bg-panel);
   border: 1px solid var(--border-stone);
   border-radius: 10px;
-  padding: 16px;
+  padding: 15px;
   box-shadow: var(--shadow-deep);
 }
 
 .panel h2, .panel h3 {
   color: var(--accent-torch);
   margin-bottom: 10px;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   letter-spacing: 0.02em;
 }
 
 .badge {
   display: inline-block;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   padding: 2px 8px;
   border-radius: 999px;
   background: #282334;
@@ -99,5 +101,5 @@ button:disabled {
 .rarity-common { color: var(--rarity-common); }
 .rarity-uncommon { color: var(--rarity-uncommon); }
 .rarity-rare { color: var(--rarity-rare); }
-.muted { color: var(--text-muted); font-size: 0.88rem; }
+.muted { color: var(--text-muted); font-size: 0.86rem; }
 .hidden { display: none !important; }

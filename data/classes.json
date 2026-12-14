@@ -1,0 +1,57 @@
+{
+  "classes": [
+    {
+      "id": "iron_mercenary",
+      "name": "철갑 용병",
+      "role": "전사 · 1~2칸 공수 밸런스",
+      "icon": "🛡️",
+      "baseHp": 48,
+      "starter": {
+        "weapon": "wpn_longsword_basic",
+        "offhand": "off_shield_basic",
+        "armor": "arm_chain_basic"
+      },
+      "skills": [
+        "skill_second_wind",
+        "skill_tactical_charge",
+        "skill_hone_blade"
+      ],
+      "defaultSkills": [
+        "skill_tactical_charge",
+        "skill_hone_blade"
+      ],
+      "defaultPerks": [
+        "perk_iron_counter",
+        "perk_weapon_master"
+      ],
+      "desc": "단단한 방어와 넉백 벽충돌, 쌍수 전환까지 유연한 정통 근접 용병."
+    },
+    {
+      "id": "shadow_raider",
+      "name": "그림자 약탈자",
+      "role": "도적 · 1칸 배후 · 은신·독·파밍",
+      "icon": "🥷",
+      "baseHp": 40,
+      "starter": {
+        "weapon": "wpn_dirk_basic",
+        "offhand": "off_parry_dagger_basic",
+        "armor": "arm_cloak_basic"
+      },
+      "skills": [
+        "skill_shadow_veil",
+        "skill_smoke_bomb",
+        "skill_coat_poison"
+      ],
+      "defaultSkills": [
+        "skill_shadow_veil",
+        "skill_coat_poison"
+      ],
+      "defaultPerks": [
+        "perk_backstab_ambush",
+        "perk_dark_eyes",
+        "perk_pack_mule"
+      ],
+      "desc": "어둠과 은신, 중독, 배후 기습으로 싸우며 함정과 전리품 파밍에 특화된 도적."
+    }
+  ]
+}

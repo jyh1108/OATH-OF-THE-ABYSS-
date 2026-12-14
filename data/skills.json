@@ -2,6 +2,7 @@
   "skills": [
     {
       "id": "skill_second_wind",
+      "classId": "iron_mercenary",
       "name": "불굴의 숨결",
       "cooldown": 3,
       "icon": "💚",
@@ -9,6 +10,7 @@
     },
     {
       "id": "skill_tactical_charge",
+      "classId": "iron_mercenary",
       "name": "전술 돌진",
       "cooldown": 2,
       "icon": "⚡",
@@ -16,10 +18,35 @@
     },
     {
       "id": "skill_hone_blade",
+      "classId": "iron_mercenary",
       "name": "칼날 연마",
       "cooldown": 3,
       "icon": "🔥",
       "desc": "이번 턴 다음 공격 카드의 피해량이 2배가 됩니다. (쿨타임 3턴)"
+    },
+    {
+      "id": "skill_shadow_veil",
+      "classId": "shadow_raider",
+      "name": "그림자 장막",
+      "cooldown": 3,
+      "icon": "🌑",
+      "desc": "횃불 8%를 소모해 은신 획득 (적 다음 공격 1회 회피 + 다음 공격 +50% 피해)."
+    },
+    {
+      "id": "skill_smoke_bomb",
+      "classId": "shadow_raider",
+      "name": "연막 탄환",
+      "cooldown": 3,
+      "icon": "💨",
+      "desc": "뒤로 1칸 후퇴 + 방어도 6 획득 + 이번 턴 즉시 안전 도주 가능."
+    },
+    {
+      "id": "skill_coat_poison",
+      "classId": "shadow_raider",
+      "name": "독 바르기",
+      "cooldown": 2,
+      "icon": "☠️",
+      "desc": "이번 턴 모든 공격 카드가 적에게 중독 +2를 추가로 부여합니다."
     }
   ]
 }
