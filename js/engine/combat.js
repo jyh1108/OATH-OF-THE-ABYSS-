@@ -6,6 +6,7 @@ export class CombatSession {
     this.run = run;
     this.data = data;
     this.enemyDef = enemyDef;
+    this.hideout = run.hideoutBonuses || {};
     this.turn = 1;
     this.maxEnergy = 3;
     this.energy = 3;
@@ -17,7 +18,7 @@ export class CombatSession {
     const cls = data.classMap[run.classId] || data.classes[0];
     this.player = new Unit({
       id: "player",
-      name: cls.name,
+      name: run.characterName || cls.name,
       icon: cls.icon,
       maxHp: run.maxHp,
       hp: run.hp,
@@ -81,11 +82,24 @@ export class CombatSession {
     this.energy = this.maxEnergy;
     this.movedThisTurn = false;
 
+    if (this.turn === 1 && this.hideout.startCombatBlock > 0) {
+      this.player.gainBlock(this.hideout.startCombatBlock);
+      this.addLog(`암흑 대장간 보강 발동! 방어도 +${this.hideout.startCombatBlock}`);
+    }
+    if (this.turn === 1 && this.hideout.firstTurnBonusEnergy > 0) {
+      this.energy += this.hideout.firstTurnBonusEnergy;
+      this.addLog(`서약의 제단 축복! 1턴 행동력 +${this.hideout.firstTurnBonusEnergy}`);
+    }
+
     if (this.hasPerk("perk_torch_bearer") && this.run.torch >= 60) {
       this.player.gainBlock(3);
       this.addLog("꺼지지 않는 등불 발동! 방어도 +3");
     }
-    const drawCount = 5 + (this.hasInscription("insc_swift_boots") ? 1 : 0);
+
+    let drawCount = 5 + (this.hasInscription("insc_swift_boots") ? 1 : 0);
+    if (this.turn === 1 && this.hideout.firstTurnBonusDraw > 0) {
+      drawCount += this.hideout.firstTurnBonusDraw;
+    }
     this.deck.draw(drawCount);
   }
 
@@ -103,9 +117,6 @@ export class CombatSession {
     return { ok: true };
   }
 
-  /**
-   * 카드 호버 시 5칸 바닥에 표시할 사거리·이동 예상 칸 계산
-   */
   getCardPreview(card) {
     const rangeTiles = [];
     let moveTile = null;
@@ -169,6 +180,7 @@ export class CombatSession {
     let dmg = card.damage || 0;
     const wasStealth = this.player.stealth > 0;
 
+    if (this.hideout.bonusAttackDamage > 0) dmg += this.hideout.bonusAttackDamage;
     if (wasStealth && card.stealthBonus) dmg += card.stealthBonus;
     if (!this.player.isShield && this.hasPerk("perk_dual_frenzy")) dmg += 2;
     if (this.hasPerk("perk_weapon_master") && (this.distance() >= 2 || isBackstab)) dmg += 3;
@@ -317,7 +329,6 @@ export class CombatSession {
   executeEnemyTurn() {
     this.enemy.block = 0;
 
-    // 중독 피해 (방어도 무시)
     if (this.enemy.poison > 0) {
       const pDmg = this.enemy.poison;
       this.enemy.takeDamage(pDmg, true);
@@ -372,6 +383,9 @@ export class CombatSession {
       }
       if (this.hasInscription("insc_ember_heart")) {
         this.run.torch = Math.min(100, this.run.torch + 15);
+      }
+      if (this.hideout.victoryTorchGain > 0) {
+        this.run.torch = Math.min(100, this.run.torch + this.hideout.victoryTorchGain);
       }
     } else if (!this.player.isAlive()) {
       this.status = "defeat";

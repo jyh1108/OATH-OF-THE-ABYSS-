@@ -1,10 +1,10 @@
-export function showModal({ title, bodyHtml, actions }) {
+export function showModal({ title, bodyHtml, actions, onMount }) {
   const root = document.getElementById("modal-root");
   root.classList.remove("hidden");
   root.innerHTML = `
     <div class="modal-box">
       <h2 style="color: var(--accent-torch); margin-bottom: 10px;">${title}</h2>
-      <div>${bodyHtml}</div>
+      <div id="modal-body">${bodyHtml}</div>
       <div class="modal-actions" id="modal-actions"></div>
     </div>
   `;
@@ -16,11 +16,15 @@ export function showModal({ title, bodyHtml, actions }) {
     if (act.className) btn.className = act.className;
     if (act.disabled) btn.disabled = true;
     btn.addEventListener("click", () => {
-      closeModal();
+      if (!act.keepOpen) closeModal();
       if (act.onClick) act.onClick();
     });
     actionBox.appendChild(btn);
   });
+
+  if (typeof onMount === "function") {
+    onMount(root.querySelector("#modal-body"));
+  }
 }
 
 export function closeModal() {

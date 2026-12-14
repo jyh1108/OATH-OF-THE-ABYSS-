@@ -156,3 +156,12 @@
     grid-template-rows: repeat(2, 40px);
   }
 }
+
+.tetris-item.kind-material {
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, #1b2f3d, #121e28);
+}
+
+.tetris-item.kind-material.safe-ok {
+  border-color: var(--accent-torch);
+}

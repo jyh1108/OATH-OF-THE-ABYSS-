@@ -1,0 +1,423 @@
+{
+  "materials": [
+    {
+      "id": "mat_scrap_iron",
+      "name": "녹슨 고철 조각",
+      "icon": "🔩",
+      "rarity": "common",
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 12,
+      "safeAllowed": false,
+      "minFloor": 1,
+      "desc": "1×1 재료. 대장간과 창고 보강에 쓰이는 고대 무구 파편. 안전 보관함 불가."
+    },
+    {
+      "id": "mat_ash_timber",
+      "name": "잿빛 고목재",
+      "icon": "🪵",
+      "rarity": "common",
+      "w": 2,
+      "h": 1,
+      "weight": 2,
+      "value": 16,
+      "safeAllowed": false,
+      "minFloor": 1,
+      "desc": "2×1 재료. 부피가 크지만 은신처 시설 증축의 핵심 골조가 됩니다. 안전 보관함 불가."
+    },
+    {
+      "id": "mat_crypt_herb",
+      "name": "묘지 약초 다발",
+      "icon": "🌿",
+      "rarity": "uncommon",
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 18,
+      "safeAllowed": true,
+      "minFloor": 1,
+      "desc": "1×1 재료. 안전 보관함 수납 가능. 연금 작업대 증축 및 물약·기름 제작에 사용."
+    },
+    {
+      "id": "mat_ember_core",
+      "name": "심연의 잉걸불 핵",
+      "icon": "🔥",
+      "rarity": "rare",
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 32,
+      "safeAllowed": true,
+      "minFloor": 1,
+      "desc": "1×1 희귀 재료. 안전 보관함 수납 가능. 화로와 서약의 제단 동력원."
+    },
+    {
+      "id": "mat_abyss_shard",
+      "name": "공허의 파편",
+      "icon": "💠",
+      "rarity": "rare",
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 48,
+      "safeAllowed": true,
+      "minFloor": 2,
+      "desc": "1×1 최상급 재료. 주로 강적·심층에서 드롭. 안전 보관함 수납 가능."
+    }
+  ],
+  "facilities": [
+    {
+      "id": "brazier",
+      "name": "심연의 화로",
+      "icon": "🔥",
+      "role": "최대 체력 · 모닥불 · 횃불 유지",
+      "desc": "꺼지지 않는 은신처의 불꽃을 키워 탐험 생존력과 횃불 회복을 영구 강화합니다.",
+      "levels": [
+        {
+          "level": 1,
+          "gold": 45,
+          "materials": {
+            "mat_ash_timber": 2,
+            "mat_ember_core": 1
+          },
+          "effectText": "최대 체력 +4 · 모닥불 체력 회복 +5",
+          "effects": {
+            "bonusHp": 4,
+            "campfireHealBonus": 5
+          }
+        },
+        {
+          "level": 2,
+          "gold": 95,
+          "materials": {
+            "mat_ash_timber": 3,
+            "mat_ember_core": 2
+          },
+          "effectText": "최대 체력 +8 · 모닥불 체력 회복 +10",
+          "effects": {
+            "bonusHp": 8,
+            "campfireHealBonus": 10
+          }
+        },
+        {
+          "level": 3,
+          "gold": 170,
+          "materials": {
+            "mat_ash_timber": 4,
+            "mat_ember_core": 3,
+            "mat_abyss_shard": 2
+          },
+          "effectText": "최대 체력 +12 · 모닥불 +15 · 전투 승리 시 횃불 +5%",
+          "effects": {
+            "bonusHp": 12,
+            "campfireHealBonus": 15,
+            "victoryTorchGain": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "forge",
+      "name": "암흑 대장간",
+      "icon": "⚒️",
+      "role": "공격 피해 강화 · 장비 제작 해금",
+      "desc": "파밍한 고철과 파편으로 무기를 벼려 모든 공격 카드의 기본 위력을 높이고 장비를 직접 제작합니다.",
+      "levels": [
+        {
+          "level": 1,
+          "gold": 55,
+          "materials": {
+            "mat_scrap_iron": 3,
+            "mat_ash_timber": 1
+          },
+          "effectText": "모든 공격 카드 피해 +1 · 고급 장비 제작 해금",
+          "effects": {
+            "bonusAttackDamage": 1
+          }
+        },
+        {
+          "level": 2,
+          "gold": 115,
+          "materials": {
+            "mat_scrap_iron": 5,
+            "mat_ember_core": 2
+          },
+          "effectText": "모든 공격 카드 피해 +2 · 희귀 장비 제작 해금",
+          "effects": {
+            "bonusAttackDamage": 2
+          }
+        },
+        {
+          "level": 3,
+          "gold": 195,
+          "materials": {
+            "mat_scrap_iron": 6,
+            "mat_ember_core": 2,
+            "mat_abyss_shard": 2
+          },
+          "effectText": "모든 공격 카드 피해 +3 · 전투 시작 방어도 +3",
+          "effects": {
+            "bonusAttackDamage": 3,
+            "startCombatBlock": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "alchemy",
+      "name": "연금 작업대",
+      "icon": "🧪",
+      "role": "출정 무료 보급 · 물약/기름 제작",
+      "desc": "던전에서 채집한 약초로 출정 보급품을 정제해 매 탐험 시작 시 가방에 무료로 챙겨갑니다.",
+      "levels": [
+        {
+          "level": 1,
+          "gold": 50,
+          "materials": {
+            "mat_crypt_herb": 2,
+            "mat_ash_timber": 1
+          },
+          "effectText": "출정 시 응급 치유 물약 1개 무료 지참 · 보급품 제작 해금",
+          "effects": {
+            "freePotions": 1
+          }
+        },
+        {
+          "level": 2,
+          "gold": 105,
+          "materials": {
+            "mat_crypt_herb": 4,
+            "mat_ember_core": 1
+          },
+          "effectText": "출정 시 물약 1개 + 횃불 기름 1개 무료 지참",
+          "effects": {
+            "freePotions": 1,
+            "freeTorchOils": 1
+          }
+        },
+        {
+          "level": 3,
+          "gold": 180,
+          "materials": {
+            "mat_crypt_herb": 5,
+            "mat_ember_core": 2,
+            "mat_abyss_shard": 1
+          },
+          "effectText": "출정 물약+기름 무료 지참 · 소모품 회복 효율 +30%",
+          "effects": {
+            "freePotions": 1,
+            "freeTorchOils": 1,
+            "consumableBonusRate": 1.3
+          }
+        }
+      ]
+    },
+    {
+      "id": "vault",
+      "name": "원정대 창고",
+      "icon": "📦",
+      "role": "가방 무게 한도 · 보물 정산 골드",
+      "desc": "적재 장비를 개량해 무게 방해 카드 부담을 줄이고, 탈출 시 보물 매각 수익을 끌어올립니다.",
+      "levels": [
+        {
+          "level": 1,
+          "gold": 45,
+          "materials": {
+            "mat_scrap_iron": 2,
+            "mat_ash_timber": 2
+          },
+          "effectText": "가방 허용 무게 +2 · 탈출 보물 정산 골드 +10%",
+          "effects": {
+            "bonusWeight": 2,
+            "goldBonusRate": 0.1
+          }
+        },
+        {
+          "level": 2,
+          "gold": 100,
+          "materials": {
+            "mat_scrap_iron": 4,
+            "mat_ash_timber": 3
+          },
+          "effectText": "가방 허용 무게 +4 · 탈출 보물 정산 골드 +20%",
+          "effects": {
+            "bonusWeight": 4,
+            "goldBonusRate": 0.2
+          }
+        },
+        {
+          "level": 3,
+          "gold": 175,
+          "materials": {
+            "mat_scrap_iron": 5,
+            "mat_ash_timber": 4,
+            "mat_abyss_shard": 1
+          },
+          "effectText": "가방 허용 무게 +6 · 탈출 보물 정산 골드 +30%",
+          "effects": {
+            "bonusWeight": 6,
+            "goldBonusRate": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "id": "altar",
+      "name": "서약의 제단",
+      "icon": "🔮",
+      "role": "전투 1턴 드로우 · 행동력 · 제단 회복",
+      "desc": "심연의 룬을 새겨 전투 개시 순간의 템포와 각인 제단 시너지를 극대화합니다.",
+      "levels": [
+        {
+          "level": 1,
+          "gold": 60,
+          "materials": {
+            "mat_ember_core": 2,
+            "mat_crypt_herb": 2
+          },
+          "effectText": "전투 1턴 시작 드로우 +1 (6장으로 시작)",
+          "effects": {
+            "firstTurnBonusDraw": 1
+          }
+        },
+        {
+          "level": 2,
+          "gold": 130,
+          "materials": {
+            "mat_ember_core": 3,
+            "mat_abyss_shard": 1
+          },
+          "effectText": "전투 1턴 드로우 +1 · 각인 제단 이용 시 체력 +6 회복",
+          "effects": {
+            "firstTurnBonusDraw": 1,
+            "altarHealBonus": 6
+          }
+        },
+        {
+          "level": 3,
+          "gold": 220,
+          "materials": {
+            "mat_ember_core": 4,
+            "mat_abyss_shard": 3
+          },
+          "effectText": "전투 1턴 드로우 +1 · 제단 체력 +6 · 1턴 행동력 +1",
+          "effects": {
+            "firstTurnBonusDraw": 1,
+            "altarHealBonus": 6,
+            "firstTurnBonusEnergy": 1
+          }
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "craft_potion",
+      "name": "출정용 응급 물약",
+      "icon": "🧪",
+      "resultKind": "supply",
+      "resultId": "loot_potion",
+      "reqFacility": "alchemy",
+      "reqLevel": 1,
+      "gold": 10,
+      "materials": {
+        "mat_crypt_herb": 2
+      },
+      "desc": "출정 보급함에 저장되어 다음 던전 입장 시 가방에 자동 지참됩니다."
+    },
+    {
+      "id": "craft_torch_oil",
+      "name": "출정용 정제 횃불 기름",
+      "icon": "🔥",
+      "resultKind": "supply",
+      "resultId": "loot_torch_oil",
+      "reqFacility": "alchemy",
+      "reqLevel": 1,
+      "gold": 10,
+      "materials": {
+        "mat_crypt_herb": 1,
+        "mat_ember_core": 1
+      },
+      "desc": "출정 보급함에 저장되어 다음 던전 입장 시 가방에 자동 지참됩니다."
+    },
+    {
+      "id": "craft_greataxe",
+      "name": "철제 전투도끼 주조",
+      "icon": "🪓",
+      "resultKind": "equipment",
+      "resultId": "wpn_greataxe_iron",
+      "reqFacility": "forge",
+      "reqLevel": 1,
+      "gold": 20,
+      "materials": {
+        "mat_scrap_iron": 3,
+        "mat_ash_timber": 1
+      },
+      "desc": "고급 무기 [철제 전투도끼]를 제작해 캐릭터 창고에 보관합니다."
+    },
+    {
+      "id": "craft_twin_dagger",
+      "name": "쌍수용 보조 단검 제작",
+      "icon": "🗡️",
+      "resultKind": "equipment",
+      "resultId": "off_dagger_twin",
+      "reqFacility": "forge",
+      "reqLevel": 1,
+      "gold": 20,
+      "materials": {
+        "mat_scrap_iron": 2,
+        "mat_crypt_herb": 1
+      },
+      "desc": "고급 보조무기 [쌍수용 보조 단검]을 제작해 창고에 보관합니다."
+    },
+    {
+      "id": "craft_nightfang",
+      "name": "밤송곳니 독단검 연성",
+      "icon": "☠️",
+      "resultKind": "equipment",
+      "resultId": "wpn_nightfang_blade",
+      "reqFacility": "forge",
+      "reqLevel": 2,
+      "gold": 40,
+      "materials": {
+        "mat_scrap_iron": 3,
+        "mat_crypt_herb": 3,
+        "mat_abyss_shard": 1
+      },
+      "desc": "희귀 무기 [밤송곳니 독단검]을 제작해 창고에 보관합니다."
+    },
+    {
+      "id": "craft_halberd",
+      "name": "강철 미늘창 단조",
+      "icon": "🔱",
+      "resultKind": "equipment",
+      "resultId": "wpn_halberd_steel",
+      "reqFacility": "forge",
+      "reqLevel": 2,
+      "gold": 45,
+      "materials": {
+        "mat_scrap_iron": 4,
+        "mat_ash_timber": 2,
+        "mat_abyss_shard": 1
+      },
+      "desc": "희귀 장병기 [강철 미늘창]을 제작해 창고에 보관합니다."
+    },
+    {
+      "id": "craft_plate_knight",
+      "name": "흑철 판금 갑옷 단조",
+      "icon": "🛡️",
+      "resultKind": "equipment",
+      "resultId": "arm_plate_knight",
+      "reqFacility": "forge",
+      "reqLevel": 2,
+      "gold": 50,
+      "materials": {
+        "mat_scrap_iron": 5,
+        "mat_ember_core": 2,
+        "mat_abyss_shard": 1
+      },
+      "desc": "희귀 갑옷 [흑철 판금 갑옷]을 제작해 창고에 보관합니다."
+    }
+  ]
+}

@@ -6,7 +6,8 @@ export async function loadGameData() {
     skills: "./data/skills.json",
     perks: "./data/perks.json",
     enemies: "./data/enemies.json",
-    quests: "./data/quests.json"
+    quests: "./data/quests.json",
+    hideout: "./data/hideout.json"
   };
 
   const entries = await Promise.all(
@@ -28,6 +29,12 @@ export async function loadGameData() {
   const inscriptionMap = Object.fromEntries(
     raw.perks.dungeonInscriptions.map((i) => [i.id, i])
   );
+  const materials = raw.hideout.materials || [];
+  const materialMap = Object.fromEntries(materials.map((m) => [m.id, m]));
+  const facilities = raw.hideout.facilities || [];
+  const facilityMap = Object.fromEntries(facilities.map((f) => [f.id, f]));
+  const recipes = raw.hideout.recipes || [];
+  const recipeMap = Object.fromEntries(recipes.map((r) => [r.id, r]));
 
   return {
     classes: raw.classes.classes,
@@ -49,6 +56,12 @@ export async function loadGameData() {
     enemyUnits: raw.enemies.units,
     merchants: raw.quests.merchants,
     quests: raw.quests.quests,
-    dungeons: raw.quests.dungeons
+    dungeons: raw.quests.dungeons,
+    materials,
+    materialMap,
+    facilities,
+    facilityMap,
+    recipes,
+    recipeMap
   };
 }

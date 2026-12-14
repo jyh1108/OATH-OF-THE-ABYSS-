@@ -557,3 +557,105 @@
     display: none;
   }
 }
+
+/* v0.7 캐릭터 생성 이름 입력 바 & 로스터 컨트롤 */
+.cs-ribbon-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cs-mini-btn {
+  padding: 4px 9px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.cs-name-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(15, 13, 22, 0.9);
+  border: 1px solid color-mix(in srgb, var(--cs-accent) 45%, #353044);
+}
+
+.cs-name-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cs-accent);
+  white-space: nowrap;
+}
+
+.cs-name-bar input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: #0c0a12;
+  border: 1px solid var(--border-stone);
+  border-radius: 6px;
+  color: var(--text-main);
+  padding: 5px 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.cs-name-bar input:focus {
+  border-color: var(--cs-accent);
+}
+
+.cs-dice-btn {
+  padding: 4px 8px;
+  font-size: 0.85rem;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.cs-slot-lv-tag {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  font-size: 0.54rem;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(10, 9, 15, 0.88);
+  color: var(--accent-torch);
+  border: 1px solid rgba(227, 150, 62, 0.45);
+}
+
+.cs-plus-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(227, 150, 62, 0.16), rgba(14, 12, 22, 0.94));
+  border: 1px dashed rgba(227, 150, 62, 0.65);
+}
+
+.cs-plus-icon {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--accent-torch);
+  line-height: 1;
+}
+
+.cs-create-slot-btn {
+  border-style: dashed;
+}
+
+@media (max-height: 520px) {
+  .cs-name-bar {
+    padding: 4px 6px;
+  }
+  .cs-name-bar input {
+    padding: 3px 6px;
+    font-size: 0.75rem;
+  }
+  .cs-mini-btn {
+    padding: 3px 7px;
+    font-size: 0.68rem;
+  }
+}

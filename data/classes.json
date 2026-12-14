@@ -36,7 +36,26 @@
         "perk_iron_counter",
         "perk_weapon_master"
       ],
-      "desc": "단단한 방어와 넉백 벽충돌, 쌍수 전환까지 유연한 정통 근접 용병."
+      "desc": "단단한 방어와 넉백 벽충돌, 쌍수 전환까지 유연한 정통 근접 용병.",
+      "startingGold": 90,
+      "startingStash": [
+        "wpn_greataxe_iron"
+      ],
+      "startingMaterials": {
+        "mat_scrap_iron": 2,
+        "mat_ash_timber": 1,
+        "mat_crypt_herb": 0,
+        "mat_ember_core": 0,
+        "mat_abyss_shard": 0
+      },
+      "suggestedNames": [
+        "발레리안",
+        "가렌드",
+        "강철의 브루노",
+        "카시우스",
+        "알드릭"
+      ],
+      "starterSummary": "90G · 철제 전투도끼 · 고철 2 · 고목재 1"
     },
     {
       "id": "shadow_raider",
@@ -75,7 +94,26 @@
         "perk_dark_eyes",
         "perk_pack_mule"
       ],
-      "desc": "어둠과 은신, 중독, 배후 기습으로 싸우며 함정과 전리품 파밍에 특화된 도적."
+      "desc": "어둠과 은신, 중독, 배후 기습으로 싸우며 함정과 전리품 파밍에 특화된 도적.",
+      "startingGold": 115,
+      "startingStash": [
+        "off_dagger_twin"
+      ],
+      "startingMaterials": {
+        "mat_scrap_iron": 0,
+        "mat_ash_timber": 0,
+        "mat_crypt_herb": 2,
+        "mat_ember_core": 1,
+        "mat_abyss_shard": 0
+      },
+      "suggestedNames": [
+        "니크스",
+        "베스퍼",
+        "그림자 리안",
+        "코르빈",
+        "셀레네"
+      ],
+      "starterSummary": "115G · 쌍수 보조 단검 · 약초 2 · 잉걸불 핵 1"
     }
   ],
   "upcomingClasses": [

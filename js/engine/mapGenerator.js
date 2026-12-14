@@ -1,5 +1,5 @@
 /**
- * 5x5 던전 탐색 맵 생성기 (안개 · 인접 이동 · 포털/계단 배치)
+ * 5x5 던전 탐색 맵 생성기 (안개 · 인접 이동 · 포털/계단 · 재료 잔해 배치)
  */
 const DIRS = [
   [-1, 0],
@@ -14,6 +14,7 @@ export const ROOM_META = {
   elite: { icon: "💀", label: "강적" },
   boss: { icon: "👑", label: "보스" },
   treasure: { icon: "🧰", label: "보물" },
+  salvage: { icon: "⛏️", label: "잔해" },
   altar: { icon: "🔮", label: "각인" },
   campfire: { icon: "🔥", label: "모닥불" },
   trap: { icon: "⚠️", label: "함정" },
@@ -129,11 +130,12 @@ export function generateFloorMap(floor, data) {
     stairsRoom.beacon = true;
   }
 
-  // 나머지 방 분배
+  // 나머지 방 분배 (하이드아웃 재료 채집용 잔해 방 3개 포함)
   openRooms.sort(() => Math.random() - 0.5);
   const quotas = [
-    "combat", "combat", "combat", "combat", "combat", "combat",
-    "treasure", "treasure", "treasure",
+    "combat", "combat", "combat", "combat", "combat",
+    "salvage", "salvage", "salvage",
+    "treasure", "treasure",
     "altar", "altar",
     "campfire", "campfire",
     "trap", "trap",

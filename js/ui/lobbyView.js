@@ -1,13 +1,18 @@
 import {
   buildEquipmentDeckIds,
   calcBaseMaxHp,
-  resetProfile
+  resetCharacterProfile
 } from "../state.js";
 import { countClaimableQuests, getQuestProgress } from "../engine/quests.js";
+import {
+  countUpgradeableFacilities,
+  getTotalHideoutLevel
+} from "../engine/hideout.js";
 import { renderHeroAltarArt } from "./heroArt.js";
 import { soundFx } from "../soundFx.js";
 import { renderLobbyInventory } from "./lobbyInventoryView.js";
 import { renderLobbyMerchants } from "./lobbyMerchantsView.js";
+import { renderLobbyHideout } from "./lobbyHideoutView.js";
 import { renderLobbySubComingSoon } from "./lobbyComingSoonView.js";
 
 export function renderLobby({
@@ -24,6 +29,23 @@ export function renderLobby({
     lobbyState.tab = "hub";
     onProfileChange();
   };
+
+  if (lobbyState.tab === "hideout") {
+    root.classList.remove("hub-fit");
+    renderLobbyHideout({
+      root,
+      profile,
+      data,
+      hideoutTab: lobbyState.hideoutTab || "facilities",
+      onSelectTab: (subTab) => {
+        lobbyState.hideoutTab = subTab;
+        onProfileChange();
+      },
+      onBack: goHub,
+      onProfileChange
+    });
+    return;
+  }
 
   if (lobbyState.tab === "inventory") {
     root.classList.remove("hub-fit");
@@ -69,6 +91,8 @@ export function renderLobby({
   const deckIds = buildEquipmentDeckIds(profile, data);
   const maxHp = calcBaseMaxHp(profile, data);
   const claimableCount = countClaimableQuests(profile, data);
+  const hideoutLv = getTotalHideoutLevel(profile);
+  const upgradeableCount = countUpgradeableFacilities(profile, data);
 
   const eqWeapon = data.itemMap[profile.equipped.weapon];
   const eqOff = data.itemMap[profile.equipped.offhand];
@@ -80,7 +104,7 @@ export function renderLobby({
 
   root.innerHTML = `
     <div class="sanctuary-hub fx-enter">
-      <!-- 좌측 게임 메뉴 독 -->
+      <!-- 좌측 게임 메뉴 독 (7개 핵심 메뉴) -->
       <nav class="hub-nav-dock" aria-label="은신처 메뉴">
         <button class="hub-nav-btn active" data-tab="hub">
           <div class="hub-nav-left">
@@ -102,6 +126,21 @@ export function renderLobby({
             </div>
           </div>
           <span class="pill-soon">준비중</span>
+        </button>
+
+        <button class="hub-nav-btn" data-tab="hideout">
+          <div class="hub-nav-left">
+            <span class="hub-nav-icon">🏰</span>
+            <div class="hub-nav-text">
+              <div class="hub-nav-title">하이드아웃</div>
+              <div class="hub-nav-sub">증축 · 재료 제작</div>
+            </div>
+          </div>
+          ${
+            upgradeableCount > 0
+              ? `<span class="pill-alert">증축 ${upgradeableCount}</span>`
+              : `<span class="badge" style="color:var(--accent-torch);flex-shrink:0;">Lv.${hideoutLv}</span>`
+          }
         </button>
 
         <button class="hub-nav-btn" data-tab="merchants">
@@ -153,17 +192,17 @@ export function renderLobby({
       <section class="hub-center-stage">
         <div class="stage-top-bar">
           <div class="class-switcher">
-            <button id="btn-change-class" class="class-pill-btn selected" title="직업 선택 화면으로 이동">
-              🔄 직업 변경 (${curClass.icon} ${curClass.name})
+            <button id="btn-change-class" class="class-pill-btn selected" title="캐릭터 선택 / 생성 화면으로 이동">
+              🔄 캐릭터 변경
             </button>
           </div>
-          <span class="badge stage-stat-badge">❤️ ${maxHp} · 🃏 ${deckIds.length}장</span>
+          <span class="badge stage-stat-badge">❤️ ${maxHp} · 🃏 ${deckIds.length}장 · 🏰 Lv.${hideoutLv}</span>
         </div>
 
         <div class="hero-altar">
           ${renderHeroAltarArt(curClass.id)}
-          <div class="hero-name-title">${curClass.name}</div>
-          <div class="hero-role-sub">${curClass.role}</div>
+          <div class="hero-name-title">${profile.name}</div>
+          <div class="hero-role-sub">${curClass.icon} ${curClass.name} · ${curClass.role}</div>
         </div>
 
         <div class="hero-loadout-strip">
@@ -232,7 +271,7 @@ export function renderLobby({
                   .join("")
           }
           <div class="btn-reset-row" style="margin-top:2px;">
-            <button id="btn-reset-save" style="width:100%;padding:3px 6px;font-size:0.68rem;">세이브 초기화</button>
+            <button id="btn-reset-save" style="width:100%;padding:3px 6px;font-size:0.68rem;">현재 캐릭터 초기화</button>
           </div>
         </div>
       </aside>
@@ -282,8 +321,7 @@ export function renderLobby({
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
       soundFx.playClick();
-      const fresh = resetProfile();
-      Object.assign(profile, fresh);
+      resetCharacterProfile(profile, data);
       onProfileChange();
     });
   }

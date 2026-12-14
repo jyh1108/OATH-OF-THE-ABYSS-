@@ -69,6 +69,23 @@ class SoundEngine {
     }, 35);
   }
 
+  playForge() {
+    this.playTone({ freq: 180, endFreq: 90, duration: 0.14, type: "sawtooth", gain: 0.065 });
+    setTimeout(() => {
+      this.playTone({ freq: 1120, endFreq: 680, duration: 0.18, type: "triangle", gain: 0.06 });
+    }, 40);
+    setTimeout(() => {
+      this.playTone({ freq: 1480, endFreq: 960, duration: 0.14, type: "sine", gain: 0.045 });
+    }, 115);
+  }
+
+  playLoot() {
+    this.playTone({ freq: 580, endFreq: 860, duration: 0.09, type: "sine", gain: 0.055 });
+    setTimeout(() => {
+      this.playTone({ freq: 920, endFreq: 1240, duration: 0.11, type: "triangle", gain: 0.05 });
+    }, 55);
+  }
+
   playClassSelect(themeKey = "iron") {
     if (themeKey === "shadow") {
       this.playTone({ freq: 520, endFreq: 260, duration: 0.12, type: "sine", gain: 0.055 });
@@ -81,7 +98,6 @@ class SoundEngine {
       this.playTone({ freq: 140, endFreq: 95, duration: 0.12, type: "square", gain: 0.04 });
       return;
     }
-    // iron / default: 묵직한 강철 + 화로 북소리
     this.playTone({ freq: 155, endFreq: 88, duration: 0.18, type: "triangle", gain: 0.075 });
     setTimeout(() => {
       this.playTone({ freq: 720, endFreq: 420, duration: 0.11, type: "sawtooth", gain: 0.038 });

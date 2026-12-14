@@ -73,7 +73,7 @@ export function renderInventoryOverlay({ root, run, isOpen, readOnly = false, on
             <h3>🔒 안전 보관함 (${safeStats.usedCells}/${safeStats.totalCells}칸)</h3>
             <span class="badge">사망 시 보존</span>
           </div>
-          <p class="muted">보석·열쇠·기름(주황 테두리)만 수납 가능</p>
+          <p class="muted">보석·열쇠·기름·희귀 재료(주황 테두리) 수납 가능</p>
 
           <div class="tetris-wrap" style="max-width: 210px;">
             <div class="tetris-bg-grid safe-2x2">
@@ -90,7 +90,7 @@ export function renderInventoryOverlay({ root, run, isOpen, readOnly = false, on
             <div class="inv-inspector">
               <div>
                 <strong>${selectedItem.icon} ${selectedItem.name}</strong>
-                <span class="badge">${selectedItem.w}×${selectedItem.h}칸 · ${selectedItem.value}G</span>
+                <span class="badge">${selectedItem.kind === "material" ? "하이드아웃 재료 · " : ""}${selectedItem.w}×${selectedItem.h}칸 · ${selectedItem.value}G</span>
               </div>
               <p class="muted" style="margin-top:4px;">${selectedItem.desc}</p>
               ${

@@ -541,7 +541,8 @@
 /* 짧은 모바일 가로 화면(높이 520px 이하) 미세 조정 */
 @media (max-height: 520px) {
   .hub-nav-sub { display: none; }
-  .hub-nav-btn { padding: 4px 7px; min-height: 32px; }
+  .hub-nav-dock { gap: 3px; }
+  .hub-nav-btn { padding: 3px 7px; min-height: 27px; }
   .hero-loadout-strip { gap: 4px; }
   .loadout-mini-slot { padding: 4px 5px; }
   .dungeon-opt-btn { padding: 4px 6px; }
