@@ -23,8 +23,11 @@ const ACCOUNT_KEY_PREFIX = "oath_abyss_account_v3_";
 const LEGACY_V2_KEY = "oath_abyss_save_v2";
 const LEGACY_V1_KEY = "crypt_extraction_save_v1";
 export const MAX_CHARACTER_SLOTS = 6;
-export const STASH_COLS = 6;
-export const STASH_ROWS = 6;
+export const BAG_COLS = 5;
+export const BAG_ROWS = 4;
+export const STASH_COLS = 10;
+export const STASH_ROWS = 6; // 60칸 = 인벤토리(20칸)의 정확히 3배
+export const MAX_STASH_TABS = 3;
 
 let currentAccountKey = `${ACCOUNT_KEY_PREFIX}guest`;
 let cachedAccount = null;
@@ -103,6 +106,8 @@ export function createCharacterFromClass(classId, rawName, data) {
     gold: cls.startingGold ?? 90,
     stash: stashInstances,
     stashLayout: [],
+    stashUnlockedTabs: 1,
+    lobbyBag: [],
     materials: {
       mat_scrap_iron: 0,
       mat_ash_timber: 0,
@@ -155,10 +160,16 @@ function hydrateCharacter(rawChar, data) {
     }
   });
 
-  // 창고 아이템 인스턴스 정규화
+  // 창고 아이템 정규화 (장비 + 소모품/재료/보물 공용)
   const rawStash = Array.isArray(rawChar.stash) ? rawChar.stash : base.stash;
   const stash = rawStash
-    .map((entry) => normalizeEquipInstance(entry, data))
+    .map((entry) => {
+      if (!entry) return null;
+      if (typeof entry === "object" && entry.kind && entry.kind !== "equipment") {
+        return entry;
+      }
+      return normalizeEquipInstance(entry, data);
+    })
     .filter(Boolean);
 
   const merged = {
@@ -168,6 +179,8 @@ function hydrateCharacter(rawChar, data) {
     name: rawChar.name || base.name,
     stash,
     stashLayout: Array.isArray(rawChar.stashLayout) ? rawChar.stashLayout : [],
+    stashUnlockedTabs: Math.max(1, Number(rawChar.stashUnlockedTabs) || 1),
+    lobbyBag: Array.isArray(rawChar.lobbyBag) ? rawChar.lobbyBag : [],
     activeWeaponSet: 1,
     activeWeaponSet: rawChar.activeWeaponSet === 2 ? 2 : 1,
     equipped,
@@ -182,63 +195,127 @@ function hydrateCharacter(rawChar, data) {
   return ensureHideoutFields(merged);
 }
 
-/**
- * 은신처 창고(profile.stash + profile.stashLayout)를 8×5 테트리스 그리드로 동기화 (랜덤 옵션 인스턴스 유지)
- */
-export function buildLobbyStashGrid(profile, data) {
-  const grid = createGrid(STASH_COLS, STASH_ROWS);
-  const savedLayout = Array.isArray(profile.stashLayout) ? [...profile.stashLayout] : [];
-  const usedLayoutIndices = new Set();
-  let uidCounter = 1;
-
-  (profile.stash || []).forEach((rawEntry) => {
-    const inst = normalizeEquipInstance(rawEntry, data);
-    if (!inst) return;
-    const def = data.itemMap[inst.id];
-    if (!def) return;
-
-    let matchIdx = savedLayout.findIndex(
-      (entry, idx) =>
-        !usedLayoutIndices.has(idx) &&
-        entry.instId &&
-        entry.instId === inst.instId &&
-        canPlaceAt(grid, entry.x, entry.y, entry.w || def.w, entry.h || def.h)
-    );
-    if (matchIdx === -1) {
-      matchIdx = savedLayout.findIndex(
-        (entry, idx) =>
-          !usedLayoutIndices.has(idx) &&
-          entry.id === inst.id &&
-          canPlaceAt(grid, entry.x, entry.y, entry.w || def.w, entry.h || def.h)
-      );
+function resolveStoredItemDef(rawEntry, data) {
+  if (!rawEntry) return null;
+  if (typeof rawEntry === "string") {
+    const eq = data.itemMap[rawEntry];
+    if (eq) {
+      const inst = normalizeEquipInstance(rawEntry, data);
+      return { kind: "equipment", ...eq, instId: inst.instId, rarity: inst.rarity, affixes: inst.affixes, icon: getSlotIcon(eq.slot), qty: 1, maxStack: 1 };
     }
+    const tr = data.treasureMap && data.treasureMap[rawEntry];
+    if (tr) return { kind: "treasure", ...tr, qty: 1, maxStack: tr.maxStack || (tr.type === "consumable" ? 3 : 1) };
+    const mt = data.materialMap && data.materialMap[rawEntry];
+    if (mt) return { kind: "material", ...mt, qty: 1, maxStack: mt.maxStack || (mt.id === "mat_crypt_herb" ? 3 : 5) };
+    return null;
+  }
 
-    const baseItem = {
+  const kind = rawEntry.kind || (data.itemMap[rawEntry.id] ? "equipment" : data.treasureMap[rawEntry.id] ? "treasure" : "material");
+  if (kind === "equipment") {
+    const inst = normalizeEquipInstance(rawEntry, data);
+    if (!inst) return null;
+    const def = data.itemMap[inst.id];
+    if (!def) return null;
+    return {
       kind: "equipment",
       ...def,
       instId: inst.instId,
       rarity: inst.rarity,
       affixes: inst.affixes,
       icon: getSlotIcon(def.slot),
-      uid: uidCounter++
+      qty: 1,
+      maxStack: 1
     };
+  }
+  if (kind === "treasure") {
+    const tr = data.treasureMap && data.treasureMap[rawEntry.id];
+    if (!tr) return null;
+    return {
+      kind: "treasure",
+      ...tr,
+      qty: Math.max(1, rawEntry.qty || 1),
+      maxStack: tr.maxStack || (tr.type === "consumable" ? 3 : 1)
+    };
+  }
+  if (kind === "material") {
+    const mt = data.materialMap && data.materialMap[rawEntry.id];
+    if (!mt) return null;
+    return {
+      kind: "material",
+      ...mt,
+      qty: Math.max(1, rawEntry.qty || 1),
+      maxStack: mt.maxStack || (mt.id === "mat_crypt_herb" ? 3 : 5)
+    };
+  }
+  return null;
+}
+
+function serializeGridItem(it) {
+  return {
+    kind: it.kind || "equipment",
+    instId: it.instId || undefined,
+    id: it.id,
+    rarity: it.rarity,
+    affixes: Array.isArray(it.affixes) ? it.affixes : undefined,
+    qty: Math.max(1, it.qty || 1),
+    x: it.x,
+    y: it.y,
+    w: it.w,
+    h: it.h,
+    rotated: Boolean(it.rotated)
+  };
+}
+
+/**
+ * 은신처 창고 1 (10×6 = 60칸, 인벤토리 5×4의 3배) 테트리스 그리드 동기화
+ */
+export function buildLobbyStashGrid(profile, data) {
+  const grid = createGrid(STASH_COLS, STASH_ROWS);
+  const savedLayout = Array.isArray(profile.stashLayout) ? [...profile.stashLayout] : [];
+  const usedLayoutIndices = new Set();
+  let uidCounter = 1001;
+
+  (profile.stash || []).forEach((rawEntry) => {
+    const baseItem = resolveStoredItemDef(rawEntry, data);
+    if (!baseItem) return;
+
+    let matchIdx = -1;
+    if (baseItem.instId) {
+      matchIdx = savedLayout.findIndex(
+        (entry, idx) =>
+          !usedLayoutIndices.has(idx) &&
+          entry.instId &&
+          entry.instId === baseItem.instId &&
+          canPlaceAt(grid, entry.x, entry.y, entry.w || baseItem.w, entry.h || baseItem.h)
+      );
+    }
+    if (matchIdx === -1) {
+      matchIdx = savedLayout.findIndex(
+        (entry, idx) =>
+          !usedLayoutIndices.has(idx) &&
+          entry.id === baseItem.id &&
+          canPlaceAt(grid, entry.x, entry.y, entry.w || baseItem.w, entry.h || baseItem.h)
+      );
+    }
 
     if (matchIdx !== -1) {
       usedLayoutIndices.add(matchIdx);
       const entry = savedLayout[matchIdx];
       grid.items.push({
         ...baseItem,
+        uid: uidCounter++,
         x: entry.x,
         y: entry.y,
-        w: entry.w || def.w,
-        h: entry.h || def.h,
+        w: entry.w || baseItem.w,
+        h: entry.h || baseItem.h,
         rotated: Boolean(entry.rotated)
       });
     } else {
-      const spot = findAutoPlacement(grid, def.w, def.h);
+      const spot = findAutoPlacement(grid, baseItem.w, baseItem.h);
       if (spot) {
         grid.items.push({
           ...baseItem,
+          uid: uidCounter++,
           x: spot.x,
           y: spot.y,
           w: spot.w,
@@ -255,26 +332,78 @@ export function buildLobbyStashGrid(profile, data) {
 
 export function syncLobbyStashFromGrid(profile, grid) {
   profile.stash = grid.items.map((it) => ({
+    kind: it.kind || "equipment",
     instId: it.instId,
     id: it.id,
     rarity: it.rarity,
-    affixes: Array.isArray(it.affixes) ? it.affixes : []
+    affixes: Array.isArray(it.affixes) ? it.affixes : [],
+    qty: Math.max(1, it.qty || 1)
   }));
-  profile.stashLayout = grid.items.map((it) => ({
-    instId: it.instId,
-    id: it.id,
-    x: it.x,
-    y: it.y,
-    w: it.w,
-    h: it.h,
-    rotated: Boolean(it.rotated)
-  }));
+  profile.stashLayout = grid.items.map(serializeGridItem);
 }
 
 export function autoSortLobbyStash(profile, data) {
   const grid = buildLobbyStashGrid(profile, data);
   autoSortGrid(grid);
   syncLobbyStashFromGrid(profile, grid);
+  saveProfile(profile);
+  return grid;
+}
+
+/**
+ * 로비 출정 가방 (5×4 = 20칸) 테트리스 그리드 동기화
+ */
+export function buildLobbyBagGrid(profile, data) {
+  const grid = createGrid(BAG_COLS, BAG_ROWS);
+  let uidCounter = 1;
+
+  (profile.lobbyBag || []).forEach((rawEntry) => {
+    const baseItem = resolveStoredItemDef(rawEntry, data);
+    if (!baseItem) return;
+    const w = rawEntry.w || baseItem.w;
+    const h = rawEntry.h || baseItem.h;
+    if (
+      typeof rawEntry.x === "number" &&
+      typeof rawEntry.y === "number" &&
+      canPlaceAt(grid, rawEntry.x, rawEntry.y, w, h)
+    ) {
+      grid.items.push({
+        ...baseItem,
+        uid: uidCounter++,
+        x: rawEntry.x,
+        y: rawEntry.y,
+        w,
+        h,
+        rotated: Boolean(rawEntry.rotated)
+      });
+    } else {
+      const spot = findAutoPlacement(grid, baseItem.w, baseItem.h);
+      if (spot) {
+        grid.items.push({
+          ...baseItem,
+          uid: uidCounter++,
+          x: spot.x,
+          y: spot.y,
+          w: spot.w,
+          h: spot.h,
+          rotated: spot.rotated
+        });
+      }
+    }
+  });
+
+  syncLobbyBagFromGrid(profile, grid);
+  return grid;
+}
+
+export function syncLobbyBagFromGrid(profile, grid) {
+  profile.lobbyBag = grid.items.map(serializeGridItem);
+}
+
+export function autoSortLobbyBag(profile, data) {
+  const grid = buildLobbyBagGrid(profile, data);
+  autoSortGrid(grid);
+  syncLobbyBagFromGrid(profile, grid);
   saveProfile(profile);
   return grid;
 }

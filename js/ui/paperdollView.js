@@ -14,11 +14,11 @@ import { renderEmptySlotSilhouetteSvg, renderItemArtSvg } from "./itemArt.js";
 function renderPaperdollRuneBackdrop() {
   return `
     <svg class="pd-rune-backdrop" viewBox="0 0 360 360" aria-hidden="true">
-      <circle cx="180" cy="180" r="158" fill="none" stroke="rgba(196, 146, 72, 0.18)" stroke-width="1.3" />
-      <circle cx="180" cy="180" r="144" fill="none" stroke="rgba(196, 146, 72, 0.22)" stroke-width="1" stroke-dasharray="6 7" />
-      <circle cx="180" cy="180" r="114" fill="none" stroke="rgba(196, 146, 72, 0.15)" stroke-width="1" />
-      <polygon points="180,26 312,256 48,256" fill="none" stroke="rgba(196, 146, 72, 0.09)" stroke-width="1" />
-      <polygon points="180,334 312,104 48,104" fill="none" stroke="rgba(196, 146, 72, 0.09)" stroke-width="1" />
+      <circle cx="180" cy="180" r="158" fill="none" stroke="rgba(196, 146, 72, 0.16)" stroke-width="1.3" />
+      <circle cx="180" cy="180" r="144" fill="none" stroke="rgba(196, 146, 72, 0.2)" stroke-width="1" stroke-dasharray="6 7" />
+      <circle cx="180" cy="180" r="112" fill="none" stroke="rgba(196, 146, 72, 0.13)" stroke-width="1" />
+      <polygon points="180,26 312,256 48,256" fill="none" stroke="rgba(196, 146, 72, 0.08)" stroke-width="1" />
+      <polygon points="180,334 312,104 48,104" fill="none" stroke="rgba(196, 146, 72, 0.08)" stroke-width="1" />
     </svg>
   `;
 }
@@ -37,7 +37,6 @@ export function renderLeftEquipmentSheet({
   const curClass = data.classMap[profile.classId] || data.classes[0];
   const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
   const eqStats = calcProfileEquipmentStats(profile, data);
-  const perks = (profile.selectedPerks || []).map((id) => data.perkMap[id]).filter(Boolean);
   const skills = (profile.selectedSkills || []).map((id) => data.skillMap[id]).filter(Boolean);
   const supPot = (profile.supplies && profile.supplies.loot_potion) || 0;
   const supOil = (profile.supplies && profile.supplies.loot_torch_oil) || 0;
@@ -109,11 +108,6 @@ export function renderLeftEquipmentSheet({
     `;
   };
 
-  /**
-   * 1번 / 2번 무기 세트 박스 렌더링:
-   * - 양손무기(twoHanded: true) 장착 시 주무기+보조무기 2칸을 하나로 통합 표시!
-   * - 한손무기 장착 또는 비어있을 시 좌(주무기) | 우(보조무기) 2칸 분리 표시!
-   */
   const renderWeaponSetBox = (setNum) => {
     const { mainKey, offKey } = getWeaponSetKeys(setNum);
     const mainEq = getEquippedSlotInstance(profile, mainKey, data);
@@ -169,19 +163,6 @@ export function renderLeftEquipmentSheet({
     `;
   };
 
-  const renderPerkCell = (idx, areaCls) => {
-    const p = perks[idx];
-    if (!p) {
-      return `<div class="oath-perk-box ${areaCls} empty" title="빈 출정 퍽 슬롯"><span>✦</span></div>`;
-    }
-    return `
-      <div class="oath-perk-box ${areaCls} filled" title="출정 퍽 · ${p.name}: ${p.desc}">
-        <strong>${p.name.slice(0, 2)}</strong>
-        <span>퍽</span>
-      </div>
-    `;
-  };
-
   const renderSkillBox = (idx) => {
     const s = skills[idx];
     if (!s) return `<div class="oath-skill-sq empty"><span>·</span></div>`;
@@ -200,29 +181,38 @@ export function renderLeftEquipmentSheet({
 
   return `
     <div class="oath-left-sheet">
-      <!-- 상단: 첫 번째 사진과 동일한 5열 대칭 인체 13슬롯 페이퍼돌 -->
+      <!-- 상단: 겹침 없는 대칭 13슬롯 페이퍼돌 (퍽 박스 제거 · 넉넉한 여백) -->
       <div class="oath-paperdoll-stage">
         ${renderPaperdollRuneBackdrop()}
 
         <div class="oath-pd-grid-v2">
-          <!-- 상단 1~3행: 좌측 1번 무기세트 | 중앙 머리+목걸이 | 우측 2번 무기세트 -->
+          <!-- 상단 1~3행: 좌측 1번 무기세트 | 중앙 머리 | 우측 2번 무기세트 -->
           ${renderWeaponSetBox(1)}
           ${renderSingleSocket("head")}
-          ${renderSingleSocket("neck")}
           ${renderWeaponSetBox(2)}
 
-          <!-- 중단 4~5행 (가슴 행): 퍽1 | GS문장 | 가슴 | 망토 | 퍽2 -->
-          ${renderPerkCell(0, "area-perk1")}
+          <!-- 중단 4~5행 (가슴 행): GS문장 | 목걸이 | 가슴 | 망토 | 무기전환 -->
           <div class="oath-gs-box area-gs" title="총 장비 점수(1·2번 세트 포함) · 현재 ${activeSet}번 무기 활성">
             <span class="gs-mini-lbl">장비점수</span>
             <strong class="gs-mini-num">${eqStats.gearScore}</strong>
             <span class="gs-set-tag">${activeSet}번 활성</span>
           </div>
+          ${renderSingleSocket("neck")}
           ${renderSingleSocket("chest")}
           ${renderSingleSocket("cloak")}
-          ${renderPerkCell(1, "area-perk2")}
+          <button
+            type="button"
+            class="oath-swap-box area-swap"
+            data-switch-wset="${activeSet === 1 ? 2 : 1}"
+            ${readOnly ? "disabled" : ""}
+            title="활성 무기 세트 전환 (1번 ↔ 2번)"
+          >
+            <span class="swap-ico">🔄</span>
+            <strong>${activeSet}번 세트</strong>
+            <small>전환</small>
+          </button>
 
-          <!-- 하단 6~8행 (다리 행): 좌측 벨트3 | 반지1+장갑 | 다리 | 반지2+신발 | 우측 벨트4 -->
+          <!-- 하단 6~8행 (다리 행): 벨트3 | 반지1+장갑 | 다리 | 반지2+신발 | 벨트4 -->
           <div class="oath-belt area-belt3" title="출정 보급함 (연금 작업대 제작)">
             <span class="belt-num">3</span>
             <div class="belt-cell" title="출정 물약 보급"><span>🧪</span><small>${supPot}</small></div>
@@ -237,22 +227,16 @@ export function renderLeftEquipmentSheet({
 
           <div class="oath-belt area-belt4">
             <span class="belt-num">4</span>
-            <button
-              type="button"
-              class="belt-cell belt-btn"
-              data-switch-wset="${activeSet === 1 ? 2 : 1}"
-              ${readOnly ? "disabled" : ""}
-              title="활성 무기 세트 전환 (1번 ↔ 2번)"
-            >
-              <span>🔄</span><small>${activeSet}번</small>
-            </button>
             ${
               onShowDeckBtn
                 ? `<button type="button" id="btn-open-sheet-deck" class="belt-cell belt-btn" title="현재 덱 카드 목록 보기 (${deckCount}장)">
-                    <span>🃏</span><small>${deckCount}</small>
+                    <span>🃏</span><small>${deckCount}장</small>
                   </button>`
-                : `<div class="belt-cell" title="현재 덱 장수"><span>🃏</span><small>${deckCount}</small></div>`
+                : `<div class="belt-cell" title="현재 덱 장수"><span>🃏</span><small>${deckCount}장</small></div>`
             }
+            <div class="belt-cell" title="현재 착용 장비 슬롯">
+              <span>🛡️</span><small>${eqStats.equippedCount}/13</small>
+            </div>
           </div>
         </div>
       </div>

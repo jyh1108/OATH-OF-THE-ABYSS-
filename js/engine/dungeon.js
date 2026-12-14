@@ -1,4 +1,4 @@
-import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile } from "../state.js";
+import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile, buildLobbyBagGrid } from "../state.js";
 import { createGrid, addItemToGrid, getGridStats } from "./gridInventory.js";
 import { generateFloorMap } from "./mapGenerator.js";
 import { ensureHideoutFields, getHideoutBonuses } from "./hideout.js";
@@ -20,6 +20,16 @@ export function createDungeonRun(profile, data, mode = "normal") {
 
   const bagGrid = createGrid(5, 4);
   const safeGrid = createGrid(2, 2);
+
+  // 로비 가방(5×4)에 미리 챙겨둔 아이템을 그대로 던전 가방에 지참
+  const preBag = buildLobbyBagGrid(profile, data);
+  preBag.items.forEach((it) => {
+    const placed = addItemToGrid(bagGrid, { ...it });
+    if (placed && it.x !== undefined && it.y !== undefined) {
+      // 동일 좌표가 비어있다면 원래 배치 유지
+    }
+  });
+  profile.lobbyBag = [];
 
   // 연금 작업대 무료 보급품 + 하이드아웃 제작 보급품 (최대 3개씩 겹쳐서 자동 적재!)
   const potDef = data.treasureMap.loot_potion;

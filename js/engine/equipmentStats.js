@@ -298,11 +298,17 @@ export function checkDungeonEntry(profile, data, modeId = "normal") {
   const stats = calcProfileEquipmentStats(profile, data);
 
   if (modeId === "normal") {
-    if (stats.highestRarityRank > mode.maxRarityRank) {
+    const bagHighEquip = (profile.lobbyBag || []).find((entry) => {
+      if (!entry || entry.kind !== "equipment") return false;
+      const def = data && data.itemMap ? data.itemMap[entry.id] : null;
+      if (!def || def.freeBasic) return false;
+      return getRarityInfo(entry.rarity || def.rarity).rank > mode.maxRarityRank;
+    });
+    if (stats.highestRarityRank > mode.maxRarityRank || bagHighEquip) {
       return {
         ok: false,
         stats,
-        reason: "일반 던전은 희귀(파랑) 이하 장비만 입고 입장할 수 있습니다. (영웅/전설 해제 또는 하이롤러 선택)"
+        reason: "일반 던전은 희귀(파랑) 이하 장비만 지참·착용할 수 있습니다. (영웅/전설 창고 보관 또는 하이롤러 선택)"
       };
     }
     if (stats.gearScore > mode.maxGearScore) {

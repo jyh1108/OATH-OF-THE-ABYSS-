@@ -6,13 +6,20 @@ import {
   buildLobbyStashGrid,
   syncLobbyStashFromGrid,
   autoSortLobbyStash,
-  getEquippedSlotInstance
+  buildLobbyBagGrid,
+  syncLobbyBagFromGrid,
+  autoSortLobbyBag,
+  getEquippedSlotInstance,
+  MAX_STASH_TABS
 } from "../state.js";
 import {
   moveItemToSpot,
   rotateItemInGrid,
   findAutoPlacement,
-  getGridStats
+  removeItemFromGrid,
+  mergeStackItems,
+  getGridStats,
+  getItemMaxStack
 } from "../engine/gridInventory.js";
 import { getRarityInfo, normalizeRarity } from "../engine/rarity.js";
 import {
@@ -31,7 +38,7 @@ import { renderItemArtSvg } from "./itemArt.js";
 import { bindTetrisInventoryDrag, detachInventoryDrag } from "./gridDragController.js";
 import { showModal } from "./modalView.js";
 
-let lobbyInvSelection = null; // { zone: "stash", uid } | { zone: "equip", slotKey }
+let lobbyInvSelection = null; // { zone: "stash"|"bag", uid } | { zone: "equip", slotKey }
 
 export function renderLobbyInventory({ root, profile, data, animateEnter = false, onBack, onProfileChange }) {
   detachInventoryDrag();
@@ -40,8 +47,11 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
   const curClass = data.classMap[profile.classId] || data.classes[0];
   const deckIds = buildEquipmentDeckIds(profile, data);
   const maxHp = calcBaseMaxHp(profile, data);
+  const bagGrid = buildLobbyBagGrid(profile, data);
   const stashGrid = buildLobbyStashGrid(profile, data);
+  const bagStats = getGridStats(bagGrid);
   const stashStats = getGridStats(stashGrid);
+  const unlockedTabs = Math.max(1, profile.stashUnlockedTabs || 1);
 
   const starterChestId = curClass.starter.chest || curClass.starter.armor;
   const starterIds = [curClass.starter.weapon, curClass.starter.offhand, starterChestId].filter(Boolean);
@@ -53,28 +63,36 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       return !cur || cur.id !== it.id;
     });
 
-  const renderStashItemsHtml = () =>
-    stashGrid.items
+  const renderGridItemsHtml = (grid, zone) =>
+    grid.items
       .map((it) => {
         const isSel =
           lobbyInvSelection &&
-          lobbyInvSelection.zone === "stash" &&
+          lobbyInvSelection.zone === zone &&
           lobbyInvSelection.uid === it.uid;
         const rar = normalizeRarity(it.rarity);
+        const qty = Math.max(1, it.qty || 1);
+        const maxStack = getItemMaxStack(it);
+        const isTiny = zone === "stash" && it.w === 1 && it.h === 1;
         const style = `grid-column:${it.x + 1} / span ${it.w}; grid-row:${it.y + 1} / span ${it.h};`;
         return `
           <button
             type="button"
-            class="tetris-item kind-equipment rarity-box-${rar} ${isSel ? "selected" : ""}"
+            class="tetris-item kind-${it.kind || "equipment"} rarity-box-${rar} ${isSel ? "selected" : ""} ${isTiny ? "tiny-cell" : ""}"
             style="${style}"
-            data-inv-zone="stash"
+            data-inv-zone="${zone}"
             data-inv-uid="${it.uid}"
-            title="${it.name} (${it.w}×${it.h}${it.twoHanded ? " · 양손무기" : ""})"
+            title="${it.name} (${it.w}×${it.h}${it.twoHanded ? " · 양손무기" : ""}${maxStack > 1 ? ` · ${qty}/${maxStack}개` : ""})"
           >
             ${it.twoHanded ? '<span class="tetris-2h-pill">양손</span>' : ""}
             <div class="tetris-art-wrap">${renderItemArtSvg(it)}</div>
-            <span class="tetris-item-name rarity-${rar}">${it.name}</span>
-            <span class="tetris-item-size">${it.w}×${it.h}</span>
+            ${!isTiny ? `<span class="tetris-item-name rarity-${rar}">${it.name}</span>` : ""}
+            ${!isTiny ? `<span class="tetris-item-size">${it.w}×${it.h}</span>` : ""}
+            ${
+              maxStack > 1
+                ? `<span class="tetris-stack-qty ${qty >= maxStack ? "full" : ""}">×${qty}</span>`
+                : ""
+            }
           </button>
         `;
       })
@@ -95,7 +113,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
             <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
             ${gs > 0 ? `<span class="badge">${gs} GS</span>` : `<span class="badge">기본</span>`}
             <div style="margin-left:auto;display:flex;gap:5px;">
-              ${!eq.freeBasic ? `<button class="btn-inv-tool" data-lobby-action="unequip">📦 해제</button>` : ""}
+              ${!eq.freeBasic ? `<button class="btn-inv-tool" data-lobby-action="unequip">📦 창고 해제</button>` : ""}
               <button class="btn-inv-tool" data-lobby-action="close-insp">✕</button>
             </div>
           </div>
@@ -105,27 +123,33 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       `;
     }
 
-    const item = stashGrid.items.find((i) => i.uid === lobbyInvSelection.uid);
+    const srcGrid = lobbyInvSelection.zone === "bag" ? bagGrid : stashGrid;
+    const item = srcGrid.items.find((i) => i.uid === lobbyInvSelection.uid);
     if (!item) return "";
-    const def = data.itemMap[item.id];
+    const def = item.kind === "equipment" ? data.itemMap[item.id] : null;
     const rarInfo = getRarityInfo(item.rarity);
-    const gs = getInstanceGearScore(item, data);
-    const isWeaponOrOff = item.slot === "weapon" || item.slot === "offhand";
+    const gs = def ? getInstanceGearScore(item, data) : 0;
+    const isEq = item.kind === "equipment";
+    const isWeaponOrOff = isEq && (item.slot === "weapon" || item.slot === "offhand");
+    const otherZoneLabel = lobbyInvSelection.zone === "bag" ? "📦 창고로" : "🎒 가방으로";
 
     return `
       <div class="inv-float-popover">
         <div class="insp-top-line">
-          <strong class="rarity-${rarInfo.id}">${getSlotIcon(item.slot)} ${item.name}</strong>
+          <strong class="rarity-${rarInfo.id}">${isEq ? getSlotIcon(item.slot) : item.icon || "📦"} ${item.name}</strong>
           <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
           ${gs > 0 ? `<span class="badge">${gs} GS</span>` : ""}
-          <span class="badge">${item.w}×${item.h} · ${item.value}G</span>
+          <span class="badge">${item.w}×${item.h} · ${item.value * (item.qty || 1)}G</span>
           <div style="margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;">
             ${
               isWeaponOrOff
                 ? `<button class="btn-primary btn-inv-tool" data-lobby-action="equip-s1">1번 장착</button>
                    <button class="btn-primary btn-inv-tool" data-lobby-action="equip-s2">2번 장착</button>`
-                : `<button class="btn-primary btn-inv-tool" data-lobby-action="equip">⚔️ 장착</button>`
+                : isEq
+                ? `<button class="btn-primary btn-inv-tool" data-lobby-action="equip">⚔️ 장착</button>`
+                : ""
             }
+            <button class="btn-inv-tool" data-lobby-action="transfer-zone">${otherZoneLabel}</button>
             ${item.w !== item.h ? `<button class="btn-inv-tool" data-lobby-action="rotate">🔄 회전</button>` : ""}
             <button class="btn-inv-tool" data-lobby-action="close-insp">✕</button>
           </div>
@@ -137,8 +161,8 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
   };
 
   root.innerHTML = `
-    <div class="oath-inv-screen ${animateEnter ? "fx-enter" : ""}" id="lobby-inv-root">
-      <!-- 좌측 패널: 1·2번 무기세트 + 인체 13슬롯 페이퍼돌 + 명판/스킬 + 능력치 -->
+    <div class="oath-inv-screen lobby-3col ${animateEnter ? "fx-enter" : ""}" id="lobby-inv-root">
+      <!-- 1열 (좌측): 1·2번 무기세트 + 13슬롯 대칭 페이퍼돌 + 명판/스킬 + 능력치 -->
       <section class="oath-inv-panel left-col">
         ${renderLeftEquipmentSheet({
           profile,
@@ -152,30 +176,71 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
         })}
       </section>
 
-      <!-- 우측 패널: 가방/창고 (6×6 대형 테트리스 그리드 + 하단 자동정리) -->
-      <section class="oath-inv-panel right-col">
+      <!-- 2열 (중앙): 내 출정 가방 (5×4 = 20칸 · 출정 시 그대로 지참) -->
+      <section class="oath-inv-panel mid-col">
         <div class="oath-bag-header">
           <div class="oath-bag-title">
             <span class="bag-title-ico">🎒</span>
-            <h2>가방 · 창고 (소지품)</h2>
+            <h2>가방</h2>
+          </div>
+          <span class="badge">${bagStats.usedCells}/${bagStats.totalCells}칸</span>
+        </div>
+
+        <div class="oath-grid-stage">
+          <div class="tetris-wrap full-stretch">
+            <div class="tetris-bg-grid bag-5x4">
+              ${Array.from({ length: 20 }, () => '<div class="tetris-slot"></div>').join("")}
+            </div>
+            <div class="tetris-items-layer bag-5x4" data-drop-grid="bag">
+              ${renderGridItemsHtml(bagGrid, "bag")}
+            </div>
+          </div>
+        </div>
+
+        <div class="mid-bag-tip muted">출정 시 가방 물품 지참</div>
+
+        <div class="oath-bag-footer compact-foot">
+          <span class="oath-bag-cap-sm">무게 ${bagStats.totalWeight}</span>
+          <button id="btn-sort-lobby-bag" class="btn-inv-tool">✨ 정리</button>
+        </div>
+      </section>
+
+      <!-- 3열 (우측): 은신처 창고 (창고 1 오픈 · 10×6 = 60칸 = 인벤토리의 3배!) -->
+      <section class="oath-inv-panel right-col">
+        <div class="oath-bag-header">
+          <div class="stash-tab-strip" role="tablist" aria-label="은신처 창고 탭">
+            ${Array.from({ length: MAX_STASH_TABS }, (_, i) => {
+              const tabNum = i + 1;
+              const isUnlocked = tabNum <= unlockedTabs;
+              return `
+                <button
+                  type="button"
+                  class="stash-tab-btn ${tabNum === 1 ? "active" : ""} ${!isUnlocked ? "locked" : ""}"
+                  data-stash-tab="${tabNum}"
+                  title="${isUnlocked ? `창고 ${tabNum} (60칸 · 가방의 3배)` : `창고 ${tabNum} (추후 확장권으로 해금 예정)`}"
+                >
+                  ${isUnlocked ? `📦 창고 ${tabNum}` : `🔒 ${tabNum}`}
+                </button>
+              `;
+            }).join("")}
           </div>
           <div class="oath-bag-head-actions">
             ${
               unequippedStarters.length > 0
-                ? `<button class="btn-inv-tool" data-restore-all-starters="1">♻️ 기본장비</button>`
+                ? `<button class="btn-inv-tool" data-restore-all-starters="1">♻️ 기본</button>`
                 : ""
             }
-            <button id="btn-back-hub" class="btn-inv-tool btn-back-compact">← 로비로</button>
+            <button id="btn-back-hub" class="btn-inv-tool btn-back-compact">← 로비</button>
           </div>
         </div>
 
         <div class="oath-grid-stage">
           <div class="tetris-wrap full-stretch">
-            <div class="tetris-bg-grid stash-6x6">
-              ${Array.from({ length: 36 }, () => '<div class="tetris-slot"></div>').join("")}
+            <div class="tetris-bg-grid stash-10x6">
+              ${Array.from({ length: 60 }, () => '<div class="tetris-slot"></div>').join("")}
             </div>
-            <div class="tetris-items-layer stash-6x6" data-drop-grid="stash">
-              ${renderStashItemsHtml()}
+            <div class="tetris-items-layer stash-10x6" data-drop-grid="stash">
+              ${renderGridItemsHtml(stashGrid, "stash")}
             </div>
           </div>
 
@@ -184,9 +249,9 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
 
         <div class="oath-bag-footer">
           <div class="oath-bag-cap">
-            <span>🎒</span>
-            <span>인벤토리 <strong>${stashStats.usedCells} / ${stashStats.totalCells}</strong></span>
-            <span class="muted hide-narrow" style="font-size:0.72rem;">(${stashGrid.items.length}점 보관)</span>
+            <span>📦</span>
+            <span>창고 1 <strong>${stashStats.usedCells} / ${stashStats.totalCells}</strong></span>
+            <span class="muted hide-narrow" style="font-size:0.7rem;">(가방 3배 · ${stashGrid.items.length}점)</span>
           </div>
           <button id="btn-sort-lobby-stash" class="btn-primary btn-shine btn-autosort-gold">
             ✨ 자동정리
@@ -196,11 +261,17 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
     </div>
   `;
 
-  const returnInstToStashGrid = (inst) => {
+  const syncAll = () => {
+    syncLobbyBagFromGrid(profile, bagGrid);
+    syncLobbyStashFromGrid(profile, stashGrid);
+    saveProfile(profile);
+  };
+
+  const returnInstToGrid = (targetGrid, inst) => {
     if (!inst || inst.freeBasic) return true;
-    const spot = findAutoPlacement(stashGrid, inst.w, inst.h);
+    const spot = findAutoPlacement(targetGrid, inst.w, inst.h);
     if (!spot) return false;
-    stashGrid.items.push({
+    targetGrid.items.push({
       kind: "equipment",
       ...inst,
       uid: Date.now() + Math.floor(Math.random() * 10000),
@@ -213,13 +284,18 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
     return true;
   };
 
-  /**
-   * 한손/양손 무기 및 반지1·2 규칙을 모두 처리하는 은신처 장착 함수
-   */
-  const equipFromStashUid = (uid, preferredSlotKey = null) => {
-    const idx = stashGrid.items.findIndex((i) => i.uid === uid);
+  const returnInstPreferStash = (inst) => {
+    if (!inst || inst.freeBasic) return true;
+    if (returnInstToGrid(stashGrid, inst)) return true;
+    return returnInstToGrid(bagGrid, inst);
+  };
+
+  const equipFromGridUid = (fromZone, uid, preferredSlotKey = null) => {
+    const srcGrid = fromZone === "bag" ? bagGrid : stashGrid;
+    const idx = srcGrid.items.findIndex((i) => i.uid === uid);
     if (idx === -1) return;
-    const item = stashGrid.items[idx];
+    const item = srcGrid.items[idx];
+    if (item.kind !== "equipment") return;
     const def = data.itemMap[item.id];
     if (!def) return;
 
@@ -245,8 +321,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       affixes: Array.isArray(item.affixes) ? item.affixes : []
     };
 
-    // 먼저 창고 그리드에서 장착할 아이템을 꺼냄 (공간 확보)
-    stashGrid.items.splice(idx, 1);
+    srcGrid.items.splice(idx, 1);
 
     const setNum = getSlotSetNum(targetSlot);
     if (setNum > 0) {
@@ -255,54 +330,46 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       const prevOff = getEquippedSlotInstance(profile, offKey, data);
 
       if (def.slot === "weapon" && def.twoHanded) {
-        // 양손무기 장착: 해당 세트의 주무기 + 보조무기 모두 해제 후 양손 점유
-        returnInstToStashGrid(prevMain);
-        returnInstToStashGrid(prevOff);
+        returnInstPreferStash(prevMain);
+        returnInstPreferStash(prevOff);
         profile.equipped[mainKey] = newInstObj;
         profile.equipped[offKey] = null;
       } else if (def.slot === "weapon") {
-        // 한손무기 장착: 기존 주무기(또는 양손무기)만 해제, 보조무기 유지
-        returnInstToStashGrid(prevMain);
+        returnInstPreferStash(prevMain);
         profile.equipped[mainKey] = newInstObj;
       } else if (def.slot === "offhand") {
-        // 보조무기 장착: 기존 주무기가 양손무기라면 양손무기 해제 후 보조무기 장착
         if (prevMain && prevMain.twoHanded) {
-          returnInstToStashGrid(prevMain);
+          returnInstPreferStash(prevMain);
           profile.equipped[mainKey] = null;
         }
-        returnInstToStashGrid(prevOff);
+        returnInstPreferStash(prevOff);
         profile.equipped[offKey] = newInstObj;
       }
     } else {
       const prevInst = getEquippedSlotInstance(profile, targetSlot, data);
-      returnInstToStashGrid(prevInst);
+      returnInstPreferStash(prevInst);
       profile.equipped[targetSlot] = newInstObj;
     }
 
-    syncLobbyStashFromGrid(profile, stashGrid);
     lobbyInvSelection = null;
     soundFx.playSteel();
-    saveProfile(profile);
+    syncAll();
     onProfileChange();
   };
 
-  /**
-   * 장착 슬롯 ↔ 장착 슬롯 이동 (예: 1번 세트 무기 → 2번 세트 / 반지1 ↔ 반지2)
-   */
   const moveBetweenEquipSlots = (fromSlotKey, toSlotKey) => {
     const srcInst = getEquippedSlotInstance(profile, fromSlotKey, data);
     if (!srcInst || !canEquipItemToSlot({ kind: "equipment", ...srcInst }, toSlotKey)) return;
 
     const toSetNum = getSlotSetNum(toSlotKey);
+    if (toSetNum > 0 && toSetNum === getSlotSetNum(fromSlotKey)) return;
+
     const srcObj = {
       instId: srcInst.instId,
       id: srcInst.id,
       rarity: srcInst.rarity,
       affixes: Array.isArray(srcInst.affixes) ? srcInst.affixes : []
     };
-
-    // 같은 무기 세트 내 이동은 무시
-    if (toSetNum > 0 && toSetNum === getSlotSetNum(fromSlotKey)) return;
 
     if (toSetNum > 0) {
       const { mainKey, offKey } = getWeaponSetKeys(toSetNum);
@@ -312,57 +379,85 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       profile.equipped[fromSlotKey] = null;
 
       if (srcInst.slot === "weapon" && srcInst.twoHanded) {
-        returnInstToStashGrid(dstMain);
-        returnInstToStashGrid(dstOff);
+        returnInstPreferStash(dstMain);
+        returnInstPreferStash(dstOff);
         profile.equipped[mainKey] = srcObj;
         profile.equipped[offKey] = null;
       } else if (srcInst.slot === "weapon") {
-        returnInstToStashGrid(dstMain);
+        returnInstPreferStash(dstMain);
         profile.equipped[mainKey] = srcObj;
       } else if (srcInst.slot === "offhand") {
         if (dstMain && dstMain.twoHanded) {
-          returnInstToStashGrid(dstMain);
+          returnInstPreferStash(dstMain);
           profile.equipped[mainKey] = null;
         }
-        returnInstToStashGrid(dstOff);
+        returnInstPreferStash(dstOff);
         profile.equipped[offKey] = srcObj;
       }
     } else {
-      // 반지1 ↔ 반지2 스왑
       const dstRaw = profile.equipped[toSlotKey] || null;
       profile.equipped[toSlotKey] = srcObj;
       profile.equipped[fromSlotKey] = dstRaw;
     }
 
-    syncLobbyStashFromGrid(profile, stashGrid);
     lobbyInvSelection = null;
     soundFx.playSteel();
-    saveProfile(profile);
+    syncAll();
     onProfileChange();
   };
 
-  const unequipSlotToStash = (slotKey, targetSpot = null) => {
+  const unequipSlotToZone = (slotKey, toZone = "stash", targetSpot = null) => {
     const eq = getEquippedSlotInstance(profile, slotKey, data);
     if (!eq || eq.freeBasic) return;
-    const spot = targetSpot || findAutoPlacement(stashGrid, eq.w, eq.h);
+    const dstGrid = toZone === "bag" ? bagGrid : stashGrid;
+    const spot = targetSpot || findAutoPlacement(dstGrid, eq.w, eq.h);
     if (!spot) return;
 
     profile.equipped[slotKey] = null;
-    const newUid = Date.now() + Math.floor(Math.random() * 10000);
-    stashGrid.items.push({
+    dstGrid.items.push({
       kind: "equipment",
       ...eq,
-      uid: newUid,
+      uid: Date.now() + Math.floor(Math.random() * 10000),
       x: spot.x,
       y: spot.y,
       w: spot.w,
       h: spot.h,
       rotated: Boolean(spot.autoRotated)
     });
-    syncLobbyStashFromGrid(profile, stashGrid);
     lobbyInvSelection = null;
     soundFx.playSteel();
-    saveProfile(profile);
+    syncAll();
+    onProfileChange();
+  };
+
+  const moveBetweenGrids = ({ fromZone, uid, toZone, spot }) => {
+    const fromGrid = fromZone === "bag" ? bagGrid : stashGrid;
+    const toGrid = toZone === "bag" ? bagGrid : stashGrid;
+
+    if (fromZone === toZone) {
+      if (moveItemToSpot(fromGrid, uid, spot)) {
+        lobbyInvSelection = null;
+        soundFx.playClick();
+        syncAll();
+        onProfileChange();
+      }
+      return;
+    }
+
+    const item = fromGrid.items.find((i) => i.uid === uid);
+    if (!item) return;
+    removeItemFromGrid(fromGrid, uid);
+    toGrid.items.push({
+      ...item,
+      x: spot.x,
+      y: spot.y,
+      w: spot.w,
+      h: spot.h,
+      rotated: spot.autoRotated ? !item.rotated : Boolean(item.rotated)
+    });
+    lobbyInvSelection = null;
+    soundFx.playClick();
+    syncAll();
     onProfileChange();
   };
 
@@ -372,7 +467,20 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
     onBack();
   });
 
-  // 1번 / 2번 무기 세트 활성 전환
+  // 잠긴 창고 탭 안내
+  root.querySelectorAll("[data-stash-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tabNum = Number(btn.dataset.stashTab);
+      if (tabNum <= unlockedTabs) return;
+      soundFx.playClassSelect("locked");
+      showModal({
+        title: `🔒 은신처 창고 ${tabNum} (확장 예정)`,
+        bodyHtml: `<p>현재 <strong>창고 1 (60칸 · 인벤토리의 3배)</strong>이 기본 개방되어 있습니다.</p><p class="muted" style="margin-top:6px;">추후 보급관 마르코 상점에서 창고 확장권으로 ${tabNum}번 창고를 추가 해금할 수 있습니다.</p>`,
+        actions: [{ label: "확인", className: "btn-primary" }]
+      });
+    });
+  });
+
   root.querySelectorAll("[data-switch-wset]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -413,7 +521,6 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
     restoreAllBtn.addEventListener("click", () => {
       unequippedStarters.forEach((st) => {
         if (!profile.equipped[st.slot]) {
-          // 1번 세트에 양손무기가 있으면 보조무기 복구 스킵
           if (st.slot === "offhand") {
             const curW = getEquippedSlotInstance(profile, "weapon", data);
             if (curW && curW.twoHanded) return;
@@ -426,6 +533,13 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       onProfileChange();
     });
   }
+
+  root.querySelector("#btn-sort-lobby-bag").addEventListener("click", () => {
+    autoSortLobbyBag(profile, data);
+    lobbyInvSelection = null;
+    soundFx.playSteel();
+    onProfileChange();
+  });
 
   root.querySelector("#btn-sort-lobby-stash").addEventListener("click", () => {
     autoSortLobbyStash(profile, data);
@@ -440,22 +554,35 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       if (act === "close-insp") {
         lobbyInvSelection = null;
         onProfileChange();
-      } else if (act === "equip" && lobbyInvSelection && lobbyInvSelection.zone === "stash") {
-        equipFromStashUid(lobbyInvSelection.uid);
-      } else if (act === "equip-s1" && lobbyInvSelection && lobbyInvSelection.zone === "stash") {
-        const it = stashGrid.items.find((i) => i.uid === lobbyInvSelection.uid);
-        if (it) equipFromStashUid(it.uid, it.slot === "offhand" ? "offhand" : "weapon");
-      } else if (act === "equip-s2" && lobbyInvSelection && lobbyInvSelection.zone === "stash") {
-        const it = stashGrid.items.find((i) => i.uid === lobbyInvSelection.uid);
-        if (it) equipFromStashUid(it.uid, it.slot === "offhand" ? "offhand2" : "weapon2");
       } else if (act === "unequip" && lobbyInvSelection && lobbyInvSelection.zone === "equip") {
-        unequipSlotToStash(lobbyInvSelection.slotKey);
-      } else if (act === "rotate" && lobbyInvSelection && lobbyInvSelection.zone === "stash") {
-        if (rotateItemInGrid(stashGrid, lobbyInvSelection.uid)) {
-          syncLobbyStashFromGrid(profile, stashGrid);
-          soundFx.playClick();
-          saveProfile(profile);
-          onProfileChange();
+        unequipSlotToZone(lobbyInvSelection.slotKey, "stash");
+      } else if (lobbyInvSelection && (lobbyInvSelection.zone === "stash" || lobbyInvSelection.zone === "bag")) {
+        const z = lobbyInvSelection.zone;
+        const g = z === "bag" ? bagGrid : stashGrid;
+        const it = g.items.find((i) => i.uid === lobbyInvSelection.uid);
+        if (!it) return;
+
+        if (act === "equip") {
+          equipFromGridUid(z, it.uid);
+        } else if (act === "equip-s1") {
+          equipFromGridUid(z, it.uid, it.slot === "offhand" ? "offhand" : "weapon");
+        } else if (act === "equip-s2") {
+          equipFromGridUid(z, it.uid, it.slot === "offhand" ? "offhand2" : "weapon2");
+        } else if (act === "transfer-zone") {
+          const toZone = z === "bag" ? "stash" : "bag";
+          const dstGrid = toZone === "bag" ? bagGrid : stashGrid;
+          const spot = findAutoPlacement(dstGrid, it.w, it.h);
+          if (spot) {
+            moveBetweenGrids({ fromZone: z, uid: it.uid, toZone, spot });
+          } else {
+            soundFx.playClassSelect("locked");
+          }
+        } else if (act === "rotate") {
+          if (rotateItemInGrid(g, it.uid)) {
+            soundFx.playClick();
+            syncAll();
+            onProfileChange();
+          }
         }
       }
     });
@@ -463,7 +590,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
 
   bindTetrisInventoryDrag({
     container: root.querySelector("#lobby-inv-root"),
-    grids: { stash: stashGrid },
+    grids: { bag: bagGrid, stash: stashGrid },
     readOnly: false,
     onTapGridItem: (zone, uid) => {
       if (lobbyInvSelection && lobbyInvSelection.zone === zone && lobbyInvSelection.uid === uid) {
@@ -483,12 +610,14 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       soundFx.playClick();
       onProfileChange();
     },
-    onDropToGrid: ({ uid, spot }) => {
-      if (moveItemToSpot(stashGrid, uid, spot)) {
-        syncLobbyStashFromGrid(profile, stashGrid);
+    onDropToGrid: (payload) => moveBetweenGrids(payload),
+    onMergeStack: ({ fromZone, srcUid, toZone, targetUid }) => {
+      const fGrid = fromZone === "bag" ? bagGrid : stashGrid;
+      const tGrid = toZone === "bag" ? bagGrid : stashGrid;
+      if (mergeStackItems(fGrid, srcUid, tGrid, targetUid)) {
         lobbyInvSelection = null;
-        soundFx.playClick();
-        saveProfile(profile);
+        soundFx.playLoot();
+        syncAll();
         onProfileChange();
       }
     },
@@ -496,9 +625,9 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       if (fromZone === "equip" && fromSlotKey) {
         moveBetweenEquipSlots(fromSlotKey, slotKey);
       } else {
-        equipFromStashUid(uid, slotKey);
+        equipFromGridUid(fromZone, uid, slotKey);
       }
     },
-    onDropEquipToGrid: ({ slotKey, spot }) => unequipSlotToStash(slotKey, spot)
+    onDropEquipToGrid: ({ slotKey, toZone, spot }) => unequipSlotToZone(slotKey, toZone, spot)
   });
 }
