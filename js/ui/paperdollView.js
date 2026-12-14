@@ -8,146 +8,48 @@ import {
   getSlotIcon
 } from "../engine/equipmentStats.js";
 import { getEquippedSlotInstance } from "../state.js";
-import { renderHeroAltarArt } from "./heroArt.js";
 import { renderEmptySlotSilhouetteSvg, renderItemArtSvg } from "./itemArt.js";
 
+function renderPaperdollRuneBackdrop() {
+  return `
+    <svg class="pd-rune-backdrop" viewBox="0 0 360 360" aria-hidden="true">
+      <circle cx="180" cy="180" r="158" fill="none" stroke="rgba(196, 146, 72, 0.2)" stroke-width="1.4" />
+      <circle cx="180" cy="180" r="144" fill="none" stroke="rgba(196, 146, 72, 0.25)" stroke-width="1" stroke-dasharray="6 7" />
+      <circle cx="180" cy="180" r="118" fill="none" stroke="rgba(196, 146, 72, 0.16)" stroke-width="1.1" />
+      <circle cx="180" cy="180" r="90" fill="none" stroke="rgba(196, 146, 72, 0.14)" stroke-width="1" stroke-dasharray="12 8" />
+      <polygon points="180,26 312,256 48,256" fill="none" stroke="rgba(196, 146, 72, 0.1)" stroke-width="1" />
+      <polygon points="180,334 312,104 48,104" fill="none" stroke="rgba(196, 146, 72, 0.1)" stroke-width="1" />
+    </svg>
+  `;
+}
+
 /**
- * 좌측 페이지: 고딕 아치 캐릭터 무대 + 4개 마름모 퍽 슬롯 + 2개 스킬 슬롯 + 능력치 표
+ * 1000012533.png 기반 좌측 통합 패널:
+ * - 상단: 룬 마법진 배경 위 10슬롯 인체 페이퍼돌 + 퍽 문장 2개 + 보급/장비점수 소켓
+ * - 중단: [스킬1] [캐릭터 명판] [스킬2]
+ * - 하단: ◆ 직업 능력치 ◆ 장부
  */
-export function renderCharacterTomePanel({
+export function renderLeftEquipmentSheet({
   profile,
   data,
   maxHp,
   currentHp = null,
   deckCount = 0,
-  showDeckOpen = false,
-  deckIds = []
+  selected = null,
+  readOnly = false,
+  allowStarterDrag = false,
+  onShowDeckBtn = true
 }) {
   const curClass = data.classMap[profile.classId] || data.classes[0];
   const eqStats = calcProfileEquipmentStats(profile, data);
   const perks = (profile.selectedPerks || []).map((id) => data.perkMap[id]).filter(Boolean);
   const skills = (profile.selectedSkills || []).map((id) => data.skillMap[id]).filter(Boolean);
+  const supPot = (profile.supplies && profile.supplies.loot_potion) || 0;
+  const supOil = (profile.supplies && profile.supplies.loot_torch_oil) || 0;
 
-  const diamondSlot = (idx) => {
-    const p = perks[idx];
-    if (!p) {
-      return `<div class="tome-diamond empty" title="빈 퍽 슬롯"><span>✦</span></div>`;
-    }
-    return `
-      <div class="tome-diamond filled" title="${p.name}: ${p.desc}">
-        <span class="diamond-txt">${p.name.slice(0, 2)}</span>
-      </div>
-    `;
-  };
-
-  const skillBox = (idx) => {
-    const s = skills[idx];
-    if (!s) {
-      return `<div class="tome-skill-socket empty" title="빈 스킬 슬롯"><span>·</span></div>`;
-    }
-    return `
-      <div class="tome-skill-socket filled" title="${s.name}: ${s.desc}">
-        <span>${s.icon}</span>
-      </div>
-    `;
-  };
-
-  const hpDisplay = currentHp !== null ? `${currentHp} / ${maxHp}` : `${maxHp}`;
-  const statRows = [
-    { label: "공격 위력", value: `+${eqStats.attackPower}`, hi: eqStats.attackPower > 0 },
-    { label: "방어 숙련", value: `+${eqStats.blockPower}`, hi: eqStats.blockPower > 0 },
-    { label: "전투 시작 방어", value: `+${eqStats.startBlock}`, hi: eqStats.startBlock > 0 },
-    { label: "가방 허용 무게", value: `${10 + eqStats.bonusWeight}`, hi: eqStats.bonusWeight > 0 },
-    { label: "횃불 절약", value: `${eqStats.torchSave}%`, hi: eqStats.torchSave > 0 },
-    { label: "보물 정산 보너스", value: `+${eqStats.goldBonus}%`, hi: eqStats.goldBonus > 0 },
-    { label: "1턴 추가 드로우", value: `+${eqStats.firstTurnDraw}`, hi: eqStats.firstTurnDraw > 0 },
-    { label: "체력", value: hpDisplay, hi: true }
-  ];
-
-  return `
-    <div class="tome-char-page">
-      <!-- 고딕 아치 캐릭터 쇼케이스 & 좌우 마름모 퍽 4슬롯 -->
-      <div class="tome-arch-stage">
-        <div class="tome-perk-col left">
-          ${diamondSlot(0)}
-          ${diamondSlot(1)}
-        </div>
-
-        <div class="tome-arch-frame">
-          <div class="tome-arch-hero">
-            ${renderHeroAltarArt(curClass.id)}
-          </div>
-        </div>
-
-        <div class="tome-perk-col right">
-          ${diamondSlot(2)}
-          ${diamondSlot(3)}
-        </div>
-      </div>
-
-      <!-- 하단 스킬 2슬롯 + 캐릭터 명판 -->
-      <div class="tome-nameplate-row">
-        ${skillBox(0)}
-        <div class="tome-nameplate">
-          <strong>${profile.name}</strong>
-          <span>${curClass.icon} ${curClass.name} · 탈출 ${profile.runsCleared}회</span>
-        </div>
-        ${skillBox(1)}
-      </div>
-
-      <!-- RPG 능력치 장부 테이블 -->
-      <div class="tome-stats-header">
-        <span>✦ ${curClass.name} 능력치 ✦</span>
-      </div>
-
-      <div class="tome-stat-ledger">
-        ${statRows
-          .map(
-            (r) => `
-            <div class="tome-stat-row">
-              <span class="tome-stat-label">${r.label}</span>
-              <strong class="tome-stat-val ${r.hi ? "active" : ""}">${r.value}</strong>
-            </div>
-          `
-          )
-          .join("")}
-      </div>
-
-      <button type="button" id="btn-toggle-tome-deck" class="tome-deck-btn">
-        🃏 ${showDeckOpen ? "시작 덱 닫기" : `시작 덱 보기 (${deckCount}장)`}
-      </button>
-
-      ${
-        showDeckOpen
-          ? `
-        <div class="tome-deck-drawer">
-          ${deckIds
-            .map((cid) => {
-              const c = data.cardMap[cid];
-              return c ? `<span class="badge">${c.icon} ${c.name} (${c.cost})</span>` : "";
-            })
-            .join("")}
-        </div>
-      `
-          : ""
-      }
-    </div>
-  `;
-}
-
-/**
- * 인체 배치형 10슬롯 페이퍼돌 (무기·보조 좌측 / 머리·가슴·다리 중앙 / 장갑·반지·목걸이·신발·망토 배치)
- */
-export function renderAnatomicalPaperdoll({
-  profile,
-  data,
-  selected,
-  readOnly = false,
-  allowStarterDrag = false
-}) {
-  const eqStats = calcProfileEquipmentStats(profile, data);
-
-  const slotsHtml = EQUIP_SLOT_DEFS.map((slot) => {
+  const renderEquipSocket = (slotKey) => {
+    const slot = EQUIP_SLOT_DEFS.find((s) => s.key === slotKey);
+    if (!slot) return "";
     const eq = getEquippedSlotInstance(profile, slot.key, data);
     const isSel = selected && selected.zone === "equip" && selected.slotKey === slot.key;
 
@@ -155,15 +57,15 @@ export function renderAnatomicalPaperdoll({
       return `
         <button
           type="button"
-          class="pd-socket area-${slot.key} empty ${isSel ? "selected" : ""}"
+          class="oath-slot area-${slot.key} empty ${isSel ? "selected" : ""}"
           data-equip-slot="${slot.key}"
           data-slot-label="${slot.label}"
-          title="${slot.label} 슬롯 (장비를 드래그해 장착)"
+          title="${slot.label} 슬롯 (드래그하여 장착)"
         >
-          <div class="pd-socket-art">
+          <div class="oath-slot-art">
             ${renderEmptySlotSilhouetteSvg(slot.key)}
           </div>
-          <span class="pd-socket-label">${slot.label}</span>
+          <span class="oath-slot-hint">${slot.label}</span>
         </button>
       `;
     }
@@ -193,29 +95,136 @@ export function renderAnatomicalPaperdoll({
     return `
       <button
         type="button"
-        class="pd-socket area-${slot.key} filled rarity-box-${rarInfo.id} ${isSel ? "selected" : ""}"
+        class="oath-slot area-${slot.key} filled rarity-box-${rarInfo.id} ${isSel ? "selected" : ""}"
         data-equip-slot="${slot.key}"
         data-slot-label="${slot.label}"
         ${dragAttrs}
         title="${eq.name} (${rarInfo.label}${rarInfo.gearScore > 0 ? ` · ${rarInfo.gearScore}GS` : ""})"
       >
-        <span class="pd-corner-tag rarity-${rarInfo.id}">${rarInfo.gearScore > 0 ? rarInfo.gearScore : "기본"}</span>
-        ${affixCnt > 0 ? `<span class="pd-affix-dot">+${affixCnt}</span>` : ""}
-        <div class="pd-socket-art">
+        <div class="oath-slot-art">
           ${renderItemArtSvg({ kind: "equipment", ...eq })}
         </div>
-        <span class="pd-socket-name rarity-${rarInfo.id}">${eq.name}</span>
+        ${rarInfo.gearScore > 0 ? `<span class="oath-slot-num rarity-${rarInfo.id}">${rarInfo.gearScore}</span>` : ""}
+        ${affixCnt > 0 ? `<span class="oath-slot-affix">+${affixCnt}</span>` : ""}
       </button>
     `;
-  }).join("");
+  };
+
+  const renderPerkEmblem = (idx, areaCls) => {
+    const p = perks[idx];
+    if (!p) {
+      return `<div class="oath-ornament ${areaCls} empty" title="빈 퍽 슬롯"><span>✦</span></div>`;
+    }
+    return `
+      <div class="oath-ornament ${areaCls} filled" title="출정 퍽 · ${p.name}: ${p.desc}">
+        <span>${p.name.slice(0, 2)}</span>
+      </div>
+    `;
+  };
+
+  const renderSkillBox = (idx) => {
+    const s = skills[idx];
+    if (!s) return `<div class="oath-skill-sq empty"><span>·</span></div>`;
+    return `<div class="oath-skill-sq filled" title="${s.name}: ${s.desc}"><span>${s.icon}</span></div>`;
+  };
+
+  const hpDisplay = currentHp !== null ? `${currentHp} / ${maxHp}` : `${maxHp}`;
+  const statRows = [
+    { label: "공격 위력", value: `+${eqStats.attackPower}`, hi: eqStats.attackPower > 0 },
+    { label: "방어 숙련", value: `+${eqStats.blockPower}`, hi: eqStats.blockPower > 0 },
+    { label: "전투 시작 방어", value: `+${eqStats.startBlock}`, hi: eqStats.startBlock > 0 },
+    { label: "체력", value: hpDisplay, hi: true },
+    { label: "가방 허용 무게", value: `${10 + eqStats.bonusWeight}`, hi: eqStats.bonusWeight > 0 },
+    { label: "횃불 절약 / 골드", value: `${eqStats.torchSave}% / +${eqStats.goldBonus}%`, hi: eqStats.torchSave > 0 || eqStats.goldBonus > 0 }
+  ];
 
   return `
-    <div class="pd-anatomical-grid">
-      ${slotsHtml}
-      <div class="pd-gs-crest" title="현재 착용 장비 점수">
-        <span class="pd-gs-label">장비 점수</span>
-        <strong class="pd-gs-val">${eqStats.gearScore}</strong>
-        <span class="pd-gs-sub">${eqStats.equippedCount}/10 착용</span>
+    <div class="oath-left-sheet">
+      <!-- 상단: 룬 마법진 + 인체 10슬롯 페이퍼돌 -->
+      <div class="oath-paperdoll-stage">
+        ${renderPaperdollRuneBackdrop()}
+
+        <div class="oath-pd-grid">
+          <!-- 좌상단: 무기 | 보조 쌍둥이 세로 소켓 -->
+          <div class="oath-twin-weapons">
+            ${renderEquipSocket("weapon")}
+            ${renderEquipSocket("offhand")}
+          </div>
+
+          <!-- 상단 중앙: 머리 & 목걸이 -->
+          ${renderEquipSocket("head")}
+          ${renderEquipSocket("neck")}
+
+          <!-- 우상단: 망토 세로 소켓 -->
+          ${renderEquipSocket("cloak")}
+
+          <!-- 중단 좌우 & 중앙: 장갑 | 가슴 | 신발 -->
+          ${renderEquipSocket("hands")}
+          ${renderEquipSocket("chest")}
+          ${renderEquipSocket("feet")}
+
+          <!-- 허리 좌우 퍽 문장 -->
+          ${renderPerkEmblem(0, "area-perkL")}
+          ${renderPerkEmblem(1, "area-perkR")}
+
+          <!-- 하단 중앙: 다리 -->
+          ${renderEquipSocket("legs")}
+
+          <!-- 좌하단: 반지 + 출정 보급 상태 -->
+          ${renderEquipSocket("ring")}
+          <div class="oath-util-slot area-utilL" title="출정 보급함 (연금 작업대 제작)">
+            <span class="util-ico">🧪</span>
+            <span class="oath-slot-num">${supPot}</span>
+          </div>
+          <div class="oath-util-slot area-utilL2" title="출정 횃불 기름 보급함">
+            <span class="util-ico">🔥</span>
+            <span class="oath-slot-num">${supOil}</span>
+          </div>
+
+          <!-- 우하단: 장비 점수(GS) 문장 + 시작 덱 보기 -->
+          <div class="oath-util-slot area-utilR gs-box" title="현재 착용 장비 점수 (일반 ≤120GS / 하이롤러 ≥60GS)">
+            <span class="gs-mini-lbl">GS</span>
+            <strong class="gs-mini-num">${eqStats.gearScore}</strong>
+          </div>
+          ${
+            onShowDeckBtn
+              ? `<button type="button" id="btn-open-sheet-deck" class="oath-util-slot area-utilR2 deck-box" title="현재 덱 카드 목록 보기 (${deckCount}장)">
+                  <span class="util-ico">🃏</span>
+                  <span class="oath-slot-num">${deckCount}</span>
+                </button>`
+              : `<div class="oath-util-slot area-utilR2" title="착용 장비 수">
+                  <span class="gs-mini-lbl">착용</span>
+                  <strong class="gs-mini-num" style="font-size:0.72rem;">${eqStats.equippedCount}/10</strong>
+                </div>`
+          }
+        </div>
+      </div>
+
+      <!-- 중단: [스킬1] [캐릭터 명판] [스킬2] -->
+      <div class="oath-nameplate-bar">
+        ${renderSkillBox(0)}
+        <div class="oath-nameplate-box">
+          <strong>${profile.name}</strong>
+          <span>${curClass.icon} ${curClass.name} · 탈출 ${profile.runsCleared}회</span>
+        </div>
+        ${renderSkillBox(1)}
+      </div>
+
+      <!-- 하단: ◆ 직업 능력치 ◆ -->
+      <div class="oath-stat-section">
+        <div class="oath-stat-title">◆ ${curClass.name} 능력치 ◆</div>
+        <div class="oath-stat-rows">
+          ${statRows
+            .map(
+              (r) => `
+              <div class="oath-stat-line">
+                <span>${r.label}</span>
+                <strong class="${r.hi ? "hi" : ""}">${r.value}</strong>
+              </div>
+            `
+            )
+            .join("")}
+        </div>
       </div>
     </div>
   `;

@@ -1,38 +1,70 @@
 /**
- * OATH OF THE ABYSS 전용 오리지널 다크 판타지 벡터 아이템 아이콘 렌더러
- * - 10개 장비 슬롯 실루엣(빈 칸) + 장비·소모품·보물·재료별 SVG 아트워크
+ * OATH OF THE ABYSS 오리지널 다크 판타지 입체 음영 SVG 아이템 아이콘 렌더러
+ * - 금속/가죽/천 그라데이션과 하이라이트를 적용한 자체 제작 벡터 에셋
  */
-const RARITY_ACCENT = {
-  poor: "#787584",
-  common: "#e2e8f0",
+const RARITY_TRIM = {
+  poor: "#6b6878",
+  common: "#d6dbe4",
   rare: "#60a5fa",
   epic: "#c084fc",
   legendary: "#fb923c"
 };
 
+let uidSeq = 1;
+function gid(prefix) {
+  return `${prefix}_${uidSeq++}`;
+}
+
 export function renderEmptySlotSilhouetteSvg(slotKey) {
-  const s = "rgba(155, 146, 175, 0.28)";
+  const stroke = "rgba(162, 154, 184, 0.34)";
+  const fill = "rgba(140, 132, 162, 0.08)";
   switch (slotKey) {
     case "head":
-      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 32 Q32 10 46 32 L44 50 Q32 56 20 50 Z" fill="none" stroke="${s}" stroke-width="2.4"/><rect x="23" y="32" width="18" height="5" rx="2" fill="${s}"/></svg>`;
+      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M18 30 Q32 8 46 30 L45 48 L36 53 L32 42 L28 53 L19 48 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+        <path d="M22 31 Q32 27 42 31" fill="none" stroke="${stroke}" stroke-width="1.8"/>
+      </svg>`;
     case "chest":
-      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M16 14 L25 10 L32 16 L39 10 L48 14 L54 26 L46 30 L44 54 H20 L18 30 L10 26 Z" fill="none" stroke="${s}" stroke-width="2.4"/></svg>`;
+      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M16 12 L25 9 L32 15 L39 9 L48 12 L55 24 L46 29 L45 55 H19 L18 29 L9 24 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="19" y1="38" x2="45" y2="38" stroke="${stroke}" stroke-width="1.8"/>
+      </svg>`;
     case "legs":
-      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 12 H46 L48 54 H36 L32 30 L28 54 H16 Z" fill="none" stroke="${s}" stroke-width="2.4"/></svg>`;
+      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M18 10 H46 L48 54 H36 L32 28 L28 54 H16 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+      </svg>`;
     case "hands":
-      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M22 48 V24 M28 48 V18 M34 48 V18 M40 48 V22 M18 36 L22 48 H42 L44 34" fill="none" stroke="${s}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M18 32 L22 17 L27 28 L31 15 L35 28 L40 17 L44 30 L47 24 L45 48 Q32 54 19 48 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+      </svg>`;
     case "feet":
-      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M22 14 H36 V38 L48 44 V52 H20 Z" fill="none" stroke="${s}" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M20 13 H35 V38 L49 44 V53 H18 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+      </svg>`;
     case "neck":
-      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 16 Q32 42 46 16" fill="none" stroke="${s}" stroke-width="2.4"/><polygon points="32,32 39,42 32,52 25,42" fill="none" stroke="${s}" stroke-width="2.2"/></svg>`;
+      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M16 14 Q32 38 48 14" fill="none" stroke="${stroke}" stroke-width="2"/>
+        <polygon points="32,28 40,40 32,52 24,40" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+      </svg>`;
     case "ring":
-      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="14" fill="none" stroke="${s}" stroke-width="3"/><polygon points="32,14 38,22 32,26 26,22" fill="none" stroke="${s}" stroke-width="2"/></svg>`;
+      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="36" r="14" fill="none" stroke="${stroke}" stroke-width="2.6"/>
+        <polygon points="32,14 38,22 32,27 26,22" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+      </svg>`;
     case "cloak":
-      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M22 12 Q32 18 42 12 L52 54 Q32 48 12 54 Z" fill="none" stroke="${s}" stroke-width="2.4"/></svg>`;
+      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M22 10 Q32 16 42 10 L52 54 Q32 48 12 54 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+      </svg>`;
     case "offhand":
-      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M16 14 H48 L45 40 Q32 56 19 40 Z" fill="none" stroke="${s}" stroke-width="2.4"/><path d="M32 20 V46 M23 30 H41" stroke="${s}" stroke-width="2"/></svg>`;
+      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M16 13 H48 L45 41 Q32 56 19 41 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+        <path d="M32 19 V46 M23 30 H41" stroke="${stroke}" stroke-width="1.6"/>
+      </svg>`;
     default: // weapon
-      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true"><line x1="16" y1="48" x2="48" y2="14" stroke="${s}" stroke-width="3.2" stroke-linecap="round"/><line x1="20" y1="36" x2="30" y2="46" stroke="${s}" stroke-width="3" stroke-linecap="round"/></svg>`;
+      return `<svg class="slot-silhouette-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <line x1="32" y1="10" x2="32" y2="54" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M32 14 Q46 12 48 25 Q40 32 32 28 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+      </svg>`;
   }
 }
 
@@ -40,203 +72,293 @@ export function renderItemArtSvg(item) {
   if (!item) return "";
   const id = String(item.id || "");
   const rar = item.rarity || "common";
-  const accent = RARITY_ACCENT[rar] || "#e2e8f0";
+  const trim = RARITY_TRIM[rar] || "#d6dbe4";
+  const g1 = gid("ia");
+  const g2 = gid("ib");
 
-  // 1) 소모품 & 보물 & 재료
+  // 1) 소모품 · 재료 · 보물
   if (item.kind !== "equipment") {
     if (id === "loot_potion") {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="27" y="10" width="10" height="8" rx="2" fill="#92400e" stroke="#d97706" stroke-width="1.2"/>
-        <path d="M26 18 H38 V24 L48 42 Q50 52 32 54 Q14 52 16 42 L26 24 Z" fill="#3b0d14" stroke="#cbd5e1" stroke-width="1.8"/>
-        <path d="M19 42 Q32 37 45 42 Q47 50 32 51 Q17 50 19 42 Z" fill="#ef4444"/>
-        <circle cx="27" cy="44" r="2.2" fill="#fecaca" opacity="0.8"/>
+        <defs>
+          <radialGradient id="${g1}" cx="40%" cy="38%" r="60%">
+            <stop offset="0%" stop-color="#ff8585"/>
+            <stop offset="48%" stop-color="#dc2626"/>
+            <stop offset="100%" stop-color="#5c0a12"/>
+          </radialGradient>
+        </defs>
+        <rect x="27" y="9" width="10" height="7" rx="2" fill="#8c5a32" stroke="#d4a373" stroke-width="1.2"/>
+        <rect x="25" y="16" width="14" height="4" rx="1.5" fill="#94a3b8"/>
+        <path d="M27 20 H37 V26 L48 42 Q50 54 32 55 Q14 54 16 42 L27 26 Z" fill="#1e1520" stroke="#cbd5e1" stroke-width="1.7"/>
+        <path d="M18 42 Q32 36 46 42 Q47 52 32 53 Q17 52 18 42 Z" fill="url(#${g1})"/>
+        <path d="M23 38 Q22 45 25 49" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round"/>
       </svg>`;
     }
     if (id === "loot_torch_oil") {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="26" y="11" width="12" height="7" rx="2" fill="#78350f"/>
-        <path d="M24 18 H40 L46 48 Q46 54 32 54 Q18 54 18 48 Z" fill="#451a03" stroke="#f59e0b" stroke-width="1.8"/>
-        <path d="M26 42 Q32 24 38 42 Q32 48 26 42 Z" fill="#facc15"/>
+        <defs>
+          <linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fde047"/>
+            <stop offset="55%" stop-color="#ea580c"/>
+            <stop offset="100%" stop-color="#5a1807"/>
+          </linearGradient>
+        </defs>
+        <rect x="26" y="10" width="12" height="7" rx="2" fill="#78350f" stroke="#d4a373" stroke-width="1.1"/>
+        <path d="M23 17 H41 L47 48 Q47 55 32 55 Q17 55 17 48 Z" fill="#2c160c" stroke="#f59e0b" stroke-width="1.7"/>
+        <path d="M25 44 Q32 23 39 44 Q32 50 25 44 Z" fill="url(#${g1})"/>
       </svg>`;
     }
     if (id === "mat_crypt_herb") {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M32 52 Q30 34 18 18 M32 52 Q34 32 46 16 M32 52 V14" fill="none" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round"/>
-        <ellipse cx="22" cy="28" rx="6" ry="3.2" transform="rotate(-35 22 28)" fill="#86efac"/>
-        <ellipse cx="42" cy="26" rx="6" ry="3.2" transform="rotate(35 42 26)" fill="#4ade80"/>
-        <ellipse cx="32" cy="18" rx="4" ry="7" fill="#bbf7d0"/>
-        <rect x="27" y="42" width="10" height="4" rx="1" fill="#a16207"/>
+        <path d="M32 54 Q28 34 16 16 M32 54 Q36 32 48 14 M32 54 V12" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="20" cy="27" rx="7" ry="3.5" transform="rotate(-38 20 27)" fill="#86efac" stroke="#166534" stroke-width="0.9"/>
+        <ellipse cx="44" cy="25" rx="7" ry="3.5" transform="rotate(38 44 25)" fill="#4ade80" stroke="#166534" stroke-width="0.9"/>
+        <ellipse cx="32" cy="18" rx="4.5" ry="8" fill="#bbf7d0" stroke="#15803d" stroke-width="0.9"/>
+        <rect x="26" y="42" width="12" height="4.5" rx="1.5" fill="#92400e" stroke="#d97706" stroke-width="1"/>
       </svg>`;
     }
     if (id === "mat_scrap_iron") {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-        <polygon points="14,42 26,18 48,22 52,44 30,50" fill="#475569" stroke="#cbd5e1" stroke-width="1.8"/>
-        <line x1="26" y1="18" x2="34" y2="48" stroke="#1e293b" stroke-width="2"/>
-        <circle cx="38" cy="30" r="3" fill="#94a3b8"/>
+        <defs><linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs>
+        <polygon points="13,44 25,16 49,21 53,45 29,51" fill="url(#${g1})" stroke="#cbd5e1" stroke-width="1.6"/>
+        <line x1="25" y1="16" x2="34" y2="49" stroke="#1e293b" stroke-width="2"/>
+        <circle cx="38" cy="31" r="3" fill="#e2e8f0" opacity="0.7"/>
       </svg>`;
     }
     if (id === "mat_ash_timber") {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="10" y="24" width="44" height="16" rx="5" transform="rotate(-12 32 32)" fill="#5c3a21" stroke="#b48155" stroke-width="1.8"/>
-        <ellipse cx="50" cy="28" rx="4" ry="7" fill="#855834" stroke="#d4a373" stroke-width="1.2"/>
+        <rect x="9" y="24" width="46" height="16" rx="5" transform="rotate(-14 32 32)" fill="#5c3a21" stroke="#b48155" stroke-width="1.7"/>
+        <ellipse cx="51" cy="27" rx="4.5" ry="7.5" fill="#8c5e3c" stroke="#deb887" stroke-width="1.2"/>
+        <line x1="16" y1="36" x2="42" y2="29" stroke="#3b2313" stroke-width="1.5"/>
       </svg>`;
     }
     if (id === "mat_ember_core") {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-        <polygon points="32,10 50,28 42,52 22,52 14,28" fill="#7c2d12" stroke="#fb923c" stroke-width="2"/>
-        <polygon points="32,18 42,32 32,46 22,32" fill="#facc15"/>
+        <polygon points="32,9 51,27 43,53 21,53 13,27" fill="#6b1d0c" stroke="#fb923c" stroke-width="2"/>
+        <polygon points="32,17 43,31 32,47 21,31" fill="#facc15"/>
+        <polygon points="32,23 37,31 32,40 27,31" fill="#fef9c3"/>
       </svg>`;
     }
     if (id === "mat_abyss_shard") {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-        <polygon points="32,8 48,28 36,56 18,36" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
-        <polygon points="32,14 40,29 33,46 24,33" fill="#7dd3fc" opacity="0.8"/>
+        <polygon points="32,7 49,27 36,57 17,36" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+        <polygon points="32,13 41,28 33,47 23,33" fill="#7dd3fc" opacity="0.85"/>
       </svg>`;
     }
-    // 보물 일반
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <polygon points="32,10 50,26 42,52 22,52 14,26" fill="rgba(255,255,255,0.08)" stroke="${accent}" stroke-width="2.2"/>
-      <polygon points="32,16 42,28 32,44 22,28" fill="${accent}" opacity="0.72"/>
+      <polygon points="32,9 51,25 43,53 21,53 13,25" fill="#1e1b29" stroke="${trim}" stroke-width="2"/>
+      <polygon points="32,16 42,28 32,45 22,28" fill="${trim}" opacity="0.78"/>
     </svg>`;
   }
 
-  // 2) 10개 장비 슬롯별 오리지널 벡터 아트워크
+  // 2) 10개 장비 부위별 중세 다크 판타지 입체 음영 일러스트
   const slot = item.slot === "armor" ? "chest" : item.slot;
 
   if (slot === "head") {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M16 32 Q32 8 48 32 L46 52 Q32 58 18 52 Z" fill="#2c303d" stroke="${accent}" stroke-width="2.2"/>
-      <path d="M32 14 V54" stroke="${accent}" stroke-width="1.8" opacity="0.8"/>
-      <rect x="21" y="32" width="22" height="6" rx="2" fill="#0a0910"/>
-      <rect x="25" y="34" width="5" height="2" rx="1" fill="${accent}"/>
-      <rect x="34" y="34" width="5" height="2" rx="1" fill="${accent}"/>
+      <defs>
+        <linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#9ca3af"/>
+          <stop offset="48%" stop-color="#4b5563"/>
+          <stop offset="100%" stop-color="#1f2430"/>
+        </linearGradient>
+      </defs>
+      <!-- 고딕 칙가드 투구 -->
+      <path d="M16 32 Q32 7 48 32 L47 48 L37 54 L34 39 H30 L27 54 L17 48 Z" fill="url(#${g1})" stroke="${trim}" stroke-width="1.8" stroke-linejoin="round"/>
+      <!-- 콧대 보호대 & 이마 띠 -->
+      <path d="M32 11 V42" stroke="${trim}" stroke-width="2.2"/>
+      <path d="M17 31 Q32 25 47 31" fill="none" stroke="#11131a" stroke-width="3.2"/>
+      <path d="M17 31 Q32 25 47 31" fill="none" stroke="${trim}" stroke-width="1" opacity="0.75"/>
+      <ellipse cx="26" cy="21" rx="4" ry="2" transform="rotate(-24 26 21)" fill="rgba(255,255,255,0.28)"/>
     </svg>`;
   }
 
   if (slot === "chest") {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M14 14 L24 10 L32 18 L40 10 L50 14 L56 26 L46 31 L44 54 H20 L18 31 L8 26 Z" fill="#2a2d3a" stroke="${accent}" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M32 20 V50 M22 30 H42" stroke="${accent}" stroke-width="1.8" opacity="0.72"/>
-      <rect x="20" y="44" width="24" height="4" rx="1" fill="#5c3a21" stroke="${accent}" stroke-width="1"/>
+      <defs>
+        <linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7c8596"/>
+          <stop offset="50%" stop-color="#3c4252"/>
+          <stop offset="100%" stop-color="#1b1e28"/>
+        </linearGradient>
+      </defs>
+      <!-- 고딕 중갑/가죽 튜닉 흉갑 -->
+      <path d="M15 12 L25 8 L32 15 L39 8 L49 12 L57 24 L47 30 L46 56 H18 L17 30 L7 24 Z" fill="url(#${g1})" stroke="${trim}" stroke-width="1.8" stroke-linejoin="round"/>
+      <!-- 목 칼라 & 중앙 버튼 라인 -->
+      <path d="M24 9 Q32 20 40 9" fill="none" stroke="#12141c" stroke-width="2.2"/>
+      <line x1="32" y1="15" x2="32" y2="55" stroke="#181b24" stroke-width="2"/>
+      <!-- 가죽 허리띠 & 금속 버클 -->
+      <rect x="17" y="38" width="30" height="6" rx="1.2" fill="#4a2e1d" stroke="#8c6239" stroke-width="1.2"/>
+      <rect x="28" y="37" width="8" height="8" rx="1.5" fill="#27272a" stroke="${trim}" stroke-width="1.4"/>
     </svg>`;
   }
 
   if (slot === "legs") {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M17 11 H47 L50 54 H37 L32 29 L27 54 H14 Z" fill="#252834" stroke="${accent}" stroke-width="2.2" stroke-linejoin="round"/>
-      <rect x="17" y="11" width="30" height="6" fill="#473326" stroke="${accent}" stroke-width="1.2"/>
-      <line x1="16" y1="36" x2="29" y2="36" stroke="${accent}" stroke-width="1.5" opacity="0.65"/>
-      <line x1="35" y1="36" x2="48" y2="36" stroke="${accent}" stroke-width="1.5" opacity="0.65"/>
+      <defs>
+        <linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#646a7a"/>
+          <stop offset="55%" stop-color="#333745"/>
+          <stop offset="100%" stop-color="#171922"/>
+        </linearGradient>
+      </defs>
+      <path d="M17 9 H47 L49 55 H36 L32 27 L28 55 H15 Z" fill="url(#${g1})" stroke="${trim}" stroke-width="1.8" stroke-linejoin="round"/>
+      <rect x="17" y="9" width="30" height="6" fill="#462d1e" stroke="#8c6239" stroke-width="1.1"/>
+      <!-- 무릎 보호대 및 정강이 주름 -->
+      <path d="M16 35 H29 M35 35 H48" stroke="${trim}" stroke-width="1.5" opacity="0.65"/>
+      <path d="M16 47 H28 M36 47 H48" stroke="#11131a" stroke-width="2"/>
     </svg>`;
   }
 
   if (slot === "hands") {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M16 32 L21 16 L26 28 L30 14 L35 28 L40 16 L44 30 L48 22 L46 48 Q32 54 18 48 Z" fill="#2d2938" stroke="${accent}" stroke-width="2.2" stroke-linejoin="round"/>
-      <rect x="19" y="40" width="26" height="6" rx="2" fill="#181520" stroke="${accent}" stroke-width="1.3"/>
+      <defs>
+        <linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#757a8a"/>
+          <stop offset="100%" stop-color="#222530"/>
+        </linearGradient>
+      </defs>
+      <!-- 비스듬한 전투 건틀릿 장갑 -->
+      <g transform="rotate(14 32 32)">
+        <path d="M18 32 L21 14 L26 26 L30 12 L34 26 L39 14 L43 28 L48 22 L46 46 L20 50 Z" fill="url(#${g1})" stroke="${trim}" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="19" y="40" width="27" height="7" rx="2" fill="#3a261a" stroke="${trim}" stroke-width="1.2"/>
+        <line x1="22" y1="32" x2="43" y2="32" stroke="#11131a" stroke-width="1.5"/>
+      </g>
     </svg>`;
   }
 
   if (slot === "feet") {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M18 14 H34 V38 L50 45 V53 H16 Z" fill="#322723" stroke="${accent}" stroke-width="2.2" stroke-linejoin="round"/>
-      <line x1="18" y1="24" x2="34" y2="24" stroke="${accent}" stroke-width="1.6" opacity="0.7"/>
-      <line x1="18" y1="34" x2="34" y2="34" stroke="${accent}" stroke-width="1.6" opacity="0.7"/>
+      <defs>
+        <linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#6b5649"/>
+          <stop offset="55%" stop-color="#3b2d26"/>
+          <stop offset="100%" stop-color="#191311"/>
+        </linearGradient>
+      </defs>
+      <!-- 한 쌍의 중세 전투 장화 -->
+      <path d="M13 15 H27 V38 L35 43 V51 H11 Z" fill="#29201c" stroke="${trim}" stroke-width="1.4" stroke-linejoin="round" opacity="0.88"/>
+      <path d="M27 17 H41 V40 L54 46 V54 H25 Z" fill="url(#${g1})" stroke="${trim}" stroke-width="1.8" stroke-linejoin="round"/>
+      <line x1="27" y1="26" x2="41" y2="26" stroke="${trim}" stroke-width="1.4" opacity="0.7"/>
+      <line x1="27" y1="34" x2="41" y2="34" stroke="${trim}" stroke-width="1.4" opacity="0.7"/>
     </svg>`;
   }
 
   if (slot === "neck") {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M16 14 Q32 38 48 14" fill="none" stroke="#cbd5e1" stroke-width="2.2"/>
-      <polygon points="32,26 42,40 32,54 22,40" fill="#1b1726" stroke="${accent}" stroke-width="2.2"/>
-      <polygon points="32,32 37,40 32,48 27,40" fill="${accent}"/>
+      <path d="M14 14 Q32 39 50 14" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="3 2"/>
+      <polygon points="32,26 42,40 32,54 22,40" fill="#1e192b" stroke="${trim}" stroke-width="2"/>
+      <polygon points="32,31 37,40 32,49 27,40" fill="${trim}"/>
     </svg>`;
   }
 
   if (slot === "ring") {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="36" r="15" fill="none" stroke="${accent}" stroke-width="4.2"/>
-      <circle cx="32" cy="36" r="11" fill="none" stroke="#181522" stroke-width="1.5"/>
-      <polygon points="32,12 40,21 32,27 24,21" fill="${accent}" stroke="#fff" stroke-width="1"/>
+      <defs>
+        <linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#e2e8f0"/>
+          <stop offset="100%" stop-color="#475569"/>
+        </linearGradient>
+      </defs>
+      <circle cx="32" cy="36" r="14" fill="none" stroke="url(#${g1})" stroke-width="4.5"/>
+      <circle cx="32" cy="36" r="14" fill="none" stroke="${trim}" stroke-width="1.2"/>
+      <polygon points="32,12 40,21 32,27 24,21" fill="${trim}" stroke="#ffffff" stroke-width="1.1"/>
     </svg>`;
   }
 
   if (slot === "cloak") {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M22 10 Q32 18 42 10 L54 54 Q40 48 32 55 Q24 48 10 54 Z" fill="#281d33" stroke="${accent}" stroke-width="2.2" stroke-linejoin="round"/>
-      <circle cx="24" cy="14" r="3" fill="${accent}"/>
-      <circle cx="40" cy="14" r="3" fill="${accent}"/>
-      <line x1="24" y1="14" x2="40" y2="14" stroke="${accent}" stroke-width="1.6"/>
+      <defs>
+        <linearGradient id="${g1}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4b4259"/>
+          <stop offset="60%" stop-color="#282233"/>
+          <stop offset="100%" stop-color="#120f18"/>
+        </linearGradient>
+      </defs>
+      <path d="M22 10 Q32 16 42 10 L53 55 Q42 50 32 56 Q22 50 11 55 Z" fill="url(#${g1})" stroke="${trim}" stroke-width="1.8" stroke-linejoin="round"/>
+      <!-- 망토 주름 음영 -->
+      <path d="M26 16 L20 51 M32 16 V54 M38 16 L44 51" stroke="rgba(0,0,0,0.45)" stroke-width="1.8"/>
+      <circle cx="24" cy="13" r="2.6" fill="${trim}"/>
+      <circle cx="40" cy="13" r="2.6" fill="${trim}"/>
+      <line x1="24" y1="13" x2="40" y2="13" stroke="${trim}" stroke-width="1.5"/>
     </svg>`;
   }
 
   if (slot === "offhand") {
     if (item.isShield) {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M14 12 H50 L46 42 Q32 58 18 42 Z" fill="#232836" stroke="${accent}" stroke-width="2.4"/>
-        <path d="M32 18 V48 M21 30 H43" stroke="${accent}" stroke-width="2.2" opacity="0.85"/>
+        <defs><linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e2433"/></linearGradient></defs>
+        <path d="M14 10 H50 L46 42 Q32 58 18 42 Z" fill="url(#${g1})" stroke="${trim}" stroke-width="2.2"/>
+        <path d="M32 15 V49 M20 29 H44" stroke="${trim}" stroke-width="2.2" opacity="0.85"/>
+        <circle cx="32" cy="29" r="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2"/>
       </svg>`;
     }
     if (id.includes("grimoire") || id.includes("prism")) {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="16" y="12" width="32" height="40" rx="4" fill="#1e2438" stroke="${accent}" stroke-width="2.2"/>
-        <polygon points="32,21 40,32 32,43 24,32" fill="${accent}" opacity="0.85"/>
+        <rect x="16" y="10" width="32" height="44" rx="4" fill="#1e2438" stroke="${trim}" stroke-width="2"/>
+        <line x1="22" y1="10" x2="22" y2="54" stroke="${trim}" stroke-width="1.2" opacity="0.6"/>
+        <polygon points="34,20 42,32 34,44 26,32" fill="${trim}" opacity="0.85"/>
       </svg>`;
     }
     if (id.includes("chalice") || id.includes("censer")) {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M18 16 H46 L40 34 H24 Z" fill="#3a1622" stroke="${accent}" stroke-width="2.2"/>
-        <line x1="32" y1="34" x2="32" y2="50" stroke="${accent}" stroke-width="3"/>
-        <line x1="22" y1="50" x2="42" y2="50" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M18 15 H46 L40 34 H24 Z" fill="#4c1322" stroke="${trim}" stroke-width="2"/>
+        <line x1="32" y1="34" x2="32" y2="51" stroke="${trim}" stroke-width="3"/>
+        <line x1="21" y1="51" x2="43" y2="51" stroke="${trim}" stroke-width="3" stroke-linecap="round"/>
       </svg>`;
     }
-    // 보조 단검 / 화살통
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <polygon points="48,12 52,18 28,44 22,38" fill="#cbd5e1" stroke="${accent}" stroke-width="1.6"/>
-      <line x1="18" y1="34" x2="30" y2="46" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
-      <line x1="14" y1="50" x2="24" y2="40" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+      <defs><linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs>
+      <polygon points="32,8 37,39 27,39" fill="url(#${g1})" stroke="${trim}" stroke-width="1.4"/>
+      <rect x="21" y="38" width="22" height="4.5" rx="1.5" fill="#92400e" stroke="${trim}" stroke-width="1"/>
+      <rect x="29.5" y="42.5" width="5" height="12" rx="1.5" fill="#451a03"/>
+      <circle cx="32" cy="56" r="3.2" fill="${trim}"/>
     </svg>`;
   }
 
-  // 무기 (weapon) 세부 실루엣
-  if (id.includes("axe")) {
+  // 무기 (세로 슬롯에 당당하게 서는 다크 판타지 병기)
+  if (id.includes("axe") || id.includes("halberd")) {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <line x1="16" y1="52" x2="48" y2="14" stroke="#78350f" stroke-width="4.2" stroke-linecap="round"/>
-      <path d="M32 14 Q46 10 52 24 Q42 32 30 28 Z" fill="#64748b" stroke="${accent}" stroke-width="2"/>
+      <defs><linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="60%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
+      <rect x="30" y="8" width="4" height="48" rx="1.5" fill="#5c3a21" stroke="#a16207" stroke-width="0.9"/>
+      <path d="M34 11 Q50 9 53 23 Q44 31 34 27 Z" fill="url(#${g1})" stroke="${trim}" stroke-width="1.6"/>
+      <path d="M30 14 L18 19 L30 24 Z" fill="#475569" stroke="${trim}" stroke-width="1.2"/>
     </svg>`;
   }
   if (id.includes("staff") || id.includes("scepter")) {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <line x1="16" y1="54" x2="44" y2="20" stroke="#475569" stroke-width="3.6" stroke-linecap="round"/>
-      <circle cx="46" cy="17" r="9" fill="#0c4a6e" stroke="${accent}" stroke-width="2"/>
-      <circle cx="46" cy="17" r="4" fill="#e0f2fe"/>
+      <rect x="30" y="18" width="4" height="39" rx="1.5" fill="#334155" stroke="#64748b" stroke-width="0.9"/>
+      <circle cx="32" cy="15" r="10" fill="#0c4a6e" stroke="${trim}" stroke-width="1.8"/>
+      <circle cx="32" cy="15" r="4.5" fill="#e0f2fe"/>
     </svg>`;
   }
   if (id.includes("crossbow") || id.includes("bow") || id.includes("arbalest")) {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M18 16 Q48 16 48 46" fill="none" stroke="${accent}" stroke-width="3.2" stroke-linecap="round"/>
-      <line x1="18" y1="16" x2="48" y2="46" stroke="#cbd5e1" stroke-width="1.3"/>
+      <path d="M16 14 Q48 14 48 46" fill="none" stroke="${trim}" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="16" y1="14" x2="48" y2="46" stroke="#cbd5e1" stroke-width="1.2"/>
       <line x1="14" y1="50" x2="46" y2="18" stroke="#e2e8f0" stroke-width="2.4"/>
-      <polygon points="50,14 40,16 48,24" fill="${accent}"/>
+      <polygon points="50,14 40,16 48,24" fill="${trim}"/>
     </svg>`;
   }
   if (id.includes("scythe") || id.includes("reaper")) {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <line x1="18" y1="54" x2="42" y2="14" stroke="#3f3f46" stroke-width="3.8" stroke-linecap="round"/>
-      <path d="M42 14 Q20 10 14 28 Q28 24 40 24 Z" fill="#9f1239" stroke="${accent}" stroke-width="1.8"/>
+      <rect x="34" y="10" width="4" height="46" rx="1.5" fill="#27272a" stroke="#71717a" stroke-width="0.9"/>
+      <path d="M36 10 Q14 8 10 28 Q24 22 36 22 Z" fill="#9f1239" stroke="${trim}" stroke-width="1.6"/>
     </svg>`;
   }
   if (id.includes("hammer") || id.includes("flail") || id.includes("mace")) {
     return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-      <line x1="16" y1="52" x2="42" y2="22" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
-      <rect x="31" y="10" width="22" height="14" rx="3" transform="rotate(42 42 17)" fill="#475569" stroke="${accent}" stroke-width="2"/>
+      <rect x="30" y="16" width="4" height="40" rx="1.5" fill="#5c3a21" stroke="#a16207" stroke-width="0.9"/>
+      <rect x="17" y="10" width="30" height="15" rx="3" fill="#475569" stroke="${trim}" stroke-width="1.8"/>
     </svg>`;
   }
-  // 장검 / 대검 / 단검 / 미늘창
+  // 수직 대검 / 장검
   return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
-    <polygon points="50,10 54,14 26,46 18,38" fill="#cbd5e1" stroke="${accent}" stroke-width="1.8"/>
-    <line x1="14" y1="34" x2="30" y2="50" stroke="${accent}" stroke-width="3.4" stroke-linecap="round"/>
-    <line x1="11" y1="53" x2="22" y2="42" stroke="#78350f" stroke-width="4.2" stroke-linecap="round"/>
-    <circle cx="10" cy="54" r="3" fill="${accent}"/>
+    <defs><linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs>
+    <polygon points="32,6 37,40 27,40" fill="url(#${g1})" stroke="${trim}" stroke-width="1.4"/>
+    <line x1="32" y1="10" x2="32" y2="39" stroke="#1e293b" stroke-width="1.2"/>
+    <rect x="19" y="39" width="26" height="5" rx="2" fill="#92400e" stroke="${trim}" stroke-width="1.1"/>
+    <rect x="29.5" y="44" width="5" height="11" rx="1.5" fill="#451a03"/>
+    <circle cx="32" cy="57" r="3.4" fill="${trim}"/>
   </svg>`;
 }

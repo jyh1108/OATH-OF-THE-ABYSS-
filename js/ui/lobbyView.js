@@ -96,7 +96,7 @@ export function renderLobby({
   }
 
   if (lobbyState.tab === "inventory") {
-    root.classList.remove("hub-fit");
+    root.classList.add("hub-fit");
     renderLobbyInventory({ root, profile, data, animateEnter, onBack: goHub, onProfileChange });
     return;
   }
