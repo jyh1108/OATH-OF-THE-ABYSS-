@@ -1,12 +1,12 @@
 import { RARITY_META } from "../engine/cardRewards.js";
 import { getGridStats } from "../engine/gridInventory.js";
 import { calcReductionPct } from "../engine/equipmentStats.js";
-import { renderCardArtSvg } from "./combatArt.js";
 import {
-  renderArenaBackgroundLayer,
-  renderHeroCombatSprite,
-  renderEnemyCombatSprite
-} from "./spriteRenderer.js";
+  renderCardArtSvg,
+  renderCombatArenaBg,
+  renderHeroCombatArt,
+  renderEnemyCombatArt
+} from "./combatArt.js";
 import {
   bindCombatCardInteractions,
   detachCardInteraction
@@ -128,7 +128,7 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
     <div class="combat-viewport ${darkWarn ? "dark-mode" : ""}">
       <!-- 풀블리드 다크 판타지 지하 아레나 배경 -->
       <div class="combat-arena-layer">
-        ${renderArenaBackgroundLayer({ floor: run.floor, torchPct: run.torch, data })}
+        ${renderCombatArenaBg(run.floor, run.torch, data)}
 
         <!-- 비타겟 카드 드래그 시 점등되는 드롭 영역 테두리 -->
         <div id="cb-drop-zone" class="cb-drop-zone hidden" aria-hidden="true"></div>
@@ -217,10 +217,9 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
                         ? `<div class="float-popup kind-${fx.playerPopupKind || "dmg"}">${fx.playerPopup}</div>`
                         : ""
                     }
-                    ${renderHeroCombatSprite({
-                      classId: run.classId,
-                      data,
-                      faceLeft: playerFacesLeft
+                    ${renderHeroCombatArt(run.classId, {
+                      faceLeft: playerFacesLeft,
+                      data
                     })}
                     <div class="unit-foot-hud">
                       <div class="unit-hp-row">
@@ -249,11 +248,10 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
                         ? `<div class="float-popup kind-dmg">${fx.enemyPopup}</div>`
                         : ""
                     }
-                    ${renderEnemyCombatSprite({
-                      enemyId: enemy.id,
-                      data,
+                    ${renderEnemyCombatArt(enemy.id, {
                       faceRight: enemyFacesRight,
-                      isBoss: Boolean(combat.enemyDef && combat.enemyDef.isBoss)
+                      isBoss: Boolean(combat.enemyDef && combat.enemyDef.isBoss),
+                      data
                     })}
                     <div class="unit-foot-hud">
                       <div class="unit-hp-row">

@@ -1,96 +1,96 @@
 {
-  "note": "각 항목의 src 경로를 투명 배경 .png 또는 .svg 파일로 변경하면 코드 수정 없이 즉시 전투 캐릭터와 배경이 교체됩니다.",
+  "note": "전투 화면 투명 PNG 일러스트 및 배경 매니페스트 (상대경로 · 이미지 로드 실패 시 기존 SVG 자동 폴백)",
   "heroes": {
     "iron_mercenary": {
-      "src": "./assets/sprites/heroes/iron_mercenary.svg",
+      "src": "./assets/heroes/iron_mercenary.png",
       "facing": "right",
-      "scale": 1.04,
+      "heightPct": 78,
       "offsetY": 0,
       "alt": "철갑 용병"
     },
     "shadow_raider": {
-      "src": "./assets/sprites/heroes/shadow_raider.svg",
+      "src": "./assets/heroes/shadow_raider.png",
       "facing": "right",
-      "scale": 1.0,
+      "heightPct": 75,
       "offsetY": 2,
       "alt": "그림자 약탈자"
     },
     "sanctum_inquisitor": {
-      "src": "./assets/sprites/heroes/sanctum_inquisitor.svg",
+      "src": "./assets/heroes/sanctum_inquisitor.png",
       "facing": "right",
-      "scale": 1.05,
+      "heightPct": 80,
       "offsetY": 0,
       "alt": "성역의 심판관"
     },
     "abyss_runecaster": {
-      "src": "./assets/sprites/heroes/abyss_runecaster.svg",
+      "src": "./assets/heroes/abyss_runecaster.png",
       "facing": "right",
-      "scale": 1.02,
+      "heightPct": 78,
       "offsetY": 0,
       "alt": "심연의 룬술사"
     },
     "abyss_hunter": {
-      "src": "./assets/sprites/heroes/abyss_hunter.svg",
+      "src": "./assets/heroes/abyss_hunter.png",
       "facing": "right",
-      "scale": 1.02,
+      "heightPct": 77,
       "offsetY": 0,
       "alt": "심연 추적자"
     },
     "blood_oathbound": {
-      "src": "./assets/sprites/heroes/blood_oathbound.svg",
+      "src": "./assets/heroes/blood_oathbound.png",
       "facing": "right",
-      "scale": 1.06,
+      "heightPct": 80,
       "offsetY": 0,
       "alt": "핏빛 서약자"
     }
   },
   "enemies": {
     "skeleton_swordsman": {
-      "src": "./assets/sprites/enemies/skeleton_swordsman.svg",
+      "src": "./assets/enemies/skeleton_swordsman.png",
       "facing": "left",
-      "scale": 1.0,
+      "heightPct": 76,
       "offsetY": 0,
       "alt": "해골 검사"
     },
     "crypt_archer": {
-      "src": "./assets/sprites/enemies/crypt_archer.svg",
+      "src": "./assets/enemies/crypt_archer.png",
       "facing": "left",
-      "scale": 1.0,
+      "heightPct": 76,
       "offsetY": 0,
       "alt": "묘지 해골 궁수"
     },
     "ghoul_stalker": {
-      "src": "./assets/sprites/enemies/ghoul_stalker.svg",
+      "src": "./assets/enemies/ghoul_stalker.png",
       "facing": "left",
-      "scale": 1.02,
-      "offsetY": 4,
+      "heightPct": 72,
+      "offsetY": 2,
       "alt": "어둠 구울"
     },
     "bone_warden": {
-      "src": "./assets/sprites/enemies/bone_warden.svg",
+      "src": "./assets/enemies/bone_warden.png",
       "facing": "left",
-      "scale": 1.1,
-      "offsetY": -2,
+      "heightPct": 83,
+      "offsetY": 0,
       "alt": "납골당 파수꾼"
     },
     "rival_rogue": {
-      "src": "./assets/sprites/enemies/rival_rogue.svg",
+      "src": "./assets/enemies/rival_rogue.png",
       "facing": "left",
-      "scale": 1.0,
+      "heightPct": 76,
       "offsetY": 2,
       "alt": "라이벌 그림자 약탈자"
     },
     "blood_moon_knight": {
-      "src": "./assets/sprites/enemies/blood_moon_knight.svg",
+      "src": "./assets/enemies/blood_moon_knight.png",
       "facing": "left",
-      "scale": 1.18,
-      "offsetY": -4,
+      "heightPct": 85,
+      "offsetY": 0,
       "alt": "혈월의 기사단장"
     }
   },
   "backgrounds": {
     "1": {
-      "src": "./assets/backgrounds/arena_floor1.svg",
+      "src": "./assets/backgrounds/crypt_chapel.jpg",
       "alt": "1층 폐허 예배당 전투 배경"
     },
     "2": {

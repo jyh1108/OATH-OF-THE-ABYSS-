@@ -1375,7 +1375,7 @@
 }
 
 /* =========================================================
-   v0.26 교체 가능한 다크 판타지 전신 측면 스프라이트(PNG/SVG) & 석조 던전 배경 레이어
+   v0.27 투명 PNG 전신 일러스트 (전투 영역 높이 72~85%) & crypt_chapel 배경
    ========================================================= */
 .combat-bg-stage {
   position: absolute;
@@ -1391,99 +1391,210 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 58%;
+  object-position: center 62%;
   display: block;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.combat-bg-svg-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 배경 위 거리 칸 표시 · HP · 의도 UI가 또렷하게 보이도록 어두운 그라데이션 오버레이 */
+.combat-readability-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(6, 5, 10, 0.54) 0%,
+      rgba(6, 5, 10, 0.14) 24%,
+      rgba(6, 5, 10, 0.10) 64%,
+      rgba(5, 4, 9, 0.76) 100%
+    ),
+    radial-gradient(ellipse at 50% 52%, rgba(0, 0, 0, 0) 48%, rgba(4, 3, 8, 0.48) 100%);
+  pointer-events: none;
 }
 
 .combat-torch-flicker-layer {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 4% 40%, rgba(251, 191, 36, 0.24) 0%, transparent 22%),
-    radial-gradient(circle at 33% 39%, rgba(245, 158, 11, 0.24) 0%, transparent 24%),
-    radial-gradient(circle at 67% 39%, rgba(245, 158, 11, 0.24) 0%, transparent 24%),
-    radial-gradient(circle at 96% 40%, rgba(251, 191, 36, 0.24) 0%, transparent 22%);
+    radial-gradient(circle at 6% 42%, rgba(251, 191, 36, 0.18) 0%, transparent 24%),
+    radial-gradient(circle at 34% 40%, rgba(245, 158, 11, 0.16) 0%, transparent 26%),
+    radial-gradient(circle at 66% 40%, rgba(245, 158, 11, 0.16) 0%, transparent 26%),
+    radial-gradient(circle at 94% 42%, rgba(251, 191, 36, 0.18) 0%, transparent 24%);
   mix-blend-mode: screen;
-  animation: arenaTorchPulse 2.4s ease-in-out infinite alternate;
+  animation: arenaTorchPulse 2.6s ease-in-out infinite alternate;
 }
 
 .combat-torch-flicker-layer.floor-3 {
   background:
     radial-gradient(circle at 50% 18%, rgba(244, 63, 94, 0.22) 0%, transparent 38%),
-    radial-gradient(circle at 33% 39%, rgba(239, 68, 68, 0.24) 0%, transparent 24%),
-    radial-gradient(circle at 67% 39%, rgba(239, 68, 68, 0.24) 0%, transparent 24%);
+    radial-gradient(circle at 33% 39%, rgba(239, 68, 68, 0.22) 0%, transparent 24%),
+    radial-gradient(circle at 67% 39%, rgba(239, 68, 68, 0.22) 0%, transparent 24%);
 }
 
 @keyframes arenaTorchPulse {
   0%   { filter: brightness(0.92); transform: scale(1); }
-  50%  { filter: brightness(1.08); transform: scale(1.015); }
-  100% { filter: brightness(0.96); transform: scale(1); }
+  50%  { filter: brightness(1.08); transform: scale(1.012); }
+  100% { filter: brightness(0.95); transform: scale(1); }
 }
 
 .combat-darkness-veil {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 54%, rgba(6, 5, 10, 0.25) 0%, rgba(4, 3, 7, 0.92) 86%);
+  background: radial-gradient(circle at 50% 54%, rgba(6, 5, 10, 0.22) 0%, rgba(4, 3, 7, 0.90) 88%);
   transition: opacity 0.3s ease;
 }
 
-/* 전신 측면 스프라이트 컨테이너 (PNG/SVG 공용) */
+/* 5칸 무대: 캐릭터가 전투 영역 높이의 72~85%로 당당하게 서도록 세로 풀 높이 확보 */
+.battle-stage-5slots {
+  padding: 0 clamp(8px, 2.6vw, 40px) clamp(6px, 1.3vh, 14px);
+}
+
+.floor-slot {
+  height: 100%;
+  overflow: visible;
+}
+
+.floor-rune-pad {
+  bottom: clamp(18px, 3.8vh, 30px);
+  width: 84%;
+  height: clamp(20px, 4.2vh, 32px);
+  border-color: rgba(255, 240, 200, 0.12);
+  background: radial-gradient(ellipse at center, rgba(10, 8, 15, 0.32) 0%, transparent 74%);
+}
+
+.floor-pad-num {
+  color: rgba(226, 214, 198, 0.62);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+}
+
+.stage-unit {
+  height: 100%;
+  justify-content: flex-end;
+  overflow: visible;
+}
+
+/* 적 행동 의도 배지: 대형 캐릭터(72~85%) 머리 위에 겹침·잘림 없이 또렷하게 배치 */
+.stage-unit .intent-overhead {
+  position: absolute;
+  top: clamp(38px, 11.5%, 56px);
+  left: 50%;
+  margin-bottom: 0;
+  z-index: 11;
+  background: rgba(12, 9, 18, 0.9);
+  border-color: rgba(239, 68, 68, 0.78);
+  animation: intentBobCentered 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes intentBobCentered {
+  from { transform: translate(-50%, 0); }
+  to   { transform: translate(-50%, -3px); }
+}
+
+/* 투명 PNG 전신 일러스트 컨테이너: 전투 영역 높이의 72~85% (--sprite-height) */
 .unit-figure-wrap.sprite-stage-unit {
   position: relative;
-  width: clamp(118px, 30vh, 218px);
-  height: clamp(134px, 34vh, 242px);
+  height: var(--sprite-height, 78%);
+  width: auto;
+  min-width: 78%;
+  max-width: none;
+  margin-bottom: -4px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transform: translateY(var(--sprite-offset-y, 0px)) scale(var(--sprite-scale, 1));
+  transform: translateY(var(--sprite-offset-y, 0px));
   transform-origin: bottom center;
+  z-index: 4;
 }
 
+/* 배후 침투 등으로 방향이 바뀔 때만 scaleX(-1) 좌우 반전 */
 .unit-figure-wrap.sprite-stage-unit.flip-x {
-  transform: translateY(var(--sprite-offset-y, 0px)) scaleX(-1) scale(var(--sprite-scale, 1));
+  transform: translateY(var(--sprite-offset-y, 0px)) scaleX(-1);
 }
 
 .enemy-unit.target-locked .unit-figure-wrap.sprite-stage-unit {
-  filter: drop-shadow(0 0 20px rgba(255, 68, 68, 0.92)) brightness(1.12);
-  transform: translateY(var(--sprite-offset-y, 0px)) scale(calc(var(--sprite-scale, 1) * 1.05));
+  filter: drop-shadow(0 0 22px rgba(255, 68, 68, 0.95)) brightness(1.1);
+  transform: translateY(var(--sprite-offset-y, 0px)) scale(1.04);
 }
 
 .enemy-unit.target-locked .unit-figure-wrap.sprite-stage-unit.flip-x {
-  transform: translateY(var(--sprite-offset-y, 0px)) scaleX(-1) scale(calc(var(--sprite-scale, 1) * 1.05));
+  transform: translateY(var(--sprite-offset-y, 0px)) scaleX(-1) scale(1.04);
 }
 
+/* 발밑 타원형 접촉 그림자 */
 .sprite-ground-shadow {
   position: absolute;
-  bottom: 5px;
+  bottom: 2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 68%;
-  height: 16px;
+  width: clamp(92px, 76%, 220px);
+  height: clamp(14px, 3.2vh, 26px);
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 58%, transparent 100%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.84) 0%,
+    rgba(0, 0, 0, 0.46) 52%,
+    rgba(0, 0, 0, 0) 100%
+  );
   pointer-events: none;
   z-index: 0;
 }
 
 .sprite-ground-shadow.boss-shadow {
-  width: 78%;
-  height: 20px;
-  background: radial-gradient(ellipse at center, rgba(120, 12, 34, 0.65) 0%, rgba(0, 0, 0, 0.5) 55%, transparent 100%);
+  width: clamp(114px, 88%, 260px);
+  height: clamp(18px, 3.8vh, 30px);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(64, 6, 18, 0.85) 0%,
+    rgba(0, 0, 0, 0.56) 54%,
+    rgba(0, 0, 0, 0) 100%
+  );
 }
 
+/* 투명 PNG <img> — 바닥선 정렬, 비율 유지, 최대 폭 안전 제한 */
 .combat-sprite-img {
   position: relative;
-  z-index: 1;
-  width: 100%;
+  z-index: 2;
   height: 100%;
+  width: auto;
+  max-width: clamp(138px, 26vw, 360px);
   object-fit: contain;
   object-position: bottom center;
-  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.78));
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
+  display: block;
+}
+
+/* 이미지 로드 실패 시에만 노출되는 기존 SVG 폴백 컨테이너 */
+.sprite-svg-fallback {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sprite-svg-fallback .combat-unit-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.unit-foot-hud {
+  position: relative;
+  margin-top: -2px;
+  z-index: 8;
 }
 
 .sprite-idle-breathe {
@@ -1497,19 +1608,32 @@
 
 @keyframes spriteCombatBreathe {
   0%, 100% { transform: translateY(0) scaleY(1); }
-  50%      { transform: translateY(-2px) scaleY(1.018); }
+  50%      { transform: translateY(-2px) scaleY(1.015); }
 }
 
 @media (max-height: 520px) {
+  .stage-unit .intent-overhead {
+    top: clamp(32px, 12%, 44px);
+  }
   .unit-figure-wrap.sprite-stage-unit {
-    width: clamp(98px, 28vh, 146px);
-    height: clamp(110px, 32vh, 164px);
+    height: var(--sprite-height, 76%);
+    margin-bottom: -4px;
+  }
+  .combat-sprite-img {
+    max-width: clamp(118px, 24vw, 210px);
+  }
+  .sprite-ground-shadow {
+    width: clamp(78px, 72%, 148px);
+    height: 13px;
   }
 }
 
 @media (max-height: 400px) {
   .unit-figure-wrap.sprite-stage-unit {
-    width: 88px;
-    height: 100px;
+    width: auto;
+    height: var(--sprite-height, 74%);
+  }
+  .combat-sprite-img {
+    max-width: clamp(104px, 22vw, 175px);
   }
 }

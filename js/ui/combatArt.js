@@ -1,3 +1,5 @@
+import { renderHeroCombatSvg } from "./heroArt.js";
+
 /**
  * 시네마틱 다크 판타지 전투 아레나 배경 · 적 6종 풀바디 애니메이션 SVG · 카드 일러스트 모듈
  */
@@ -573,5 +575,144 @@ export function renderCardArtSvg(card) {
       <polygon points="26,56 84,12 96,18 42,62" fill="#e2e8f0" stroke="#ffffff" stroke-width="1" />
       <rect x="26" y="47" width="18" height="4.5" rx="1.5" transform="rotate(42 35 49)" fill="#e3963e" />
     </svg>
+  `;
+}
+
+// ==========================================================
+// v0.27 투명 PNG 일러스트 <img> 렌더링 (이미지 로드 실패 시에만 기존 SVG 자동 폴백)
+// ==========================================================
+function escapeHtmlAttr(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function getHeroArtDef(classId, data) {
+  const safeId = classId || "iron_mercenary";
+  const fromData = data && data.sprites && data.sprites.heroes && data.sprites.heroes[safeId];
+  return (
+    fromData || {
+      src: `./assets/heroes/${safeId}.png`,
+      facing: "right",
+      heightPct: 78,
+      offsetY: 0,
+      alt: "영웅"
+    }
+  );
+}
+
+function getEnemyArtDef(enemyId, data, isBoss = false) {
+  const safeId = enemyId || "skeleton_swordsman";
+  const fromData = data && data.sprites && data.sprites.enemies && data.sprites.enemies[safeId];
+  return (
+    fromData || {
+      src: `./assets/enemies/${safeId}.png`,
+      facing: "left",
+      heightPct: isBoss ? 85 : 76,
+      offsetY: 0,
+      alt: "적"
+    }
+  );
+}
+
+/**
+ * 영웅 투명 PNG 일러스트 렌더링 (기본 우측 방향, 배후 침투 등 방향 전환 시에만 scaleX(-1))
+ * 이미지 로드 실패 시에만 기존 SVG(renderHeroCombatSvg)로 폴백
+ */
+export function renderHeroCombatArt(classId, { faceLeft = false, data = null } = {}) {
+  const def = getHeroArtDef(classId, data);
+  const needsFlip = (def.facing === "left" && !faceLeft) || (def.facing !== "left" && faceLeft);
+  const heightPct = Math.max(72, Math.min(85, Number(def.heightPct) || 78));
+  const offsetY = Number(def.offsetY) || 0;
+
+  return `
+    <div
+      class="unit-figure-wrap sprite-stage-unit ${needsFlip ? "flip-x" : ""}"
+      style="--sprite-height:${heightPct}%; --sprite-offset-y:${offsetY}px;"
+    >
+      <div class="sprite-ground-shadow" aria-hidden="true"></div>
+      <img
+        class="combat-sprite-img sprite-idle-breathe"
+        src="${escapeHtmlAttr(def.src)}"
+        alt="${escapeHtmlAttr(def.alt || "영웅")}"
+        draggable="false"
+        onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb)fb.classList.remove('hidden');"
+      />
+      <div class="sprite-svg-fallback hidden" aria-hidden="true">
+        ${renderHeroCombatSvg(classId)}
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * 적 투명 PNG 일러스트 렌더링 (기본 좌측 방향, 배후 침투 등 방향 전환 시에만 scaleX(-1))
+ * 이미지 로드 실패 시에만 기존 SVG(renderEnemyCombatSvg)로 폴백
+ */
+export function renderEnemyCombatArt(enemyId, { faceRight = false, isBoss = false, data = null } = {}) {
+  const def = getEnemyArtDef(enemyId, data, isBoss);
+  const needsFlip = (def.facing === "right" && !faceRight) || (def.facing !== "right" && faceRight);
+  const heightPct = Math.max(72, Math.min(85, Number(def.heightPct) || (isBoss ? 85 : 76)));
+  const offsetY = Number(def.offsetY) || 0;
+
+  return `
+    <div
+      class="unit-figure-wrap sprite-stage-unit ${isBoss ? "is-boss-sprite" : ""} ${needsFlip ? "flip-x" : ""}"
+      style="--sprite-height:${heightPct}%; --sprite-offset-y:${offsetY}px;"
+    >
+      <div class="sprite-ground-shadow ${isBoss ? "boss-shadow" : ""}" aria-hidden="true"></div>
+      <img
+        class="combat-sprite-img sprite-idle-breathe enemy-idle-delay"
+        src="${escapeHtmlAttr(def.src)}"
+        alt="${escapeHtmlAttr(def.alt || "적")}"
+        draggable="false"
+        onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb)fb.classList.remove('hidden');"
+      />
+      <div class="sprite-svg-fallback hidden" aria-hidden="true">
+        ${renderEnemyCombatSvg(enemyId)}
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * 전투 배경 렌더링:
+ * - 1층 폐허 예배당: ./assets/backgrounds/crypt_chapel.jpg (cover + 어두운 가독성 그라데이션 오버레이)
+ * - 2·3층: 층별 배경 적용, 이미지 로드 실패 시 기존 SVG(renderCombatArenaBgSvg) 자동 폴백
+ */
+export function renderCombatArenaBg(floor = 1, torchPct = 100, data = null) {
+  const bgMap = (data && data.sprites && data.sprites.backgrounds) || {};
+  const floorKey = String(floor);
+  const fallbackSrc =
+    floor === 1
+      ? "./assets/backgrounds/crypt_chapel.jpg"
+      : `./assets/backgrounds/arena_floor${Math.min(3, Math.max(1, floor))}.svg`;
+  const def = bgMap[floorKey] || bgMap["1"] || { src: fallbackSrc, alt: "전투 배경" };
+
+  const ratio = Math.max(0, Math.min(1, torchPct / 100));
+  const darkOpacity = Math.max(0.05, Math.min(0.74, 0.76 - ratio * 0.7)).toFixed(2);
+  const flickerOpacity = (0.18 + ratio * 0.42).toFixed(2);
+
+  return `
+    <div class="combat-bg-stage" aria-hidden="true">
+      <img
+        class="combat-bg-img"
+        src="${escapeHtmlAttr(def.src)}"
+        alt="${escapeHtmlAttr(def.alt || "전투 배경")}"
+        draggable="false"
+        onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb)fb.classList.remove('hidden');"
+      />
+      <div class="combat-bg-svg-fallback hidden">
+        ${renderCombatArenaBgSvg(floor, torchPct)}
+      </div>
+      <!-- 거리 칸 표시 · HP · 의도 UI 가독성을 높이는 어두운 그라데이션 오버레이 -->
+      <div class="combat-readability-overlay"></div>
+      <!-- 벽면 횃불 미세 일렁임 조명 -->
+      <div class="combat-torch-flicker-layer floor-${floor}" style="opacity:${flickerOpacity};"></div>
+      <!-- 횃불 밝기(%) 연동 실시간 어둠 장막 -->
+      <div class="combat-darkness-veil" style="opacity:${darkOpacity};"></div>
+    </div>
   `;
 }
