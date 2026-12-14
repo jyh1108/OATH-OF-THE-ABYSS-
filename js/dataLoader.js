@@ -5,7 +5,8 @@ export async function loadGameData() {
     equipment: "./data/equipment.json",
     skills: "./data/skills.json",
     perks: "./data/perks.json",
-    enemies: "./data/enemies.json"
+    enemies: "./data/enemies.json",
+    quests: "./data/quests.json"
   };
 
   const entries = await Promise.all(
@@ -43,6 +44,9 @@ export async function loadGameData() {
     inscriptions: raw.perks.dungeonInscriptions,
     inscriptionMap,
     floors: raw.enemies.floors,
-    enemyUnits: raw.enemies.units
+    enemyUnits: raw.enemies.units,
+    merchants: raw.quests.merchants,
+    quests: raw.quests.quests,
+    dungeons: raw.quests.dungeons
   };
 }

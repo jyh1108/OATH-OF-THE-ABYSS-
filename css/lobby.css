@@ -1,0 +1,481 @@
+/* 게임형 은신처(로비) 메인 스테이지 */
+.sanctuary-hub {
+  position: relative;
+  display: grid;
+  grid-template-columns: 205px 1fr 270px;
+  gap: 14px;
+  min-height: calc(100vh - 86px);
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-gold);
+  background:
+    radial-gradient(circle at 48% 36%, rgba(227, 150, 62, 0.16) 0%, rgba(23, 21, 30, 0.2) 42%, rgba(9, 8, 13, 0.96) 80%),
+    linear-gradient(180deg, #1b1625 0%, #0d0b12 100%);
+  box-shadow: var(--shadow-deep);
+  overflow: hidden;
+}
+
+/* 좌측 게임 메뉴 독 */
+.hub-nav-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2;
+}
+
+.hub-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  background: rgba(24, 21, 32, 0.9);
+  border: 1px solid #39324a;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.hub-nav-btn:hover {
+  border-color: var(--accent-torch);
+  background: rgba(42, 33, 52, 0.95);
+  transform: translateX(3px);
+}
+
+.hub-nav-btn.active {
+  border-color: var(--accent-torch);
+  background: linear-gradient(135deg, rgba(154, 84, 26, 0.35), rgba(35, 26, 44, 0.95));
+  box-shadow: 0 0 14px rgba(227, 150, 62, 0.22);
+}
+
+.hub-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.hub-nav-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.hub-nav-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.hub-nav-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.pill-soon {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #2b2438;
+  border: 1px solid #594b73;
+  color: #c4b5fd;
+  white-space: nowrap;
+}
+
+.pill-alert {
+  font-size: 0.66rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #8b2020;
+  border: 1px solid #ef4444;
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 중앙 은신처 캐릭터 무대 */
+.hub-center-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 114, 60, 0.35);
+  background:
+    radial-gradient(circle at 50% 62%, rgba(227, 150, 62, 0.2) 0%, transparent 55%),
+    rgba(14, 12, 20, 0.55);
+  position: relative;
+  z-index: 2;
+}
+
+.stage-top-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.class-switcher {
+  display: flex;
+  gap: 6px;
+}
+
+.class-pill-btn {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  border-radius: 999px;
+}
+
+.class-pill-btn.selected {
+  border-color: var(--accent-torch);
+  background: rgba(154, 84, 26, 0.45);
+  color: #fff6e8;
+}
+
+.hero-altar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px 0;
+  position: relative;
+}
+
+.hero-crest-ring {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  border: 2px solid var(--border-gold);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(227, 150, 62, 0.28), rgba(20, 17, 29, 0.95) 70%);
+  box-shadow:
+    0 0 32px rgba(227, 150, 62, 0.25),
+    inset 0 0 22px rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.7rem;
+  position: relative;
+  animation: altarFloat 3.4s ease-in-out infinite;
+}
+
+@keyframes altarFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.hero-name-title {
+  margin-top: 10px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent-torch);
+  letter-spacing: 0.04em;
+}
+
+.hero-role-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.hero-loadout-strip {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.loadout-mini-slot {
+  background: rgba(23, 21, 30, 0.9);
+  border: 1px solid var(--border-stone);
+  border-radius: 8px;
+  padding: 7px 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.loadout-mini-slot:hover {
+  border-color: var(--accent-torch);
+}
+
+.loadout-mini-label {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+.loadout-mini-val {
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 우측 출정 & 퀘스트 카드 */
+.hub-right-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 2;
+}
+
+.deploy-card {
+  background: rgba(21, 18, 29, 0.92);
+  border: 1px solid var(--border-stone);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dungeon-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dungeon-opt-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  text-align: left;
+  border-radius: 8px;
+  background: #14121b;
+}
+
+.dungeon-opt-btn.selected {
+  border-color: var(--accent-torch);
+  background: #2b2131;
+}
+
+.quest-mini-card {
+  background: rgba(21, 18, 29, 0.88);
+  border: 1px solid var(--border-stone);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quest-mini-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  gap: 6px;
+}
+
+.btn-deploy-main {
+  width: 100%;
+  padding: 13px;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 20px rgba(154, 84, 26, 0.35);
+}
+
+/* 로비 서브 화면 (인벤토리 / 상인 / 준비중) 공통 오버레이 패널 */
+.lobby-sub-shell {
+  min-height: calc(100vh - 86px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sub-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-gold);
+}
+
+.sub-topbar h2 {
+  margin: 0;
+  color: var(--accent-torch);
+  font-size: 1.05rem;
+}
+
+/* 로비 인벤토리 3컬럼 */
+.lobby-inv-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.25fr 0.9fr;
+  gap: 12px;
+  flex: 1;
+}
+
+.equip-paperdoll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.equip-slot-card {
+  padding: 10px;
+  border-radius: 9px;
+  background: #14121b;
+  border: 1px solid var(--border-stone);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.stash-item-card {
+  padding: 9px;
+  border-radius: 8px;
+  background: #15121d;
+  border: 1px solid var(--border-stone);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  text-align: left;
+}
+
+.stash-item-card.equipped-now {
+  border-color: var(--accent-torch);
+  background: #282030;
+}
+
+/* 상인 & 퀘스트 2컬럼 */
+.merchant-layout {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 12px;
+  flex: 1;
+}
+
+.npc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.npc-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  text-align: left;
+  border-radius: 9px;
+}
+
+.npc-btn.selected {
+  border-color: var(--accent-torch);
+  background: #2c2334;
+}
+
+.npc-dialog-box {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #13111a;
+  border-left: 3px solid var(--accent-torch);
+  margin-bottom: 12px;
+}
+
+.quest-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.quest-card {
+  padding: 12px;
+  border-radius: 9px;
+  background: #15121d;
+  border: 1px solid var(--border-stone);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quest-card.claimable {
+  border-color: var(--accent-emerald);
+  background: #16231c;
+}
+
+.progress-bar-wrap {
+  width: 100%;
+  height: 7px;
+  background: #0d0b12;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent-torch);
+}
+
+/* 준비중(PvP / 거래소 / 스킬·퍽) 화면 */
+.coming-soon-banner {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(89, 75, 115, 0.25), rgba(21, 18, 29, 0.95));
+  border: 1px dashed #7c6ba3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mock-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 0.84rem;
+}
+
+.mock-table th,
+.mock-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-stone);
+  text-align: left;
+}
+
+.mock-table th {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* 모바일 짧은 가로 화면 최적화 */
+@media (max-height: 500px) {
+  .sanctuary-hub {
+    grid-template-columns: 175px 1fr 225px;
+    gap: 8px;
+    min-height: calc(100vh - 54px);
+    padding: 8px;
+  }
+  .hub-nav-dock { gap: 5px; }
+  .hub-nav-btn { padding: 6px 9px; }
+  .hub-nav-icon { font-size: 1rem; }
+  .hub-nav-title { font-size: 0.78rem; }
+  .hub-nav-sub { display: none; }
+  .hero-crest-ring { width: 84px; height: 84px; font-size: 2.3rem; }
+  .hero-name-title { font-size: 1rem; margin-top: 5px; }
+  .hero-role-sub { font-size: 0.7rem; }
+  .loadout-mini-slot { padding: 4px 6px; }
+  .deploy-card, .quest-mini-card { padding: 8px; gap: 5px; }
+  .btn-deploy-main { padding: 9px; font-size: 0.88rem; }
+  .lobby-inv-grid { grid-template-columns: 1fr 1.3fr 0.9fr; gap: 8px; }
+  .merchant-layout { grid-template-columns: 185px 1fr; gap: 8px; }
+}

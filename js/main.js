@@ -1,5 +1,6 @@
 import { loadGameData } from "./dataLoader.js";
 import { loadProfile, saveProfile } from "./state.js";
+import { recordQuestEvent } from "./engine/quests.js";
 import { initScreenManager } from "./screenManager.js";
 import { CombatSession } from "./engine/combat.js";
 import {
@@ -35,6 +36,7 @@ const app = {
   activeRoom: null,
   inventoryOpen: false,
   pendingLootModal: null,
+  lobbyState: { tab: "hub", merchantNpc: "npc_guild" },
   screenMgr: null
 };
 
@@ -114,6 +116,7 @@ function render() {
       root: rootEl,
       onLoginSuccess: (session) => {
         app.auth = session;
+        app.lobbyState.tab = "hub";
         app.screen = "lobby";
         if (app.screenMgr) app.screenMgr.requestFullscreen();
         render();
@@ -126,6 +129,7 @@ function render() {
       root: rootEl,
       profile: app.profile,
       data: app.data,
+      lobbyState: app.lobbyState,
       onStartRun: startDungeonRun,
       onProfileChange: render
     });
@@ -272,6 +276,7 @@ function handleMoveRoom(r, c) {
           className: "btn-portal",
           onClick: () => {
             const res = settleExtraction(app.profile, app.run);
+            recordQuestEvent(app.profile, "extract", 1);
             saveProfile(app.profile);
             showModal({
               title: "🌀 탈출 성공!",
@@ -310,6 +315,7 @@ function handleMoveRoom(r, c) {
           className: "btn-danger",
           onClick: () => {
             descendToNextFloor(app.run, app.data);
+            recordQuestEvent(app.profile, "floor", app.run.floor);
             render();
           }
         }
@@ -483,6 +489,8 @@ function handleCombatUpdate() {
 
   if (app.combat.status === "victory") {
     const enemyDef = app.combat.enemyDef;
+    recordQuestEvent(app.profile, "kill", 1);
+    if (enemyDef.isElite) recordQuestEvent(app.profile, "eliteKill", 1);
     if (app.activeRoom) app.activeRoom.cleared = true;
     const loot = rollLootDrop(app.data, Boolean(enemyDef.isElite));
     app.run.goldEarned += enemyDef.rewardGold;

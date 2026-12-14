@@ -14,14 +14,30 @@ export function createInitialProfile() {
     selectedSkills: ["skill_tactical_charge", "skill_hone_blade"],
     selectedPerks: ["perk_iron_counter", "perk_dark_eyes"],
     runsCleared: 0,
-    runsFailed: 0
+    runsFailed: 0,
+    questStats: {
+      kills: 0,
+      eliteKills: 0,
+      extractions: 0,
+      deepestFloor: 1
+    },
+    claimedQuests: []
   };
 }
 
 export function loadProfile() {
   try {
     const saved = localStorage.getItem(SAVE_KEY);
-    if (saved) return { ...createInitialProfile(), ...JSON.parse(saved) };
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const base = createInitialProfile();
+      return {
+        ...base,
+        ...parsed,
+        questStats: { ...base.questStats, ...(parsed.questStats || {}) },
+        claimedQuests: Array.isArray(parsed.claimedQuests) ? parsed.claimedQuests : []
+      };
+    }
 
     const legacy = localStorage.getItem(LEGACY_KEY);
     if (legacy) {
@@ -56,12 +72,9 @@ export function switchClass(profile, newClassId, data) {
   const cls = data.classMap[newClassId];
   if (!cls || profile.classId === newClassId) return;
 
-  // 장착 중인 유료 장비는 창고로 안전하게 반환 후 새 직업 기본 세트로 교체
   ["weapon", "offhand", "armor"].forEach((slot) => {
     const cur = data.itemMap[profile.equipped[slot]];
-    if (cur && !cur.freeBasic) {
-      profile.stash.push(cur.id);
-    }
+    if (cur && !cur.freeBasic) profile.stash.push(cur.id);
     profile.equipped[slot] = cls.starter[slot];
   });
 
