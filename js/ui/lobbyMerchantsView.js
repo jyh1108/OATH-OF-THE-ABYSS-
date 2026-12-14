@@ -1,5 +1,7 @@
 import { soundFx } from "../soundFx.js";
-import { saveProfile } from "../state.js";
+import { saveProfile, buildLobbyStashGrid } from "../state.js";
+import { getRarityInfo } from "../engine/rarity.js";
+import { rollEquipmentInstance, getSlotIcon, getSlotLabel, getBaseFixedStats, formatStatEntries } from "../engine/equipmentStats.js";
 import { getQuestProgress, claimQuestReward } from "../engine/quests.js";
 
 let blacksmithFilter = "class"; // "class" | "all"
@@ -16,12 +18,9 @@ export function renderLobbyMerchants({
 }) {
   const npc = data.merchants.find((m) => m.id === activeNpcId) || data.merchants[0];
   const curClass = data.classMap[profile.classId] || data.classes[0];
-  const ownedIds = new Set([
-    ...profile.stash,
-    profile.equipped.weapon,
-    profile.equipped.offhand,
-    profile.equipped.armor
-  ]);
+  const ownedIds = new Set(
+    (profile.stash || []).map((e) => (typeof e === "string" ? e : e.id))
+  );
 
   let rightContentHtml = "";
 
@@ -66,40 +65,49 @@ export function renderLobbyMerchants({
       </div>
     `;
   } else if (npc.id === "npc_blacksmith") {
-    const allBuyable = data.items.filter((i) => !i.freeBasic);
+    // 대장간에서는 일반·희귀·영웅 장비 거래 가능 (전설은 하이롤러 드롭 또는 Lv.3 대장간 제작 전용!)
+    const allBuyable = data.items.filter((i) => !i.freeBasic && i.rarity !== "legendary");
+    const gearSlots7 = new Set(["head", "legs", "hands", "feet", "neck", "ring", "cloak"]);
     const filtered =
       blacksmithFilter === "class"
         ? allBuyable.filter((i) => i.classId === profile.classId)
+        : blacksmithFilter === "armor"
+        ? allBuyable.filter((i) => gearSlots7.has(i.slot))
         : allBuyable;
 
     rightContentHtml = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        <p class="muted">보유 골드: <strong style="color:var(--accent-torch);">${profile.gold}G</strong></p>
-        <div style="display:flex;gap:5px;">
+        <p class="muted">보유 골드: <strong style="color:var(--accent-torch);">${profile.gold}G</strong> · 구매 시 등급별 랜덤 추가 옵션 부여!</p>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button class="ho-tab-btn ${blacksmithFilter === "class" ? "selected" : ""}" data-bs-filter="class">
-            ${curClass.icon} ${curClass.name} 추천 (${allBuyable.filter((i) => i.classId === profile.classId).length})
+            ${curClass.icon} 직업 무구 (${allBuyable.filter((i) => i.classId === profile.classId).length})
+          </button>
+          <button class="ho-tab-btn ${blacksmithFilter === "armor" ? "selected" : ""}" data-bs-filter="armor">
+            🪖 방어구·장신구 (${allBuyable.filter((i) => gearSlots7.has(i.slot)).length})
           </button>
           <button class="ho-tab-btn ${blacksmithFilter === "all" ? "selected" : ""}" data-bs-filter="all">
-            전체 장비 (${allBuyable.length})
+            전체 (${allBuyable.length})
           </button>
         </div>
       </div>
       <div class="stash-grid">
         ${filtered
           .map((item) => {
-            const hasIt = ownedIds.has(item.id);
-            const canBuy = !hasIt && profile.gold >= item.value;
-            const recCls = data.classMap[item.classId];
+            const canBuy = profile.gold >= item.value;
+            const rarInfo = getRarityInfo(item.rarity);
+            const fixedSummary = formatStatEntries(getBaseFixedStats(item)).slice(0, 2).join(" · ");
             return `
-              <button class="stash-item-card" data-buy-item="${item.id}" ${canBuy ? "" : "disabled"}>
-                <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                  <span class="badge">${item.w}×${item.h}칸 · 무게 ${item.weight}</span>
-                  ${recCls ? `<span class="badge" style="color:${recCls.themeColor};">${recCls.icon} ${recCls.name}</span>` : ""}
+              <button class="stash-item-card rarity-box-${rarInfo.id}" data-buy-item="${item.id}" ${canBuy ? "" : "disabled"}>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+                  <span class="badge">${getSlotIcon(item.slot)} ${getSlotLabel(item.slot)}</span>
+                  <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
+                  <span class="badge">${rarInfo.gearScore}GS</span>
                 </div>
-                <strong class="rarity-${item.rarity}">${item.name}</strong>
-                <span class="muted" style="font-size:0.74rem;">${item.desc}</span>
-                <span style="color:var(--accent-torch);font-size:0.8rem;font-weight:700;">
-                  ${hasIt ? "✔ 보유 중" : `${item.value}G 구매`}
+                <strong class="rarity-${rarInfo.id}">${item.name}</strong>
+                <span class="muted" style="font-size:0.7rem;">${fixedSummary || item.desc}</span>
+                <span style="font-size:0.68rem;color:#93c5fd;">✦ 랜덤 옵션 +${rarInfo.affixCount}개</span>
+                <span style="color:var(--accent-torch);font-size:0.78rem;font-weight:700;">
+                  ${item.value}G 구매
                 </span>
               </button>
             `;
@@ -209,7 +217,8 @@ export function renderLobbyMerchants({
       const item = data.itemMap[btn.dataset.buyItem];
       if (!item || profile.gold < item.value) return;
       profile.gold -= item.value;
-      profile.stash.push(item.id);
+      profile.stash.push(rollEquipmentInstance(item));
+      buildLobbyStashGrid(profile, data);
       soundFx.playCoin();
       saveProfile(profile);
       onProfileChange();

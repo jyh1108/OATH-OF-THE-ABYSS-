@@ -1,3 +1,5 @@
+import { rollEquipmentInstance } from "./equipmentStats.js";
+
 /**
  * 하이드아웃(은신처) 시설 증축 · 제작 · 로그라이크 영구 보너스 계산 엔진
  */
@@ -132,7 +134,8 @@ export function craftRecipe(profile, recipeId, data) {
   if (recipe.resultKind === "supply") {
     profile.supplies[recipe.resultId] = (profile.supplies[recipe.resultId] || 0) + 1;
   } else if (recipe.resultKind === "equipment") {
-    profile.stash.push(recipe.resultId);
+    const eqDef = data.itemMap[recipe.resultId];
+    if (eqDef) profile.stash.push(rollEquipmentInstance(eqDef));
   }
   return true;
 }

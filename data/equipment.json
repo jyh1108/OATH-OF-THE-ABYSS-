@@ -4,7 +4,7 @@
       "id": "wpn_longsword_basic",
       "name": "녹슨 장검 (전사 기본)",
       "slot": "weapon",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "iron_mercenary",
       "w": 1,
@@ -19,13 +19,16 @@
         "lunging_thrust"
       ],
       "desc": "균형 잡힌 1~2칸 검술 덱. 파산 시 무료 지급.",
-      "classId": "iron_mercenary"
+      "classId": "iron_mercenary",
+      "baseStats": {
+        "attackPower": 0
+      }
     },
     {
       "id": "wpn_dirk_basic",
       "name": "무딘 암살 단도 (도적 기본)",
       "slot": "weapon",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "shadow_raider",
       "w": 1,
@@ -40,13 +43,16 @@
         "shadow_ambush"
       ],
       "desc": "배후 침투와 중독, 은신 연계를 지원하는 도적 기본 무기.",
-      "classId": "shadow_raider"
+      "classId": "shadow_raider",
+      "baseStats": {
+        "attackPower": 0
+      }
     },
     {
       "id": "wpn_greataxe_iron",
       "name": "철제 전투도끼",
       "slot": "weapon",
-      "rarity": "uncommon",
+      "rarity": "common",
       "freeBasic": false,
       "w": 2,
       "h": 2,
@@ -60,7 +66,10 @@
         "throwing_axe"
       ],
       "desc": "근접 폭딜과 넉백 벽충돌 특화 도끼 (가방 2×2).",
-      "classId": "iron_mercenary"
+      "classId": "iron_mercenary",
+      "baseStats": {
+        "attackPower": 1
+      }
     },
     {
       "id": "wpn_nightfang_blade",
@@ -80,7 +89,10 @@
         "throwing_knife"
       ],
       "desc": "강력한 중독 누적과 은신 급습에 특화된 희귀 단검 (가방 1×2).",
-      "classId": "shadow_raider"
+      "classId": "shadow_raider",
+      "baseStats": {
+        "attackPower": 2
+      }
     },
     {
       "id": "wpn_halberd_steel",
@@ -100,13 +112,16 @@
         "lunging_thrust"
       ],
       "desc": "2~3칸 거리 조절에 특화된 장병기 (가방 1×3).",
-      "classId": "iron_mercenary"
+      "classId": "iron_mercenary",
+      "baseStats": {
+        "attackPower": 2
+      }
     },
     {
       "id": "off_shield_basic",
       "name": "낡은 원형 방패 (전사 기본)",
       "slot": "offhand",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "iron_mercenary",
       "w": 2,
@@ -121,13 +136,18 @@
         "shield_slam"
       ],
       "desc": "안정적인 방어와 밀쳐내기 제공.",
-      "classId": "iron_mercenary"
+      "classId": "iron_mercenary",
+      "baseStats": {
+        "blockPower": 0,
+        "attackPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "off_parry_dagger_basic",
       "name": "패링 단검 (도적 기본)",
       "slot": "offhand",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "shadow_raider",
       "w": 1,
@@ -142,13 +162,18 @@
         "throwing_knife"
       ],
       "desc": "노방패 판정! 드로우와 원거리 중독 견제 제공.",
-      "classId": "shadow_raider"
+      "classId": "shadow_raider",
+      "baseStats": {
+        "blockPower": 0,
+        "attackPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "off_dagger_twin",
       "name": "쌍수용 보조 단검",
       "slot": "offhand",
-      "rarity": "uncommon",
+      "rarity": "common",
       "freeBasic": false,
       "w": 1,
       "h": 2,
@@ -162,7 +187,12 @@
         "flank_step"
       ],
       "desc": "노방패 판정! '쌍수 광기' 및 '배후 습격'과 시너지 (가방 1×2).",
-      "classId": "shadow_raider"
+      "classId": "shadow_raider",
+      "baseStats": {
+        "blockPower": 0,
+        "attackPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "off_tower_shield",
@@ -182,13 +212,18 @@
         "shield_slam"
       ],
       "desc": "높은 방어도로 '철벽 반격' 빌드에 최적화 (가방 2×2).",
-      "classId": "iron_mercenary"
+      "classId": "iron_mercenary",
+      "baseStats": {
+        "blockPower": 2,
+        "attackPower": 0,
+        "startBlock": 4
+      }
     },
     {
       "id": "arm_chain_basic",
       "name": "헤진 사슬 갑옷 (전사 기본)",
-      "slot": "armor",
-      "rarity": "common",
+      "slot": "chest",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "iron_mercenary",
       "w": 2,
@@ -202,13 +237,17 @@
         "step_back"
       ],
       "desc": "기본 체력과 이동 카드를 제공하는 표준 갑옷.",
-      "classId": "iron_mercenary"
+      "classId": "iron_mercenary",
+      "baseStats": {
+        "blockPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "arm_cloak_basic",
       "name": "어둠 망토 (도적 기본)",
-      "slot": "armor",
-      "rarity": "common",
+      "slot": "chest",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "shadow_raider",
       "w": 2,
@@ -222,13 +261,17 @@
         "step_back"
       ],
       "desc": "가볍고 회피 구르기를 제공하는 도적 기본 의복.",
-      "classId": "shadow_raider"
+      "classId": "shadow_raider",
+      "baseStats": {
+        "blockPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "arm_leather_scout",
       "name": "추적자 가죽 외투",
-      "slot": "armor",
-      "rarity": "uncommon",
+      "slot": "chest",
+      "rarity": "common",
       "freeBasic": false,
       "w": 2,
       "h": 2,
@@ -242,12 +285,16 @@
         "war_cry"
       ],
       "desc": "가볍고 기동성 중심의 전투 카드 제공 (가방 2×2).",
-      "classId": "shadow_raider"
+      "classId": "shadow_raider",
+      "baseStats": {
+        "blockPower": 1,
+        "startBlock": 2
+      }
     },
     {
       "id": "arm_plate_knight",
       "name": "흑철 판금 갑옷",
-      "slot": "armor",
+      "slot": "chest",
       "rarity": "rare",
       "freeBasic": false,
       "w": 2,
@@ -261,13 +308,17 @@
         "step_forward"
       ],
       "desc": "크고 무겁지만(2×3) 압도적인 최대 체력과 방어 카드 제공.",
-      "classId": "iron_mercenary"
+      "classId": "iron_mercenary",
+      "baseStats": {
+        "blockPower": 2,
+        "startBlock": 4
+      }
     },
     {
       "id": "wpn_ash_hammer_basic",
       "name": "잿빛 성전 망치 (성기사 기본)",
       "slot": "weapon",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "sanctum_inquisitor",
       "w": 2,
@@ -282,13 +333,16 @@
         "radiant_verdict"
       ],
       "desc": "신성 화상과 방어 비례 강타를 제공하는 성기사 기본 무기.",
-      "classId": "sanctum_inquisitor"
+      "classId": "sanctum_inquisitor",
+      "baseStats": {
+        "attackPower": 0
+      }
     },
     {
       "id": "off_censer_basic",
       "name": "성화 향로 (성기사 기본)",
       "slot": "offhand",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "sanctum_inquisitor",
       "w": 1,
@@ -303,13 +357,18 @@
         "cinder_wave"
       ],
       "desc": "화상과 회복, 횃불 유지에 특화된 성기사 보조 성구.",
-      "classId": "sanctum_inquisitor"
+      "classId": "sanctum_inquisitor",
+      "baseStats": {
+        "blockPower": 0,
+        "attackPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "arm_inquisitor_mail_basic",
       "name": "심판관 서약 갑옷 (성기사 기본)",
-      "slot": "armor",
-      "rarity": "common",
+      "slot": "chest",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "sanctum_inquisitor",
       "w": 2,
@@ -323,13 +382,17 @@
         "step_back"
       ],
       "desc": "성역 결계와 전진 방어를 제공하는 성기사 기본 갑옷.",
-      "classId": "sanctum_inquisitor"
+      "classId": "sanctum_inquisitor",
+      "baseStats": {
+        "blockPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "wpn_sunforged_flail",
       "name": "태양벼림 철퇴",
       "slot": "weapon",
-      "rarity": "uncommon",
+      "rarity": "common",
       "freeBasic": false,
       "w": 1,
       "h": 2,
@@ -343,7 +406,10 @@
         "radiant_verdict"
       ],
       "desc": "화상 누적과 횃불 회복을 동시에 챙기는 성화 철퇴 (가방 1×2).",
-      "classId": "sanctum_inquisitor"
+      "classId": "sanctum_inquisitor",
+      "baseStats": {
+        "attackPower": 1
+      }
     },
     {
       "id": "off_sanctum_aegis",
@@ -363,12 +429,17 @@
         "shield_slam"
       ],
       "desc": "방패 판정! 높은 방어와 자가 치유, 넉백을 겸비한 희귀 성구 (가방 2×2).",
-      "classId": "sanctum_inquisitor"
+      "classId": "sanctum_inquisitor",
+      "baseStats": {
+        "blockPower": 2,
+        "attackPower": 0,
+        "startBlock": 4
+      }
     },
     {
       "id": "arm_templar_vestment",
       "name": "잿빛 성전사의 법의",
-      "slot": "armor",
+      "slot": "chest",
       "rarity": "rare",
       "freeBasic": false,
       "w": 2,
@@ -382,13 +453,17 @@
         "pilgrim_march"
       ],
       "desc": "가벼우면서도 탄탄한 회복·방어 사이클을 제공하는 희귀 법의 (가방 2×2).",
-      "classId": "sanctum_inquisitor"
+      "classId": "sanctum_inquisitor",
+      "baseStats": {
+        "blockPower": 2,
+        "startBlock": 4
+      }
     },
     {
       "id": "wpn_rune_staff_basic",
       "name": "균열의 룬 지팡이 (마도사 기본)",
       "slot": "weapon",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "abyss_runecaster",
       "w": 1,
@@ -403,13 +478,16 @@
         "void_lance"
       ],
       "desc": "2~4칸 원거리 포격과 룬 폭발을 담당하는 마도사 기본 지팡이.",
-      "classId": "abyss_runecaster"
+      "classId": "abyss_runecaster",
+      "baseStats": {
+        "attackPower": 0
+      }
     },
     {
       "id": "off_grimoire_basic",
       "name": "봉인된 마도서 (마도사 기본)",
       "slot": "offhand",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "abyss_runecaster",
       "w": 1,
@@ -424,13 +502,18 @@
         "arcane_bolt"
       ],
       "desc": "0코스트 룬 충전과 비전 방벽을 제공하는 마도사 기본 마도서.",
-      "classId": "abyss_runecaster"
+      "classId": "abyss_runecaster",
+      "baseStats": {
+        "blockPower": 0,
+        "attackPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "arm_runic_robe_basic",
       "name": "룬 직조 로브 (마도사 기본)",
-      "slot": "armor",
-      "rarity": "common",
+      "slot": "chest",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "abyss_runecaster",
       "w": 2,
@@ -444,13 +527,17 @@
         "step_forward"
       ],
       "desc": "가볍고 후퇴하면서 룬을 충전하는 마도사 기본 로브.",
-      "classId": "abyss_runecaster"
+      "classId": "abyss_runecaster",
+      "baseStats": {
+        "blockPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "off_void_prism",
       "name": "공허의 프리즘",
       "slot": "offhand",
-      "rarity": "uncommon",
+      "rarity": "common",
       "freeBasic": false,
       "w": 1,
       "h": 1,
@@ -464,7 +551,12 @@
         "force_pulse"
       ],
       "desc": "초소형(1×1) 마법 촉매. 빠른 룬 누적과 2칸 밀쳐내기 제공.",
-      "classId": "abyss_runecaster"
+      "classId": "abyss_runecaster",
+      "baseStats": {
+        "blockPower": 0,
+        "attackPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "wpn_astral_scepter",
@@ -484,12 +576,15 @@
         "void_lance"
       ],
       "desc": "공허의 창 2장을 담아 압도적인 룬 폭딜을 뿜는 희귀 지팡이 (가방 1×3).",
-      "classId": "abyss_runecaster"
+      "classId": "abyss_runecaster",
+      "baseStats": {
+        "attackPower": 2
+      }
     },
     {
       "id": "arm_voidweaver_mantle",
       "name": "공허직공의 외투",
-      "slot": "armor",
+      "slot": "chest",
       "rarity": "rare",
       "freeBasic": false,
       "w": 2,
@@ -504,13 +599,17 @@
         "war_cry"
       ],
       "desc": "폭발적인 드로우와 거리 유지를 보장하는 희귀 마도사 외투 (가방 2×2).",
-      "classId": "abyss_runecaster"
+      "classId": "abyss_runecaster",
+      "baseStats": {
+        "blockPower": 2,
+        "startBlock": 4
+      }
     },
     {
       "id": "wpn_hunting_crossbow_basic",
       "name": "낡은 사냥 석궁 (사냥꾼 기본)",
       "slot": "weapon",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "abyss_hunter",
       "w": 2,
@@ -525,13 +624,16 @@
         "piercing_snipe"
       ],
       "desc": "2~4칸 원거리 사격과 표식 저격을 제공하는 사냥꾼 기본 석궁.",
-      "classId": "abyss_hunter"
+      "classId": "abyss_hunter",
+      "baseStats": {
+        "attackPower": 0
+      }
     },
     {
       "id": "off_quiver_basic",
       "name": "가죽 화살통 (사냥꾼 기본)",
       "slot": "offhand",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "abyss_hunter",
       "w": 1,
@@ -546,13 +648,18 @@
         "bolt_shot"
       ],
       "desc": "표식 부여와 0코스트 재장전으로 원거리 연사를 돕는 보조 장비.",
-      "classId": "abyss_hunter"
+      "classId": "abyss_hunter",
+      "baseStats": {
+        "blockPower": 0,
+        "attackPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "arm_ranger_coat_basic",
       "name": "추적자 야전 코트 (사냥꾼 기본)",
-      "slot": "armor",
-      "rarity": "common",
+      "slot": "chest",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "abyss_hunter",
       "w": 2,
@@ -566,13 +673,17 @@
         "step_forward"
       ],
       "desc": "회피 후퇴와 거리 조절에 최적화된 사냥꾼 기본 코트.",
-      "classId": "abyss_hunter"
+      "classId": "abyss_hunter",
+      "baseStats": {
+        "blockPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "wpn_repeating_crossbow",
       "name": "연발 사냥 석궁",
       "slot": "weapon",
-      "rarity": "uncommon",
+      "rarity": "common",
       "freeBasic": false,
       "w": 2,
       "h": 2,
@@ -586,7 +697,10 @@
         "snare_shot"
       ],
       "desc": "빠른 재장전과 연속 사격에 특화된 고급 연발 석궁 (가방 2×2).",
-      "classId": "abyss_hunter"
+      "classId": "abyss_hunter",
+      "baseStats": {
+        "attackPower": 1
+      }
     },
     {
       "id": "wpn_obsidian_longbow",
@@ -606,7 +720,10 @@
         "piercing_snipe"
       ],
       "desc": "표식+관통 저격 콤보로 원거리에서 적을 단숨에 꿰뚫는 희귀 장궁 (가방 1×3).",
-      "classId": "abyss_hunter"
+      "classId": "abyss_hunter",
+      "baseStats": {
+        "attackPower": 2
+      }
     },
     {
       "id": "off_bear_trap_kit",
@@ -626,13 +743,18 @@
         "trackers_mark"
       ],
       "desc": "적의 접근을 철저히 밀어내고 표식을 유지하는 희귀 사냥 도구 (가방 2×1).",
-      "classId": "abyss_hunter"
+      "classId": "abyss_hunter",
+      "baseStats": {
+        "blockPower": 0,
+        "attackPower": 1,
+        "startBlock": 0
+      }
     },
     {
       "id": "wpn_crimson_scythe_basic",
       "name": "이빨 빠진 혈낫 (혈기사 기본)",
       "slot": "weapon",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "blood_oathbound",
       "w": 2,
@@ -647,13 +769,16 @@
         "abyss_execution"
       ],
       "desc": "자해 폭딜과 생명 수확 흡혈을 오가는 혈기사 기본 무기.",
-      "classId": "blood_oathbound"
+      "classId": "blood_oathbound",
+      "baseStats": {
+        "attackPower": 0
+      }
     },
     {
       "id": "off_blood_talisman_basic",
       "name": "핏빛 서약 부적 (혈기사 기본)",
       "slot": "offhand",
-      "rarity": "common",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "blood_oathbound",
       "w": 1,
@@ -668,13 +793,18 @@
         "clot_armor"
       ],
       "desc": "피의 공물로 덱을 고속 순환시키는 혈기사 기본 보조 성구.",
-      "classId": "blood_oathbound"
+      "classId": "blood_oathbound",
+      "baseStats": {
+        "blockPower": 0,
+        "attackPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "arm_oath_shroud_basic",
       "name": "피로 물든 수의 (혈기사 기본)",
-      "slot": "armor",
-      "rarity": "common",
+      "slot": "chest",
+      "rarity": "poor",
       "freeBasic": true,
       "starterFor": "blood_oathbound",
       "w": 2,
@@ -688,13 +818,17 @@
         "step_back"
       ],
       "desc": "응고된 혈갑과 흡혈 돌진을 제공하는 혈기사 기본 의복.",
-      "classId": "blood_oathbound"
+      "classId": "blood_oathbound",
+      "baseStats": {
+        "blockPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "off_blood_chalice",
       "name": "선혈의 성배",
       "slot": "offhand",
-      "rarity": "uncommon",
+      "rarity": "common",
       "freeBasic": false,
       "w": 1,
       "h": 2,
@@ -708,7 +842,12 @@
         "crimson_lunge"
       ],
       "desc": "높은 흡혈 유지력과 드로우 가속을 제공하는 고급 성배 (가방 1×2).",
-      "classId": "blood_oathbound"
+      "classId": "blood_oathbound",
+      "baseStats": {
+        "blockPower": 0,
+        "attackPower": 0,
+        "startBlock": 0
+      }
     },
     {
       "id": "wpn_soulreaver_blade",
@@ -728,12 +867,15 @@
         "abyss_execution"
       ],
       "desc": "심연의 처형 2장으로 극한의 폭딜과 흡혈을 동시에 터뜨리는 희귀 혈검 (가방 1×3).",
-      "classId": "blood_oathbound"
+      "classId": "blood_oathbound",
+      "baseStats": {
+        "attackPower": 2
+      }
     },
     {
       "id": "arm_crimson_cuirass",
       "name": "선혈 판금 흉갑",
-      "slot": "armor",
+      "slot": "chest",
       "rarity": "rare",
       "freeBasic": false,
       "w": 2,
@@ -747,7 +889,767 @@
         "crimson_lunge"
       ],
       "desc": "막대한 최대 체력과 혈갑 방어를 제공하는 희귀 중갑 (가방 2×2).",
-      "classId": "blood_oathbound"
+      "classId": "blood_oathbound",
+      "baseStats": {
+        "blockPower": 2,
+        "startBlock": 4
+      }
+    },
+    {
+      "id": "wpn_abyssal_claymore",
+      "name": "심연파쇄 대검",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 3,
+      "weight": 4,
+      "value": 185,
+      "bonusHp": 8,
+      "cards": [
+        "colossus_slam",
+        "heavy_cleave",
+        "lunging_thrust",
+        "battle_forged"
+      ],
+      "desc": "영웅 등급 대검. 방어 비례 분쇄와 전투 힘 강화를 겸비 (가방 2×3).",
+      "classId": "iron_mercenary",
+      "baseStats": {
+        "attackPower": 3
+      }
+    },
+    {
+      "id": "wpn_phantom_stiletto",
+      "name": "환영살의 암살검",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 1,
+      "h": 2,
+      "weight": 1,
+      "value": 180,
+      "bonusHp": 4,
+      "cards": [
+        "phantom_execution",
+        "venom_catalyst",
+        "twin_fangs",
+        "smoke_step"
+      ],
+      "desc": "영웅 등급 단검. 은신 암살과 중독 2배 폭발에 특화 (가방 1×2).",
+      "classId": "shadow_raider",
+      "baseStats": {
+        "attackPower": 3
+      }
+    },
+    {
+      "id": "wpn_seraphic_mace",
+      "name": "치천사의 심판철퇴",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 1,
+      "h": 2,
+      "weight": 3,
+      "value": 185,
+      "bonusHp": 8,
+      "cards": [
+        "solar_flare",
+        "judgment_pillar",
+        "ash_consecration",
+        "holy_smite"
+      ],
+      "desc": "영웅 등급 성전 무기. 화상 2배 증폭과 천벌 일격을 구사 (가방 1×2).",
+      "classId": "sanctum_inquisitor",
+      "baseStats": {
+        "attackPower": 3
+      }
+    },
+    {
+      "id": "wpn_singularity_staff",
+      "name": "특이점의 공허지팡이",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 1,
+      "h": 3,
+      "weight": 2,
+      "value": 190,
+      "bonusHp": 6,
+      "cards": [
+        "astral_nova",
+        "singularity_orb",
+        "arcane_barrage",
+        "rune_spark"
+      ],
+      "desc": "영웅 등급 지팡이. 룬 5중첩 초신성 폭파와 연타를 구사 (가방 1×3).",
+      "classId": "abyss_runecaster",
+      "baseStats": {
+        "attackPower": 3
+      }
+    },
+    {
+      "id": "wpn_starfall_arbalest",
+      "name": "별부수기 강철쇠뇌",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 185,
+      "bonusHp": 5,
+      "cards": [
+        "killshot_arrow",
+        "stalker_instinct",
+        "eagle_focus",
+        "rapid_bolts"
+      ],
+      "desc": "영웅 등급 쇠뇌. 표식 치명타 저격과 포식자 본능을 겸비 (가방 2×2).",
+      "classId": "abyss_hunter",
+      "baseStats": {
+        "attackPower": 3
+      }
+    },
+    {
+      "id": "wpn_hemorrhage_reaper",
+      "name": "혈월의 사신대낫",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 3,
+      "weight": 3,
+      "value": 195,
+      "bonusHp": 10,
+      "cards": [
+        "sanguine_storm",
+        "immortal_oath",
+        "vampiric_sweep",
+        "crimson_fang"
+      ],
+      "desc": "영웅 등급 대낫. 선혈 폭풍 3연타와 불멸 혈약을 품은 마병기 (가방 2×3).",
+      "classId": "blood_oathbound",
+      "baseStats": {
+        "attackPower": 3
+      }
+    },
+    {
+      "id": "wpn_sovereign_greatsword",
+      "name": "심연군주의 불멸대검",
+      "slot": "weapon",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 3,
+      "weight": 4,
+      "value": 320,
+      "bonusHp": 15,
+      "cards": [
+        "colossus_slam",
+        "fortress_oath",
+        "solar_flare",
+        "war_cry"
+      ],
+      "desc": "전설 등급 무기. 압도적 화력과 불락의 방어·행동력을 동시에 부여 (가방 2×3).",
+      "classId": "neutral",
+      "baseStats": {
+        "attackPower": 5
+      }
+    },
+    {
+      "id": "off_eye_of_abyss",
+      "name": "심연의 눈 성배보주",
+      "slot": "offhand",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 1,
+      "h": 2,
+      "weight": 1,
+      "value": 300,
+      "bonusHp": 10,
+      "isShield": false,
+      "cards": [
+        "singularity_orb",
+        "immortal_oath",
+        "phantom_execution"
+      ],
+      "desc": "전설 등급 보조유물. 모든 직업이 다루는 비전·혈약·암살의 정수 (가방 1×2).",
+      "classId": "neutral",
+      "baseStats": {
+        "blockPower": 0,
+        "attackPower": 2,
+        "startBlock": 0
+      }
+    },
+    {
+      "id": "arm_dragonscale_aegis",
+      "name": "고룡비늘 심연판금갑",
+      "slot": "chest",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 3,
+      "weight": 4,
+      "value": 340,
+      "bonusHp": 28,
+      "cards": [
+        "fortress_oath",
+        "immortal_oath",
+        "spiked_plate",
+        "step_forward"
+      ],
+      "desc": "전설 등급 갑옷. 최대 체력 +28과 반격 가시·불멸의 방벽 제공 (가방 2×3).",
+      "classId": "neutral",
+      "baseStats": {
+        "blockPower": 4,
+        "startBlock": 9
+      }
+    },
+    {
+      "id": "head_leather_cap",
+      "name": "가죽 정찰 두건",
+      "slot": "head",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 45,
+      "bonusHp": 5,
+      "baseStats": {
+        "startBlock": 2
+      },
+      "cards": [],
+      "desc": "가볍고 실용적인 가죽 투구. 기본 체력과 시작 방어를 높여줍니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "head_steel_barbute",
+      "name": "강철 바르부트 투구",
+      "slot": "head",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 95,
+      "bonusHp": 9,
+      "baseStats": {
+        "startBlock": 4,
+        "blockPower": 1
+      },
+      "cards": [],
+      "desc": "희귀 등급 강철 투구. 높은 체력과 방어 숙련을 제공합니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "head_crypt_crown_helm",
+      "name": "납골당 군주의 왕관투구",
+      "slot": "head",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 165,
+      "bonusHp": 14,
+      "baseStats": {
+        "startBlock": 6,
+        "blockPower": 2
+      },
+      "cards": [],
+      "desc": "영웅 등급 투구. 단단한 방어력과 랜덤 추가 옵션 3개가 부여됩니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "head_abyss_diadem",
+      "name": "심연황제의 불멸관",
+      "slot": "head",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 280,
+      "bonusHp": 20,
+      "baseStats": {
+        "startBlock": 9,
+        "blockPower": 3,
+        "firstTurnDraw": 1
+      },
+      "cards": [],
+      "desc": "전설 등급 머리 방어구. 1턴 추가 드로우와 압도적 방어 스탯을 부여합니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "legs_padded_trousers",
+      "name": "누빔 가죽 각반",
+      "slot": "legs",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 45,
+      "bonusHp": 6,
+      "baseStats": {
+        "bonusWeight": 1
+      },
+      "cards": [],
+      "desc": "움직임이 편한 일반 등급 각반. 체력과 가방 무게 한도를 소폭 늘려줍니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "legs_chain_greaves",
+      "name": "사슬 판금 경갑",
+      "slot": "legs",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 90,
+      "bonusHp": 10,
+      "baseStats": {
+        "startBlock": 3,
+        "bonusWeight": 2
+      },
+      "cards": [],
+      "desc": "희귀 등급 하의 방어구. 체력과 적재 능력을 동시에 챙깁니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "legs_shadow_cuisses",
+      "name": "어둠추적자 정강이갑",
+      "slot": "legs",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 160,
+      "bonusHp": 15,
+      "baseStats": {
+        "startBlock": 5,
+        "bonusWeight": 3
+      },
+      "cards": [],
+      "desc": "영웅 등급 다리 방어구. 무거운 전리품을 들고도 안정적으로 싸울 수 있습니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "legs_titan_greaves",
+      "name": "거신강철 다리갑옷",
+      "slot": "legs",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 3,
+      "value": 270,
+      "bonusHp": 22,
+      "baseStats": {
+        "startBlock": 8,
+        "blockPower": 2,
+        "bonusWeight": 4
+      },
+      "cards": [],
+      "desc": "전설 등급 각반. 막대한 체력, 방어 숙련, 가방 허용 무게를 제공합니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "hands_raider_gloves",
+      "name": "약탈자 가죽 장갑",
+      "slot": "hands",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 1,
+      "value": 45,
+      "bonusHp": 2,
+      "baseStats": {
+        "attackPower": 1
+      },
+      "cards": [],
+      "desc": "무기 파지력을 높여 모든 공격 카드 위력을 +1 올려주는 일반 장갑.",
+      "classId": "neutral"
+    },
+    {
+      "id": "hands_steel_gauntlets",
+      "name": "강철 전투 건틀릿",
+      "slot": "hands",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 2,
+      "value": 95,
+      "bonusHp": 4,
+      "baseStats": {
+        "attackPower": 2,
+        "blockPower": 1
+      },
+      "cards": [],
+      "desc": "희귀 등급 건틀릿. 공격 위력과 방어 숙련을 고루 강화합니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "hands_crimson_grips",
+      "name": "선혈기사 사슬장갑",
+      "slot": "hands",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 2,
+      "value": 170,
+      "bonusHp": 6,
+      "baseStats": {
+        "attackPower": 3,
+        "blockPower": 1
+      },
+      "cards": [],
+      "desc": "영웅 등급 전투 장갑. 매 공격마다 뚜렷한 화력 차이를 만들어냅니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "hands_void_claws",
+      "name": "공허지배자의 마수갑",
+      "slot": "hands",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 2,
+      "value": 285,
+      "bonusHp": 10,
+      "baseStats": {
+        "attackPower": 4,
+        "blockPower": 2,
+        "firstTurnDraw": 1
+      },
+      "cards": [],
+      "desc": "전설 등급 건틀릿. 폭발적인 공격 위력과 1턴 추가 드로우를 부여합니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "feet_worn_boots",
+      "name": "길잡이 가죽 장화",
+      "slot": "feet",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 45,
+      "bonusHp": 3,
+      "baseStats": {
+        "torchSave": 6,
+        "bonusWeight": 1
+      },
+      "cards": [],
+      "desc": "던전 이동 시 횃불 소모를 줄여주는 일반 등급 장화.",
+      "classId": "neutral"
+    },
+    {
+      "id": "feet_iron_sabatons",
+      "name": "강철 행군 군화",
+      "slot": "feet",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 90,
+      "bonusHp": 6,
+      "baseStats": {
+        "torchSave": 10,
+        "bonusWeight": 2,
+        "startBlock": 2
+      },
+      "cards": [],
+      "desc": "희귀 등급 군화. 먼 심층까지 횃불과 적재 여유를 지켜줍니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "feet_phantom_treads",
+      "name": "환영걸음 암살장화",
+      "slot": "feet",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 165,
+      "bonusHp": 9,
+      "baseStats": {
+        "torchSave": 15,
+        "bonusWeight": 3,
+        "firstTurnDraw": 1
+      },
+      "cards": [],
+      "desc": "영웅 등급 경량 장화. 1턴 추가 드로우와 뛰어난 탐험 기동성을 제공합니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "feet_abysswalker_boots",
+      "name": "심연보행자의 성유장화",
+      "slot": "feet",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 275,
+      "bonusHp": 14,
+      "baseStats": {
+        "torchSave": 22,
+        "bonusWeight": 4,
+        "startBlock": 5,
+        "firstTurnDraw": 1
+      },
+      "cards": [],
+      "desc": "전설 등급 장화. 어둠 속 횃불 소모를 대폭 낮추고 전투 템포를 끌어올립니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "neck_bronze_pendant",
+      "name": "청동 수호 목걸이",
+      "slot": "neck",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 55,
+      "bonusHp": 4,
+      "baseStats": {
+        "goldBonus": 8
+      },
+      "cards": [],
+      "desc": "1×1 장신구. 체력과 탈출 정산 골드 보너스를 제공합니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "neck_amber_amulet",
+      "name": "호박석 잉걸불 아뮬렛",
+      "slot": "neck",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 110,
+      "bonusHp": 7,
+      "baseStats": {
+        "attackPower": 1,
+        "torchSave": 8,
+        "goldBonus": 12
+      },
+      "cards": [],
+      "desc": "희귀 목걸이(1×1). 공격 위력, 횃불 절약, 골드 수익을 균형 있게 높입니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "neck_soul_locket",
+      "name": "영혼결속 룬 펜던트",
+      "slot": "neck",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 180,
+      "bonusHp": 11,
+      "baseStats": {
+        "attackPower": 2,
+        "blockPower": 1,
+        "goldBonus": 18
+      },
+      "cards": [],
+      "desc": "영웅 등급 목걸이(1×1). 공수 능력치와 파밍 수익을 크게 강화합니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "neck_heart_of_oath",
+      "name": "태초서약의 심장 목걸이",
+      "slot": "neck",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 310,
+      "bonusHp": 16,
+      "baseStats": {
+        "attackPower": 3,
+        "blockPower": 2,
+        "goldBonus": 25,
+        "torchSave": 12
+      },
+      "cards": [],
+      "desc": "전설 등급 목걸이(1×1). 모든 핵심 능력치를 한 번에 끌어올리는 비보.",
+      "classId": "neutral"
+    },
+    {
+      "id": "ring_iron_band",
+      "name": "각인된 강철 반지",
+      "slot": "ring",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 50,
+      "bonusHp": 2,
+      "baseStats": {
+        "attackPower": 1
+      },
+      "cards": [],
+      "desc": "1×1 장신구. 부담 없이 공격 위력을 +1 보태주는 일반 반지.",
+      "classId": "neutral"
+    },
+    {
+      "id": "ring_sapphire_signet",
+      "name": "청옥 서약 인장반지",
+      "slot": "ring",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 105,
+      "bonusHp": 4,
+      "baseStats": {
+        "attackPower": 1,
+        "blockPower": 1,
+        "goldBonus": 10
+      },
+      "cards": [],
+      "desc": "희귀 반지(1×1). 공격과 방어 숙련을 함께 올려줍니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "ring_amethyst_oath",
+      "name": "자수정 심연 반지",
+      "slot": "ring",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 175,
+      "bonusHp": 7,
+      "baseStats": {
+        "attackPower": 2,
+        "startBlock": 4,
+        "goldBonus": 15
+      },
+      "cards": [],
+      "desc": "영웅 등급 반지(1×1). 랜덤 추가 옵션 3개와 강력한 공수 보너스 제공.",
+      "classId": "neutral"
+    },
+    {
+      "id": "ring_solaris_band",
+      "name": "혈월군주의 전설 반지",
+      "slot": "ring",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 300,
+      "bonusHp": 10,
+      "baseStats": {
+        "attackPower": 3,
+        "blockPower": 2,
+        "firstTurnDraw": 1,
+        "goldBonus": 20
+      },
+      "cards": [],
+      "desc": "전설 등급 반지(1×1). 1턴 드로우와 최상급 화력·방어를 응축한 성유물.",
+      "classId": "neutral"
+    },
+    {
+      "id": "cloak_traveler_cape",
+      "name": "원정대 모직 망토",
+      "slot": "cloak",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 55,
+      "bonusHp": 4,
+      "baseStats": {
+        "startBlock": 2,
+        "torchSave": 6
+      },
+      "cards": [],
+      "desc": "일반 등급 망토. 던전의 한기와 어둠을 막아줍니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "cloak_vigilant_mantle",
+      "name": "파수꾼의 잿빛 망토",
+      "slot": "cloak",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 110,
+      "bonusHp": 7,
+      "baseStats": {
+        "startBlock": 4,
+        "blockPower": 1,
+        "torchSave": 10
+      },
+      "cards": [],
+      "desc": "희귀 등급 망토. 전투 시작 방어와 횃불 유지력을 높여줍니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "cloak_abyss_shroud",
+      "name": "심연장막의 영웅 망토",
+      "slot": "cloak",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 185,
+      "bonusHp": 10,
+      "baseStats": {
+        "startBlock": 6,
+        "attackPower": 2,
+        "torchSave": 14
+      },
+      "cards": [],
+      "desc": "영웅 등급 망토. 어둠 속에서 공수 양면의 잠재력을 끌어냅니다.",
+      "classId": "neutral"
+    },
+    {
+      "id": "cloak_sovereign_wings",
+      "name": "불멸서약의 전설 망토",
+      "slot": "cloak",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 320,
+      "bonusHp": 16,
+      "baseStats": {
+        "startBlock": 10,
+        "attackPower": 3,
+        "blockPower": 2,
+        "torchSave": 18
+      },
+      "cards": [],
+      "desc": "전설 등급 망토. 전투 시작 방어도 +10과 전천후 스탯을 부여합니다.",
+      "classId": "neutral"
     }
   ],
   "treasures": [
@@ -761,7 +1663,9 @@
       "weight": 1,
       "value": 55,
       "icon": "💎",
-      "desc": "1×1 크기. 안전 보관함 수납 가능. 탈출 시 골드 정산."
+      "desc": "1×1 크기. 안전 보관함 수납 가능. 탈출 시 골드 정산.",
+      "rarity": "rare",
+      "maxStack": 1
     },
     {
       "id": "loot_ring",
@@ -773,7 +1677,9 @@
       "weight": 1,
       "value": 45,
       "icon": "💍",
-      "desc": "1×1 크기. 안전 보관함 수납 가능."
+      "desc": "1×1 크기. 안전 보관함 수납 가능.",
+      "rarity": "common",
+      "maxStack": 1
     },
     {
       "id": "loot_chalice",
@@ -785,7 +1691,9 @@
       "weight": 3,
       "value": 95,
       "icon": "🏆",
-      "desc": "2×2 크기. 부피가 크지만 고가의 보물. 안전 보관함 불가."
+      "desc": "2×2 크기. 부피가 크지만 고가의 보물. 안전 보관함 불가.",
+      "rarity": "epic",
+      "maxStack": 1
     },
     {
       "id": "loot_crown",
@@ -797,7 +1705,9 @@
       "weight": 2,
       "value": 80,
       "icon": "👑",
-      "desc": "2×1 크기. 가로로 긴 고대 왕관. 안전 보관함 불가."
+      "desc": "2×1 크기. 가로로 긴 고대 왕관. 안전 보관함 불가.",
+      "rarity": "rare",
+      "maxStack": 1
     },
     {
       "id": "loot_key",
@@ -809,7 +1719,9 @@
       "weight": 1,
       "value": 40,
       "icon": "🗝️",
-      "desc": "1×1 크기. 안전 보관함 수납 가능."
+      "desc": "1×1 크기. 안전 보관함 수납 가능.",
+      "rarity": "common",
+      "maxStack": 1
     },
     {
       "id": "loot_torch_oil",
@@ -821,7 +1733,9 @@
       "weight": 1,
       "value": 25,
       "icon": "🔥",
-      "desc": "1×1 크기. 즉시 사용 시 횃불 +35% 회복."
+      "desc": "1×1 크기. 즉시 사용 시 횃불 +35% 회복.",
+      "rarity": "poor",
+      "maxStack": 3
     },
     {
       "id": "loot_potion",
@@ -833,7 +1747,37 @@
       "weight": 1,
       "value": 30,
       "icon": "🧪",
-      "desc": "1×1 크기. 즉시 사용 시 체력 +18 회복."
+      "desc": "1×1 크기. 즉시 사용 시 체력 +18 회복.",
+      "rarity": "common",
+      "maxStack": 3
+    },
+    {
+      "id": "loot_relic_tablet",
+      "name": "고대 룬 석판",
+      "type": "treasure",
+      "rarity": "epic",
+      "safeAllowed": false,
+      "w": 1,
+      "h": 2,
+      "weight": 2,
+      "value": 145,
+      "icon": "📜",
+      "desc": "영웅 등급 유물(1×2). 고대 심연 문자가 새겨진 고가치 석판.",
+      "maxStack": 1
+    },
+    {
+      "id": "loot_dragon_heart",
+      "name": "심연고룡의 심장석",
+      "type": "gem",
+      "rarity": "legendary",
+      "safeAllowed": true,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 240,
+      "icon": "🔶",
+      "desc": "전설 등급 보석(1×1). 안전 보관함 수납 가능. 막대한 가치의 전설 보물.",
+      "maxStack": 1
     }
   ]
 }

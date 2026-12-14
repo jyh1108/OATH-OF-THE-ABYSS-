@@ -101,7 +101,7 @@ function buildBezierArrowMarkup({ x1, y1, x2, y2, state }) {
     const scale = (0.58 + t * 0.52).toFixed(2);
     dots.push(
       `<g transform="translate(${px.toFixed(1)},${py.toFixed(1)}) rotate(${deg.toFixed(1)}) scale(${scale})">
-        <polygon points="-7,-5 8,0 -7,5 -3,0" class="sts-arrow-seg state-${state}" />
+        <polygon points="-7,-5 8,0 -7,5 -3,0" class="oath-arrow-seg state-${state}" />
       </g>`
     );
   }
@@ -115,11 +115,11 @@ function buildBezierArrowMarkup({ x1, y1, x2, y2, state }) {
     <path
       d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"
       fill="none"
-      class="sts-arrow-glow state-${state}"
+      class="oath-arrow-glow state-${state}"
     />
     ${dots.join("")}
     <g transform="translate(${x2.toFixed(1)},${y2.toFixed(1)}) rotate(${endDeg.toFixed(1)})">
-      <polygon points="-14,-11 16,0 -14,11 -6,0" class="sts-arrow-head state-${state}" />
+      <polygon points="-14,-11 16,0 -14,11 -6,0" class="oath-arrow-head state-${state}" />
     </g>
   `;
 }

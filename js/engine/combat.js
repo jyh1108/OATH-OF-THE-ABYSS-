@@ -7,6 +7,8 @@ export class CombatSession {
     this.data = data;
     this.enemyDef = enemyDef;
     this.hideout = run.hideoutBonuses || {};
+    this.equipStats = run.equipStats || {};
+    this.modeDef = run.modeDef || { enemyHpMult: 1, enemyDmgMult: 1, goldMult: 1 };
     this.turn = 1;
     this.maxEnergy = 3;
     this.energy = 3;
@@ -33,7 +35,7 @@ export class CombatSession {
       id: enemyDef.id,
       name: enemyDef.name,
       icon: enemyDef.icon,
-      maxHp: enemyDef.maxHp,
+      maxHp: Math.round(enemyDef.maxHp * (this.modeDef.enemyHpMult || 1)),
       pos: enemyDef.preferredRange >= 3 ? 4 : 3,
       team: "enemy"
     });
@@ -82,7 +84,14 @@ export class CombatSession {
 
   getCurrentEnemyIntent() {
     const list = this.enemyDef.pattern;
-    return list[this.enemyIntentIndex % list.length];
+    const base = list[this.enemyIntentIndex % list.length];
+    const dmgMult = this.modeDef.enemyDmgMult || 1;
+    if (dmgMult === 1) return base;
+    return {
+      ...base,
+      damage: Math.round((base.damage || 0) * dmgMult),
+      block: base.block ? Math.round(base.block * dmgMult) : base.block
+    };
   }
 
   isIntentVisible() {
@@ -136,6 +145,10 @@ export class CombatSession {
       this.player.gainBlock(this.hideout.startCombatBlock);
       this.addLog(`암흑 대장간 보강 발동! 방어도 +${this.hideout.startCombatBlock}`);
     }
+    if (this.turn === 1 && this.equipStats.startBlock > 0) {
+      this.player.gainBlock(this.equipStats.startBlock);
+      this.addLog(`장비 방어 태세! 전투 시작 방어도 +${this.equipStats.startBlock}`);
+    }
     if (this.turn === 1 && this.hideout.firstTurnBonusEnergy > 0) {
       this.energy += this.hideout.firstTurnBonusEnergy;
       this.addLog(`서약의 제단 축복! 1턴 행동력 +${this.hideout.firstTurnBonusEnergy}`);
@@ -152,6 +165,10 @@ export class CombatSession {
     let drawCount = 5 + (this.hasInscription("insc_swift_boots") ? 1 : 0);
     if (this.turn === 1 && this.hideout.firstTurnBonusDraw > 0) {
       drawCount += this.hideout.firstTurnBonusDraw;
+    }
+    if (this.turn === 1 && this.equipStats.firstTurnDraw > 0) {
+      drawCount += this.equipStats.firstTurnDraw;
+      this.addLog(`장비 기민 옵션! 1턴 추가 드로우 +${this.equipStats.firstTurnDraw}`);
     }
     this.deck.draw(drawCount);
   }
@@ -269,6 +286,7 @@ export class CombatSession {
       this.player.bonusNextAttack = 0;
     }
     if (this.hideout.bonusAttackDamage > 0) dmg += this.hideout.bonusAttackDamage;
+    if (this.equipStats.attackPower > 0) dmg += this.equipStats.attackPower;
     if (wasStealth && card.stealthBonus) dmg += card.stealthBonus;
     if (wasMarked && card.markBonus) dmg += card.markBonus;
     if (!this.player.isShield && this.hasPerk("perk_dual_frenzy")) dmg += 2;
@@ -344,7 +362,7 @@ export class CombatSession {
       }
     }
 
-    if (card.block) this.player.gainBlock(card.block);
+    if (card.block) this.player.gainBlock(card.block + (this.equipStats.blockPower || 0));
     if (card.nextTurnBlock) {
       this.player.nextTurnBlock += card.nextTurnBlock;
       this.addLog(`다음 턴 방어도 +${card.nextTurnBlock} 예약`);

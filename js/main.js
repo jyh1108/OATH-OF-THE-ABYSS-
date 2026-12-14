@@ -6,6 +6,9 @@ import {
   addCharacterToAccount,
   deleteCharacterFromAccount,
   getActiveCharacter,
+  calcBaseMaxHp,
+  hasShieldEquipped,
+  getEquippedSlotInstance,
   MAX_CHARACTER_SLOTS
 } from "./state.js";
 import { recordQuestEvent } from "./engine/quests.js";
@@ -22,8 +25,21 @@ import {
   addItemToGrid,
   removeItemFromGrid,
   findAutoPlacement,
+  canAddItemToGrid,
+  moveItemToSpot,
+  rotateItemInGrid,
+  mergeStackItems,
+  consumeOneFromStack,
+  autoSortGrid,
   getGridStats
 } from "./engine/gridInventory.js";
+import { getRarityInfo } from "./engine/rarity.js";
+import {
+  calcProfileEquipmentStats,
+  checkDungeonEntry,
+  getSlotIcon,
+  formatAffixList
+} from "./engine/equipmentStats.js";
 import { markRoomVisited } from "./engine/mapGenerator.js";
 import {
   createDungeonRun,
@@ -72,7 +88,7 @@ const app = {
   inventoryOpen: false,
   mapOpen: false,
   pendingLootModal: null,
-  lobbyState: { tab: "hub", selectedMenu: "pve", merchantNpc: "npc_guild", hideoutTab: "facilities" },
+  lobbyState: { tab: "hub", selectedMenu: "pve", dungeonMode: "normal", merchantNpc: "npc_guild", hideoutTab: "facilities" },
   lastViewKey: "",
   lastTopStatusHtml: "",
   screenMgr: null
@@ -258,7 +274,9 @@ function isAnyOverlayOpen() {
 function renderInventory() {
   renderInventoryOverlay({
     root: invRootEl,
+    profile: app.profile,
     run: app.run,
+    data: app.data,
     isOpen: app.inventoryOpen,
     readOnly: app.screen === "combat",
     onClose: () => {
@@ -270,11 +288,19 @@ function renderInventory() {
         promptLootModal(reopen);
       }
     },
-    onSelectInv: (zone, uid) => {
-      app.run.selectedInv = { zone, uid };
+    onSelectInv: (sel) => {
+      app.run.selectedInv = sel;
       renderInventory();
     },
-    onInvAction: handleInvAction
+    onInvAction: handleInvAction,
+    onDragMove: handleInvDragMove,
+    onDragMerge: handleInvDragMerge,
+    onDragEquip: ({ fromZone, uid }) => {
+      if (fromZone === "bag") equipBagItemInRun(uid);
+    },
+    onDragUnequip: ({ slotKey, toZone, spot }) => {
+      if (toZone === "bag") unequipSlotToBagInRun(slotKey, spot);
+    }
   });
 }
 
@@ -477,8 +503,29 @@ function render() {
   }
 }
 
-function startDungeonRun() {
-  app.run = createDungeonRun(app.profile, app.data);
+function startDungeonRun(mode = "normal") {
+  const chosenMode = mode || app.lobbyState.dungeonMode || "normal";
+  const check = checkDungeonEntry(app.profile, app.data, chosenMode);
+  if (!check.ok) {
+    soundFx.playClassSelect("locked");
+    showModal({
+      title: "🔒 던전 입장 조건 미충족",
+      bodyHtml: `<p>${check.reason}</p>`,
+      actions: [
+        {
+          label: "🎒 인벤토리에서 장비 조정",
+          className: "btn-primary",
+          onClick: () => {
+            app.lobbyState.tab = "inventory";
+            render();
+          }
+        },
+        { label: "확인" }
+      ]
+    });
+    return;
+  }
+  app.run = createDungeonRun(app.profile, app.data, chosenMode);
   app.inventoryOpen = false;
   app.mapOpen = false;
   app.screen = "dungeon";
@@ -486,16 +533,229 @@ function startDungeonRun() {
   render();
 }
 
+function syncRunEquipmentStats(oldEquipDef, newEquipDef) {
+  if (oldEquipDef && Array.isArray(oldEquipDef.cards)) {
+    oldEquipDef.cards.forEach((cid) => {
+      const idx = app.run.deckIds.indexOf(cid);
+      if (idx !== -1) app.run.deckIds.splice(idx, 1);
+    });
+  }
+  if (newEquipDef && Array.isArray(newEquipDef.cards)) {
+    newEquipDef.cards.forEach((cid) => app.run.deckIds.push(cid));
+  }
+
+  const prevMaxHp = app.run.maxHp;
+  app.run.equipStats = calcProfileEquipmentStats(app.profile, app.data);
+  app.run.maxHp = calcBaseMaxHp(app.profile, app.data);
+  const diff = app.run.maxHp - prevMaxHp;
+  app.run.hp = Math.max(1, Math.min(app.run.maxHp, app.run.hp + Math.max(0, diff)));
+  app.run.hasShield = hasShieldEquipped(app.profile, app.data);
+
+  const packBonus = app.run.perks.includes("perk_pack_mule") ? 4 : 0;
+  const hoWeight = (app.run.hideoutBonuses && app.run.hideoutBonuses.bonusWeight) || 0;
+  app.run.maxWeight = 10 + packBonus + hoWeight + (app.run.equipStats.bonusWeight || 0);
+  saveProfile(app.profile);
+}
+
+function equipBagItemInRun(bagUid) {
+  if (!app.run || app.screen === "combat") return false;
+  const item = app.run.bagGrid.items.find((i) => i.uid === bagUid);
+  if (!item || item.kind !== "equipment") return false;
+  const slot = item.slot;
+  const newDef = app.data.itemMap[item.id];
+  if (!newDef) return false;
+
+  const prevInst = getEquippedSlotInstance(app.profile, slot, app.data);
+
+  removeItemFromGrid(app.run.bagGrid, item.uid);
+  if (prevInst) {
+    const placedPrev = addItemToGrid(app.run.bagGrid, {
+      kind: "equipment",
+      instId: prevInst.instId,
+      id: prevInst.id,
+      name: prevInst.name,
+      icon: getSlotIcon(prevInst.slot),
+      slot: prevInst.slot,
+      rarity: prevInst.rarity,
+      affixes: Array.isArray(prevInst.affixes) ? prevInst.affixes : [],
+      freeBasic: Boolean(prevInst.freeBasic),
+      maxStack: 1,
+      qty: 1,
+      w: prevInst.w,
+      h: prevInst.h,
+      weight: prevInst.weight,
+      value: prevInst.value,
+      safeAllowed: false,
+      desc: prevInst.desc
+    });
+    if (!placedPrev) {
+      addItemToGrid(app.run.bagGrid, item);
+      soundFx.playClassSelect("locked");
+      showModal({
+        title: "🎒 가방 공간 부족",
+        bodyHtml: "<p>기존 장착 장비를 넣을 가방 빈 칸이 부족합니다. 가방을 비우거나 자동정리 후 교체해 주세요.</p>",
+        actions: [{ label: "확인", className: "btn-primary" }]
+      });
+      return false;
+    }
+  }
+
+  app.profile.equipped[slot] = {
+    instId: item.instId || `run_${Date.now().toString(36)}`,
+    id: newDef.id,
+    rarity: item.rarity || newDef.rarity,
+    affixes: Array.isArray(item.affixes) ? item.affixes : []
+  };
+  syncRunEquipmentStats(prevInst, newDef);
+  app.run.selectedInv = { zone: "equip", slotKey: slot };
+  updateBurdenCards(app.run);
+  soundFx.playSteel();
+  render();
+  return true;
+}
+
+function unequipSlotToBagInRun(slotKey, targetSpot = null) {
+  if (!app.run || app.screen === "combat") return false;
+  const eqInst = getEquippedSlotInstance(app.profile, slotKey, app.data);
+  if (!eqInst) return false;
+
+  const spot = targetSpot || findAutoPlacement(app.run.bagGrid, eqInst.w, eqInst.h);
+  if (!spot) {
+    soundFx.playClassSelect("locked");
+    showModal({
+      title: "🎒 가방 공간 부족",
+      bodyHtml: "<p>장착 장비를 해제할 가방 빈 칸이 부족합니다.</p>",
+      actions: [{ label: "확인", className: "btn-primary" }]
+    });
+    return false;
+  }
+
+  const placed = addItemToGrid(app.run.bagGrid, {
+    kind: "equipment",
+    instId: eqInst.instId,
+    id: eqInst.id,
+    name: eqInst.name,
+    icon: getSlotIcon(eqInst.slot),
+    slot: eqInst.slot,
+    rarity: eqInst.rarity,
+    affixes: Array.isArray(eqInst.affixes) ? eqInst.affixes : [],
+    freeBasic: Boolean(eqInst.freeBasic),
+    maxStack: 1,
+    qty: 1,
+    w: spot.w,
+    h: spot.h,
+    weight: eqInst.weight,
+    value: eqInst.value,
+    safeAllowed: false,
+    desc: eqInst.desc
+  });
+  if (!placed) return false;
+  placed.x = spot.x;
+  placed.y = spot.y;
+  placed.rotated = Boolean(spot.autoRotated);
+
+  app.profile.equipped[slotKey] = null;
+  syncRunEquipmentStats(eqInst, null);
+  app.run.selectedInv = { zone: "bag", uid: placed.uid };
+  updateBurdenCards(app.run);
+  soundFx.playSteel();
+  render();
+  return true;
+}
+
+function handleInvDragMerge({ fromZone, srcUid, toZone, targetUid }) {
+  if (!app.run || app.screen === "combat") return;
+  const fromGrid = fromZone === "bag" ? app.run.bagGrid : app.run.safeGrid;
+  const toGrid = toZone === "bag" ? app.run.bagGrid : app.run.safeGrid;
+
+  if (mergeStackItems(fromGrid, srcUid, toGrid, targetUid)) {
+    app.run.selectedInv = { zone: toZone, uid: targetUid };
+    updateBurdenCards(app.run);
+    soundFx.playLoot();
+    render();
+  }
+}
+
+function handleInvDragMove({ fromZone, uid, toZone, spot }) {
+  if (!app.run || app.screen === "combat") return;
+  const fromGrid = fromZone === "bag" ? app.run.bagGrid : app.run.safeGrid;
+  const toGrid = toZone === "bag" ? app.run.bagGrid : app.run.safeGrid;
+
+  if (fromZone === toZone) {
+    if (moveItemToSpot(fromGrid, uid, spot)) {
+      app.run.selectedInv = { zone: toZone, uid };
+      soundFx.playClick();
+      render();
+    }
+    return;
+  }
+
+  const item = fromGrid.items.find((i) => i.uid === uid);
+  if (!item) return;
+  if (toZone === "safe" && !item.safeAllowed) return;
+
+  removeItemFromGrid(fromGrid, uid);
+  const movedItem = {
+    ...item,
+    x: spot.x,
+    y: spot.y,
+    w: spot.w,
+    h: spot.h,
+    rotated: spot.autoRotated ? !item.rotated : Boolean(item.rotated)
+  };
+  toGrid.items.push(movedItem);
+  app.run.selectedInv = { zone: toZone, uid: movedItem.uid };
+  updateBurdenCards(app.run);
+  soundFx.playClick();
+  render();
+}
+
 function handleInvAction(action) {
+  if (!app.run || app.screen === "combat") return;
+
+  if (action === "sort-bag") {
+    if (autoSortGrid(app.run.bagGrid)) {
+      app.run.selectedInv = null;
+      updateBurdenCards(app.run);
+      soundFx.playSteel();
+      render();
+    }
+    return;
+  }
+
+  if (action === "sort-safe") {
+    if (autoSortGrid(app.run.safeGrid)) {
+      app.run.selectedInv = null;
+      soundFx.playSteel();
+      render();
+    }
+    return;
+  }
+
   const sel = app.run.selectedInv;
   if (!sel) return;
+
+  if (action === "unequip-to-bag" && sel.zone === "equip") {
+    unequipSlotToBagInRun(sel.slotKey);
+    return;
+  }
+
   const fromGrid = sel.zone === "bag" ? app.run.bagGrid : app.run.safeGrid;
   const item = fromGrid.items.find((i) => i.uid === sel.uid);
   if (!item) return;
 
   const rate = (app.run.hideoutBonuses && app.run.hideoutBonuses.consumableBonusRate) || 1.0;
 
-  if (action === "use") {
+  if (action === "equip" && sel.zone === "bag") {
+    equipBagItemInRun(item.uid);
+    return;
+  } else if (action === "rotate") {
+    if (rotateItemInGrid(fromGrid, item.uid)) {
+      soundFx.playClick();
+      render();
+    }
+    return;
+  } else if (action === "use") {
     if (item.id === "loot_potion") {
       const healAmt = Math.round(18 * rate);
       app.run.hp = Math.min(app.run.maxHp, app.run.hp + healAmt);
@@ -504,13 +764,16 @@ function handleInvAction(action) {
       const oilAmt = Math.round(35 * rate);
       app.run.torch = Math.min(100, app.run.torch + oilAmt);
     }
-    removeItemFromGrid(fromGrid, item.uid);
-    app.run.selectedInv = null;
+    const prevQty = Math.max(1, item.qty || 1);
+    consumeOneFromStack(fromGrid, item.uid);
+    if (prevQty <= 1) app.run.selectedInv = null;
+    soundFx.playClick();
   } else if (action === "to-safe") {
-    if (item.safeAllowed && findAutoPlacement(app.run.safeGrid, item.w, item.h)) {
+    if (item.safeAllowed && canAddItemToGrid(app.run.safeGrid, item)) {
       removeItemFromGrid(app.run.bagGrid, item.uid);
       addItemToGrid(app.run.safeGrid, item);
       app.run.selectedInv = null;
+      soundFx.playClick();
     } else {
       showModal({
         title: "🔒 안전 보관함 공간 부족",
@@ -519,14 +782,16 @@ function handleInvAction(action) {
       });
     }
   } else if (action === "to-bag") {
-    if (findAutoPlacement(app.run.bagGrid, item.w, item.h)) {
+    if (canAddItemToGrid(app.run.bagGrid, item)) {
       removeItemFromGrid(app.run.safeGrid, item.uid);
       addItemToGrid(app.run.bagGrid, item);
       app.run.selectedInv = null;
+      soundFx.playClick();
     }
   } else if (action === "drop") {
     removeItemFromGrid(fromGrid, item.uid);
     app.run.selectedInv = null;
+    soundFx.playClick();
   }
 
   updateBurdenCards(app.run);
@@ -541,12 +806,12 @@ function promptLootModal({ title, extraHtml = "", loot, loots, onDone }) {
   }
 
   const remaining = items.filter((it) => !it._stowed);
-  const anyUnfit = remaining.some((it) => !findAutoPlacement(app.run.bagGrid, it.w, it.h));
+  const anyUnfit = remaining.some((it) => !canAddItemToGrid(app.run.bagGrid, it));
   const bagStats = getGridStats(app.run.bagGrid);
 
   const rowsHtml = items
     .map((it, idx) => {
-      const fits = !it._stowed && Boolean(findAutoPlacement(app.run.bagGrid, it.w, it.h));
+      const fits = !it._stowed && Boolean(canAddItemToGrid(app.run.bagGrid, it));
       const kindTag =
         it.kind === "material"
           ? "하이드아웃 재료"
@@ -557,11 +822,12 @@ function promptLootModal({ title, extraHtml = "", loot, loots, onDone }) {
         <div class="loot-modal-row kind-${it.kind} ${it._stowed ? "stowed" : ""}">
           <div class="loot-row-info">
             <div>
-              ${it.icon} <strong>${it.name}</strong>
+              ${it.icon} <strong class="rarity-${it.rarity || "common"}">${it.name}</strong>
+              <span class="rarity-pill rarity-${it.rarity || "common"}">${getRarityInfo(it.rarity).label}</span>
               <span class="badge">${kindTag} · ${it.w}×${it.h}칸 · 무게 ${it.weight}</span>
               ${it.safeAllowed ? '<span class="badge" style="color:var(--accent-torch);">🔒안전함</span>' : ""}
             </div>
-            <p class="muted" style="font-size:0.74rem;margin-top:3px;">${it.desc}</p>
+            <p class="muted" style="font-size:0.74rem;margin-top:3px;">${it.desc}${(it.qty || 1) > 1 ? ` (×${it.qty}개)` : ""}</p>${Array.isArray(it.affixes) && it.affixes.length ? `<p style="font-size:0.7rem;color:#93c5fd;margin-top:2px;">✦ ${formatAffixList(it.affixes).join(" · ")}</p>` : ""}
           </div>
           <button
             class="btn-primary"
@@ -595,7 +861,7 @@ function promptLootModal({ title, extraHtml = "", loot, loots, onDone }) {
       onClick: () => {
         let addedAny = false;
         items.forEach((it) => {
-          if (!it._stowed && findAutoPlacement(app.run.bagGrid, it.w, it.h)) {
+          if (!it._stowed && canAddItemToGrid(app.run.bagGrid, it)) {
             const { _stowed, ...cleanItem } = it;
             addItemToGrid(app.run.bagGrid, cleanItem);
             it._stowed = true;
@@ -638,7 +904,7 @@ function promptLootModal({ title, extraHtml = "", loot, loots, onDone }) {
           const idx = Number(btn.dataset.stowIdx);
           const it = items[idx];
           if (!it || it._stowed) return;
-          if (findAutoPlacement(app.run.bagGrid, it.w, it.h)) {
+          if (canAddItemToGrid(app.run.bagGrid, it)) {
             const { _stowed, ...cleanItem } = it;
             addItemToGrid(app.run.bagGrid, cleanItem);
             it._stowed = true;
@@ -666,7 +932,7 @@ function openDungeonMerchant(cell) {
   const cls = app.data.classMap[app.run.classId] || app.data.classes[0];
   const totalGold = app.profile.gold + app.run.goldEarned;
   const potDef = app.data.treasureMap.loot_potion;
-  const potFits = Boolean(findAutoPlacement(app.run.bagGrid, potDef.w, potDef.h));
+  const potFits = Boolean(canAddItemToGrid(app.run.bagGrid, { kind: "treasure", ...potDef }));
   const removeCost = 30;
   const canRemove = !cell.cardRemoved && app.run.deckIds.length > 4 && totalGold >= removeCost;
 
@@ -734,7 +1000,7 @@ function openDungeonMerchant(cell) {
         className: "btn-primary",
         disabled: cell.boughtPotion || !potFits || totalGold < 25,
         onClick: () => {
-          if (!findAutoPlacement(app.run.bagGrid, potDef.w, potDef.h)) return;
+          if (!canAddItemToGrid(app.run.bagGrid, { kind: "treasure", ...potDef })) return;
           if (!spendRunGold(25)) return;
           addItemToGrid(app.run.bagGrid, { kind: "treasure", ...potDef });
           updateBurdenCards(app.run);
@@ -879,8 +1145,8 @@ function triggerRoomEvent(cell) {
 
   if (cell.type === "salvage") {
     cell.cleared = true;
-    const mat1 = rollMaterialDrop(app.data, app.run.floor, false);
-    const mat2 = rollMaterialDrop(app.data, app.run.floor, app.run.floor >= 2);
+    const mat1 = rollMaterialDrop(app.data, app.run.floor, false, app.run.mode);
+    const mat2 = rollMaterialDrop(app.data, app.run.floor, app.run.floor >= 2, app.run.mode);
     pushRunLog(app.run, "폐허 잔해에서 하이드아웃 재료를 채집했습니다.");
     promptLootModal({
       title: "⛏️ 고대 폐허 잔해 채집!",
@@ -894,7 +1160,7 @@ function triggerRoomEvent(cell) {
   if (cell.type === "trap") {
     cell.cleared = true;
     if (app.run.perks.includes("perk_pack_mule")) {
-      const mat = rollMaterialDrop(app.data, app.run.floor, false);
+      const mat = rollMaterialDrop(app.data, app.run.floor, false, app.run.mode);
       app.run.goldEarned += 20;
       promptLootModal({
         title: "⚠️ 바닥 가시 함정 — 해제 성공!",
@@ -923,8 +1189,8 @@ function triggerRoomEvent(cell) {
 
   if (cell.type === "treasure") {
     cell.cleared = true;
-    const loot = rollLootDrop(app.data, false, app.run.classId);
-    const mat = rollMaterialDrop(app.data, app.run.floor, false);
+    const loot = rollLootDrop(app.data, false, app.run.classId, app.run.mode);
+    const mat = rollMaterialDrop(app.data, app.run.floor, false, app.run.mode);
     pushRunLog(app.run, "잠긴 보물 상자를 열어 전리품을 발견했습니다.");
     promptLootModal({ title: "🧰 잠긴 보물 상자!", loots: [loot, mat], onDone: render });
     return;
@@ -1040,8 +1306,8 @@ function handleCombatUpdate() {
     });
 
     const openPostCombatLoot = (cardSummaryHtml) => {
-      const loot = rollLootDrop(app.data, Boolean(enemyDef.isElite), app.run.classId);
-      const mat = rollMaterialDrop(app.data, app.run.floor, Boolean(enemyDef.isElite));
+      const loot = rollLootDrop(app.data, Boolean(enemyDef.isElite), app.run.classId, app.run.mode);
+      const mat = rollMaterialDrop(app.data, app.run.floor, Boolean(enemyDef.isElite), app.run.mode);
       promptLootModal({
         title: `🏆 전투 전리품 (${enemyDef.name} 처치)`,
         extraHtml: `<p>획득 골드: <strong>+${enemyDef.rewardGold}G</strong>${cardSummaryHtml}</p>`,
@@ -1128,6 +1394,8 @@ window.addEventListener("keydown", (e) => {
       app.inventoryOpen = false;
       render();
     }
+  } else if ((e.key === "r" || e.key === "R") && app.inventoryOpen && app.screen !== "combat") {
+    handleInvAction("rotate");
   }
 });
 

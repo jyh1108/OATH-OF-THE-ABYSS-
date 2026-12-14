@@ -3,11 +3,26 @@ import {
   ensureHideoutFields,
   getHideoutBonuses
 } from "./engine/hideout.js";
+import {
+  createGrid,
+  canPlaceAt,
+  findAutoPlacement,
+  autoSortGrid
+} from "./engine/gridInventory.js";
+import {
+  EQUIP_SLOT_KEYS,
+  normalizeEquipInstance,
+  rollEquipmentInstance,
+  calcProfileEquipmentStats,
+  getSlotIcon
+} from "./engine/equipmentStats.js";
 
 const ACCOUNT_KEY_PREFIX = "oath_abyss_account_v3_";
 const LEGACY_V2_KEY = "oath_abyss_save_v2";
 const LEGACY_V1_KEY = "crypt_extraction_save_v1";
 export const MAX_CHARACTER_SLOTS = 6;
+export const STASH_COLS = 8;
+export const STASH_ROWS = 5;
 
 let currentAccountKey = `${ACCOUNT_KEY_PREFIX}guest`;
 let cachedAccount = null;
@@ -24,6 +39,21 @@ function normalizeUserKey(userId) {
   return `${ACCOUNT_KEY_PREFIX}${clean || "guest"}`;
 }
 
+export function createEmptyEquippedMap() {
+  return {
+    weapon: null,
+    offhand: null,
+    head: null,
+    chest: null,
+    legs: null,
+    hands: null,
+    feet: null,
+    neck: null,
+    ring: null,
+    cloak: null
+  };
+}
+
 export function createCharacterFromClass(classId, rawName, data) {
   const cls = (data && data.classMap && data.classMap[classId]) || (data && data.classes && data.classes[0]) || {
     id: "iron_mercenary",
@@ -34,7 +64,7 @@ export function createCharacterFromClass(classId, rawName, data) {
     starter: {
       weapon: "wpn_longsword_basic",
       offhand: "off_shield_basic",
-      armor: "arm_chain_basic"
+      chest: "arm_chain_basic"
     },
     defaultSkills: ["skill_tactical_charge", "skill_hone_blade"],
     defaultPerks: ["perk_iron_counter", "perk_weapon_master"]
@@ -44,13 +74,30 @@ export function createCharacterFromClass(classId, rawName, data) {
   const fallbackName =
     (cls.suggestedNames && cls.suggestedNames[0]) || cls.name || "심연의 서약자";
 
+  const starterChestId = cls.starter.chest || cls.starter.armor;
+  const equipped = createEmptyEquippedMap();
+  if (data && data.itemMap) {
+    equipped.weapon = rollEquipmentInstance(data.itemMap[cls.starter.weapon]);
+    equipped.offhand = rollEquipmentInstance(data.itemMap[cls.starter.offhand]);
+    equipped.chest = rollEquipmentInstance(data.itemMap[starterChestId]);
+  } else {
+    equipped.weapon = { instId: "init_w", id: cls.starter.weapon, rarity: "poor", affixes: [] };
+    equipped.offhand = { instId: "init_o", id: cls.starter.offhand, rarity: "poor", affixes: [] };
+    equipped.chest = { instId: "init_c", id: starterChestId, rarity: "poor", affixes: [] };
+  }
+
+  const stashInstances = (cls.startingStash || [])
+    .map((id) => (data && data.itemMap && data.itemMap[id] ? rollEquipmentInstance(data.itemMap[id]) : null))
+    .filter(Boolean);
+
   return {
     id: makeCharId(),
     name: trimmed || fallbackName,
     classId: cls.id,
     createdAt: Date.now(),
     gold: cls.startingGold ?? 90,
-    stash: [...(cls.startingStash || [])],
+    stash: stashInstances,
+    stashLayout: [],
     materials: {
       mat_scrap_iron: 0,
       mat_ash_timber: 0,
@@ -63,11 +110,7 @@ export function createCharacterFromClass(classId, rawName, data) {
       loot_potion: 0,
       loot_torch_oil: 0
     },
-    equipped: {
-      weapon: cls.starter.weapon,
-      offhand: cls.starter.offhand,
-      armor: cls.starter.armor
-    },
+    equipped,
     selectedSkills: [...(cls.defaultSkills || [])],
     selectedPerks: [...(cls.defaultPerks || [])],
     hideout: { ...DEFAULT_HIDEOUT_STATE },
@@ -85,13 +128,41 @@ export function createCharacterFromClass(classId, rawName, data) {
 
 function hydrateCharacter(rawChar, data) {
   const base = createCharacterFromClass(rawChar.classId || "iron_mercenary", rawChar.name, data);
+
+  // 10슬롯 장비 마이그레이션 (구 armor -> chest, 문자열 ID -> 인스턴스 객체)
+  const rawEq = rawChar.equipped || {};
+  const equipped = createEmptyEquippedMap();
+  EQUIP_SLOT_KEYS.forEach((slotKey) => {
+    const rawVal =
+      slotKey === "chest"
+        ? rawEq.chest !== undefined
+          ? rawEq.chest
+          : rawEq.armor
+        : rawEq[slotKey];
+
+    if (rawVal === null) {
+      equipped[slotKey] = null;
+    } else if (rawVal !== undefined) {
+      equipped[slotKey] = normalizeEquipInstance(rawVal, data);
+    } else {
+      equipped[slotKey] = base.equipped[slotKey] || null;
+    }
+  });
+
+  // 창고 아이템 인스턴스 정규화
+  const rawStash = Array.isArray(rawChar.stash) ? rawChar.stash : base.stash;
+  const stash = rawStash
+    .map((entry) => normalizeEquipInstance(entry, data))
+    .filter(Boolean);
+
   const merged = {
     ...base,
     ...rawChar,
     id: rawChar.id || makeCharId(),
     name: rawChar.name || base.name,
-    stash: Array.isArray(rawChar.stash) ? rawChar.stash : base.stash,
-    equipped: { ...base.equipped, ...(rawChar.equipped || {}) },
+    stash,
+    stashLayout: Array.isArray(rawChar.stashLayout) ? rawChar.stashLayout : [],
+    equipped,
     selectedSkills: Array.isArray(rawChar.selectedSkills) ? rawChar.selectedSkills : base.selectedSkills,
     selectedPerks: Array.isArray(rawChar.selectedPerks) ? rawChar.selectedPerks : base.selectedPerks,
     materials: { ...base.materials, ...(rawChar.materials || {}) },
@@ -101,6 +172,103 @@ function hydrateCharacter(rawChar, data) {
     claimedQuests: Array.isArray(rawChar.claimedQuests) ? rawChar.claimedQuests : []
   };
   return ensureHideoutFields(merged);
+}
+
+/**
+ * 은신처 창고(profile.stash + profile.stashLayout)를 8×5 테트리스 그리드로 동기화 (랜덤 옵션 인스턴스 유지)
+ */
+export function buildLobbyStashGrid(profile, data) {
+  const grid = createGrid(STASH_COLS, STASH_ROWS);
+  const savedLayout = Array.isArray(profile.stashLayout) ? [...profile.stashLayout] : [];
+  const usedLayoutIndices = new Set();
+  let uidCounter = 1;
+
+  (profile.stash || []).forEach((rawEntry) => {
+    const inst = normalizeEquipInstance(rawEntry, data);
+    if (!inst) return;
+    const def = data.itemMap[inst.id];
+    if (!def) return;
+
+    let matchIdx = savedLayout.findIndex(
+      (entry, idx) =>
+        !usedLayoutIndices.has(idx) &&
+        entry.instId &&
+        entry.instId === inst.instId &&
+        canPlaceAt(grid, entry.x, entry.y, entry.w || def.w, entry.h || def.h)
+    );
+    if (matchIdx === -1) {
+      matchIdx = savedLayout.findIndex(
+        (entry, idx) =>
+          !usedLayoutIndices.has(idx) &&
+          entry.id === inst.id &&
+          canPlaceAt(grid, entry.x, entry.y, entry.w || def.w, entry.h || def.h)
+      );
+    }
+
+    const baseItem = {
+      kind: "equipment",
+      ...def,
+      instId: inst.instId,
+      rarity: inst.rarity,
+      affixes: inst.affixes,
+      icon: getSlotIcon(def.slot),
+      uid: uidCounter++
+    };
+
+    if (matchIdx !== -1) {
+      usedLayoutIndices.add(matchIdx);
+      const entry = savedLayout[matchIdx];
+      grid.items.push({
+        ...baseItem,
+        x: entry.x,
+        y: entry.y,
+        w: entry.w || def.w,
+        h: entry.h || def.h,
+        rotated: Boolean(entry.rotated)
+      });
+    } else {
+      const spot = findAutoPlacement(grid, def.w, def.h);
+      if (spot) {
+        grid.items.push({
+          ...baseItem,
+          x: spot.x,
+          y: spot.y,
+          w: spot.w,
+          h: spot.h,
+          rotated: spot.rotated
+        });
+      }
+    }
+  });
+
+  syncLobbyStashFromGrid(profile, grid);
+  return grid;
+}
+
+export function syncLobbyStashFromGrid(profile, grid) {
+  profile.stash = grid.items.map((it) => ({
+    instId: it.instId,
+    id: it.id,
+    rarity: it.rarity,
+    affixes: Array.isArray(it.affixes) ? it.affixes : []
+  }));
+  profile.stashLayout = grid.items.map((it) => ({
+    instId: it.instId,
+    id: it.id,
+    x: it.x,
+    y: it.y,
+    w: it.w,
+    h: it.h,
+    rotated: Boolean(it.rotated)
+  }));
+}
+
+export function autoSortLobbyStash(profile, data) {
+  const grid = buildLobbyStashGrid(profile, data);
+  autoSortGrid(grid);
+  syncLobbyStashFromGrid(profile, grid);
+  saveProfile(profile);
+  return grid;
 }
 
 export function loadAccount(userId, data) {
@@ -121,7 +289,6 @@ export function loadAccount(userId, data) {
       return cachedAccount;
     }
 
-    // 기존 v0.5/v0.6 단일 세이브가 남아있다면 첫 캐릭터로 자연스럽게 마이그레이션
     const legacyRaw = localStorage.getItem(LEGACY_V2_KEY) || localStorage.getItem(LEGACY_V1_KEY);
     if (legacyRaw) {
       const old = JSON.parse(legacyRaw);
@@ -144,7 +311,7 @@ export function loadAccount(userId, data) {
       return cachedAccount;
     }
   } catch {
-    // ignore storage parse errors
+    // ignore
   }
 
   cachedAccount = {
@@ -162,7 +329,7 @@ export function saveAccount(account = cachedAccount) {
   try {
     localStorage.setItem(currentAccountKey, JSON.stringify(account));
   } catch {
-    // ignore quota errors
+    // ignore
   }
 }
 
@@ -215,30 +382,39 @@ export function resetCharacterProfile(profile, data) {
   return profile;
 }
 
+export function getEquippedSlotInstance(profile, slotKey, data) {
+  if (!profile || !profile.equipped) return null;
+  const entry = profile.equipped[slotKey];
+  if (!entry) return null;
+  const inst = normalizeEquipInstance(entry, data);
+  if (!inst) return null;
+  const def = data.itemMap[inst.id];
+  if (!def) return null;
+  return { ...def, instId: inst.instId, rarity: inst.rarity, affixes: inst.affixes };
+}
+
 export function getEquippedItems(profile, data) {
-  return [
-    data.itemMap[profile.equipped.weapon],
-    data.itemMap[profile.equipped.offhand],
-    data.itemMap[profile.equipped.armor]
-  ].filter(Boolean);
+  return EQUIP_SLOT_KEYS.map((slotKey) => getEquippedSlotInstance(profile, slotKey, data)).filter(Boolean);
 }
 
 export function buildEquipmentDeckIds(profile, data) {
   const deck = [];
   getEquippedItems(profile, data).forEach((item) => {
-    item.cards.forEach((cid) => deck.push(cid));
+    if (Array.isArray(item.cards)) {
+      item.cards.forEach((cid) => deck.push(cid));
+    }
   });
   return deck;
 }
 
 export function calcBaseMaxHp(profile, data) {
   const cls = data.classMap[profile.classId] || data.classes[0];
-  const gearBonus = getEquippedItems(profile, data).reduce((s, it) => s + (it.bonusHp || 0), 0);
+  const eqStats = calcProfileEquipmentStats(profile, data);
   const hideoutBonus = getHideoutBonuses(profile, data).bonusHp || 0;
-  return cls.baseHp + gearBonus + hideoutBonus;
+  return cls.baseHp + (eqStats.maxHp || 0) + hideoutBonus;
 }
 
 export function hasShieldEquipped(profile, data) {
-  const off = data.itemMap[profile.equipped.offhand];
+  const off = getEquippedSlotInstance(profile, "offhand", data);
   return Boolean(off && off.isShield);
 }

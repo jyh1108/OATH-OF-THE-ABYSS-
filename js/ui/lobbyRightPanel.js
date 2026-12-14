@@ -9,8 +9,14 @@ import {
   getTotalHideoutLevel
 } from "../engine/hideout.js";
 import { soundFx } from "../soundFx.js";
+import { DUNGEON_MODES, checkDungeonEntry, calcProfileEquipmentStats } from "../engine/equipmentStats.js";
 
-function renderPvePanel({ profile, data }) {
+function renderPvePanel({ profile, data, lobbyState }) {
+  const modeId = (lobbyState && lobbyState.dungeonMode) || "normal";
+  const modeDef = DUNGEON_MODES[modeId] || DUNGEON_MODES.normal;
+  const entry = checkDungeonEntry(profile, data, modeId);
+  const gs = entry.stats.gearScore;
+
   const activeQuests = data.quests
     .filter((q) => !getQuestProgress(profile, q).claimed)
     .slice(0, 2);
@@ -19,8 +25,21 @@ function renderPvePanel({ profile, data }) {
     <div class="deploy-card">
       <div class="right-card-head">
         <strong class="right-card-title">🗺️ PvE 던전</strong>
-        <span class="badge right-head-badge">5×5</span>
+        <span class="badge right-head-badge" style="color:var(--accent-torch);">⚖️ ${gs} GS</span>
       </div>
+
+      <!-- 일반 / 하이롤러 난이도 전환 -->
+      <div class="mode-toggle-row">
+        <button class="mode-toggle-btn ${modeId === "normal" ? "selected normal" : ""}" data-select-dmode="normal" title="${DUNGEON_MODES.normal.desc}">
+          <span>🕯️ 일반</span>
+          <small>희귀↓ · ≤120GS</small>
+        </button>
+        <button class="mode-toggle-btn ${modeId === "highroller" ? "selected highroller" : ""}" data-select-dmode="highroller" title="${DUNGEON_MODES.highroller.desc}">
+          <span>🩸 하이롤러</span>
+          <small>≥60GS · 1.7×보상</small>
+        </button>
+      </div>
+
       <div class="dungeon-select-list">
         ${data.dungeons
           .map(
@@ -36,8 +55,20 @@ function renderPvePanel({ profile, data }) {
           )
           .join("")}
       </div>
-      <button id="btn-enter-selected" data-action-mode="pve" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">
-        🕯️ 던전 출정
+
+      ${
+        !entry.ok
+          ? `<div class="entry-warn-box">${entry.reason}</div>`
+          : `<div class="entry-ok-line">${modeDef.icon} ${modeDef.id === "highroller" ? "적 강화 · 영웅/전설 드롭 · 골드 1.7배" : "희귀 이하 출정 · 던전 내 실시간 장착 가능"}</div>`
+      }
+
+      <button
+        id="btn-enter-selected"
+        data-action-mode="pve"
+        class="${modeId === "highroller" ? "btn-danger" : "btn-primary"} btn-shine ${entry.ok ? "btn-deploy-pulse" : ""} btn-deploy-main"
+        ${entry.ok ? "" : "disabled"}
+      >
+        ${entry.ok ? `${modeDef.icon} ${modeDef.name} 출정` : "🔒 장비 점수/등급 확인 필요"}
       </button>
     </div>
 
@@ -299,6 +330,7 @@ function renderSkillsPanel({ profile, data }) {
 function renderInventoryPanel({ profile, data }) {
   const deckIds = buildEquipmentDeckIds(profile, data);
   const maxHp = calcBaseMaxHp(profile, data);
+  const eqStats = calcProfileEquipmentStats(profile, data);
   const supPot = (profile.supplies && profile.supplies.loot_potion) || 0;
   const supOil = (profile.supplies && profile.supplies.loot_torch_oil) || 0;
 
@@ -306,7 +338,7 @@ function renderInventoryPanel({ profile, data }) {
     <div class="deploy-card">
       <div class="right-card-head">
         <strong class="right-card-title">🎒 인벤토리 · 창고</strong>
-        <span class="badge right-head-badge">보유 ${profile.stash.length + 3}</span>
+        <span class="badge right-head-badge">⚖️ ${eqStats.gearScore} GS</span>
       </div>
       <p class="preview-desc">
         장착한 무기·보조·갑옷이 전투 시작 덱을 구성합니다. 창고에서 장비를 교체하세요.
@@ -321,8 +353,8 @@ function renderInventoryPanel({ profile, data }) {
           <strong style="color:var(--accent-torch);font-size:0.78rem;">${deckIds.length}장</strong>
         </div>
         <div class="preview-info-row">
-          <span>📦 창고 보관 장비</span>
-          <strong style="font-size:0.78rem;">${profile.stash.length}점</strong>
+          <span>🧍 장착 / 📦 창고</span>
+          <strong style="font-size:0.78rem;">${eqStats.equippedCount}/10 · ${profile.stash.length}점</strong>
         </div>
       </div>
       <button id="btn-enter-selected" data-action-mode="inventory" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">
@@ -350,7 +382,7 @@ export function renderLobbyRightPanel({ selectedMenu, profile, data, lobbyState,
   else if (selectedMenu === "market") html = renderMarketPanel({ profile, data });
   else if (selectedMenu === "skills") html = renderSkillsPanel({ profile, data });
   else if (selectedMenu === "inventory") html = renderInventoryPanel({ profile, data });
-  else html = renderPvePanel({ profile, data });
+  else html = renderPvePanel({ profile, data, lobbyState });
 
   return animateSwap ? html.replace('class="deploy-card"', 'class="deploy-card fx-panel-swap"') : html;
 }
@@ -372,7 +404,7 @@ export function bindLobbyRightPanelEvents({
       const mode = enterBtn.dataset.actionMode;
       if (mode === "pve") {
         soundFx.playDeploy();
-        onStartRun();
+        onStartRun(lobbyState.dungeonMode || "normal");
       } else {
         soundFx.playSteel();
         onEnterTab(mode);
@@ -393,6 +425,14 @@ export function bindLobbyRightPanelEvents({
     btn.addEventListener("click", () => {
       soundFx.playClick();
       lobbyState.merchantNpc = btn.dataset.preselectNpc;
+      refreshRight();
+    });
+  });
+
+  root.querySelectorAll("[data-select-dmode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      soundFx.playClick();
+      lobbyState.dungeonMode = btn.dataset.selectDmode;
       refreshRight();
     });
   });

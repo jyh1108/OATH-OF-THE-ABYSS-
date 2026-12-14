@@ -1,7 +1,9 @@
 import {
   buildEquipmentDeckIds,
-  calcBaseMaxHp
+  calcBaseMaxHp,
+  getEquippedSlotInstance
 } from "../state.js";
+import { calcProfileEquipmentStats } from "../engine/equipmentStats.js";
 import { countClaimableQuests } from "../engine/quests.js";
 import {
   countUpgradeableFacilities,
@@ -143,12 +145,13 @@ export function renderLobby({
   const hideoutLv = getTotalHideoutLevel(profile);
   const upgradeableCount = countUpgradeableFacilities(profile, data);
 
-  const eqWeapon = data.itemMap[profile.equipped.weapon];
-  const eqOff = data.itemMap[profile.equipped.offhand];
-  const eqArmor = data.itemMap[profile.equipped.armor];
+  const eqWeapon = getEquippedSlotInstance(profile, "weapon", data);
+  const eqOff = getEquippedSlotInstance(profile, "offhand", data);
+  const eqArmor = getEquippedSlotInstance(profile, "chest", data);
+  const eqStats = calcProfileEquipmentStats(profile, data);
 
   const existingHub = root.querySelector(".sanctuary-hub");
-  const hubKey = `${profile.id}|${profile.classId}|${profile.equipped.weapon}|${profile.equipped.offhand}|${profile.equipped.armor}|${hideoutLv}|${claimableCount}|${upgradeableCount}|${profile.stash.length}`;
+  const hubKey = `${profile.id}|${profile.classId}|${eqStats.gearScore}|${eqStats.equippedCount}|${eqWeapon ? eqWeapon.instId : ""}|${eqOff ? eqOff.instId : ""}|${eqArmor ? eqArmor.instId : ""}|${hideoutLv}|${claimableCount}|${upgradeableCount}|${profile.stash.length}`;
 
   if (existingHub && existingHub.dataset.hubKey === hubKey) {
     existingHub.querySelectorAll(".hub-nav-btn[data-select-menu]").forEach((btn) => {
@@ -248,7 +251,7 @@ export function renderLobby({
               <div class="hub-nav-sub">장비 · 창고</div>
             </div>
           </div>
-          <span class="badge" style="flex-shrink:0;">${profile.stash.length + 3}</span>
+          <span class="badge" style="flex-shrink:0;">${eqStats.gearScore}GS</span>
         </button>
       </nav>
 
@@ -260,7 +263,7 @@ export function renderLobby({
               🔄 캐릭터 변경
             </button>
           </div>
-          <span class="badge stage-stat-badge">❤️ ${maxHp} · 🃏 ${deckIds.length}장 · 🏰 Lv.${hideoutLv}</span>
+          <span class="badge stage-stat-badge">❤️ ${maxHp} · ⚖️ ${eqStats.gearScore}GS · 🃏 ${deckIds.length}장</span>
         </div>
 
         <div class="hero-altar">
@@ -270,17 +273,17 @@ export function renderLobby({
         </div>
 
         <div class="hero-loadout-strip">
-          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqWeapon.name}">
+          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqWeapon ? eqWeapon.name : "무기 비어 있음"}">
             <div class="loadout-mini-label">⚔️ 무기</div>
-            <div class="loadout-mini-val rarity-${eqWeapon.rarity}">${eqWeapon.name}</div>
+            <div class="loadout-mini-val rarity-${eqWeapon ? eqWeapon.rarity : "poor"}">${eqWeapon ? eqWeapon.name : "비어 있음"}</div>
           </button>
-          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqOff.name}">
+          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqOff ? eqOff.name : "보조 비어 있음"}">
             <div class="loadout-mini-label">🛡️ 보조</div>
-            <div class="loadout-mini-val rarity-${eqOff.rarity}">${eqOff.name}</div>
+            <div class="loadout-mini-val rarity-${eqOff ? eqOff.rarity : "poor"}">${eqOff ? eqOff.name : "비어 있음"}</div>
           </button>
-          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqArmor.name}">
+          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqArmor ? eqArmor.name : "갑옷 비어 있음"}">
             <div class="loadout-mini-label">🥋 갑옷</div>
-            <div class="loadout-mini-val rarity-${eqArmor.rarity}">${eqArmor.name}</div>
+            <div class="loadout-mini-val rarity-${eqArmor ? eqArmor.rarity : "poor"}">${eqArmor ? eqArmor.name : "비어 있음"}</div>
           </button>
         </div>
       </section>

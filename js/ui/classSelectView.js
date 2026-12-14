@@ -4,7 +4,7 @@
  * - 캐릭터마다 골드·장비·창고·재료·하이드아웃·퀘스트 데이터가 완전히 분리됩니다.
  */
 import { soundFx } from "../soundFx.js";
-import { MAX_CHARACTER_SLOTS, buildEquipmentDeckIds, calcBaseMaxHp } from "../state.js";
+import { MAX_CHARACTER_SLOTS, buildEquipmentDeckIds, calcBaseMaxHp, getEquippedSlotInstance } from "../state.js";
 import { getTotalHideoutLevel } from "../engine/hideout.js";
 import { getClassRewardPool } from "../engine/cardRewards.js";
 import { renderClassSelectStageArt, renderClassPortraitSvg } from "./heroArt.js";
@@ -23,7 +23,7 @@ function escapeAttr(str) {
 }
 
 function getCreatePreviewStats(cls, data) {
-  const eqIds = [cls.starter.weapon, cls.starter.offhand, cls.starter.armor];
+  const eqIds = [cls.starter.weapon, cls.starter.offhand, cls.starter.chest || cls.starter.armor];
   const items = eqIds.map((id) => data.itemMap[id]).filter(Boolean);
   const bonusHp = items.reduce((sum, it) => sum + (it.bonusHp || 0), 0);
   const deckCount = items.reduce((sum, it) => sum + (it.cards ? it.cards.length : 0), 0);
@@ -60,9 +60,9 @@ function renderRosterMode({
   const canCreateMore = chars.length < MAX_CHARACTER_SLOTS;
 
   const eqItems = [
-    { label: "무기", item: data.itemMap[activeChar.equipped.weapon] },
-    { label: "보조", item: data.itemMap[activeChar.equipped.offhand] },
-    { label: "갑옷", item: data.itemMap[activeChar.equipped.armor] }
+    { label: "무기", item: getEquippedSlotInstance(activeChar, "weapon", data) },
+    { label: "보조", item: getEquippedSlotInstance(activeChar, "offhand", data) },
+    { label: "가슴", item: getEquippedSlotInstance(activeChar, "chest", data) }
   ].filter((x) => x.item);
 
   const totalMats = Object.values(activeChar.materials || {}).reduce((s, n) => s + (Number(n) || 0), 0);

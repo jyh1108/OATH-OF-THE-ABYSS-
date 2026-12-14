@@ -11,7 +11,8 @@
       "value": 12,
       "safeAllowed": false,
       "minFloor": 1,
-      "desc": "1×1 재료. 대장간과 창고 보강에 쓰이는 고대 무구 파편. 안전 보관함 불가."
+      "desc": "1×1 재료 (최대 5개 겹치기). 대장간과 창고 보강에 쓰이는 고대 무구 파편. 안전 보관함 불가.",
+      "maxStack": 5
     },
     {
       "id": "mat_ash_timber",
@@ -24,7 +25,8 @@
       "value": 16,
       "safeAllowed": false,
       "minFloor": 1,
-      "desc": "2×1 재료. 부피가 크지만 은신처 시설 증축의 핵심 골조가 됩니다. 안전 보관함 불가."
+      "desc": "2×1 재료 (최대 5개 겹치기). 부피가 크지만 은신처 시설 증축의 핵심 골조가 됩니다. 안전 보관함 불가.",
+      "maxStack": 5
     },
     {
       "id": "mat_crypt_herb",
@@ -37,7 +39,8 @@
       "value": 18,
       "safeAllowed": true,
       "minFloor": 1,
-      "desc": "1×1 재료. 안전 보관함 수납 가능. 연금 작업대 증축 및 물약·기름 제작에 사용."
+      "desc": "1×1 약초 재료 (최대 3개 겹치기). 안전 보관함 수납 가능. 연금 작업대 및 물약 제작에 사용.",
+      "maxStack": 3
     },
     {
       "id": "mat_ember_core",
@@ -50,7 +53,8 @@
       "value": 32,
       "safeAllowed": true,
       "minFloor": 1,
-      "desc": "1×1 희귀 재료. 안전 보관함 수납 가능. 화로와 서약의 제단 동력원."
+      "desc": "1×1 희귀 재료 (최대 5개 겹치기). 안전 보관함 수납 가능. 화로와 서약의 제단 동력원.",
+      "maxStack": 5
     },
     {
       "id": "mat_abyss_shard",
@@ -63,7 +67,8 @@
       "value": 48,
       "safeAllowed": true,
       "minFloor": 2,
-      "desc": "1×1 최상급 재료. 주로 강적·심층에서 드롭. 안전 보관함 수납 가능."
+      "desc": "1×1 최상급 재료 (최대 5개 겹치기). 주로 강적·심층에서 드롭. 안전 보관함 수납 가능.",
+      "maxStack": 5
     }
   ],
   "facilities": [
@@ -482,6 +487,38 @@
         "mat_abyss_shard": 2
       },
       "desc": "희귀 혈검 [영혼포식 혈검]을 제작해 창고에 보관합니다."
+    },
+    {
+      "id": "craft_sovereign_greatsword",
+      "name": "심연군주의 불멸대검 단조",
+      "icon": "🔶",
+      "resultKind": "equipment",
+      "resultId": "wpn_sovereign_greatsword",
+      "reqFacility": "forge",
+      "reqLevel": 3,
+      "gold": 110,
+      "materials": {
+        "mat_scrap_iron": 6,
+        "mat_ember_core": 3,
+        "mat_abyss_shard": 3
+      },
+      "desc": "전설 무기 [심연군주의 불멸대검]을 제작해 창고에 보관합니다."
+    },
+    {
+      "id": "craft_dragonscale_aegis",
+      "name": "고룡비늘 심연판금갑 단조",
+      "icon": "🛡️",
+      "resultKind": "equipment",
+      "resultId": "arm_dragonscale_aegis",
+      "reqFacility": "forge",
+      "reqLevel": 3,
+      "gold": 120,
+      "materials": {
+        "mat_scrap_iron": 6,
+        "mat_ash_timber": 4,
+        "mat_abyss_shard": 3
+      },
+      "desc": "전설 갑옷 [고룡비늘 심연판금갑]을 제작해 창고에 보관합니다."
     }
   ]
 }

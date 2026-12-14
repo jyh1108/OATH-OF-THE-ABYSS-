@@ -1227,23 +1227,23 @@
   overflow: visible;
 }
 
-.sts-arrow-glow {
+.oath-arrow-glow {
   stroke-width: 10;
   stroke-linecap: round;
   opacity: 0.25;
   filter: blur(4px);
 }
-.sts-arrow-glow.state-aim     { stroke: #fbbf24; }
-.sts-arrow-glow.state-locked  { stroke: #ef4444; opacity: 0.45; }
-.sts-arrow-glow.state-invalid { stroke: #94a3b8; opacity: 0.2; }
+.oath-arrow-glow.state-aim     { stroke: #fbbf24; }
+.oath-arrow-glow.state-locked  { stroke: #ef4444; opacity: 0.45; }
+.oath-arrow-glow.state-invalid { stroke: #94a3b8; opacity: 0.2; }
 
-.sts-arrow-seg.state-aim     { fill: #fde047; stroke: #78350f; stroke-width: 0.8; }
-.sts-arrow-seg.state-locked  { fill: #ff4d4d; stroke: #fef08a; stroke-width: 0.9; }
-.sts-arrow-seg.state-invalid { fill: #94a3b8; stroke: #1e293b; stroke-width: 0.8; }
+.oath-arrow-seg.state-aim     { fill: #fde047; stroke: #78350f; stroke-width: 0.8; }
+.oath-arrow-seg.state-locked  { fill: #ff4d4d; stroke: #fef08a; stroke-width: 0.9; }
+.oath-arrow-seg.state-invalid { fill: #94a3b8; stroke: #1e293b; stroke-width: 0.8; }
 
-.sts-arrow-head.state-aim     { fill: #fbbf24; stroke: #fffbeb; stroke-width: 1.3; filter: drop-shadow(0 0 8px #f59e0b); }
-.sts-arrow-head.state-locked  { fill: #ff3b3b; stroke: #fef08a; stroke-width: 1.6; filter: drop-shadow(0 0 12px #ef4444); }
-.sts-arrow-head.state-invalid { fill: #64748b; stroke: #e2e8f0; stroke-width: 1.2; }
+.oath-arrow-head.state-aim     { fill: #fbbf24; stroke: #fffbeb; stroke-width: 1.3; filter: drop-shadow(0 0 8px #f59e0b); }
+.oath-arrow-head.state-locked  { fill: #ff3b3b; stroke: #fef08a; stroke-width: 1.6; filter: drop-shadow(0 0 12px #ef4444); }
+.oath-arrow-head.state-invalid { fill: #64748b; stroke: #e2e8f0; stroke-width: 1.2; }
 
 /* 적에게 조준되었을 때 회전하는 타겟 레티클 */
 .cb-target-reticle {

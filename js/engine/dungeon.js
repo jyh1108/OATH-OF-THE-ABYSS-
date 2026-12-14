@@ -2,17 +2,26 @@ import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile } 
 import { createGrid, addItemToGrid, getGridStats } from "./gridInventory.js";
 import { generateFloorMap } from "./mapGenerator.js";
 import { ensureHideoutFields, getHideoutBonuses } from "./hideout.js";
+import {
+  EQUIP_SLOT_KEYS,
+  DUNGEON_MODES,
+  calcProfileEquipmentStats,
+  rollEquipmentInstance,
+  getSlotIcon
+} from "./equipmentStats.js";
 
-export function createDungeonRun(profile, data) {
+export function createDungeonRun(profile, data, mode = "normal") {
   ensureHideoutFields(profile);
+  const modeDef = DUNGEON_MODES[mode] || DUNGEON_MODES.normal;
   const hideoutBonuses = getHideoutBonuses(profile, data);
+  const equipStats = calcProfileEquipmentStats(profile, data);
   const maxHp = calcBaseMaxHp(profile, data);
   const packBonus = profile.selectedPerks.includes("perk_pack_mule") ? 4 : 0;
 
   const bagGrid = createGrid(5, 4);
   const safeGrid = createGrid(2, 2);
 
-  // 연금 작업대 무료 보급품 + 하이드아웃 제작 보급품을 출정 가방에 자동 적재
+  // 연금 작업대 무료 보급품 + 하이드아웃 제작 보급품 (최대 3개씩 겹쳐서 자동 적재!)
   const potDef = data.treasureMap.loot_potion;
   const oilDef = data.treasureMap.loot_torch_oil;
 
@@ -29,16 +38,18 @@ export function createDungeonRun(profile, data) {
   }
   saveProfile(profile);
 
-  for (let i = 0; i < totalPotions && potDef; i++) {
-    addItemToGrid(bagGrid, { kind: "treasure", ...potDef });
+  if (totalPotions > 0 && potDef) {
+    addItemToGrid(bagGrid, { kind: "treasure", ...potDef, qty: totalPotions });
   }
-  for (let i = 0; i < totalOils && oilDef; i++) {
-    addItemToGrid(bagGrid, { kind: "treasure", ...oilDef });
+  if (totalOils > 0 && oilDef) {
+    addItemToGrid(bagGrid, { kind: "treasure", ...oilDef, qty: totalOils });
   }
 
   const run = {
     classId: profile.classId,
     characterName: profile.name,
+    mode: modeDef.id,
+    modeDef,
     floor: 1,
     hp: maxHp,
     maxHp,
@@ -46,8 +57,8 @@ export function createDungeonRun(profile, data) {
     goldEarned: 0,
     bagGrid,
     safeGrid,
-    selectedInv: null, // { zone: "bag" | "safe", uid }
-    maxWeight: 10 + packBonus + (hideoutBonuses.bonusWeight || 0),
+    selectedInv: null,
+    maxWeight: 10 + packBonus + (hideoutBonuses.bonusWeight || 0) + (equipStats.bonusWeight || 0),
     burdenCards: 0,
     deckIds: buildEquipmentDeckIds(profile, data),
     draftedCardIds: [],
@@ -55,9 +66,10 @@ export function createDungeonRun(profile, data) {
     perks: [...profile.selectedPerks],
     hasShield: hasShieldEquipped(profile, data),
     hideoutBonuses,
+    equipStats,
     inscriptions: [],
-    lastEventText: "지하묘지 입구에 발을 디뎠습니다. 방향을 선택해 탐험을 시작하세요.",
-    eventLog: ["지하묘지 입구에 발을 디뎠습니다. 횃불을 들고 이동 방향을 선택하세요."],
+    lastEventText: `${modeDef.icon} ${modeDef.name} 입구에 발을 디뎠습니다. 방향을 선택해 탐험을 시작하세요.`,
+    eventLog: [`${modeDef.icon} ${modeDef.name} 입장 (장비 점수 ${equipStats.gearScore} GS). 횃불을 들고 이동 방향을 선택하세요.`],
     map: generateFloorMap(1, data)
   };
 
@@ -79,30 +91,40 @@ export function updateBurdenCards(run) {
 
 export function consumeTorchOnMove(run, isClearedRoom = false) {
   let cost = isClearedRoom ? 4 : 10;
+  const modeMult = (run.modeDef && run.modeDef.torchMult) || 1.0;
+  cost = Math.round(cost * modeMult);
   if (run.perks.includes("perk_torch_bearer")) cost = Math.ceil(cost / 2);
+  const savePct = (run.equipStats && run.equipStats.torchSave) || 0;
+  if (savePct > 0) {
+    cost = Math.max(2, Math.round(cost * (1 - savePct / 100)));
+  }
   run.torch = Math.max(0, run.torch - cost);
 }
 
-export function rollMaterialDrop(data, floor = 1, isElite = false) {
+export function rollMaterialDrop(data, floor = 1, isElite = false, mode = "normal") {
+  const isHR = mode === "highroller";
   const pool = [];
   (data.materials || []).forEach((m) => {
     if (m.id === "mat_abyss_shard") {
-      if (isElite) pool.push(m, m, m);
+      if (isElite || isHR) pool.push(m, m, m);
       else if (floor >= 2) pool.push(m);
     } else if (m.id === "mat_ember_core") {
       pool.push(m);
-      if (isElite || floor >= 2) pool.push(m);
+      if (isElite || isHR || floor >= 2) pool.push(m, m);
     } else {
       pool.push(m, m);
     }
   });
   const chosen = pool[Math.floor(Math.random() * pool.length)] || data.materials[0];
+  const dropQty = isHR && Math.random() < 0.45 ? 2 : 1;
   return {
     kind: "material",
     id: chosen.id,
     name: chosen.name,
     icon: chosen.icon,
     rarity: chosen.rarity,
+    maxStack: chosen.maxStack || (chosen.id === "mat_crypt_herb" ? 3 : 5),
+    qty: dropQty,
     w: chosen.w,
     h: chosen.h,
     weight: chosen.weight,
@@ -112,19 +134,39 @@ export function rollMaterialDrop(data, floor = 1, isElite = false) {
   };
 }
 
-export function rollLootDrop(data, isElite = false, classId = null) {
-  if (isElite || Math.random() < 0.34) {
+export function rollLootDrop(data, isElite = false, classId = null, mode = "normal") {
+  const isHR = mode === "highroller";
+  const equipChance = isElite ? 1.0 : isHR ? 0.56 : 0.42;
+
+  if (Math.random() < equipChance) {
     const allNonBasic = data.items.filter((i) => !i.freeBasic);
-    const classEquip = classId ? allNonBasic.filter((i) => i.classId === classId) : [];
-    const useClassPool = classEquip.length > 0 && Math.random() < 0.72;
-    const equipPool = useClassPool ? classEquip : allNonBasic;
+    let allowedRarities;
+    if (isHR) {
+      allowedRarities = isElite ? ["epic", "legendary"] : ["rare", "epic", "legendary"];
+    } else {
+      allowedRarities = isElite ? ["rare", "epic"] : ["common", "rare"];
+    }
+
+    const tierFiltered = allNonBasic.filter((i) => allowedRarities.includes(i.rarity));
+    const basePool = tierFiltered.length > 0 ? tierFiltered : allNonBasic;
+    const classEquip = classId
+      ? basePool.filter((i) => i.classId === classId || i.classId === "neutral")
+      : [];
+    const equipPool = classEquip.length > 0 && Math.random() < 0.78 ? classEquip : basePool;
     const chosen = equipPool[Math.floor(Math.random() * equipPool.length)];
+    const inst = rollEquipmentInstance(chosen, chosen.rarity);
+
     return {
       kind: "equipment",
+      instId: inst.instId,
       id: chosen.id,
       name: chosen.name,
-      icon: "🛡️",
-      rarity: chosen.rarity,
+      icon: getSlotIcon(chosen.slot),
+      slot: chosen.slot,
+      rarity: inst.rarity,
+      affixes: inst.affixes,
+      maxStack: 1,
+      qty: 1,
       w: chosen.w,
       h: chosen.h,
       weight: chosen.weight,
@@ -133,12 +175,21 @@ export function rollLootDrop(data, isElite = false, classId = null) {
       desc: chosen.desc
     };
   }
-  const t = data.treasures[Math.floor(Math.random() * data.treasures.length)];
+
+  // 보물 & 소모품 드롭
+  const tPool = isHR
+    ? data.treasures.filter((t) => ["rare", "epic", "legendary"].includes(t.rarity) || t.type === "consumable")
+    : data.treasures;
+  const source = tPool.length > 0 ? tPool : data.treasures;
+  const t = source[Math.floor(Math.random() * source.length)];
   return {
     kind: "treasure",
     id: t.id,
     name: t.name,
     icon: t.icon,
+    rarity: t.rarity || "common",
+    maxStack: t.maxStack || (t.type === "consumable" ? 3 : 1),
+    qty: 1,
     w: t.w,
     h: t.h,
     weight: t.weight,
@@ -153,22 +204,32 @@ export function settleExtraction(profile, run) {
   ensureHideoutFields(profile);
   const perkGoldBonus = run.perks.includes("perk_pack_mule") ? 0.2 : 0;
   const hideoutGoldBonus = (run.hideoutBonuses && run.hideoutBonuses.goldBonusRate) || 0;
-  const goldBonusRate = 1.0 + perkGoldBonus + hideoutGoldBonus;
+  const equipGoldBonus = ((run.equipStats && run.equipStats.goldBonus) || 0) / 100;
+  const modeGoldMult = (run.modeDef && run.modeDef.goldMult) || 1.0;
+  const goldBonusRate = (1.0 + perkGoldBonus + hideoutGoldBonus + equipGoldBonus) * modeGoldMult;
 
-  let totalGold = run.goldEarned;
+  let totalGold = Math.round(run.goldEarned * modeGoldMult);
   const extractedEquip = [];
   const extractedMatCounts = {};
 
   const allLoot = [...run.bagGrid.items, ...run.safeGrid.items];
   allLoot.forEach((item) => {
+    const qty = Math.max(1, item.qty || 1);
     if (item.kind === "equipment") {
-      profile.stash.push(item.id);
+      if (!item.freeBasic) {
+        profile.stash.push({
+          instId: item.instId || `ext_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+          id: item.id,
+          rarity: item.rarity || "common",
+          affixes: Array.isArray(item.affixes) ? item.affixes : []
+        });
+      }
       extractedEquip.push(item.name);
     } else if (item.kind === "material") {
-      profile.materials[item.id] = (profile.materials[item.id] || 0) + 1;
-      extractedMatCounts[item.name] = (extractedMatCounts[item.name] || 0) + 1;
+      profile.materials[item.id] = (profile.materials[item.id] || 0) + qty;
+      extractedMatCounts[item.name] = (extractedMatCounts[item.name] || 0) + qty;
     } else {
-      totalGold += Math.round((item.value || 0) * goldBonusRate);
+      totalGold += Math.round((item.value || 0) * qty * goldBonusRate);
     }
   });
 
@@ -187,22 +248,30 @@ export function settleDeath(profile, run, data) {
   const savedMatCounts = {};
 
   run.safeGrid.items.forEach((item) => {
+    const qty = Math.max(1, item.qty || 1);
     if (item.kind === "material") {
-      profile.materials[item.id] = (profile.materials[item.id] || 0) + 1;
-      savedMatCounts[item.name] = (savedMatCounts[item.name] || 0) + 1;
+      profile.materials[item.id] = (profile.materials[item.id] || 0) + qty;
+      savedMatCounts[item.name] = (savedMatCounts[item.name] || 0) + qty;
     } else {
-      savedGold += item.value || 0;
+      savedGold += (item.value || 0) * qty;
     }
   });
   profile.gold += savedGold;
 
   const cls = data.classMap[profile.classId] || data.classes[0];
   const lostGear = [];
-  ["weapon", "offhand", "armor"].forEach((slot) => {
-    const eq = data.itemMap[profile.equipped[slot]];
+
+  EQUIP_SLOT_KEYS.forEach((slot) => {
+    const entry = profile.equipped[slot];
+    if (!entry) return;
+    const itemId = typeof entry === "string" ? entry : entry.id;
+    const eq = data.itemMap[itemId];
     if (eq && !eq.freeBasic) {
       lostGear.push(eq.name);
-      profile.equipped[slot] = cls.starter[slot];
+      const starterId = slot === "chest" ? (cls.starter.chest || cls.starter.armor) : cls.starter[slot];
+      profile.equipped[slot] = starterId && data.itemMap[starterId]
+        ? rollEquipmentInstance(data.itemMap[starterId])
+        : null;
     }
   });
 

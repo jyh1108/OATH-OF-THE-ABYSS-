@@ -13,9 +13,12 @@
   --accent-emerald: #47a36a;
   --accent-poison: #84cc16;
   --accent-stealth: #a78bfa;
-  --rarity-common: #a8a29e;
-  --rarity-uncommon: #4ade80;
+  --rarity-poor: #8e8a99;
+  --rarity-common: #f8fafc;
+  --rarity-uncommon: #f8fafc;
   --rarity-rare: #60a5fa;
+  --rarity-epic: #c084fc;
+  --rarity-legendary: #fb923c;
   --shadow-deep: 0 10px 28px rgba(0, 0, 0, 0.55);
 }
 
@@ -115,8 +118,27 @@ button:disabled {
   color: var(--text-muted);
 }
 
+.rarity-poor { color: var(--rarity-poor); }
 .rarity-common { color: var(--rarity-common); }
-.rarity-uncommon { color: var(--rarity-uncommon); }
+.rarity-uncommon { color: var(--rarity-common); }
 .rarity-rare { color: var(--rarity-rare); }
+.rarity-epic { color: var(--rarity-epic); }
+.rarity-legendary { color: var(--rarity-legendary); }
+
+.rarity-pill {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  letter-spacing: 0.02em;
+}
+.rarity-pill.rarity-poor      { color: #a1a1aa; background: #141219; border-color: #52525b; }
+.rarity-pill.rarity-common    { color: #f8fafc; background: rgba(248, 250, 252, 0.12); border-color: #cbd5e1; }
+.rarity-pill.rarity-uncommon  { color: #f8fafc; background: rgba(248, 250, 252, 0.12); border-color: #cbd5e1; }
+.rarity-pill.rarity-rare      { color: #60a5fa; background: rgba(59, 130, 246, 0.16); border-color: #3b82f6; }
+.rarity-pill.rarity-epic      { color: #c084fc; background: rgba(168, 85, 247, 0.18); border-color: #a855f7; }
+.rarity-pill.rarity-legendary { color: #fb923c; background: rgba(249, 115, 22, 0.22); border-color: #f97316; box-shadow: 0 0 8px rgba(249, 115, 22, 0.28); }
 .muted { color: var(--text-muted); font-size: 0.86rem; }
 .hidden { display: none !important; }
