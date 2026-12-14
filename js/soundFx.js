@@ -156,6 +156,13 @@ class SoundEngine {
     }, 65);
   }
 
+  playFootstep() {
+    this.playTone({ freq: 118, endFreq: 56, duration: 0.085, type: "triangle", gain: 0.07 });
+    setTimeout(() => {
+      this.playTone({ freq: 165, endFreq: 78, duration: 0.07, type: "sine", gain: 0.045 });
+    }, 65);
+  }
+
   playCard() {
     this.playTone({ freq: 380, endFreq: 210, duration: 0.075, type: "triangle", gain: 0.06 });
   }

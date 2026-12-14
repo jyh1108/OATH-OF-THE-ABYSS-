@@ -7,7 +7,8 @@ export async function loadGameData() {
     perks: "./data/perks.json",
     enemies: "./data/enemies.json",
     quests: "./data/quests.json",
-    hideout: "./data/hideout.json"
+    hideout: "./data/hideout.json",
+    patchNotes: "./data/patchNotes.json"
   };
 
   const entries = await Promise.all(
@@ -62,6 +63,7 @@ export async function loadGameData() {
     facilities,
     facilityMap,
     recipes,
-    recipeMap
+    recipeMap,
+    patchNotes: raw.patchNotes
   };
 }

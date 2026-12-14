@@ -33,7 +33,8 @@ import {
   rollMaterialDrop,
   updateBurdenCards,
   settleExtraction,
-  settleDeath
+  settleDeath,
+  pushRunLog
 } from "./engine/dungeon.js";
 import { renderLogin } from "./ui/loginView.js";
 import {
@@ -46,6 +47,7 @@ import { renderMapOverlay } from "./ui/mapView.js";
 import { renderInventoryOverlay } from "./ui/inventoryView.js";
 import { renderCombat } from "./ui/combatView.js";
 import { showModal } from "./ui/modalView.js";
+import { showPatchNotesModal } from "./ui/patchNotesModal.js";
 import {
   showCardRewardModal,
   showDeckViewerModal
@@ -92,6 +94,30 @@ const ICON_SND_OFF = `
   </svg>
 `;
 
+const ICON_PATCH_NOTES = `
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+    <polyline points="14 2 14 8 20 8"></polyline>
+    <line x1="8" y1="13" x2="16" y2="13"></line>
+    <line x1="8" y1="17" x2="13" y2="17"></line>
+  </svg>
+`;
+
+function initPatchNotesButton() {
+  const btn = document.getElementById("btn-patch-notes");
+  if (!btn) return;
+  btn.innerHTML = ICON_PATCH_NOTES;
+  btn.addEventListener("click", () => {
+    if (!app.data || !app.data.patchNotes) return;
+    soundFx.playClick();
+    app.mapOpen = false;
+    app.inventoryOpen = false;
+    renderMap();
+    renderInventory();
+    showPatchNotesModal({ patchNotes: app.data.patchNotes });
+  });
+}
+
 function initSoundButton() {
   const btn = document.getElementById("btn-sound");
   if (!btn) return;
@@ -126,7 +152,7 @@ function spendRunGold(amount) {
 }
 
 function renderTopStatus() {
-  if (app.screen !== "lobby" && app.screen !== "classSelect") {
+  if (app.screen !== "lobby" && app.screen !== "classSelect" && app.screen !== "dungeon") {
     rootEl.classList.remove("hub-fit");
   }
 
@@ -763,6 +789,7 @@ function handleMoveRoom(r, c) {
 function triggerRoomEvent(cell) {
 
   if (cell.type === "portal") {
+    pushRunLog(app.run, "어둠 속에서 푸른 탈출 포털을 발견했습니다!");
     showModal({
       title: "🌀 파란 탈출 포털",
       bodyHtml: "<p>지금 탈출하면 가방과 보관함의 모든 장비·전리품·하이드아웃 재료·골드를 안전하게 은신처로 가져갑니다.</p>",
@@ -807,6 +834,7 @@ function triggerRoomEvent(cell) {
   }
 
   if (cell.type === "stairs") {
+    pushRunLog(app.run, `${app.run.floor + 1}층으로 내려가는 붉은 계단을 발견했습니다.`);
     showModal({
       title: `🩸 붉은 계단 (${app.run.floor + 1}층 하강)`,
       bodyHtml: "<p>더 깊은 층으로 내려가면 희귀 전용 카드와 공허의 파편 등 고가치 보상이 기다립니다. 사망 시 모든 장비를 잃습니다.</p>",
@@ -827,7 +855,7 @@ function triggerRoomEvent(cell) {
   }
 
   if (cell.cleared) {
-    app.run.lastEventText = "이미 탐색을 마친 조용한 석실로 돌아왔습니다.";
+    pushRunLog(app.run, "이미 탐색을 마친 조용한 석실로 돌아왔습니다.");
     render();
     return;
   }
@@ -838,7 +866,7 @@ function triggerRoomEvent(cell) {
     const totalHeal = 18 + bonusHeal;
     app.run.hp = Math.min(app.run.maxHp, app.run.hp + totalHeal);
     app.run.torch = Math.min(100, app.run.torch + 28);
-    app.run.lastEventText = `모닥불에서 휴식해 체력 +${totalHeal}, 횃불 +28% 회복했습니다.`;
+    pushRunLog(app.run, `모닥불에서 휴식해 체력 +${totalHeal}, 횃불 +28% 회복했습니다.`);
     showModal({
       title: "🔥 꺼져가는 모닥불",
       bodyHtml: `<p>불빛 아래 숨을 돌렸습니다. (체력 +${totalHeal}${bonusHeal > 0 ? ` [화로 +${bonusHeal}]` : ""}, 횃불 +28%)</p>`,
@@ -851,7 +879,7 @@ function triggerRoomEvent(cell) {
     cell.cleared = true;
     const mat1 = rollMaterialDrop(app.data, app.run.floor, false);
     const mat2 = rollMaterialDrop(app.data, app.run.floor, app.run.floor >= 2);
-    app.run.lastEventText = "폐허 잔해에서 하이드아웃 재료를 채집했습니다.";
+    pushRunLog(app.run, "폐허 잔해에서 하이드아웃 재료를 채집했습니다.");
     promptLootModal({
       title: "⛏️ 고대 폐허 잔해 채집!",
       extraHtml: "<p class='muted'>하이드아웃 시설 증축과 장비 제작에 필요한 재료를 발견했습니다.</p>",
@@ -875,7 +903,7 @@ function triggerRoomEvent(cell) {
       return;
     }
     app.run.hp = Math.max(1, app.run.hp - 8);
-    app.run.lastEventText = "어둠 속 가시 함정을 밟아 체력 -8 피해를 입었습니다.";
+    pushRunLog(app.run, "어둠 속 가시 함정을 밟아 체력 -8 피해를 입었습니다.");
     showModal({
       title: "⚠️ 바닥 가시 함정 발동!",
       bodyHtml: "<p>어둠 속 함정을 밟았습니다! (체력 -8)</p>",
@@ -886,6 +914,7 @@ function triggerRoomEvent(cell) {
 
   if (cell.type === "merchant") {
     cell.cleared = true;
+    pushRunLog(app.run, "심연의 떠돌이 상인을 만났습니다.");
     openDungeonMerchant(cell);
     return;
   }
@@ -894,7 +923,7 @@ function triggerRoomEvent(cell) {
     cell.cleared = true;
     const loot = rollLootDrop(app.data, false, app.run.classId);
     const mat = rollMaterialDrop(app.data, app.run.floor, false);
-    app.run.lastEventText = "잠긴 보물 상자를 열어 전리품을 발견했습니다.";
+    pushRunLog(app.run, "잠긴 보물 상자를 열어 전리품을 발견했습니다.");
     promptLootModal({ title: "🧰 잠긴 보물 상자!", loots: [loot, mat], onDone: render });
     return;
   }
@@ -931,6 +960,7 @@ function triggerRoomEvent(cell) {
         className: "btn-primary",
         onClick: () => {
           app.run.inscriptions.push(insc.id);
+          pushRunLog(app.run, `고대 제단에서 [${insc.name}] 각인을 새겼습니다.`);
           render();
         }
       }))
@@ -975,6 +1005,7 @@ function startCombat(enemyDef) {
 
 function handleCombatUpdate() {
   if (app.combat.status === "escaped") {
+    pushRunLog(app.run, "연막 탄환으로 전투에서 무사히 빠져나왔습니다.");
     app.combat = null;
     app.screen = "dungeon";
     showModal({
@@ -991,7 +1022,7 @@ function handleCombatUpdate() {
     if (enemyDef.isElite) recordQuestEvent(app.profile, "eliteKill", 1);
     if (app.activeRoom) app.activeRoom.cleared = true;
     app.run.goldEarned += enemyDef.rewardGold;
-    app.run.lastEventText = `${enemyDef.name}을(를) 처치하고 +${enemyDef.rewardGold}G를 획득했습니다.`;
+    pushRunLog(app.run, `${enemyDef.name}을(를) 처치하고 +${enemyDef.rewardGold}G를 획득했습니다.`);
     app.combat = null;
     app.screen = "dungeon";
     render();
@@ -1079,6 +1110,15 @@ function handleCombatUpdate() {
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    const pnBox = document.querySelector(".pn-modal-box");
+    if (pnBox) {
+      const mRoot = document.getElementById("modal-root");
+      if (mRoot) {
+        mRoot.classList.add("hidden");
+        mRoot.innerHTML = "";
+      }
+      return;
+    }
     if (app.mapOpen) {
       app.mapOpen = false;
       renderMap();
@@ -1092,6 +1132,7 @@ window.addEventListener("keydown", (e) => {
 async function init() {
   app.screenMgr = initScreenManager();
   initAtmosphereCanvas();
+  initPatchNotesButton();
   initSoundButton();
   try {
     app.data = await loadGameData();
