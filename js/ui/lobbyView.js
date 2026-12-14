@@ -18,11 +18,51 @@ import {
   bindLobbyRightPanelEvents
 } from "./lobbyRightPanel.js";
 
+function renderRightPanelOnly({ root, profile, data, lobbyState, onStartRun, onProfileChange, animateSwap = false }) {
+  const rightEl = root.querySelector(".hub-right-panel");
+  if (!rightEl) return false;
+
+  const selectedMenu = lobbyState.selectedMenu || "pve";
+  rightEl.innerHTML = renderLobbyRightPanel({
+    selectedMenu,
+    profile,
+    data,
+    lobbyState,
+    animateSwap
+  });
+
+  bindLobbyRightPanelEvents({
+    root: rightEl,
+    profile,
+    data,
+    lobbyState,
+    onStartRun,
+    onEnterTab: (targetTab) => {
+      lobbyState.tab = targetTab;
+      onProfileChange();
+    },
+    onRightPanelChange: () => {
+      renderRightPanelOnly({
+        root,
+        profile,
+        data,
+        lobbyState,
+        onStartRun,
+        onProfileChange,
+        animateSwap: false
+      });
+    },
+    onProfileChange
+  });
+  return true;
+}
+
 export function renderLobby({
   root,
   profile,
   data,
   lobbyState,
+  animateEnter = false,
   onStartRun,
   onOpenClassSelect,
   onProfileChange
@@ -41,6 +81,7 @@ export function renderLobby({
       root,
       profile,
       data,
+      animateEnter,
       hideoutTab: lobbyState.hideoutTab || "facilities",
       onSelectTab: (subTab) => {
         lobbyState.hideoutTab = subTab;
@@ -54,7 +95,7 @@ export function renderLobby({
 
   if (lobbyState.tab === "inventory") {
     root.classList.remove("hub-fit");
-    renderLobbyInventory({ root, profile, data, onBack: goHub, onProfileChange });
+    renderLobbyInventory({ root, profile, data, animateEnter, onBack: goHub, onProfileChange });
     return;
   }
 
@@ -64,6 +105,7 @@ export function renderLobby({
       root,
       profile,
       data,
+      animateEnter,
       activeNpcId: lobbyState.merchantNpc,
       onSelectNpc: (npcId) => {
         soundFx.playClick();
@@ -83,13 +125,14 @@ export function renderLobby({
       tab: lobbyState.tab,
       profile,
       data,
+      animateEnter,
       onBack: goHub,
       onProfileChange
     });
     return;
   }
 
-  // 메인 허브: 좌측 메뉴 선택 → 우측 전용 프리뷰 & 입장하기 버튼
+  // 메인 허브: 이미 같은 캐릭터로 허브가 마운트돼 있으면 전체 DOM을 날리지 않고 부분 패치만 수행!
   root.classList.add("hub-fit");
 
   const selectedMenu = lobbyState.selectedMenu || "pve";
@@ -104,9 +147,28 @@ export function renderLobby({
   const eqOff = data.itemMap[profile.equipped.offhand];
   const eqArmor = data.itemMap[profile.equipped.armor];
 
+  const existingHub = root.querySelector(".sanctuary-hub");
+  const hubKey = `${profile.id}|${profile.classId}|${profile.equipped.weapon}|${profile.equipped.offhand}|${profile.equipped.armor}|${hideoutLv}|${claimableCount}|${upgradeableCount}|${profile.stash.length}`;
+
+  if (existingHub && existingHub.dataset.hubKey === hubKey) {
+    existingHub.querySelectorAll(".hub-nav-btn[data-select-menu]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.selectMenu === selectedMenu);
+    });
+    renderRightPanelOnly({
+      root,
+      profile,
+      data,
+      lobbyState,
+      onStartRun,
+      onProfileChange,
+      animateSwap: false
+    });
+    return;
+  }
+
   root.innerHTML = `
-    <div class="sanctuary-hub fx-enter">
-      <!-- 좌측 게임 메뉴 독 (클릭 시 우측 프리뷰 & 입장하기 패널 전환) -->
+    <div class="sanctuary-hub ${animateEnter ? "fx-enter" : ""}" data-hub-key="${hubKey}">
+      <!-- 좌측 게임 메뉴 독 (클릭 시 중앙 캐릭터 리셋 없이 우측 패널만 즉시 전환) -->
       <nav class="hub-nav-dock" aria-label="은신처 메뉴">
         <button class="hub-nav-btn ${selectedMenu === "pve" ? "active" : ""}" data-select-menu="pve">
           <div class="hub-nav-left">
@@ -224,19 +286,31 @@ export function renderLobby({
       </section>
 
       <!-- 우측 선택 메뉴 프리뷰 & 입장하기 패널 -->
-      <aside class="hub-right-panel">
-        ${renderLobbyRightPanel({ selectedMenu, profile, data, lobbyState })}
-      </aside>
+      <aside class="hub-right-panel"></aside>
     </div>
   `;
 
+  // 좌측 메뉴 & 하단 장비 슬롯 클릭 시 전체 리렌더링 없이 우측 패널과 활성 상태만 즉시 교체!
   root.querySelectorAll("[data-select-menu]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const nextMenu = btn.dataset.selectMenu;
       if (lobbyState.selectedMenu === nextMenu) return;
       soundFx.playClick();
       lobbyState.selectedMenu = nextMenu;
-      onProfileChange();
+
+      root.querySelectorAll(".hub-nav-btn[data-select-menu]").forEach((navBtn) => {
+        navBtn.classList.toggle("active", navBtn.dataset.selectMenu === nextMenu);
+      });
+
+      renderRightPanelOnly({
+        root,
+        profile,
+        data,
+        lobbyState,
+        onStartRun,
+        onProfileChange,
+        animateSwap: true
+      });
     });
   });
 
@@ -258,16 +332,13 @@ export function renderLobby({
     });
   }
 
-  bindLobbyRightPanelEvents({
+  renderRightPanelOnly({
     root,
     profile,
     data,
     lobbyState,
     onStartRun,
-    onEnterTab: (targetTab) => {
-      lobbyState.tab = targetTab;
-      onProfileChange();
-    },
-    onProfileChange
+    onProfileChange,
+    animateSwap: false
   });
 }

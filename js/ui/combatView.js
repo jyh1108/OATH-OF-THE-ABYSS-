@@ -1,6 +1,14 @@
 import { RARITY_META } from "../engine/cardRewards.js";
 
+let lastRenderedCombat = null;
+let prevHandUids = new Set();
+
 export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, onSmokeEscape }) {
+  if (lastRenderedCombat !== combat) {
+    lastRenderedCombat = combat;
+    prevHandUids = new Set();
+  }
+  const currentUids = new Set(combat.deck.hand.map((c) => c.uid));
   const { player, enemy, run, data } = combat;
   const dist = combat.distance();
   const intent = combat.getCurrentEnemyIntent();
@@ -112,7 +120,7 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
             const rarity = card.rarity || "common";
             const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "";
             return `
-              <button class="game-card type-${card.type} card-rarity-${rarity}" data-card-uid="${card.uid}" ${!check.ok ? "disabled" : ""} title="${check.ok ? card.desc : check.reason}">
+              <button class="game-card type-${card.type} card-rarity-${rarity} ${!prevHandUids.has(card.uid) ? "card-fresh" : ""}" data-card-uid="${card.uid}" ${!check.ok ? "disabled" : ""} title="${check.ok ? card.desc : check.reason}">
                 <div>
                   <div class="card-top">
                     <span class="card-cost">${card.cost}</span>
@@ -169,5 +177,6 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
   const smokeBtn = root.querySelector("#btn-smoke-escape");
   if (smokeBtn) smokeBtn.addEventListener("click", () => onSmokeEscape());
 
+  prevHandUids = currentUids;
   root.querySelector("#btn-end-turn").addEventListener("click", () => onEndTurn());
 }

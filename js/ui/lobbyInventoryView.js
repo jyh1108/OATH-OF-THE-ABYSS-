@@ -1,7 +1,7 @@
 import { soundFx } from "../soundFx.js";
 import { buildEquipmentDeckIds, calcBaseMaxHp, saveProfile } from "../state.js";
 
-export function renderLobbyInventory({ root, profile, data, onBack, onProfileChange }) {
+export function renderLobbyInventory({ root, profile, data, animateEnter = false, onBack, onProfileChange }) {
   const curClass = data.classMap[profile.classId] || data.classes[0];
   const deckIds = buildEquipmentDeckIds(profile, data);
   const maxHp = calcBaseMaxHp(profile, data);
@@ -24,7 +24,7 @@ export function renderLobbyInventory({ root, profile, data, onBack, onProfileCha
   ];
 
   root.innerHTML = `
-    <div class="lobby-sub-shell fx-enter">
+    <div class="lobby-sub-shell ${animateEnter ? "fx-enter" : ""}">
       <div class="sub-topbar">
         <div>
           <h2>🎒 은신처 인벤토리 · 장비 창고</h2>

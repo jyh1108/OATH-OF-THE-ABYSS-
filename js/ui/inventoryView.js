@@ -22,6 +22,52 @@ function renderGridItems(grid, zone, selected) {
     .join("");
 }
 
+function renderInspectorHtml(run, readOnly) {
+  let selectedItem = null;
+  if (run.selectedInv) {
+    const grid = run.selectedInv.zone === "bag" ? run.bagGrid : run.safeGrid;
+    selectedItem = grid.items.find((i) => i.uid === run.selectedInv.uid) || null;
+  }
+
+  if (!selectedItem) {
+    return `<div class="inv-inspector muted">아이템을 선택하면 상세 정보와 조작 버튼이 표시됩니다.</div>`;
+  }
+
+  return `
+    <div class="inv-inspector">
+      <div>
+        <strong>${selectedItem.icon} ${selectedItem.name}</strong>
+        <span class="badge">${selectedItem.kind === "material" ? "하이드아웃 재료 · " : ""}${selectedItem.w}×${selectedItem.h}칸 · ${selectedItem.value}G</span>
+      </div>
+      <p class="muted" style="margin-top:4px;">${selectedItem.desc}</p>
+      ${
+        !readOnly
+          ? `
+        <div class="inv-inspector-actions">
+          ${
+            selectedItem.type === "consumable"
+              ? `<button class="btn-primary" data-inv-action="use">즉시 사용</button>`
+              : ""
+          }
+          ${
+            run.selectedInv.zone === "bag" && selectedItem.safeAllowed
+              ? `<button class="btn-portal" data-inv-action="to-safe">보관함 이동</button>`
+              : ""
+          }
+          ${
+            run.selectedInv.zone === "safe"
+              ? `<button data-inv-action="to-bag">가방으로</button>`
+              : ""
+          }
+          <button class="btn-danger" data-inv-action="drop">버리기</button>
+        </div>
+      `
+          : ""
+      }
+    </div>
+  `;
+}
+
 export function renderInventoryOverlay({ root, run, isOpen, readOnly = false, onClose, onSelectInv, onInvAction }) {
   if (!isOpen || !run) {
     root.classList.add("hidden");
@@ -31,16 +77,42 @@ export function renderInventoryOverlay({ root, run, isOpen, readOnly = false, on
 
   const bagStats = getGridStats(run.bagGrid);
   const safeStats = getGridStats(run.safeGrid);
+  const structKey = [
+    readOnly ? "ro" : "rw",
+    run.bagGrid.items.map((i) => i.uid).join(","),
+    run.safeGrid.items.map((i) => i.uid).join(","),
+    run.burdenCards
+  ].join("|");
 
-  let selectedItem = null;
-  if (run.selectedInv) {
-    const grid = run.selectedInv.zone === "bag" ? run.bagGrid : run.safeGrid;
-    selectedItem = grid.items.find((i) => i.uid === run.selectedInv.uid) || null;
+  const bindInspectorActions = () => {
+    root.querySelectorAll("[data-inv-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        onInvAction(btn.dataset.invAction);
+      });
+    });
+  };
+
+  // 이미 같은 아이템 구성으로 열려 있다면 선택 테두리와 인스펙터만 부분 패치 (0-깜빡임!)
+  const existingBox = root.querySelector("#inv-modal-box");
+  if (existingBox && existingBox.dataset.structKey === structKey) {
+    root.querySelectorAll("[data-inv-uid]").forEach((btn) => {
+      const isSel =
+        run.selectedInv &&
+        run.selectedInv.zone === btn.dataset.invZone &&
+        run.selectedInv.uid === Number(btn.dataset.invUid);
+      btn.classList.toggle("selected", Boolean(isSel));
+    });
+    const inspWrap = root.querySelector("#inv-inspector-slot");
+    if (inspWrap) {
+      inspWrap.innerHTML = renderInspectorHtml(run, readOnly);
+      bindInspectorActions();
+    }
+    return;
   }
 
   root.classList.remove("hidden");
   root.innerHTML = `
-    <div class="inv-modal-box" id="inv-modal-box">
+    <div class="inv-modal-box" id="inv-modal-box" data-struct-key="${structKey}">
       <div class="inv-modal-header">
         <div>
           <h2 style="color:var(--accent-torch);margin:0;">🎒 탐험 인벤토리</h2>
@@ -84,43 +156,9 @@ export function renderInventoryOverlay({ root, run, isOpen, readOnly = false, on
             </div>
           </div>
 
-          ${
-            selectedItem
-              ? `
-            <div class="inv-inspector">
-              <div>
-                <strong>${selectedItem.icon} ${selectedItem.name}</strong>
-                <span class="badge">${selectedItem.kind === "material" ? "하이드아웃 재료 · " : ""}${selectedItem.w}×${selectedItem.h}칸 · ${selectedItem.value}G</span>
-              </div>
-              <p class="muted" style="margin-top:4px;">${selectedItem.desc}</p>
-              ${
-                !readOnly
-                  ? `
-                <div class="inv-inspector-actions">
-                  ${
-                    selectedItem.type === "consumable"
-                      ? `<button class="btn-primary" data-inv-action="use">즉시 사용</button>`
-                      : ""
-                  }
-                  ${
-                    run.selectedInv.zone === "bag" && selectedItem.safeAllowed
-                      ? `<button class="btn-portal" data-inv-action="to-safe">보관함 이동</button>`
-                      : ""
-                  }
-                  ${
-                    run.selectedInv.zone === "safe"
-                      ? `<button data-inv-action="to-bag">가방으로</button>`
-                      : ""
-                  }
-                  <button class="btn-danger" data-inv-action="drop">버리기</button>
-                </div>
-              `
-                  : ""
-              }
-            </div>
-          `
-              : `<div class="inv-inspector muted">아이템을 선택하면 상세 정보와 조작 버튼이 표시됩니다.</div>`
-          }
+          <div id="inv-inspector-slot">
+            ${renderInspectorHtml(run, readOnly)}
+          </div>
         </div>
       </div>
     </div>
@@ -138,9 +176,5 @@ export function renderInventoryOverlay({ root, run, isOpen, readOnly = false, on
     });
   });
 
-  root.querySelectorAll("[data-inv-action]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      onInvAction(btn.dataset.invAction);
-    });
-  });
+  bindInspectorActions();
 }

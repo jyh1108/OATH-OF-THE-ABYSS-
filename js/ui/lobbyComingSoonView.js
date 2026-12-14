@@ -1,9 +1,9 @@
 import { saveProfile } from "../state.js";
 
-export function renderLobbySubComingSoon({ root, tab, profile, data, onBack, onProfileChange }) {
+export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnter = false, onBack, onProfileChange }) {
   if (tab === "pvp") {
     root.innerHTML = `
-      <div class="lobby-sub-shell">
+      <div class="lobby-sub-shell ${animateEnter ? "fx-enter" : ""}">
         <div class="sub-topbar">
           <h2>🛡️ PvP 아레나 · 심연 결투 <span class="pill-soon">준비중</span></h2>
           <button id="btn-back-hub" class="btn-primary">← 로비로 돌아가기</button>
@@ -46,7 +46,7 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, onBack, onP
 
   if (tab === "market") {
     root.innerHTML = `
-      <div class="lobby-sub-shell">
+      <div class="lobby-sub-shell ${animateEnter ? "fx-enter" : ""}">
         <div class="sub-topbar">
           <h2>🏛️ 심연 거래소 (경매장) <span class="pill-soon">준비중</span></h2>
           <button id="btn-back-hub" class="btn-primary">← 로비로 돌아가기</button>
@@ -109,7 +109,7 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, onBack, onP
   const classSkills = data.skills.filter((s) => s.classId === curClass.id);
 
   root.innerHTML = `
-    <div class="lobby-sub-shell">
+    <div class="lobby-sub-shell ${animateEnter ? "fx-enter" : ""}">
       <div class="sub-topbar">
         <h2>✨ 스킬 · 퍽 세팅 <span class="pill-soon">정식 개편 준비중</span></h2>
         <button id="btn-back-hub" class="btn-primary">← 로비로 돌아가기</button>

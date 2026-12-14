@@ -8,6 +8,7 @@ export function renderLobbyMerchants({
   root,
   profile,
   data,
+  animateEnter = false,
   activeNpcId,
   onSelectNpc,
   onBack,
@@ -138,7 +139,7 @@ export function renderLobbyMerchants({
   }
 
   root.innerHTML = `
-    <div class="lobby-sub-shell fx-enter">
+    <div class="lobby-sub-shell ${animateEnter ? "fx-enter" : ""}">
       <div class="sub-topbar">
         <div>
           <h2>⚖️ 은신처 상인 & 퀘스트</h2>

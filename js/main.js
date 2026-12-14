@@ -71,6 +71,8 @@ const app = {
   mapOpen: false,
   pendingLootModal: null,
   lobbyState: { tab: "hub", selectedMenu: "pve", merchantNpc: "npc_guild", hideoutTab: "facilities" },
+  lastViewKey: "",
+  lastTopStatusHtml: "",
   screenMgr: null
 };
 
@@ -128,51 +130,31 @@ function renderTopStatus() {
     rootEl.classList.remove("hub-fit");
   }
 
-  if (app.screen === "login") {
-    topStatusEl.innerHTML = `<span class="stat-pill">🔒 임시 로그인 대기</span>`;
-    return;
-  }
+  let html = "";
+  let mode = app.screen;
 
-  if (app.screen === "classSelect") {
+  if (app.screen === "login") {
+    html = `<span class="stat-pill">🔒 임시 로그인 대기</span>`;
+  } else if (app.screen === "classSelect") {
     const userLabel = app.auth ? app.auth.userId : "게스트";
     const count = app.account ? app.account.characters.length : 0;
-    topStatusEl.innerHTML = `
+    html = `
       <span class="stat-pill">👤 <strong>${userLabel}</strong></span>
       <span class="stat-pill hide-narrow">⚔️ 캐릭터 ${count}/${MAX_CHARACTER_SLOTS}</span>
       <button id="btn-logout" class="btn-top-action">로그아웃</button>
     `;
-    topStatusEl.querySelector("#btn-logout").addEventListener("click", () => {
-      detachClassSelectListeners();
-      app.auth = null;
-      app.account = null;
-      app.profile = null;
-      app.screen = "login";
-      render();
-    });
-    return;
-  }
-
-  if (app.screen === "lobby" && app.profile) {
+  } else if (app.screen === "lobby" && app.profile) {
     const curCls = app.data.classMap[app.profile.classId] || app.data.classes[0];
-    topStatusEl.innerHTML = `
+    html = `
       <span class="stat-pill">${curCls.icon} <strong>${app.profile.name}</strong></span>
       <span class="stat-pill">💰 <strong>${app.profile.gold}G</strong></span>
       <span class="stat-pill hide-narrow">🌀 ${app.profile.runsCleared} | 💀 ${app.profile.runsFailed}</span>
       <button id="btn-logout" class="btn-top-action">로그아웃</button>
     `;
-    topStatusEl.querySelector("#btn-logout").addEventListener("click", () => {
-      app.auth = null;
-      app.account = null;
-      app.profile = null;
-      app.screen = "login";
-      render();
-    });
-    return;
-  }
-
-  if (app.run) {
+  } else if (app.run) {
+    mode = "run";
     const bagStats = getGridStats(app.run.bagGrid);
-    topStatusEl.innerHTML = `
+    html = `
       <span class="stat-pill">❤️ ${app.run.hp}/${app.run.maxHp}</span>
       <span class="stat-pill">🔥 ${app.run.torch}%</span>
       <span class="stat-pill">💰 ${app.run.goldEarned}G</span>
@@ -182,6 +164,26 @@ function renderTopStatus() {
         🎒 인벤토리 (${bagStats.usedCells}/${bagStats.totalCells})
       </button>
     `;
+  }
+
+  // 내용이 완전히 동일하면 상단 바 DOM을 건드리지 않아 클릭 깜빡임 차단
+  if (app.lastTopStatusHtml === html) return;
+  app.lastTopStatusHtml = html;
+  topStatusEl.innerHTML = html;
+
+  if (mode === "classSelect" || mode === "lobby") {
+    const logoutBtn = topStatusEl.querySelector("#btn-logout");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        detachClassSelectListeners();
+        app.auth = null;
+        app.account = null;
+        app.profile = null;
+        app.screen = "login";
+        render();
+      });
+    }
+  } else if (mode === "run") {
     topStatusEl.querySelector("#btn-top-map").addEventListener("click", () => {
       soundFx.playClick();
       app.inventoryOpen = false;
@@ -265,6 +267,12 @@ function openCharacterScreen(from = "login") {
   render();
 }
 
+function getCurrentViewKey() {
+  if (app.screen === "lobby") return `lobby:${app.lobbyState.tab}`;
+  if (app.screen === "classSelect") return `classSelect:${app.classSelectState.mode}`;
+  return app.screen;
+}
+
 function render() {
   if (app.screen !== "classSelect") {
     detachClassSelectListeners();
@@ -272,6 +280,12 @@ function render() {
   if (app.screen !== "dungeon") {
     detachDungeonListeners();
   }
+
+  const nextViewKey = getCurrentViewKey();
+  const isViewChanged = app.lastViewKey !== nextViewKey;
+  const savedScrollTop = isViewChanged ? 0 : rootEl.scrollTop;
+  app.lastViewKey = nextViewKey;
+
   renderTopStatus();
 
   if (app.screen === "login") {
@@ -300,6 +314,7 @@ function render() {
       data: app.data,
       uiState: app.classSelectState,
       from: app.classSelectState.from,
+      animateEnter: isViewChanged,
       onStateChange: render,
       onEnterLobby: (charId) => {
         app.account.activeCharacterId = charId;
@@ -364,6 +379,7 @@ function render() {
       profile: app.profile,
       data: app.data,
       lobbyState: app.lobbyState,
+      animateEnter: isViewChanged,
       onStartRun: startDungeonRun,
       onOpenClassSelect: () => openCharacterScreen("lobby"),
       onProfileChange: render
@@ -396,6 +412,7 @@ function render() {
         soundFx.playClick();
         showDeckViewerModal({ run: app.run, data: app.data, mode: "view" });
       },
+      animateEnter: isViewChanged,
       isOverlayActive: isAnyOverlayOpen
     });
     renderInventory();
@@ -425,6 +442,10 @@ function render() {
     });
     renderInventory();
     renderMap();
+  }
+
+  if (!isViewChanged && savedScrollTop > 0) {
+    rootEl.scrollTop = savedScrollTop;
   }
 }
 

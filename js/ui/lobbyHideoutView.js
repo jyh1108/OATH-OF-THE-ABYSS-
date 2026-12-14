@@ -34,6 +34,7 @@ export function renderLobbyHideout({
   root,
   profile,
   data,
+  animateEnter = false,
   hideoutTab = "facilities",
   onSelectTab,
   onBack,
@@ -183,7 +184,7 @@ export function renderLobbyHideout({
   }
 
   root.innerHTML = `
-    <div class="lobby-sub-shell fx-enter">
+    <div class="lobby-sub-shell ${animateEnter ? "fx-enter" : ""}">
       <div class="sub-topbar">
         <div>
           <h2>🏰 ${profile.name}의 하이드아웃 <span class="badge">총 증축 Lv.${totalLv}/${maxTotalLv}</span></h2>

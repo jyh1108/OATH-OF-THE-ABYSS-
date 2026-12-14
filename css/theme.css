@@ -33,6 +33,10 @@ body {
   line-height: 1.45;
 }
 
+button, a, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
 button {
   font-family: inherit;
   cursor: pointer;

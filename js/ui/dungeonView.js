@@ -138,6 +138,7 @@ export function renderDungeon({
   onOpenMap,
   onOpenInventory,
   onOpenDeck,
+  animateEnter = false,
   isOverlayActive
 }) {
   detachDungeonListeners();
@@ -208,7 +209,7 @@ export function renderDungeon({
   };
 
   root.innerHTML = `
-    <div class="explore-layout fx-enter">
+    <div class="explore-layout ${animateEnter ? "fx-enter" : ""}">
       <!-- 좌측 메인: 1인칭 블라인드 던전 시야 + 이동 방향 선택지 -->
       <section class="panel explore-main-panel">
         <div class="explore-header">

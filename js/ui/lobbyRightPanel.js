@@ -16,7 +16,7 @@ function renderPvePanel({ profile, data }) {
     .slice(0, 2);
 
   return `
-    <div class="deploy-card fx-panel-swap">
+    <div class="deploy-card">
       <div class="right-card-head">
         <strong class="right-card-title">🗺️ PvE 던전</strong>
         <span class="badge right-head-badge">5×5</span>
@@ -41,7 +41,7 @@ function renderPvePanel({ profile, data }) {
       </button>
     </div>
 
-    <div class="quest-mini-card fx-panel-swap">
+    <div class="quest-mini-card">
       <div class="right-card-head">
         <strong class="right-card-sub">📜 의뢰</strong>
         <button data-direct-tab="merchants" style="padding:2px 6px;font-size:0.66rem;">전체</button>
@@ -72,7 +72,7 @@ function renderPvePanel({ profile, data }) {
 
 function renderPvpPanel({ profile }) {
   return `
-    <div class="deploy-card fx-panel-swap">
+    <div class="deploy-card">
       <div class="right-card-head">
         <strong class="right-card-title">🛡️ PvP 결투</strong>
         <span class="pill-soon">준비중</span>
@@ -95,7 +95,7 @@ function renderPvpPanel({ profile }) {
       </button>
     </div>
 
-    <div class="quest-mini-card fx-panel-swap">
+    <div class="quest-mini-card">
       <div class="right-card-head">
         <strong class="right-card-sub">📊 내 전투 기록</strong>
       </div>
@@ -118,7 +118,7 @@ function renderHideoutPanel({ profile, data, lobbyState }) {
   const curSubTab = lobbyState.hideoutTab || "facilities";
 
   return `
-    <div class="deploy-card fx-panel-swap">
+    <div class="deploy-card">
       <div class="right-card-head">
         <strong class="right-card-title">🏰 하이드아웃</strong>
         <span class="badge right-head-badge" style="color:var(--accent-torch);">Lv.${totalLv}/${maxLv}</span>
@@ -151,7 +151,7 @@ function renderHideoutPanel({ profile, data, lobbyState }) {
       </button>
     </div>
 
-    <div class="quest-mini-card fx-panel-swap">
+    <div class="quest-mini-card">
       <div class="right-card-head">
         <strong class="right-card-sub">⛏️ 보유 재료</strong>
       </div>
@@ -173,7 +173,7 @@ function renderMerchantsPanel({ profile, data, lobbyState }) {
   const npcObj = data.merchants.find((m) => m.id === activeNpc) || data.merchants[0];
 
   return `
-    <div class="deploy-card fx-panel-swap">
+    <div class="deploy-card">
       <div class="right-card-head">
         <strong class="right-card-title">⚖️ 상인 · 퀘스트</strong>
         ${
@@ -211,7 +211,7 @@ function renderMerchantsPanel({ profile, data, lobbyState }) {
       </button>
     </div>
 
-    <div class="quest-mini-card fx-panel-swap">
+    <div class="quest-mini-card">
       <div class="right-card-head">
         <strong class="right-card-sub">💰 보유 골드</strong>
         <span class="badge" style="color:var(--accent-torch);">${profile.gold}G</span>
@@ -223,7 +223,7 @@ function renderMerchantsPanel({ profile, data, lobbyState }) {
 
 function renderMarketPanel({ profile }) {
   return `
-    <div class="deploy-card fx-panel-swap">
+    <div class="deploy-card">
       <div class="right-card-head">
         <strong class="right-card-title">🏛️ 심연 거래소</strong>
         <span class="pill-soon">준비중</span>
@@ -246,7 +246,7 @@ function renderMarketPanel({ profile }) {
       </button>
     </div>
 
-    <div class="quest-mini-card fx-panel-swap">
+    <div class="quest-mini-card">
       <div class="right-card-head">
         <strong class="right-card-sub">⚖️ 거래 안내</strong>
         <span class="badge">수수료 5%</span>
@@ -268,7 +268,7 @@ function renderSkillsPanel({ profile, data }) {
     .filter(Boolean);
 
   return `
-    <div class="deploy-card fx-panel-swap">
+    <div class="deploy-card">
       <div class="right-card-head">
         <strong class="right-card-title">✨ 스킬 · 퍽</strong>
         <span class="pill-soon">테스트</span>
@@ -288,7 +288,7 @@ function renderSkillsPanel({ profile, data }) {
       </button>
     </div>
 
-    <div class="quest-mini-card fx-panel-swap">
+    <div class="quest-mini-card">
       <span class="muted" style="font-size:0.71rem;">
         출정 전 스킬 2개와 패시브 퍽 최대 3개를 자유롭게 조합할 수 있습니다.
       </span>
@@ -303,7 +303,7 @@ function renderInventoryPanel({ profile, data }) {
   const supOil = (profile.supplies && profile.supplies.loot_torch_oil) || 0;
 
   return `
-    <div class="deploy-card fx-panel-swap">
+    <div class="deploy-card">
       <div class="right-card-head">
         <strong class="right-card-title">🎒 인벤토리 · 창고</strong>
         <span class="badge right-head-badge">보유 ${profile.stash.length + 3}</span>
@@ -330,7 +330,7 @@ function renderInventoryPanel({ profile, data }) {
       </button>
     </div>
 
-    <div class="quest-mini-card fx-panel-swap">
+    <div class="quest-mini-card">
       <div class="right-card-head">
         <strong class="right-card-sub">🧪 출정 보급함</strong>
       </div>
@@ -342,14 +342,17 @@ function renderInventoryPanel({ profile, data }) {
   `;
 }
 
-export function renderLobbyRightPanel({ selectedMenu, profile, data, lobbyState }) {
-  if (selectedMenu === "pvp") return renderPvpPanel({ profile, data });
-  if (selectedMenu === "hideout") return renderHideoutPanel({ profile, data, lobbyState });
-  if (selectedMenu === "merchants") return renderMerchantsPanel({ profile, data, lobbyState });
-  if (selectedMenu === "market") return renderMarketPanel({ profile, data });
-  if (selectedMenu === "skills") return renderSkillsPanel({ profile, data });
-  if (selectedMenu === "inventory") return renderInventoryPanel({ profile, data });
-  return renderPvePanel({ profile, data });
+export function renderLobbyRightPanel({ selectedMenu, profile, data, lobbyState, animateSwap = false }) {
+  let html = "";
+  if (selectedMenu === "pvp") html = renderPvpPanel({ profile, data });
+  else if (selectedMenu === "hideout") html = renderHideoutPanel({ profile, data, lobbyState });
+  else if (selectedMenu === "merchants") html = renderMerchantsPanel({ profile, data, lobbyState });
+  else if (selectedMenu === "market") html = renderMarketPanel({ profile, data });
+  else if (selectedMenu === "skills") html = renderSkillsPanel({ profile, data });
+  else if (selectedMenu === "inventory") html = renderInventoryPanel({ profile, data });
+  else html = renderPvePanel({ profile, data });
+
+  return animateSwap ? html.replace('class="deploy-card"', 'class="deploy-card fx-panel-swap"') : html;
 }
 
 export function bindLobbyRightPanelEvents({
@@ -359,8 +362,10 @@ export function bindLobbyRightPanelEvents({
   lobbyState,
   onStartRun,
   onEnterTab,
+  onRightPanelChange,
   onProfileChange
 }) {
+  const refreshRight = onRightPanelChange || onProfileChange;
   const enterBtn = root.querySelector("#btn-enter-selected");
   if (enterBtn) {
     enterBtn.addEventListener("click", () => {
@@ -388,7 +393,7 @@ export function bindLobbyRightPanelEvents({
     btn.addEventListener("click", () => {
       soundFx.playClick();
       lobbyState.merchantNpc = btn.dataset.preselectNpc;
-      onProfileChange();
+      refreshRight();
     });
   });
 
@@ -396,7 +401,7 @@ export function bindLobbyRightPanelEvents({
     btn.addEventListener("click", () => {
       soundFx.playClick();
       lobbyState.hideoutTab = btn.dataset.preselectHideout;
-      onProfileChange();
+      refreshRight();
     });
   });
 

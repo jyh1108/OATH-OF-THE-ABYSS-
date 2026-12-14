@@ -46,6 +46,7 @@ function renderRosterMode({
   onStateChange,
   onEnterLobby,
   onDeleteCharacter,
+  animateEnter = false,
   onBack
 }) {
   const chars = account.characters || [];
@@ -68,7 +69,7 @@ function renderRosterMode({
   const backLabel = from === "lobby" ? "← 은신처로" : "← 로그인으로";
 
   root.innerHTML = `
-    <div class="cs-stage theme-${themeKey} fx-enter" style="--cs-accent:${accent};">
+    <div class="cs-stage theme-${themeKey} ${animateEnter ? "fx-enter" : ""}" style="--cs-accent:${accent};">
       <div class="cs-top-ribbon">
         <div class="cs-ribbon-left">
           <span class="cs-step-tag">CHARACTER ROSTER (${chars.length}/${MAX_CHARACTER_SLOTS})</span>
@@ -291,6 +292,7 @@ function renderCreateMode({
   from,
   onStateChange,
   onCreateCharacter,
+  animateEnter = false,
   onBack
 }) {
   const hasExistingChars = account.characters.length > 0;
@@ -402,7 +404,7 @@ function renderCreateMode({
     : `⚔️ ${activeCls.name} 생성 · 입장`;
 
   root.innerHTML = `
-    <div class="cs-stage theme-${themeKey} fx-enter" style="--cs-accent:${accent};">
+    <div class="cs-stage theme-${themeKey} ${animateEnter ? "fx-enter" : ""}" style="--cs-accent:${accent};">
       <div class="cs-top-ribbon">
         <div class="cs-ribbon-left">
           <span class="cs-step-tag">CREATE CHARACTER</span>
