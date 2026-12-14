@@ -9,6 +9,11 @@ import {
   MAX_CHARACTER_SLOTS
 } from "./state.js";
 import { recordQuestEvent } from "./engine/quests.js";
+import {
+  rollClassCardChoices,
+  rollMerchantClassCards,
+  RARITY_META
+} from "./engine/cardRewards.js";
 import { initScreenManager } from "./screenManager.js";
 import { initAtmosphereCanvas } from "./ui/atmosphereCanvas.js";
 import { soundFx } from "./soundFx.js";
@@ -40,6 +45,10 @@ import { renderDungeon } from "./ui/dungeonView.js";
 import { renderInventoryOverlay } from "./ui/inventoryView.js";
 import { renderCombat } from "./ui/combatView.js";
 import { showModal } from "./ui/modalView.js";
+import {
+  showCardRewardModal,
+  showDeckViewerModal
+} from "./ui/cardRewardModal.js";
 
 const app = {
   data: null,
@@ -97,6 +106,20 @@ const rootEl = document.getElementById("app-root");
 const topStatusEl = document.getElementById("top-status");
 const invRootEl = document.getElementById("inventory-root");
 
+function spendRunGold(amount) {
+  const total = app.profile.gold + app.run.goldEarned;
+  if (total < amount) return false;
+  if (app.run.goldEarned >= amount) {
+    app.run.goldEarned -= amount;
+  } else {
+    const rest = amount - app.run.goldEarned;
+    app.run.goldEarned = 0;
+    app.profile.gold -= rest;
+  }
+  saveProfile(app.profile);
+  return true;
+}
+
 function renderTopStatus() {
   if (app.screen !== "lobby" && app.screen !== "classSelect") {
     rootEl.classList.remove("hub-fit");
@@ -150,10 +173,18 @@ function renderTopStatus() {
       <span class="stat-pill">❤️ ${app.run.hp}/${app.run.maxHp}</span>
       <span class="stat-pill">🔥 ${app.run.torch}%</span>
       <span class="stat-pill">💰 ${app.run.goldEarned}G</span>
+      <button id="btn-top-deck" class="btn-top-action hide-narrow">🃏 덱 (${app.run.deckIds.length})</button>
       <button id="btn-top-inventory" class="btn-primary btn-top-action">
         🎒 인벤토리 (${bagStats.usedCells}/${bagStats.totalCells})
       </button>
     `;
+    const deckBtn = topStatusEl.querySelector("#btn-top-deck");
+    if (deckBtn) {
+      deckBtn.addEventListener("click", () => {
+        soundFx.playClick();
+        showDeckViewerModal({ run: app.run, data: app.data, mode: "view" });
+      });
+    }
     topStatusEl.querySelector("#btn-top-inventory").addEventListener("click", () => {
       app.inventoryOpen = !app.inventoryOpen;
       renderInventory();
@@ -302,6 +333,10 @@ function render() {
       onOpenInventory: () => {
         app.inventoryOpen = true;
         renderInventory();
+      },
+      onOpenDeck: () => {
+        soundFx.playClick();
+        showDeckViewerModal({ run: app.run, data: app.data, mode: "view" });
       }
     });
     renderInventory();
@@ -387,9 +422,6 @@ function handleInvAction(action) {
   render();
 }
 
-/**
- * 단일/멀티 전리품 + 하이드아웃 재료 통합 노획 모달
- */
 function promptLootModal({ title, extraHtml = "", loot, loots, onDone }) {
   const items = Array.isArray(loots) ? loots : loot ? [loot] : [];
   if (items.length === 0) {
@@ -510,6 +542,130 @@ function promptLootModal({ title, extraHtml = "", loot, loots, onDone }) {
   });
 }
 
+function openDungeonMerchant(cell) {
+  if (!cell.merchantOffers) {
+    cell.merchantOffers = rollMerchantClassCards({
+      classId: app.run.classId,
+      data: app.data,
+      count: 2,
+      floor: app.run.floor
+    });
+  }
+
+  const cls = app.data.classMap[app.run.classId] || app.data.classes[0];
+  const totalGold = app.profile.gold + app.run.goldEarned;
+  const potDef = app.data.treasureMap.loot_potion;
+  const potFits = Boolean(findAutoPlacement(app.run.bagGrid, potDef.w, potDef.h));
+  const removeCost = 30;
+  const canRemove = !cell.cardRemoved && app.run.deckIds.length > 4 && totalGold >= removeCost;
+
+  const cardsHtml = cell.merchantOffers
+    .map((offer, idx) => {
+      const c = offer.card;
+      const rLabel = (RARITY_META[c.rarity] && RARITY_META[c.rarity].label) || "일반";
+      const canBuy = !offer.sold && totalGold >= offer.price;
+      return `
+        <div class="merchant-card-row ${offer.sold ? "sold" : ""}">
+          <div class="loot-row-info">
+            <div>
+              ${c.icon} <strong>${c.name}</strong>
+              <span class="draft-rarity-pill rarity-${c.rarity}" style="margin-left:4px;">${rLabel}</span>
+              <span class="badge">코스트 ${c.cost}</span>
+            </div>
+            <p class="muted" style="font-size:0.74rem;margin-top:3px;">${c.desc}</p>
+          </div>
+          <button
+            class="btn-primary"
+            style="flex-shrink:0;padding:6px 10px;font-size:0.76rem;"
+            data-buy-mcard="${idx}"
+            ${canBuy ? "" : "disabled"}
+          >
+            ${offer.sold ? "✔ 구매 완료" : `${offer.price}G 구매`}
+          </button>
+        </div>
+      `;
+    })
+    .join("");
+
+  showModal({
+    title: `⚖️ 심연의 떠돌이 상인 (${cls.icon} ${cls.name} 전용 상품)`,
+    bodyHtml: `
+      <p>
+        사용 가능 골드: <strong style="color:var(--accent-torch);">${totalGold}G</strong>
+        <span class="muted">(탐험 ${app.run.goldEarned}G + 은신처 ${app.profile.gold}G)</span>
+      </p>
+      <div class="merchant-card-list">${cardsHtml}</div>
+      ${!potFits ? '<p class="muted" style="color:#ff8585;margin-top:6px;font-size:0.76rem;">⚠️ 가방이 가득 차 물약은 구매할 수 없습니다.</p>' : ""}
+    `,
+    actions: [
+      {
+        label: cell.cardRemoved ? "✂️ 카드 제거 완료" : `✂️ 덱 카드 1장 제거 (${removeCost}G)`,
+        disabled: !canRemove,
+        onClick: () => {
+          showDeckViewerModal({
+            run: app.run,
+            data: app.data,
+            mode: "remove",
+            removeCost,
+            onRemoveIndex: (deckIdx) => {
+              if (!spendRunGold(removeCost)) return;
+              app.run.deckIds.splice(deckIdx, 1);
+              cell.cardRemoved = true;
+              renderTopStatus();
+              openDungeonMerchant(cell);
+            },
+            onClose: () => openDungeonMerchant(cell)
+          });
+        }
+      },
+      {
+        label: cell.boughtPotion ? "🧪 물약 구매 완료" : potFits ? "🧪 응급 물약 (25G)" : "🧪 물약 (가방 가득)",
+        className: "btn-primary",
+        disabled: cell.boughtPotion || !potFits || totalGold < 25,
+        onClick: () => {
+          if (!findAutoPlacement(app.run.bagGrid, potDef.w, potDef.h)) return;
+          if (!spendRunGold(25)) return;
+          addItemToGrid(app.run.bagGrid, { kind: "treasure", ...potDef });
+          updateBurdenCards(app.run);
+          cell.boughtPotion = true;
+          soundFx.playCoin();
+          renderTopStatus();
+          openDungeonMerchant(cell);
+        }
+      },
+      {
+        label: cell.boughtOil ? "🔥 기름 구매 완료" : "🔥 횃불 기름 +40% (20G)",
+        className: "btn-primary",
+        disabled: cell.boughtOil || totalGold < 20,
+        onClick: () => {
+          if (!spendRunGold(20)) return;
+          app.run.torch = Math.min(100, app.run.torch + 40);
+          cell.boughtOil = true;
+          soundFx.playCoin();
+          renderTopStatus();
+          openDungeonMerchant(cell);
+        }
+      },
+      { label: "상점 떠나기", onClick: render }
+    ],
+    onMount: (bodyEl) => {
+      bodyEl.querySelectorAll("[data-buy-mcard]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const offer = cell.merchantOffers[Number(btn.dataset.buyMcard)];
+          if (!offer || offer.sold) return;
+          if (!spendRunGold(offer.price)) return;
+          offer.sold = true;
+          app.run.deckIds.push(offer.card.id);
+          app.run.draftedCardIds.push(offer.card.id);
+          soundFx.playConfirmOath();
+          renderTopStatus();
+          openDungeonMerchant(cell);
+        });
+      });
+    }
+  });
+}
+
 function handleMoveRoom(r, c) {
   const cell = app.run.map.grid[r][c];
   app.run.map.playerPos = { r, c };
@@ -527,6 +683,7 @@ function handleMoveRoom(r, c) {
           label: "은신처로 탈출!",
           className: "btn-portal",
           onClick: () => {
+            const draftedCnt = (app.run.draftedCardIds || []).length;
             const res = settleExtraction(app.profile, app.run);
             recordQuestEvent(app.profile, "extract", 1);
             saveProfile(app.profile);
@@ -534,6 +691,7 @@ function handleMoveRoom(r, c) {
               title: "🌀 탈출 성공!",
               bodyHtml: `
                 <p>💰 정산 골드: <strong>+${res.totalGold}G</strong></p>
+                <p style="margin-top:6px;">🃏 이번 탐험 전용 카드 드래프트: <strong>${draftedCnt}장 획득</strong></p>
                 <p style="margin-top:6px;">🛡️ 창고 보관 장비: ${
                   res.extractedEquip.length ? res.extractedEquip.join(", ") : "없음"
                 }</p>
@@ -562,7 +720,7 @@ function handleMoveRoom(r, c) {
   if (cell.type === "stairs") {
     showModal({
       title: `🩸 붉은 계단 (${app.run.floor + 1}층 하강)`,
-      bodyHtml: "<p>더 깊은 층으로 내려가면 희귀 재료(공허의 파편 등)와 강한 적이 기다립니다. 사망 시 모든 장비를 잃습니다.</p>",
+      bodyHtml: "<p>더 깊은 층으로 내려가면 희귀 전용 카드와 공허의 파편 등 고가치 보상이 기다립니다. 사망 시 모든 장비를 잃습니다.</p>",
       actions: [
         { label: "아직 머무르기", onClick: render },
         {
@@ -635,49 +793,13 @@ function handleMoveRoom(r, c) {
 
   if (cell.type === "merchant") {
     cell.cleared = true;
-    const potDef = app.data.treasureMap.loot_potion;
-    const potFits = Boolean(findAutoPlacement(app.run.bagGrid, potDef.w, potDef.h));
-    showModal({
-      title: "⚖️ 심연의 떠돌이 상인",
-      bodyHtml: `<p>탐험 골드: <strong>${app.run.goldEarned}G</strong> (은신처 골드 ${app.profile.gold}G 합산 사용)</p>${
-        !potFits ? '<p class="muted" style="color:#ff8585;margin-top:6px;">⚠️ 가방이 가득 차 물약은 구매할 수 없습니다.</p>' : ""
-      }`,
-      actions: [
-        { label: "그냥 지나가기", onClick: render },
-        {
-          label: potFits ? "응급 물약 구매 (25G)" : "응급 물약 (가방 가득 참)",
-          className: "btn-primary",
-          disabled: !potFits || app.profile.gold + app.run.goldEarned < 25,
-          onClick: () => {
-            if (!findAutoPlacement(app.run.bagGrid, potDef.w, potDef.h)) return;
-            if (app.run.goldEarned >= 25) app.run.goldEarned -= 25;
-            else app.profile.gold -= 25;
-            addItemToGrid(app.run.bagGrid, { kind: "treasure", ...potDef });
-            updateBurdenCards(app.run);
-            saveProfile(app.profile);
-            render();
-          }
-        },
-        {
-          label: "횃불 기름 구매 (20G)",
-          className: "btn-primary",
-          disabled: app.profile.gold + app.run.goldEarned < 20,
-          onClick: () => {
-            if (app.run.goldEarned >= 20) app.run.goldEarned -= 20;
-            else app.profile.gold -= 20;
-            app.run.torch = Math.min(100, app.run.torch + 40);
-            saveProfile(app.profile);
-            render();
-          }
-        }
-      ]
-    });
+    openDungeonMerchant(cell);
     return;
   }
 
   if (cell.type === "treasure") {
     cell.cleared = true;
-    const loot = rollLootDrop(app.data, false);
+    const loot = rollLootDrop(app.data, false, app.run.classId);
     const mat = rollMaterialDrop(app.data, app.run.floor, false);
     promptLootModal({ title: "🧰 잠긴 보물 상자!", loots: [loot, mat], onDone: render });
     return;
@@ -773,18 +895,55 @@ function handleCombatUpdate() {
     recordQuestEvent(app.profile, "kill", 1);
     if (enemyDef.isElite) recordQuestEvent(app.profile, "eliteKill", 1);
     if (app.activeRoom) app.activeRoom.cleared = true;
-    const loot = rollLootDrop(app.data, Boolean(enemyDef.isElite));
-    const mat = rollMaterialDrop(app.data, app.run.floor, Boolean(enemyDef.isElite));
     app.run.goldEarned += enemyDef.rewardGold;
     app.combat = null;
     app.screen = "dungeon";
+    render();
 
-    promptLootModal({
-      title: `🏆 전투 승리! (${enemyDef.name} 처치)`,
-      extraHtml: `<p>획득 골드: <strong>+${enemyDef.rewardGold}G</strong></p>`,
-      loots: [loot, mat],
-      onDone: render
+    const cls = app.data.classMap[app.run.classId] || app.data.classes[0];
+    const choices = rollClassCardChoices({
+      classId: app.run.classId,
+      data: app.data,
+      count: 3,
+      floor: app.run.floor,
+      isElite: Boolean(enemyDef.isElite),
+      isBoss: Boolean(enemyDef.isBoss)
     });
+
+    const openPostCombatLoot = (cardSummaryHtml) => {
+      const loot = rollLootDrop(app.data, Boolean(enemyDef.isElite), app.run.classId);
+      const mat = rollMaterialDrop(app.data, app.run.floor, Boolean(enemyDef.isElite));
+      promptLootModal({
+        title: `🏆 전투 전리품 (${enemyDef.name} 처치)`,
+        extraHtml: `<p>획득 골드: <strong>+${enemyDef.rewardGold}G</strong>${cardSummaryHtml}</p>`,
+        loots: [loot, mat],
+        onDone: render
+      });
+    };
+
+    if (choices.length > 0) {
+      showCardRewardModal({
+        classDef: cls,
+        choices,
+        enemyName: enemyDef.name,
+        isElite: Boolean(enemyDef.isElite),
+        isBoss: Boolean(enemyDef.isBoss),
+        skipGold: 10,
+        onPick: (card) => {
+          app.run.deckIds.push(card.id);
+          app.run.draftedCardIds.push(card.id);
+          renderTopStatus();
+          openPostCombatLoot(` · 🃏 <strong>${card.icon} ${card.name}</strong> 덱 합류!`);
+        },
+        onSkip: (bonusG) => {
+          app.run.goldEarned += bonusG;
+          renderTopStatus();
+          openPostCombatLoot(` · 카드 건너뛰기 (+${bonusG}G)`);
+        }
+      });
+    } else {
+      openPostCombatLoot("");
+    }
     return;
   }
 

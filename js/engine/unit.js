@@ -14,6 +14,11 @@ export class Unit {
     this.isShield = isShield;
     this.doubleNextAttack = false;
     this.bonusNextAttack = 0;
+    this.strength = 0;
+    this.thorns = 0;
+    this.weak = 0;
+    this.nextTurnBlock = 0;
+    this.nextTurnEnergy = 0;
     this.stealth = 0;
     this.poison = 0;
     this.poisonCoat = 0;

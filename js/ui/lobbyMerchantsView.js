@@ -2,6 +2,8 @@ import { soundFx } from "../soundFx.js";
 import { saveProfile } from "../state.js";
 import { getQuestProgress, claimQuestReward } from "../engine/quests.js";
 
+let blacksmithFilter = "class"; // "class" | "all"
+
 export function renderLobbyMerchants({
   root,
   profile,
@@ -12,6 +14,7 @@ export function renderLobbyMerchants({
   onProfileChange
 }) {
   const npc = data.merchants.find((m) => m.id === activeNpcId) || data.merchants[0];
+  const curClass = data.classMap[profile.classId] || data.classes[0];
   const ownedIds = new Set([
     ...profile.stash,
     profile.equipped.weapon,
@@ -62,18 +65,35 @@ export function renderLobbyMerchants({
       </div>
     `;
   } else if (npc.id === "npc_blacksmith") {
+    const allBuyable = data.items.filter((i) => !i.freeBasic);
+    const filtered =
+      blacksmithFilter === "class"
+        ? allBuyable.filter((i) => i.classId === profile.classId)
+        : allBuyable;
+
     rightContentHtml = `
-      <p class="muted" style="margin-bottom:8px;">구매한 장비는 은신처 창고에 보관됩니다. (보유 골드: <strong style="color:var(--accent-torch);">${profile.gold}G</strong>)</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <p class="muted">보유 골드: <strong style="color:var(--accent-torch);">${profile.gold}G</strong></p>
+        <div style="display:flex;gap:5px;">
+          <button class="ho-tab-btn ${blacksmithFilter === "class" ? "selected" : ""}" data-bs-filter="class">
+            ${curClass.icon} ${curClass.name} 추천 (${allBuyable.filter((i) => i.classId === profile.classId).length})
+          </button>
+          <button class="ho-tab-btn ${blacksmithFilter === "all" ? "selected" : ""}" data-bs-filter="all">
+            전체 장비 (${allBuyable.length})
+          </button>
+        </div>
+      </div>
       <div class="stash-grid">
-        ${data.items
-          .filter((i) => !i.freeBasic)
+        ${filtered
           .map((item) => {
             const hasIt = ownedIds.has(item.id);
             const canBuy = !hasIt && profile.gold >= item.value;
+            const recCls = data.classMap[item.classId];
             return `
               <button class="stash-item-card" data-buy-item="${item.id}" ${canBuy ? "" : "disabled"}>
-                <div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
                   <span class="badge">${item.w}×${item.h}칸 · 무게 ${item.weight}</span>
+                  ${recCls ? `<span class="badge" style="color:${recCls.themeColor};">${recCls.icon} ${recCls.name}</span>` : ""}
                 </div>
                 <strong class="rarity-${item.rarity}">${item.name}</strong>
                 <span class="muted" style="font-size:0.74rem;">${item.desc}</span>
@@ -163,6 +183,14 @@ export function renderLobbyMerchants({
 
   root.querySelectorAll("[data-npc-id]").forEach((btn) => {
     btn.addEventListener("click", () => onSelectNpc(btn.dataset.npcId));
+  });
+
+  root.querySelectorAll("[data-bs-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      soundFx.playClick();
+      blacksmithFilter = btn.dataset.bsFilter;
+      onProfileChange();
+    });
   });
 
   root.querySelectorAll("[data-claim-quest]").forEach((btn) => {

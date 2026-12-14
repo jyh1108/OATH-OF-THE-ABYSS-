@@ -119,6 +119,17 @@ export class CombatSession {
     this.energy = this.maxEnergy;
     this.movedThisTurn = false;
 
+    if (this.player.nextTurnBlock > 0) {
+      this.player.gainBlock(this.player.nextTurnBlock);
+      this.addLog(`예약 방어 발동! 방어도 +${this.player.nextTurnBlock}`);
+      this.player.nextTurnBlock = 0;
+    }
+    if (this.player.nextTurnEnergy > 0) {
+      this.energy += this.player.nextTurnEnergy;
+      this.addLog(`예약 행동력 발동! 행동력 +${this.player.nextTurnEnergy}`);
+      this.player.nextTurnEnergy = 0;
+    }
+
     if (this.turn === 1 && this.hideout.startCombatBlock > 0) {
       this.player.gainBlock(this.hideout.startCombatBlock);
       this.addLog(`암흑 대장간 보강 발동! 방어도 +${this.hideout.startCombatBlock}`);
@@ -228,15 +239,20 @@ export class CombatSession {
     if (extra > 0) this.enemy.takeDamage(extra);
   }
 
-  calcPlayerDamage(card, isBackstab = false) {
+  calcPlayerDamage(card, isBackstab = false, hitIdx = 0) {
     let dmg = card.damage || 0;
     const wasStealth = this.player.stealth > 0;
     const wasMarked = this.enemy.mark > 0;
 
-    if (card.blockDamage && this.player.block > 0) {
+    if (this.player.strength > 0) dmg += this.player.strength;
+    if (hitIdx === 0 && card.blockDamage && this.player.block > 0) {
       dmg += this.player.block;
     }
-    if (card.consumeRunes && this.player.runeCharge > 0) {
+    if (hitIdx === 0 && card.burnDamageBonus && this.enemy.burn > 0) {
+      dmg += this.enemy.burn;
+      this.addLog(`화상 심판! 추가 피해 +${this.enemy.burn}`);
+    }
+    if (hitIdx === 0 && card.consumeRunes && this.player.runeCharge > 0) {
       const spent = this.player.runeCharge;
       dmg += spent * card.consumeRunes;
       this.player.runeCharge = 0;
@@ -318,6 +334,26 @@ export class CombatSession {
     }
 
     if (card.block) this.player.gainBlock(card.block);
+    if (card.nextTurnBlock) {
+      this.player.nextTurnBlock += card.nextTurnBlock;
+      this.addLog(`다음 턴 방어도 +${card.nextTurnBlock} 예약`);
+    }
+    if (card.nextTurnEnergy) {
+      this.player.nextTurnEnergy += card.nextTurnEnergy;
+      this.addLog(`다음 턴 행동력 +${card.nextTurnEnergy} 예약`);
+    }
+    if (card.strength) {
+      this.player.strength += card.strength;
+      this.addLog(`힘 +${card.strength} 획득! (현재 힘 ${this.player.strength})`);
+    }
+    if (card.thorns) {
+      this.player.thorns += card.thorns;
+      this.addLog(`가시 반격 +${card.thorns} 획득! (현재 가시 ${this.player.thorns})`);
+    }
+    if (card.stealthGain) {
+      this.player.stealth += card.stealthGain;
+      this.addLog(`은신 +${card.stealthGain} 획득!`);
+    }
     if (card.heal) {
       const healed = this.player.heal(card.heal);
       if (healed > 0) this.addLog(`체력 +${healed} 회복`);
@@ -334,33 +370,62 @@ export class CombatSession {
       this.enemy.mark += card.mark;
       this.addLog(`적에게 표식 +${card.mark} 부여!`);
     }
+    if (card.weak && this.enemy.isAlive()) {
+      this.enemy.weak += card.weak;
+      this.addLog(`적 약화 +${card.weak}턴 (공격력 -25%)!`);
+    }
 
     if (card.damage) {
-      const { dmg, wasStealth } = this.calcPlayerDamage(card, isBackstab);
-      const res = this.enemy.takeDamage(dmg);
-      this.addLog(`${card.name} → ${dmg} 피해 (체력 -${res.hpLoss})`);
+      const hits = Math.max(1, card.hits || 1);
+      for (let h = 0; h < hits && this.enemy.isAlive(); h++) {
+        const { dmg, wasStealth } = this.calcPlayerDamage(card, isBackstab, h);
+        const res = this.enemy.takeDamage(dmg);
+        const hitLabel = hits > 1 ? ` (${h + 1}/${hits}타)` : "";
+        this.addLog(`${card.name}${hitLabel} → ${dmg} 피해 (체력 -${res.hpLoss})`);
 
-      if (card.lifesteal && res.hpLoss > 0) {
-        const drain = Math.max(1, Math.round(res.hpLoss * card.lifesteal));
-        const healed = this.player.heal(drain);
-        if (healed > 0) this.addLog(`흡혈! 체력 +${healed} 회복`);
-      }
+        if (card.lifesteal && res.hpLoss > 0) {
+          const drain = Math.max(1, Math.round(res.hpLoss * card.lifesteal));
+          const healed = this.player.heal(drain);
+          if (healed > 0) this.addLog(`흡혈! 체력 +${healed} 회복`);
+        }
 
-      let addPoison = (card.poison || 0) + this.player.poisonCoat;
-      if (this.hasPerk("perk_backstab_ambush") && (isBackstab || wasStealth)) addPoison += 1;
-      if (addPoison > 0 && this.enemy.isAlive()) {
-        this.enemy.poison += addPoison;
-        this.addLog(`중독 +${addPoison} 부여! (현재 중독 ${this.enemy.poison})`);
-      }
+        let addPoison = (card.poison || 0) + this.player.poisonCoat;
+        if (this.hasPerk("perk_backstab_ambush") && (isBackstab || wasStealth)) addPoison += 1;
+        if (addPoison > 0 && this.enemy.isAlive()) {
+          this.enemy.poison += addPoison;
+          this.addLog(`중독 +${addPoison} 부여! (현재 중독 ${this.enemy.poison})`);
+        }
 
-      if (card.burn && this.enemy.isAlive()) {
-        this.applyBurnToEnemy(card.burn);
+        if (card.burn && this.enemy.isAlive()) {
+          this.applyBurnToEnemy(card.burn);
+        }
       }
     } else if (card.type === "curse") {
       this.addLog("무거운 짐을 털어내어 소멸시켰습니다.");
     } else {
-      if (card.burn && this.enemy.isAlive()) this.applyBurnToEnemy(card.burn);
+      if (card.poison && this.enemy.isAlive()) {
+        this.enemy.poison += card.poison;
+        this.addLog(`중독 +${card.poison} 부여! (현재 중독 ${this.enemy.poison})`);
+      }
+      if (card.burn && this.enemy.isAlive()) {
+        this.applyBurnToEnemy(card.burn);
+      }
       this.addLog(`${card.name} 사용!`);
+    }
+
+    if (card.doublePoison && this.enemy.isAlive()) {
+      if (this.enemy.poison > 0) {
+        this.enemy.poison *= 2;
+        this.addLog(`맹독 촉매 발동! 적 중독 2배 → ${this.enemy.poison}!`);
+      } else {
+        this.addLog("적에게 중독이 없어 촉매 효과가 발동하지 않았습니다.");
+      }
+    }
+    if (card.doubleBurn && this.enemy.isAlive()) {
+      if (this.enemy.burn > 0) {
+        this.enemy.burn *= 2;
+        this.addLog(`태양 성화 증폭! 적 화상 2배 → ${this.enemy.burn}!`);
+      }
     }
 
     if (card.knockback && this.enemy.isAlive()) this.pushOrPullEnemy(card.knockback);
@@ -387,7 +452,6 @@ export class CombatSession {
     const def = this.data.skillMap[skillId];
     if (!def) return false;
 
-    // 전사
     if (skillId === "skill_second_wind") {
       const healed = this.player.heal(10);
       this.player.gainBlock(4);
@@ -400,9 +464,7 @@ export class CombatSession {
     } else if (skillId === "skill_hone_blade") {
       this.player.doubleNextAttack = true;
       this.addLog("[칼날 연마] 다음 공격 피해 2배!");
-    }
-    // 도적
-    else if (skillId === "skill_shadow_veil") {
+    } else if (skillId === "skill_shadow_veil") {
       this.run.torch = Math.max(0, this.run.torch - 8);
       this.player.stealth += 1;
       this.addLog("[그림자 장막] 횃불 -8%, 은신 1회 획득!");
@@ -415,9 +477,7 @@ export class CombatSession {
     } else if (skillId === "skill_coat_poison") {
       this.player.poisonCoat += 2;
       this.addLog("[독 바르기] 이번 턴 모든 공격에 중독 +2 추가!");
-    }
-    // 성기사 (성역의 심판관)
-    else if (skillId === "skill_sanctuary_vow") {
+    } else if (skillId === "skill_sanctuary_vow") {
       this.player.gainBlock(9);
       const healed = this.player.heal(5);
       this.addLog(`[성역 선포] 방어도 +9, 체력 +${healed}`);
@@ -430,9 +490,7 @@ export class CombatSession {
       this.enemy.takeDamage(burst, true);
       this.player.gainBlock(4);
       this.addLog(`[정화의 불꽃] 방어 무시 화염 피해 ${burst}, 방어도 +4!`);
-    }
-    // 마도사 (심연의 룬술사)
-    else if (skillId === "skill_rune_surge") {
+    } else if (skillId === "skill_rune_surge") {
       this.player.runeCharge += 3;
       this.deck.draw(1);
       this.addLog(`[룬 과부하] 룬 충전 +3 (현재 ${this.player.runeCharge}), 드로우 +1`);
@@ -451,9 +509,7 @@ export class CombatSession {
         this.player.gainBlock(3);
         this.addLog("비전 공명 발동! 방어도 +3");
       }
-    }
-    // 사냥꾼 (심연 추적자)
-    else if (skillId === "skill_hunters_mark") {
+    } else if (skillId === "skill_hunters_mark") {
       this.enemy.mark += 2;
       this.deck.draw(1);
       this.addLog("[사냥감 표식] 적에게 표식 2회 + 드로우 +1");
@@ -466,9 +522,7 @@ export class CombatSession {
       this.energy += 1;
       this.player.bonusNextAttack += 5;
       this.addLog("[속사 장전] 행동력 +1, 다음 공격 피해 +5!");
-    }
-    // 혈기사 (핏빛 서약자)
-    else if (skillId === "skill_blood_pact") {
+    } else if (skillId === "skill_blood_pact") {
       this.applySelfHpCost(5);
       this.energy += 1;
       this.deck.draw(2);
@@ -550,10 +604,19 @@ export class CombatSession {
         this.player.stealth -= 1;
         this.addLog(`은신 회피! ${this.enemy.name}의 [${intent.name}]을(를) 완전히 흘려냈습니다!`);
       } else {
-        const res = this.player.takeDamage(intent.damage);
-        this.addLog(`${this.enemy.name}의 [${intent.name}]! ${intent.damage} 피해 (막음 ${res.blocked}, 피해 ${res.hpLoss})`);
+        const rawEnemyDmg =
+          this.enemy.weak > 0
+            ? Math.max(1, Math.floor(intent.damage * 0.75))
+            : intent.damage;
+        const weakTag = this.enemy.weak > 0 ? " (약화 -25%)" : "";
+        const res = this.player.takeDamage(rawEnemyDmg);
+        this.addLog(`${this.enemy.name}의 [${intent.name}]${weakTag}! ${rawEnemyDmg} 피해 (막음 ${res.blocked}, 피해 ${res.hpLoss})`);
 
-        if (res.fullyBlocked && this.hasPerk("perk_iron_counter")) {
+        if (this.player.thorns > 0 && this.enemy.isAlive()) {
+          this.enemy.takeDamage(this.player.thorns);
+          this.addLog(`가시 반격! 적에게 ${this.player.thorns} 피해!`);
+        }
+        if (res.fullyBlocked && this.hasPerk("perk_iron_counter") && this.enemy.isAlive()) {
           this.enemy.takeDamage(6);
           this.addLog("철벽 반격 발동! 적에게 6 반격 피해!");
         }
@@ -563,6 +626,10 @@ export class CombatSession {
       }
     } else {
       this.addLog(`${this.enemy.name}이(가) 거리를 좁혔으나 사거리가 닿지 않았습니다!`);
+    }
+
+    if (this.enemy.weak > 0) {
+      this.enemy.weak = Math.max(0, this.enemy.weak - 1);
     }
 
     if (intent.moveAway && this.enemy.isAlive()) {

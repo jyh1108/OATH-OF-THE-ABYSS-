@@ -50,6 +50,7 @@ export function createDungeonRun(profile, data) {
     maxWeight: 10 + packBonus + (hideoutBonuses.bonusWeight || 0),
     burdenCards: 0,
     deckIds: buildEquipmentDeckIds(profile, data),
+    draftedCardIds: [],
     skills: [...profile.selectedSkills],
     perks: [...profile.selectedPerks],
     hasShield: hasShieldEquipped(profile, data),
@@ -108,9 +109,12 @@ export function rollMaterialDrop(data, floor = 1, isElite = false) {
   };
 }
 
-export function rollLootDrop(data, isElite = false) {
+export function rollLootDrop(data, isElite = false, classId = null) {
   if (isElite || Math.random() < 0.34) {
-    const equipPool = data.items.filter((i) => !i.freeBasic);
+    const allNonBasic = data.items.filter((i) => !i.freeBasic);
+    const classEquip = classId ? allNonBasic.filter((i) => i.classId === classId) : [];
+    const useClassPool = classEquip.length > 0 && Math.random() < 0.72;
+    const equipPool = useClassPool ? classEquip : allNonBasic;
     const chosen = equipPool[Math.floor(Math.random() * equipPool.length)];
     return {
       kind: "equipment",

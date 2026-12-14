@@ -1,11 +1,13 @@
 import { renderMapPanel } from "./mapView.js";
 import { getGridStats } from "../engine/gridInventory.js";
 
-export function renderDungeon({ root, run, data, onMoveRoom, onOpenInventory }) {
+export function renderDungeon({ root, run, data, onMoveRoom, onOpenInventory, onOpenDeck }) {
   const bagStats = getGridStats(run.bagGrid);
   const safeStats = getGridStats(run.safeGrid);
   const darkWarn = run.torch <= 30;
   const ho = run.hideoutBonuses || {};
+  const draftedCount = (run.draftedCardIds || []).length;
+  const cls = data.classMap[run.classId] || data.classes[0];
 
   const hideoutActiveTags = [];
   if (ho.bonusHp > 0) hideoutActiveTags.push(`❤️체력+${ho.bonusHp}`);
@@ -20,20 +22,23 @@ export function renderDungeon({ root, run, data, onMoveRoom, onOpenInventory }) 
 
       <div class="dungeon-side-stack">
         <section class="panel">
-          <h2>🎒 가방 & 안전 보관함</h2>
+          <h2>🎒 가방 · 🃏 ${cls.name} 덱</h2>
           <div class="inv-launch-box">
             <div>
               <div><strong>가방 ${bagStats.usedCells}/${bagStats.totalCells}칸</strong> · 무게 ${bagStats.totalWeight}/${run.maxWeight}</div>
               <div class="muted">
-                안전 보관함 ${safeStats.usedCells}/${safeStats.totalCells}칸 · 무게 방해 카드 ${run.burdenCards}장
+                안전함 ${safeStats.usedCells}/${safeStats.totalCells}칸 · 덱 ${run.deckIds.length}장 (전용 획득 +${draftedCount})
               </div>
             </div>
-            <button id="btn-open-inv-panel" class="btn-primary">🎒 인벤토리 열기</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="btn-open-deck-panel">🃏 덱 보기 (${run.deckIds.length})</button>
+              <button id="btn-open-inv-panel" class="btn-primary">🎒 인벤토리</button>
+            </div>
           </div>
           ${
             darkWarn
               ? '<p style="color:#ff8585;margin-top:10px;font-size:0.84rem;">⚠️ 횃불 30% 이하! 전투 중 적 행동 예고가 숨겨집니다.</p>'
-              : '<p class="muted" style="margin-top:10px;">⛏️ 잔해와 전투에서 재료를 파밍하고, 🌀 포털로 탈출해 하이드아웃을 증축하세요.</p>'
+              : '<p class="muted" style="margin-top:10px;">전투 승리 시 <strong>직업 전용 카드 3택 1</strong> 드래프트! ⛏️ 잔해에서 재료도 챙기세요.</p>'
           }
           <div class="map-legend">
             <span>🧭 현재</span>
@@ -83,4 +88,10 @@ export function renderDungeon({ root, run, data, onMoveRoom, onOpenInventory }) 
   root.querySelector("#btn-open-inv-panel").addEventListener("click", () => {
     onOpenInventory();
   });
+
+  if (onOpenDeck) {
+    root.querySelector("#btn-open-deck-panel").addEventListener("click", () => {
+      onOpenDeck();
+    });
+  }
 }

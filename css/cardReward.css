@@ -1,0 +1,294 @@
+/* =========================================================
+   슬레이 더 스파이어 스타일 직업 전용 카드 드래프트 (3택 1) & 덱 뷰어
+   ========================================================= */
+.draft-modal-box {
+  --draft-accent: #e3963e;
+  width: 100%;
+  max-width: 780px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--draft-accent) 20%, transparent) 0%, transparent 55%),
+    linear-gradient(170deg, #1b1726 0%, #100e17 100%);
+  border: 1px solid var(--draft-accent);
+  border-radius: 14px;
+  padding: clamp(12px, 2vh, 20px) clamp(14px, 2.2vw, 22px);
+  box-shadow: var(--shadow-deep), 0 0 36px color-mix(in srgb, var(--draft-accent) 26%, transparent);
+}
+
+.draft-modal-head h2 {
+  color: #fff4df;
+  font-size: clamp(1rem, 1.8vw, 1.24rem);
+  margin: 4px 0 3px;
+}
+
+.draft-class-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: var(--draft-accent);
+  border: 1px solid var(--draft-accent);
+  background: rgba(14, 12, 22, 0.85);
+}
+
+.draft-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.5vw, 14px);
+  margin: clamp(10px, 1.8vh, 16px) 0;
+}
+
+.draft-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: clamp(10px, 1.6vh, 14px);
+  min-height: clamp(195px, 38vh, 255px);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #241f33 0%, #14111d 100%);
+  border: 2px solid #4e4564;
+  text-align: left;
+  overflow: hidden;
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  animation: draftCardPop 0.28s cubic-bezier(0.2, 0.85, 0.25, 1.05) both;
+}
+
+.draft-card:nth-child(2) { animation-delay: 0.06s; }
+.draft-card:nth-child(3) { animation-delay: 0.12s; }
+
+@keyframes draftCardPop {
+  from { opacity: 0; transform: translateY(14px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.draft-card.rarity-common {
+  border-color: #6b7280;
+}
+
+.draft-card.rarity-uncommon {
+  border-color: #38bdf8;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+}
+
+.draft-card.rarity-rare {
+  border-color: #facc15;
+  background: linear-gradient(180deg, #302619 0%, #16111c 100%);
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.28);
+}
+
+.draft-card:hover {
+  transform: translateY(-7px) scale(1.02);
+  border-color: var(--draft-accent);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.55), 0 0 22px color-mix(in srgb, var(--draft-accent) 45%, transparent);
+}
+
+.draft-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.draft-rarity-pill {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: rgba(12, 10, 18, 0.78);
+}
+
+.draft-rarity-pill.rarity-starter { color: #a8a29e; }
+.draft-rarity-pill.rarity-common { color: #d6d3d1; }
+.draft-rarity-pill.rarity-uncommon { color: #38bdf8; }
+.draft-rarity-pill.rarity-rare { color: #facc15; }
+.draft-rarity-pill.rarity-curse { color: #a1a1aa; }
+
+.draft-card-emblem {
+  font-size: clamp(1.7rem, 3.8vh, 2.5rem);
+  text-align: center;
+  line-height: 1;
+  padding: 4px 0;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+}
+
+.draft-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
+}
+
+.draft-card-title {
+  font-size: clamp(0.84rem, 1.35vw, 0.98rem);
+  font-weight: 800;
+  color: #fff6e6;
+  text-align: center;
+}
+
+.draft-card-meta {
+  font-size: 0.68rem;
+  color: var(--draft-accent);
+  text-align: center;
+  font-weight: 600;
+}
+
+.draft-card-desc {
+  font-size: clamp(0.7rem, 1.05vw, 0.78rem);
+  color: #d6cfe0;
+  line-height: 1.4;
+  text-align: center;
+  margin-top: 3px;
+}
+
+.draft-card-cta {
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--draft-accent);
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.draft-modal-footer {
+  display: flex;
+  justify-content: center;
+}
+
+.draft-skip-btn {
+  padding: 7px 18px;
+  font-size: 0.8rem;
+  background: rgba(24, 20, 34, 0.92);
+  border-color: var(--border-stone);
+}
+
+/* 덱 전체 뷰어 & 카드 제거 모달 */
+.deck-modal-box {
+  --draft-accent: #e3963e;
+  width: 100%;
+  max-width: 840px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--bg-panel);
+  border: 1px solid var(--draft-accent);
+  border-radius: 14px;
+  padding: 15px 18px;
+  box-shadow: var(--shadow-deep);
+}
+
+.deck-viewer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.deck-mini-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #242031, #15121d);
+  border: 1px solid #49415e;
+  text-align: left;
+  opacity: 1 !important;
+  cursor: default !important;
+}
+
+.deck-mini-card.removable {
+  cursor: pointer !important;
+}
+
+.deck-mini-card.removable:hover {
+  border-color: var(--accent-blood);
+  transform: translateY(-3px);
+}
+
+.deck-mini-card.rarity-uncommon { border-color: rgba(56, 189, 248, 0.7); }
+.deck-mini-card.rarity-rare { border-color: rgba(250, 204, 21, 0.85); }
+
+.deck-mini-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.deck-mini-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.deck-mini-range {
+  font-size: 0.64rem;
+  color: var(--accent-torch);
+}
+
+.deck-mini-desc {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  line-height: 1.32;
+}
+
+.deck-remove-cta {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fca5a5;
+  text-align: center;
+}
+
+/* 던전 떠돌이 상인 카드 진열 */
+.merchant-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.merchant-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #14111d;
+  border: 1px solid var(--border-stone);
+}
+
+.merchant-card-row.sold {
+  opacity: 0.5;
+  border-style: dashed;
+}
+
+@media (max-height: 520px) {
+  .draft-modal-box {
+    padding: 10px 12px;
+  }
+  .draft-card-grid {
+    gap: 7px;
+    margin: 8px 0;
+  }
+  .draft-card {
+    min-height: 156px;
+    padding: 8px;
+    gap: 4px;
+  }
+  .draft-card-emblem {
+    font-size: 1.45rem;
+    padding: 1px 0;
+  }
+  .draft-card-desc {
+    font-size: 0.66rem;
+    line-height: 1.28;
+  }
+}

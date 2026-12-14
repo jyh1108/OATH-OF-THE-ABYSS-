@@ -1,3 +1,5 @@
+import { RARITY_META } from "../engine/cardRewards.js";
+
 export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, onSmokeEscape }) {
   const { player, enemy, run, data } = combat;
   const dist = combat.distance();
@@ -5,8 +7,10 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
   const intentVisible = combat.isIntentVisible();
   const darkClass = run.torch <= 30 ? "dark-mode" : "";
 
+  const displayEnemyDmg =
+    enemy.weak > 0 ? Math.max(1, Math.floor(intent.damage * 0.75)) : intent.damage;
   const intentText = intentVisible
-    ? `${intent.name}: ⚔️${intent.damage}${intent.block ? ` 🛡️${intent.block}` : ""} (사거리 ${intent.minRange}~${intent.maxRange})`
+    ? `${intent.name}: ⚔️${displayEnemyDmg}${enemy.weak > 0 ? "↓" : ""}${intent.block ? ` 🛡️${intent.block}` : ""} (사거리 ${intent.minRange}~${intent.maxRange})`
     : "??? (어둠으로 은폐)";
 
   root.innerHTML = `
@@ -41,11 +45,15 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
                     </div>
                     <div class="unit-stats">❤️ ${player.hp}/${player.maxHp} · 🛡️ ${player.block}</div>
                     <div class="status-row">
+                      ${player.strength > 0 ? `<span class="status-chip strength">💪 힘+${player.strength}</span>` : ""}
+                      ${player.thorns > 0 ? `<span class="status-chip thorns">🌵 가시 ${player.thorns}</span>` : ""}
                       ${player.stealth > 0 ? `<span class="status-chip stealth">🌑 은신 ${player.stealth}</span>` : ""}
                       ${player.runeCharge > 0 ? `<span class="status-chip rune">🔮 룬 ${player.runeCharge}</span>` : ""}
                       ${player.doubleNextAttack ? `<span class="status-chip buff">🔥 2배</span>` : ""}
                       ${player.bonusNextAttack > 0 ? `<span class="status-chip buff">⚡ +${player.bonusNextAttack}</span>` : ""}
                       ${player.poisonCoat > 0 ? `<span class="status-chip poison">☠️ 독+${player.poisonCoat}</span>` : ""}
+                      ${player.nextTurnBlock > 0 ? `<span class="status-chip next">🛡️ 다음+${player.nextTurnBlock}</span>` : ""}
+                      ${player.nextTurnEnergy > 0 ? `<span class="status-chip next">⚡ 다음+${player.nextTurnEnergy}</span>` : ""}
                     </div>
                   </div>
                 `
@@ -62,6 +70,7 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
                       ${enemy.poison > 0 ? `<span class="status-chip poison">☠️ 중독 ${enemy.poison}</span>` : ""}
                       ${enemy.burn > 0 ? `<span class="status-chip burn">🔥 화상 ${enemy.burn}</span>` : ""}
                       ${enemy.mark > 0 ? `<span class="status-chip mark">🎯 표식 ${enemy.mark}</span>` : ""}
+                      ${enemy.weak > 0 ? `<span class="status-chip weak">💢 약화 ${enemy.weak}</span>` : ""}
                     </div>
                     <div class="intent-badge">${intentText}</div>
                   </div>
@@ -100,15 +109,18 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
           .map((card) => {
             const check = combat.canPlayCard(card);
             const rangeText = card.minRange ? `사거리 ${card.minRange}~${card.maxRange}칸` : "거리 무관";
+            const rarity = card.rarity || "common";
+            const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "";
             return `
-              <button class="game-card type-${card.type}" data-card-uid="${card.uid}" ${!check.ok ? "disabled" : ""} title="${check.ok ? card.desc : check.reason}">
+              <button class="game-card type-${card.type} card-rarity-${rarity}" data-card-uid="${card.uid}" ${!check.ok ? "disabled" : ""} title="${check.ok ? card.desc : check.reason}">
                 <div>
                   <div class="card-top">
                     <span class="card-cost">${card.cost}</span>
+                    ${rarity === "rare" || rarity === "uncommon" ? `<span class="draft-rarity-pill rarity-${rarity}" style="font-size:0.58rem;padding:1px 5px;">${rLabel}</span>` : ""}
                     <span class="card-icon">${card.icon}</span>
                   </div>
                   <div class="card-title">${card.name}</div>
-                  <div class="card-range">${rangeText}</div>
+                  <div class="card-range">${rangeText}${card.exhaust ? " · 소멸" : ""}</div>
                 </div>
                 <div class="card-desc">${card.desc}</div>
               </button>

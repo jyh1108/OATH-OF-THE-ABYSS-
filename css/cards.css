@@ -244,3 +244,16 @@
 .status-chip.burn { background: #451a03; color: #fde047; border: 1px solid #f59e0b; }
 .status-chip.mark { background: #064e3b; color: #6ee7b7; border: 1px solid #34d399; }
 .status-chip.rune { background: #0c4a6e; color: #bae6fd; border: 1px solid #38bdf8; }
+
+/* v0.10 힘·가시·약화·다음턴 칩 + 희귀도 카드 테두리 */
+.status-chip.strength { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
+.status-chip.thorns { background: #365314; color: #d9f99d; border: 1px solid #84cc16; }
+.status-chip.weak { background: #312e81; color: #c7d2fe; border: 1px solid #818cf8; }
+.status-chip.next { background: #1e293b; color: #e2e8f0; border: 1px solid #94a3b8; }
+
+.game-card.card-rarity-uncommon {
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+.game-card.card-rarity-rare {
+  box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.72), 0 0 12px rgba(250, 204, 21, 0.16);
+}

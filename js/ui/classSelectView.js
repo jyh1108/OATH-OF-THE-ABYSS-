@@ -6,6 +6,7 @@
 import { soundFx } from "../soundFx.js";
 import { MAX_CHARACTER_SLOTS, buildEquipmentDeckIds, calcBaseMaxHp } from "../state.js";
 import { getTotalHideoutLevel } from "../engine/hideout.js";
+import { getClassRewardPool } from "../engine/cardRewards.js";
 import { renderClassSelectStageArt, renderClassPortraitSvg } from "./heroArt.js";
 
 let activeKeyHandler = null;
@@ -321,8 +322,8 @@ function renderCreateMode({
           <strong class="cs-stat-val" style="color:var(--accent-torch);">💰 ${activeCls.startingGold ?? 90}G</strong>
         </div>
         <div class="cs-stat-box">
-          <span class="cs-stat-label">시작 덱</span>
-          <strong class="cs-stat-val">🃏 ${stats.deckCount}장</strong>
+          <span class="cs-stat-label">전용 카드 풀</span>
+          <strong class="cs-stat-val">🃏 ${getClassRewardPool(activeCls.id, data).length}종</strong>
         </div>
         <div class="cs-stat-box">
           <span class="cs-stat-label">주 사거리</span>
