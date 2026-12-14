@@ -1,17 +1,24 @@
 /**
  * 테트리스 인벤토리 공용 손 드래그 · 자동 회전 · 스택 합치기 · 10슬롯 장비 드롭 컨트롤러
+ * - v0.18: 드래그 고스트 잔상 버그 완전 수정 (전역 sweep + blur 안전 정리)
  */
 import { resolveSmartPlacement, getItemMaxStack } from "../engine/gridInventory.js";
 import { getRarityInfo } from "../engine/rarity.js";
+import { renderItemArtSvg } from "./itemArt.js";
 import { soundFx } from "../soundFx.js";
 
 let activeInvDragCleanup = null;
+
+function removeAllOrphanGhosts() {
+  document.querySelectorAll(".inv-drag-ghost").forEach((el) => el.remove());
+}
 
 export function detachInventoryDrag() {
   if (typeof activeInvDragCleanup === "function") {
     activeInvDragCleanup();
     activeInvDragCleanup = null;
   }
+  removeAllOrphanGhosts();
 }
 
 export function bindTetrisInventoryDrag({
@@ -20,10 +27,10 @@ export function bindTetrisInventoryDrag({
   readOnly = false,
   onTapGridItem,
   onTapEquipSlot,
-  onDropToGrid,      // ({ fromZone, uid, toZone, spot }) => void
-  onMergeStack,      // ({ fromZone, srcUid, toZone, targetUid }) => void
-  onDropToEquip,     // ({ fromZone, uid, slotKey }) => void
-  onDropEquipToGrid  // ({ slotKey, toZone, spot }) => void
+  onDropToGrid,
+  onMergeStack,
+  onDropToEquip,
+  onDropEquipToGrid
 }) {
   detachInventoryDrag();
   if (!container) return;
@@ -50,12 +57,13 @@ export function bindTetrisInventoryDrag({
   };
 
   const createGhostEl = (item) => {
+    removeAllOrphanGhosts();
     const rar = getRarityInfo(item.rarity);
     const qtyTag = (item.qty || 1) > 1 ? ` ×${item.qty}` : "";
     const ghost = document.createElement("div");
     ghost.className = `inv-drag-ghost rarity-box-${rar.id}`;
     ghost.innerHTML = `
-      <span class="ghost-ico">${item.icon || "📦"}</span>
+      <div class="ghost-art">${renderItemArtSvg(item)}</div>
       <span class="ghost-name rarity-${rar.id}">${item.name}${qtyTag}</span>
       <span class="ghost-meta" id="inv-ghost-meta">${item.w}×${item.h}</span>
     `;
@@ -69,6 +77,18 @@ export function bindTetrisInventoryDrag({
     ghost.style.top = `${clientY}px`;
   };
 
+  const cleanupDragVisuals = (stateRef = dragState) => {
+    clearPreviewCells();
+    if (stateRef && stateRef.ghost) {
+      stateRef.ghost.remove();
+      stateRef.ghost = null;
+    }
+    if (stateRef && stateRef.sourceEl) {
+      stateRef.sourceEl.classList.remove("dragging-source");
+    }
+    removeAllOrphanGhosts();
+  };
+
   const evaluateDropTarget = (clientX, clientY) => {
     if (!dragState) return null;
     const { item, sourceType, fromZone } = dragState;
@@ -79,7 +99,7 @@ export function bindTetrisInventoryDrag({
       const r = slotEl.getBoundingClientRect();
       if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
         const slotKey = slotEl.dataset.equipSlot;
-        const canEquip = item.kind === "equipment" && item.slot === slotKey;
+        const canEquip = item.kind === "equipment" && (item.slot === slotKey || (item.slot === "armor" && slotKey === "chest"));
         slotEl.classList.add(canEquip ? "equip-drop-valid" : "equip-drop-invalid");
         return {
           type: "equip",
@@ -116,7 +136,7 @@ export function bindTetrisInventoryDrag({
           };
         }
 
-        // 2-1) 같은 스택 아이템 위에 올렸는지 먼저 판정 → 합치기!
+        // 2-1) 같은 스택 아이템 위 합치기
         const maxStack = getItemMaxStack(item);
         if (sourceType === "grid" && maxStack > 1) {
           const underItem = targetGrid.items.find(
@@ -195,12 +215,6 @@ export function bindTetrisInventoryDrag({
     return null;
   };
 
-  const cleanupDragVisuals = () => {
-    clearPreviewCells();
-    if (dragState && dragState.ghost) dragState.ghost.remove();
-    if (dragState && dragState.sourceEl) dragState.sourceEl.classList.remove("dragging-source");
-  };
-
   const onPointerMove = (e) => {
     if (!dragState || e.pointerId !== dragState.pointerId) return;
     const dx = e.clientX - dragState.startX;
@@ -208,7 +222,7 @@ export function bindTetrisInventoryDrag({
     const dist = Math.hypot(dx, dy);
 
     if (!dragState.isDragging) {
-      if (readOnly || dist < 7) return;
+      if (readOnly || dist < 8) return;
       dragState.isDragging = true;
       dragState.sourceEl.classList.add("dragging-source");
       dragState.ghost = createGhostEl(dragState.item);
@@ -237,6 +251,8 @@ export function bindTetrisInventoryDrag({
   const onPointerUp = (e) => {
     if (!dragState || e.pointerId !== dragState.pointerId) return;
     const d = dragState;
+    // 반드시 cleanupDragVisuals(d)를 먼저 호출해 고스트를 확실히 제거!
+    cleanupDragVisuals(d);
     dragState = null;
 
     try {
@@ -246,8 +262,6 @@ export function bindTetrisInventoryDrag({
     } catch {
       // ignore
     }
-
-    cleanupDragVisuals();
 
     if (!d.isDragging) {
       if (d.sourceType === "grid" && onTapGridItem) {
@@ -302,15 +316,27 @@ export function bindTetrisInventoryDrag({
   };
 
   const onPointerCancel = (e) => {
-    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    if (!dragState || (e && e.pointerId !== undefined && e.pointerId !== dragState.pointerId)) return;
+    const d = dragState;
+    cleanupDragVisuals(d);
     dragState = null;
-    cleanupDragVisuals();
+  };
+
+  const onWindowBlur = () => {
+    if (!dragState) return;
+    const d = dragState;
+    cleanupDragVisuals(d);
+    dragState = null;
   };
 
   container.querySelectorAll("[data-inv-uid]").forEach((btn) => {
     btn.addEventListener("contextmenu", (e) => e.preventDefault());
     btn.addEventListener("pointerdown", (e) => {
       if (e.button !== undefined && e.button !== 0) return;
+      if (dragState) {
+        cleanupDragVisuals(dragState);
+        dragState = null;
+      }
       const zone = btn.dataset.invZone;
       const uid = Number(btn.dataset.invUid);
       const grid = grids[zone];
@@ -342,6 +368,10 @@ export function bindTetrisInventoryDrag({
     slotBtn.addEventListener("contextmenu", (e) => e.preventDefault());
     slotBtn.addEventListener("pointerdown", (e) => {
       if (e.button !== undefined && e.button !== 0) return;
+      if (dragState) {
+        cleanupDragVisuals(dragState);
+        dragState = null;
+      }
       const slotKey = slotBtn.dataset.equippedDragSlot;
       const itemJson = slotBtn.dataset.equippedItem;
       if (!itemJson) return;
@@ -377,12 +407,14 @@ export function bindTetrisInventoryDrag({
   window.addEventListener("pointermove", onPointerMove, { passive: false });
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("pointercancel", onPointerCancel);
+  window.addEventListener("blur", onWindowBlur);
 
   activeInvDragCleanup = () => {
-    cleanupDragVisuals();
+    cleanupDragVisuals(dragState);
     dragState = null;
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerup", onPointerUp);
     window.removeEventListener("pointercancel", onPointerCancel);
+    window.removeEventListener("blur", onWindowBlur);
   };
 }

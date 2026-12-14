@@ -1,12 +1,12 @@
 /* =========================================================
-   v0.16 다크앤다크식 내 장착 장비 + 5단계 등급 + 테트리스 드래그 & 자동정리
+   v0.18 고딕 2페이지 캐릭터 시트 · 인체 배치형 10슬롯 페이퍼돌 · 테트리스 창고/가방
    ========================================================= */
 .inv-modal-box {
   width: 100%;
-  max-width: 960px;
+  max-width: 980px;
   max-height: 92dvh;
   overflow-y: auto;
-  background: linear-gradient(170deg, #191623 0%, #100e17 100%);
+  background: linear-gradient(170deg, #191623 0%, #0f0d16 100%);
   border: 1px solid var(--border-gold);
   border-radius: 13px;
   padding: 13px 15px;
@@ -23,19 +23,18 @@
   border-bottom: 1px solid var(--border-stone);
 }
 
-/* 3단 다크앤다크 레이아웃: 좌측 내 장비 | 중앙 5×4 가방 | 우측 2×2 안전함 + 인스펙터 */
-.inv-modal-grid.dnd-3col {
+.inv-modal-grid.dnd-2page {
   display: grid;
-  grid-template-columns: minmax(185px, 235px) minmax(240px, 1.15fr) minmax(210px, 0.95fr);
+  grid-template-columns: minmax(300px, 1.05fr) minmax(280px, 0.98fr);
   gap: 12px;
   align-items: start;
 }
 
 .inv-col-box {
-  background: rgba(18, 15, 26, 0.85);
-  border: 1px solid rgba(64, 56, 84, 0.78);
+  background: rgba(16, 14, 24, 0.88);
+  border: 1px solid rgba(72, 62, 92, 0.82);
   border-radius: 10px;
-  padding: 9px 10px;
+  padding: 10px 11px;
 }
 
 .inv-section-head {
@@ -43,7 +42,7 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
 }
 
 .inv-section-head h3 {
@@ -65,111 +64,407 @@
   white-space: nowrap;
 }
 
-/* =========================================================
-   좌측: 내 장착 장비 페이퍼돌 (Dark & Darker Style)
-   ========================================================= */
-.dnd-paperdoll-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  margin: 6px 0 8px;
-  border-radius: 8px;
-  background: #12101a;
-  border: 1px solid var(--border-stone);
+.codex-divider {
+  height: 1px;
+  margin: 10px 0 8px;
+  background: linear-gradient(90deg, transparent, rgba(148, 114, 60, 0.55), transparent);
 }
 
-.dnd-char-thumb {
+/* =========================================================
+   은신처 로비 2페이지 고딕 서약서 레이아웃 (좌: 캐릭터/스탯 · 우: 인체 페이퍼돌/창고)
+   ========================================================= */
+.codex-inv-book {
+  display: grid;
+  grid-template-columns: minmax(270px, 0.86fr) minmax(340px, 1.32fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.codex-left-page,
+.codex-right-page {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(227, 150, 62, 0.08) 0%, rgba(20, 17, 29, 0.96) 58%, rgba(12, 10, 18, 0.98) 100%);
+  border: 1px solid rgba(148, 114, 60, 0.45);
+  display: flex;
+  flex-direction: column;
+}
+
+.tome-char-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+}
+
+/* 고딕 뾰족 아치 캐릭터 무대 + 좌우 마름모 퍽 4슬롯 */
+.tome-arch-stage {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+}
+
+.tome-perk-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.tome-diamond {
+  width: 34px;
+  height: 34px;
+  transform: rotate(45deg);
+  border-radius: 5px;
+  background: #12101a;
+  border: 1.5px solid #48405c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.8);
+}
+
+.tome-diamond.filled {
+  border-color: var(--border-gold);
+  background: linear-gradient(135deg, #2d2236, #181322);
+  box-shadow: 0 0 10px rgba(227, 150, 62, 0.25);
+}
+
+.tome-diamond > span {
+  transform: rotate(-45deg);
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+.tome-diamond.empty > span {
+  color: rgba(160, 150, 180, 0.3);
+}
+
+.tome-arch-frame {
+  position: relative;
+  height: clamp(148px, 28vh, 210px);
+  border-radius: 999px 999px 12px 12px;
+  border: 1.5px solid rgba(148, 114, 60, 0.55);
+  background:
+    radial-gradient(ellipse at 50% 62%, rgba(227, 150, 62, 0.18) 0%, rgba(18, 15, 28, 0.8) 62%, rgba(9, 8, 14, 0.96) 100%);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.tome-arch-hero {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tome-arch-hero .hero-svg-wrap {
+  width: clamp(118px, 23vh, 175px);
+  height: clamp(118px, 23vh, 175px);
+  pointer-events: none;
+}
+
+/* 스킬 2슬롯 + 캐릭터 명판 */
+.tome-nameplate-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 8px;
+}
+
+.tome-skill-socket {
   width: 38px;
   height: 38px;
   border-radius: 7px;
-  overflow: hidden;
-  border: 1.5px solid var(--accent-torch);
-  flex-shrink: 0;
+  background: #12101a;
+  border: 1.5px solid #48405c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
 }
 
-.dnd-char-meta {
+.tome-skill-socket.filled {
+  border-color: var(--accent-torch);
+  background: linear-gradient(160deg, #2d2133, #17121f);
+  box-shadow: 0 0 10px rgba(227, 150, 62, 0.22);
+}
+
+.tome-nameplate {
+  text-align: center;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #221d2c, #14111c);
+  border: 1px solid rgba(148, 114, 60, 0.55);
   min-width: 0;
-  flex: 1 1 auto;
 }
 
-.dnd-char-meta strong {
+.tome-nameplate strong {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   color: #fff4df;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.dnd-char-meta span {
+.tome-nameplate span {
   display: block;
   font-size: 0.68rem;
   color: var(--text-muted);
 }
 
-.dnd-equip-slots {
+/* RPG 능력치 장부 테이블 */
+.tome-stats-header {
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--accent-torch);
+  letter-spacing: 0.06em;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(148, 114, 60, 0.35);
+}
+
+.tome-stat-ledger {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 2px;
+  padding: 2px 4px;
 }
 
-.dnd-equip-slot {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 7px 9px;
-  border-radius: 8px;
-  text-align: left;
-  background: #13111b;
-  border: 1.5px solid #3c364d;
-  touch-action: none;
-  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-.dnd-equip-slot.selected {
-  box-shadow: 0 0 0 2px #fff1c9;
-}
-
-.dnd-equip-slot.equip-drop-valid {
-  border-color: #4ade80 !important;
-  background: rgba(22, 62, 40, 0.85) !important;
-  box-shadow: 0 0 16px rgba(74, 222, 128, 0.55) !important;
-  transform: scale(1.02);
-}
-
-.dnd-equip-slot.equip-drop-invalid {
-  border-color: #f87171 !important;
-  background: rgba(74, 18, 24, 0.82) !important;
-}
-
-.dnd-slot-top {
-  width: 100%;
+.tome-stat-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  font-size: 0.76rem;
+  background: rgba(255, 255, 255, 0.018);
 }
 
-.dnd-slot-label {
-  font-size: 0.66rem;
+.tome-stat-row:nth-child(even) {
+  background: rgba(255, 255, 255, 0.036);
+}
+
+.tome-stat-label {
   color: var(--text-muted);
-  font-weight: 700;
 }
 
-.dnd-slot-item-name {
+.tome-stat-val {
+  color: #b8b0c4;
+  font-weight: 800;
+}
+
+.tome-stat-val.active {
+  color: #fde68a;
+}
+
+.tome-deck-btn {
+  margin-top: auto;
+  width: 100%;
+  padding: 7px 10px;
   font-size: 0.78rem;
+  border-color: rgba(148, 114, 60, 0.6);
+  background: linear-gradient(180deg, #252030, #16131f);
+}
+
+.tome-deck-drawer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #100e17;
+  border: 1px solid var(--border-stone);
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+/* =========================================================
+   인체 배치형 10슬롯 페이퍼돌 그리드 (5열 × 6행 인체 비례 배치)
+   ========================================================= */
+.pd-anatomical-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.88fr 1.25fr 0.88fr 1.05fr;
+  grid-template-rows: repeat(6, clamp(28px, 4.8vh, 38px));
+  gap: 6px;
+  padding: 8px;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(45, 37, 62, 0.42) 0%, rgba(12, 10, 18, 0.94) 76%);
+  border: 1px solid rgba(82, 72, 104, 0.72);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85);
+}
+
+/* 10개 부위 정확한 인체 위치 매핑 */
+.pd-socket.area-weapon  { grid-column: 1; grid-row: 1 / span 3; }
+.pd-socket.area-offhand { grid-column: 1; grid-row: 4 / span 3; }
+.pd-socket.area-hands   { grid-column: 2; grid-row: 3 / span 2; }
+.pd-socket.area-ring    { grid-column: 2; grid-row: 5 / span 2; }
+.pd-socket.area-head    { grid-column: 3; grid-row: 1 / span 2; }
+.pd-socket.area-chest   { grid-column: 3; grid-row: 3 / span 2; }
+.pd-socket.area-legs    { grid-column: 3; grid-row: 5 / span 2; }
+.pd-socket.area-neck    { grid-column: 4; grid-row: 1 / span 2; }
+.pd-socket.area-feet    { grid-column: 4; grid-row: 5 / span 2; }
+.pd-socket.area-cloak   { grid-column: 5; grid-row: 1 / span 4; }
+.pd-gs-crest            { grid-column: 5; grid-row: 5 / span 2; }
+
+.pd-socket {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #16131f 0%, #0d0b13 100%);
+  border: 1.5px solid #353045;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.pd-socket * {
+  pointer-events: none;
+}
+
+.pd-socket.empty {
+  border-style: dashed;
+  border-color: #2f2a3e;
+}
+
+.pd-socket.filled {
+  cursor: grab;
+}
+
+.pd-socket.selected {
+  box-shadow: 0 0 0 2px #fff1c9 !important;
+  z-index: 4;
+}
+
+.pd-socket.equip-drop-valid {
+  border-color: #4ade80 !important;
+  background: rgba(22, 62, 40, 0.88) !important;
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.65) !important;
+  transform: scale(1.03);
+}
+
+.pd-socket.equip-drop-invalid {
+  border-color: #f87171 !important;
+  background: rgba(74, 18, 24, 0.85) !important;
+}
+
+.pd-socket.dragging-source {
+  opacity: 0.32;
+}
+
+.pd-socket-art {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot-silhouette-svg,
+.item-art-svg {
+  width: min(82%, 52px);
+  height: min(82%, 52px);
+  display: block;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75));
+}
+
+.pd-socket.area-weapon .item-art-svg,
+.pd-socket.area-offhand .item-art-svg,
+.pd-socket.area-cloak .item-art-svg {
+  width: min(86%, 64px);
+  height: min(86%, 64px);
+}
+
+.pd-socket-label {
+  font-size: 0.58rem;
+  color: rgba(164, 156, 180, 0.56);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.pd-socket-name {
+  width: 100%;
+  font-size: 0.56rem;
   font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
+  text-align: center;
+  background: rgba(8, 7, 13, 0.68);
+  border-radius: 3px;
+  padding: 1px 2px;
+  line-height: 1.15;
 }
 
-.dnd-slot-sub {
-  font-size: 0.65rem;
-  color: var(--text-muted);
+.pd-corner-tag {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 0.5rem;
+  font-weight: 900;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(9, 8, 14, 0.84);
+}
+
+.pd-affix-dot {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 0.5rem;
+  font-weight: 900;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(20, 48, 84, 0.9);
+  color: #93c5fd;
+  border: 1px solid rgba(96, 165, 250, 0.5);
+}
+
+.pd-gs-crest {
+  border-radius: 7px;
+  background: linear-gradient(160deg, rgba(44, 32, 24, 0.85), rgba(16, 13, 22, 0.95));
+  border: 1px solid rgba(196, 140, 65, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px;
+}
+
+.pd-gs-label { font-size: 0.54rem; color: var(--text-muted); }
+.pd-gs-val   { font-size: 0.96rem; font-weight: 900; color: var(--accent-torch); line-height: 1.05; }
+.pd-gs-sub   { font-size: 0.52rem; color: #cbd5e1; }
+
+.codex-footer-bar {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #100e16;
+  border: 1px solid var(--border-stone);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
 }
 
 /* =========================================================
@@ -188,19 +483,19 @@
 .rarity-box-rare {
   border-color: #3b82f6 !important;
   background: linear-gradient(180deg, #1d3254 0%, #121d33 100%) !important;
-  box-shadow: inset 0 0 10px rgba(59, 130, 246, 0.22);
+  box-shadow: inset 0 0 10px rgba(59, 130, 246, 0.24);
 }
 
 .rarity-box-epic {
   border-color: #a855f7 !important;
   background: linear-gradient(180deg, #351f4d 0%, #1e122e 100%) !important;
-  box-shadow: inset 0 0 12px rgba(168, 85, 247, 0.28);
+  box-shadow: inset 0 0 12px rgba(168, 85, 247, 0.3);
 }
 
 .rarity-box-legendary {
   border-color: #f97316 !important;
   background: linear-gradient(180deg, #4a2612 0%, #26130a 100%) !important;
-  box-shadow: inset 0 0 14px rgba(249, 115, 22, 0.36), 0 0 10px rgba(249, 115, 22, 0.25);
+  box-shadow: inset 0 0 14px rgba(249, 115, 22, 0.38), 0 0 10px rgba(249, 115, 22, 0.25);
 }
 
 /* =========================================================
@@ -208,8 +503,8 @@
    ========================================================= */
 .tetris-wrap {
   position: relative;
-  margin-top: 7px;
-  background: #0d0b13;
+  margin-top: 6px;
+  background: #0c0a12;
   border: 1px solid var(--border-stone);
   border-radius: 8px;
   padding: 5px;
@@ -234,12 +529,12 @@
 
 .tetris-bg-grid.stash-8x5 {
   grid-template-columns: repeat(8, 1fr);
-  grid-template-rows: repeat(5, 44px);
+  grid-template-rows: repeat(5, 42px);
 }
 
 .tetris-slot {
-  background: #161320;
-  border: 1px dashed #2c273b;
+  background: #15121f;
+  border: 1px dashed #2b263a;
   border-radius: 5px;
 }
 
@@ -264,7 +559,7 @@
 
 .tetris-items-layer.stash-8x5 {
   grid-template-columns: repeat(8, 1fr);
-  grid-template-rows: repeat(5, 44px);
+  grid-template-rows: repeat(5, 42px);
 }
 
 .tetris-item {
@@ -288,6 +583,20 @@
   pointer-events: none;
 }
 
+.tetris-art-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tetris-art-wrap .item-art-svg {
+  width: min(76%, 40px);
+  height: min(76%, 40px);
+}
+
 .tetris-item.type-consumable {
   border-color: var(--accent-emerald);
   background: linear-gradient(180deg, #1f3428, #14221a);
@@ -303,7 +612,7 @@
   position: absolute;
   top: 2px;
   right: 3px;
-  font-size: 0.56rem;
+  font-size: 0.54rem;
   opacity: 0.85;
 }
 
@@ -312,30 +621,48 @@
   z-index: 4;
 }
 
-.tetris-item.dragging-source,
-.dnd-equip-slot.dragging-source {
-  opacity: 0.35;
+.tetris-item.dragging-source {
+  opacity: 0.3;
 }
 
-.tetris-item-icon { font-size: 1.15rem; line-height: 1.1; }
 .tetris-item-name {
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+  line-height: 1.1;
 }
 
 .tetris-item-size {
   position: absolute;
   bottom: 1px;
   left: 3px;
-  font-size: 0.52rem;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.5rem;
+  color: rgba(255, 255, 255, 0.5);
 }
 
-/* 드래그 스냅 프리뷰 박스 (초록 유효 / 빨강 불가) */
+.tetris-stack-qty {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-size: 0.64rem;
+  font-weight: 900;
+  padding: 0px 4px;
+  border-radius: 4px;
+  background: rgba(10, 9, 15, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #fde68a;
+  line-height: 1.2;
+}
+
+.tetris-stack-qty.full {
+  color: #86efac;
+  border-color: #4ade80;
+}
+
+/* 드래그 스냅 프리뷰 & 손가락 추적 고스트 */
 .tetris-preview-box {
   border-radius: 6px;
   z-index: 6;
@@ -357,17 +684,16 @@
 }
 
 .preview-rot-tag {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 900;
   padding: 2px 6px;
   border-radius: 999px;
-  background: rgba(10, 9, 15, 0.9);
+  background: rgba(10, 9, 15, 0.92);
   color: #86efac;
   border: 1px solid #4ade80;
   white-space: nowrap;
 }
 
-/* 손가락/커서를 따라다니는 드래그 고스트 */
 .inv-drag-ghost {
   position: fixed;
   transform: translate(-50%, -68%);
@@ -379,77 +705,33 @@
   gap: 2px;
   padding: 6px 10px;
   border-radius: 9px;
-  background: rgba(20, 17, 29, 0.95);
+  background: rgba(18, 15, 26, 0.96);
   border: 2px solid var(--accent-torch);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.85);
-  min-width: 84px;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.88);
+  min-width: 82px;
 }
 
-.inv-drag-ghost.ghost-valid   { border-color: #4ade80; }
-.inv-drag-ghost.ghost-invalid { border-color: #f87171; }
+.inv-drag-ghost.ghost-valid   { border-color: #4ade80 !important; }
+.inv-drag-ghost.ghost-invalid { border-color: #f87171 !important; }
 
-.ghost-ico { font-size: 1.25rem; line-height: 1; }
-.ghost-name { font-size: 0.72rem; font-weight: 800; color: #fff; white-space: nowrap; }
-.ghost-meta { font-size: 0.64rem; font-weight: 700; color: #fde68a; white-space: nowrap; }
+.ghost-art {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ghost-art .item-art-svg { width: 100%; height: 100%; }
+.ghost-name { font-size: 0.7rem; font-weight: 800; white-space: nowrap; }
+.ghost-meta { font-size: 0.62rem; font-weight: 700; color: #fde68a; white-space: nowrap; }
 .inv-drag-ghost.ghost-valid .ghost-meta   { color: #86efac; }
 .inv-drag-ghost.ghost-invalid .ghost-meta { color: #fca5a5; }
 
-/* 인스펙터 */
-.inv-inspector {
-  margin-top: 8px;
-  padding: 9px 10px;
-  background: #121019;
-  border: 1px solid var(--border-stone);
-  border-radius: 8px;
-  font-size: 0.8rem;
-}
-
-.inv-inspector-actions {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-  margin-top: 8px;
-}
-
-.inv-inspector-actions button {
-  padding: 5px 9px;
-  font-size: 0.74rem;
-}
-
-/* 은신처 로비 인벤토리 2단 레이아웃 */
-.lobby-inv-dnd-grid {
-  display: grid;
-  grid-template-columns: minmax(220px, 285px) minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-}
-
-@media (max-height: 520px) {
-  .inv-modal-box { padding: 10px 12px; }
-  .inv-modal-grid.dnd-3col {
-    grid-template-columns: minmax(165px, 205px) minmax(210px, 1.15fr) minmax(185px, 0.95fr);
-    gap: 8px;
-  }
-  .tetris-bg-grid.bag-5x4,
-  .tetris-items-layer.bag-5x4 {
-    grid-template-rows: repeat(4, 38px);
-  }
-  .tetris-bg-grid.safe-2x2,
-  .tetris-items-layer.safe-2x2 {
-    grid-template-rows: repeat(2, 38px);
-  }
-  .tetris-bg-grid.stash-8x5,
-  .tetris-items-layer.stash-8x5 {
-    grid-template-rows: repeat(5, 36px);
-  }
-}
-
-/* v0.17 10슬롯 컴팩트 2열 페이퍼돌 · 실시간 스탯 바 · 스택 수량 배지 · 랜덤 옵션 */
+/* 인스펙터 & 스탯 칩 */
 .dnd-live-stats-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-bottom: 7px;
 }
 
 .stat-mini-chip {
@@ -468,111 +750,92 @@
 .stat-mini-chip.blk { color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
 .stat-mini-chip.hp  { color: #86efac; border-color: rgba(74, 222, 128, 0.45); }
 
-.dnd-equip-grid-10 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.inv-inspector {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #121019;
+  border: 1px solid var(--border-stone);
+  border-radius: 8px;
+  font-size: 0.78rem;
+}
+
+.insp-top-line {
+  display: flex;
+  align-items: center;
   gap: 5px;
+  flex-wrap: wrap;
 }
 
-.dnd-equip-slot.compact {
-  padding: 5px 6px;
-  gap: 2px;
-  min-height: 46px;
+.inv-inspector-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 7px;
 }
 
-.dnd-equip-slot.compact.empty {
-  border-style: dashed;
-  opacity: 0.72;
+.inv-inspector-actions button {
+  padding: 5px 9px;
+  font-size: 0.72rem;
 }
 
-.dnd-equip-slot.compact .dnd-slot-label {
-  font-size: 0.6rem;
-  white-space: nowrap;
-}
-
-.dnd-mini-rar {
-  font-size: 0.56rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.dnd-equip-slot.compact .dnd-slot-item-name {
-  font-size: 0.68rem;
-}
-
-.dnd-equip-slot.compact .dnd-slot-sub {
-  font-size: 0.58rem;
-}
-
-/* 테트리스 아이템 스택 수량 배지 (우측 하단) */
-.tetris-stack-qty {
-  position: absolute;
-  bottom: 2px;
-  right: 3px;
-  font-size: 0.66rem;
-  font-weight: 900;
-  padding: 0px 4px;
-  border-radius: 4px;
-  background: rgba(10, 9, 15, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #fde68a;
-  line-height: 1.2;
-}
-
-.tetris-stack-qty.full {
-  color: #86efac;
-  border-color: #4ade80;
-}
-
-/* 인스펙터 고정 스탯 / 랜덤 추가 옵션 블록 */
 .insp-stat-block {
-  margin-top: 6px;
+  margin-top: 5px;
   padding: 5px 7px;
   border-radius: 6px;
-  font-size: 0.7rem;
+  font-size: 0.69rem;
 }
 
 .insp-stat-block.fixed {
-  background: rgba(22, 20, 32, 0.9);
+  background: rgba(22, 20, 32, 0.92);
   border: 1px solid #353044;
 }
 
 .insp-stat-block.random {
-  background: rgba(20, 32, 52, 0.75);
+  background: rgba(20, 32, 52, 0.78);
   border: 1px solid rgba(96, 165, 250, 0.45);
 }
 
 .insp-stat-head {
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 800;
   color: var(--text-muted);
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
-.insp-stat-block.random .insp-stat-head {
-  color: #93c5fd;
-}
+.insp-stat-block.random .insp-stat-head { color: #93c5fd; }
 
 .insp-stat-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: 3px 8px;
   color: var(--text-main);
   font-weight: 600;
 }
 
-.insp-stat-block.random .insp-stat-list {
-  color: #dbeafe;
-}
+.insp-stat-block.random .insp-stat-list { color: #dbeafe; }
 
+/* 모바일 가로 화면(높이 520px 이하) 컴팩트 최적화 */
 @media (max-height: 520px) {
-  .inv-modal-grid.dnd-3col {
-    grid-template-columns: minmax(185px, 235px) minmax(205px, 1.1fr) minmax(180px, 0.95fr);
-    gap: 7px;
+  .inv-modal-box { padding: 10px 12px; }
+  .codex-inv-book {
+    grid-template-columns: minmax(225px, 0.82fr) minmax(300px, 1.32fr);
+    gap: 8px;
   }
-  .dnd-equip-slot.compact {
-    padding: 3px 5px;
-    min-height: 38px;
+  .tome-arch-frame { height: 122px; }
+  .tome-arch-hero .hero-svg-wrap { width: 104px; height: 104px; }
+  .tome-diamond { width: 28px; height: 28px; }
+  .pd-anatomical-grid {
+    grid-template-rows: repeat(6, 25px);
+    gap: 4px;
+    padding: 5px;
   }
+  .slot-silhouette-svg,
+  .item-art-svg { width: 28px; height: 28px; }
+  .tetris-bg-grid.bag-5x4,
+  .tetris-items-layer.bag-5x4 { grid-template-rows: repeat(4, 38px); }
+  .tetris-bg-grid.safe-2x2,
+  .tetris-items-layer.safe-2x2 { grid-template-rows: repeat(2, 38px); }
+  .tetris-bg-grid.stash-8x5,
+  .tetris-items-layer.stash-8x5 { grid-template-rows: repeat(5, 34px); }
 }
