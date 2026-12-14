@@ -6,18 +6,20 @@ import {
   renderEnemyCombatSvg,
   renderCardArtSvg
 } from "./combatArt.js";
+import {
+  bindCombatCardInteractions,
+  detachCardInteraction
+} from "./cardInteraction.js";
 import { soundFx } from "../soundFx.js";
 
 let lastRenderedCombat = null;
 let prevHandUids = new Set();
 let lastPlayedFxSeq = 0;
-let selectedCardUid = null; // 모바일 1탭 미리보기 → 2탭 사용 지원
 let logDrawerOpen = false;
 
-const IS_TOUCH_DEVICE = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia &&
-  window.matchMedia("(hover: none)").matches;
+export function detachCombatListeners() {
+  detachCardInteraction();
+}
 
 function renderIntentOverhead(intent, enemy, visible) {
   if (!visible) {
@@ -86,13 +88,13 @@ function renderStatusIcons(unit, isPlayer) {
 }
 
 export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, onSmokeEscape }) {
+  detachCardInteraction();
   root.classList.add("hub-fit");
 
   if (lastRenderedCombat !== combat) {
     lastRenderedCombat = combat;
     prevHandUids = new Set();
     lastPlayedFxSeq = 0;
-    selectedCardUid = null;
     logDrawerOpen = false;
   }
 
@@ -105,18 +107,12 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
   const darkWarn = run.torch <= 30;
   const currentUids = new Set(combat.deck.hand.map((c) => c.uid));
 
-  if (selectedCardUid !== null && !currentUids.has(selectedCardUid)) {
-    selectedCardUid = null;
-  }
-
-  // 이번 렌더에서 재생할 피격/돌진/팝업 FX 판정
   let fx = null;
   if (combat.lastFx && combat.lastFx.seq > lastPlayedFxSeq) {
     fx = combat.lastFx;
     lastPlayedFxSeq = fx.seq;
   }
 
-  // 플레이어와 적이 서로를 바라보도록 방향 계산 (배후 침투 시 자동 반전!)
   const playerFacesLeft = player.pos > enemy.pos;
   const enemyFacesRight = enemy.pos < player.pos;
 
@@ -125,8 +121,7 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
 
   const hand = combat.deck.hand;
   const midIdx = (hand.length - 1) / 2;
-
-  const latestLog = combat.logs[0] || `전투 개시! ${enemy.name}과(와) 대치 중 (거리 ${dist}칸)`;
+  const latestLog = combat.logs[0] || `전투 개시! 카드를 꾹 눌러 확대 · 위로 드래그하여 사용`;
 
   root.innerHTML = `
     <div class="combat-viewport ${darkWarn ? "dark-mode" : ""}">
@@ -134,14 +129,16 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
       <div class="combat-arena-layer">
         ${renderCombatArenaBgSvg(run.floor, run.torch)}
 
+        <!-- 비타겟 카드 드래그 시 점등되는 드롭 영역 테두리 -->
+        <div id="cb-drop-zone" class="cb-drop-zone hidden" aria-hidden="true"></div>
+
         <!-- 상단 시네마틱 전투 HUD 바 -->
         <header class="cb-top-hud">
-          <!-- 좌측 횃불 오브 & 게이지 -->
           <div class="cb-torch-box ${darkWarn ? "danger" : ""}" title="횃불 30% 이하 시 적 행동 예고 은폐">
             <div class="cb-flame-orb"><span>🔥</span></div>
             <div class="cb-torch-track">
               <div class="cb-torch-meta">
-                <span>TORCHLIGHT</span>
+                <span>횃불</span>
                 <strong>${run.torch}%</strong>
               </div>
               <div class="cb-bar-bg">
@@ -150,7 +147,6 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
             </div>
           </div>
 
-          <!-- 중앙 층수 · 턴 · 거리 명판 -->
           <div class="cb-floor-plaque">
             <div class="cb-plaque-title">
               <span>${floorDef.name}</span>
@@ -162,7 +158,6 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
             </div>
           </div>
 
-          <!-- 우측 스킬 메달리온 & 약탈 상태 -->
           <div class="cb-right-hud">
             <div class="cb-skill-medallions">
               ${run.skills
@@ -202,7 +197,7 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
           </div>
         </div>
 
-        <!-- 5칸 횡스크롤 바닥 무대 (격자 박스 제거 — 석판 바닥 위 직접 서있는 연출) -->
+        <!-- 5칸 횡스크롤 바닥 무대 -->
         <div class="battle-stage-5slots" id="arena-5tiles">
           ${[0, 1, 2, 3, 4]
             .map((tileIdx) => {
@@ -285,9 +280,8 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
         </div>
       </div>
 
-      <!-- 하단 고딕 카드 트레이 (에너지 오브 + 부채꼴 일러스트 손패 + 턴 종료) -->
+      <!-- 하단 고딕 카드 트레이 -->
       <footer class="combat-bottom-deck">
-        <!-- 좌측: 빛나는 에너지 오브 + 뽑을 덱 더미 -->
         <div class="deck-wing left-wing">
           <div class="pile-badge draw-pile" title="뽑을 카드 더미">
             <div class="pile-card-icon">🃏</div>
@@ -300,7 +294,7 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
           </div>
         </div>
 
-        <!-- 중앙: 부채꼴 다크 판타지 일러스트 손패 -->
+        <!-- 중앙: 부채꼴 다크 판타지 일러스트 손패 (꾹 눌러 확대 / 위로 드래그해 조준·사용) -->
         <div class="hand-fan-zone" id="hand-fan-zone">
           ${hand
             .map((card, i) => {
@@ -312,37 +306,33 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
               const rot = (offset * (hand.length > 6 ? 2.4 : 3.4)).toFixed(1);
               const liftY = (Math.abs(offset) * Math.abs(offset) * 2.2).toFixed(1);
               const isFresh = !prevHandUids.has(card.uid);
-              const isSelected = selectedCardUid === card.uid;
+              const baseZ = 10 + i;
 
               return `
                 <button
-                  class="gothic-card type-${card.type} rarity-${rarity} ${isFresh ? "card-fresh" : ""} ${isSelected ? "is-selected" : ""}"
-                  style="--fan-rot:${rot}deg; --fan-y:${liftY}px; z-index:${isSelected ? 40 : 10 + i};"
+                  type="button"
+                  class="gothic-card type-${card.type} rarity-${rarity} ${isFresh ? "card-fresh" : ""} ${check.ok ? "" : "card-unplayable"}"
+                  style="--fan-rot:${rot}deg; --fan-y:${liftY}px; z-index:${baseZ};"
                   data-card-uid="${card.uid}"
-                  ${!check.ok ? "disabled" : ""}
-                  title="${check.ok ? card.desc : check.reason}"
+                  data-base-z="${baseZ}"
+                  aria-disabled="${check.ok ? "false" : "true"}"
                 >
-                  <!-- 좌상단 마나 크리스탈 -->
                   <span class="card-gem-cost">${card.cost}</span>
                   ${
                     rarity === "rare" || rarity === "uncommon"
-                      ? `<span class="card-rarity-dot rarity-${rarity}" title="${rLabel}">${rLabel}</span>`
+                      ? `<span class="card-rarity-dot rarity-${rarity}">${rLabel}</span>`
                       : ""
                   }
 
-                  <!-- 카드 상단 일러스트 윈도우 -->
                   <div class="card-art-frame">
                     ${renderCardArtSvg(card)}
                     <span class="card-range-pill">${rangeText}</span>
                   </div>
 
-                  <!-- 양피지 타이틀 배너 -->
                   <div class="card-name-ribbon">${card.name}</div>
 
-                  <!-- 양피지 효과 설명 박스 -->
                   <div class="card-body-parchment">
                     <p>${card.desc}</p>
-                    ${isSelected ? '<span class="tap-confirm-hint">한 번 더 탭하여 사용</span>' : ""}
                   </div>
                 </button>
               `;
@@ -350,7 +340,6 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
             .join("")}
         </div>
 
-        <!-- 우측: 턴 종료 고딕 버튼 + 버린 카드 더미 -->
         <div class="deck-wing right-wing">
           <button id="btn-end-turn" class="btn-end-turn-gothic btn-shine">
             <span class="end-turn-main">턴 종료</span>
@@ -362,10 +351,19 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
           </div>
         </div>
       </footer>
+
+      <!-- 슬더슬 스타일 타겟팅 화살표 · 조준 레티클 · 꾹 누르기 확대 카드 오버레이 -->
+      <svg id="cb-target-arrow-svg" class="cb-target-arrow-svg" aria-hidden="true"></svg>
+      <div id="cb-target-reticle" class="cb-target-reticle hidden" aria-hidden="true">
+        <div class="reticle-ring outer"></div>
+        <div class="reticle-ring inner"></div>
+        <span class="reticle-cross"></span>
+      </div>
+      <div id="cb-card-zoom" class="cb-card-zoom hidden" aria-live="polite"></div>
+      <div id="cb-drag-hint" class="cb-drag-hint hidden" aria-live="polite"></div>
     </div>
   `;
 
-  // 타일 사거리/이동 미리보기 하이라이트
   const clearHighlights = () => {
     root.querySelectorAll(".floor-slot").forEach((el) => {
       el.classList.remove("preview-range", "preview-hit", "preview-move");
@@ -386,58 +384,13 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
     }
   };
 
-  // 모바일 선택 상태 유지 시 미리보기 복원
-  if (selectedCardUid !== null) {
-    const selCard = hand.find((c) => c.uid === selectedCardUid);
-    if (selCard) applyCardPreview(selCard);
-  }
-
-  root.querySelectorAll("[data-card-uid]").forEach((btn) => {
-    const uid = Number(btn.dataset.cardUid);
-    const card = hand.find((c) => c.uid === uid);
-
-    btn.addEventListener("mouseenter", () => applyCardPreview(card));
-    btn.addEventListener("mouseleave", () => {
-      if (selectedCardUid === null) clearHighlights();
-      else {
-        const selCard = hand.find((c) => c.uid === selectedCardUid);
-        applyCardPreview(selCard);
-      }
-    });
-
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!card) return;
-      // 모바일 터치 환경: 1탭 사거리 미리보기 & 카드 확대 → 2탭 실제 사용
-      if (IS_TOUCH_DEVICE() && selectedCardUid !== uid) {
-        soundFx.playClick();
-        selectedCardUid = uid;
-        root.querySelectorAll("[data-card-uid]").forEach((b) => {
-          const isMe = Number(b.dataset.cardUid) === uid;
-          b.classList.toggle("is-selected", isMe);
-          b.style.zIndex = isMe ? "40" : "";
-        });
-        applyCardPreview(card);
-        return;
-      }
-      selectedCardUid = null;
-      if (card.damage) soundFx.playImpact();
-      else if (card.block) soundFx.playShield();
-      else soundFx.playCard();
-      onPlayCard(uid);
-    });
-  });
-
-  // 배경 클릭 시 모바일 선택 해제
-  root.querySelector(".combat-arena-layer").addEventListener("click", () => {
-    if (selectedCardUid !== null) {
-      selectedCardUid = null;
-      root.querySelectorAll("[data-card-uid]").forEach((b) => {
-        b.classList.remove("is-selected");
-        b.style.zIndex = "";
-      });
-      clearHighlights();
-    }
+  // 슬더슬 스타일 롱프레스 확대 + 드래그 화살표 바인딩
+  bindCombatCardInteractions({
+    root,
+    combat,
+    onPlayCard,
+    applyCardPreview,
+    clearHighlights
   });
 
   root.querySelectorAll("[data-skill]").forEach((btn) => {
@@ -448,7 +401,6 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
   if (smokeBtn) smokeBtn.addEventListener("click", () => onSmokeEscape());
 
   root.querySelector("#btn-end-turn").addEventListener("click", () => {
-    selectedCardUid = null;
     soundFx.playClick();
     onEndTurn();
   });

@@ -45,7 +45,7 @@ import { renderLobby } from "./ui/lobbyView.js";
 import { renderDungeon, detachDungeonListeners } from "./ui/dungeonView.js";
 import { renderMapOverlay } from "./ui/mapView.js";
 import { renderInventoryOverlay } from "./ui/inventoryView.js";
-import { renderCombat } from "./ui/combatView.js";
+import { renderCombat, detachCombatListeners } from "./ui/combatView.js";
 import { showModal } from "./ui/modalView.js";
 import { showPatchNotesModal } from "./ui/patchNotesModal.js";
 import {
@@ -305,6 +305,9 @@ function render() {
   }
   if (app.screen !== "dungeon") {
     detachDungeonListeners();
+  }
+  if (app.screen !== "combat") {
+    detachCombatListeners();
   }
 
   const nextViewKey = getCurrentViewKey();
@@ -1128,7 +1131,23 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
+function initTouchSelectionGuard() {
+  const isEditable = (el) =>
+    Boolean(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable));
+
+  document.addEventListener("contextmenu", (e) => {
+    if (!isEditable(e.target)) e.preventDefault();
+  });
+  document.addEventListener("selectstart", (e) => {
+    if (!isEditable(e.target)) e.preventDefault();
+  });
+  document.addEventListener("dragstart", (e) => {
+    if (!isEditable(e.target)) e.preventDefault();
+  });
+}
+
 async function init() {
+  initTouchSelectionGuard();
   app.screenMgr = initScreenManager();
   initAtmosphereCanvas();
   initPatchNotesButton();

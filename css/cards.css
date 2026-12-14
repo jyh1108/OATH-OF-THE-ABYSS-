@@ -104,6 +104,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 5px;
   font-size: clamp(0.58rem, 0.9vw, 0.68rem);
   letter-spacing: 0.05em;
   color: #e6c696;
@@ -1028,5 +1029,347 @@
   .unit-figure-wrap {
     width: 72px;
     height: 72px;
+  }
+}
+
+/* =========================================================
+   v0.15 모바일 롱터치 선택 차단 + 꾹 누르기 확대 프리뷰 + 슬더슬 드래그 타겟팅
+   ========================================================= */
+.combat-viewport,
+.hand-fan-zone,
+.gothic-card {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.gothic-card * {
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 사용 불가 카드도 꾹 눌러 확대·설명 확인 가능하도록 별도 시각 처리 */
+.gothic-card.card-unplayable {
+  opacity: 0.56;
+  filter: grayscale(0.42);
+}
+
+.gothic-card.card-unplayable:hover,
+.gothic-card.card-unplayable.is-inspecting,
+.gothic-card.card-unplayable.is-selected {
+  opacity: 0.92;
+  filter: grayscale(0.15);
+}
+
+.gothic-card.is-inspecting {
+  transform: translateY(-20px) rotate(0deg) scale(1.08);
+  border-color: #fde047;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85), 0 0 22px rgba(250, 204, 21, 0.6);
+  z-index: 50 !important;
+}
+
+.gothic-card.is-dragging {
+  transition: box-shadow 0.12s ease, border-color 0.12s ease;
+  border-color: #fde047;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.88), 0 0 26px rgba(227, 150, 62, 0.7);
+  cursor: grabbing;
+}
+
+.gothic-card.is-dragging.card-unplayable {
+  border-color: #f87171;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.85), 0 0 18px rgba(239, 68, 68, 0.55);
+}
+
+/* 꾹 누르기 대형 확대 카드 프리뷰 (손가락에 가리지 않는 중앙 상단 배치) */
+.cb-card-zoom {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  z-index: 80;
+  pointer-events: none;
+  animation: zoomCardPop 0.16s cubic-bezier(0.2, 0.9, 0.25, 1.08) both;
+}
+
+@keyframes zoomCardPop {
+  from { opacity: 0.4; transform: translate(-50%, -42%) scale(0.86); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.zoom-card-frame {
+  width: clamp(192px, 26vw, 238px);
+  padding: 10px;
+  border-radius: 14px;
+  border: 2.5px solid #e3963e;
+  background: linear-gradient(180deg, #332a28 0%, #1d171c 62%, #130f16 100%);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.92), 0 0 32px rgba(227, 150, 62, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+}
+
+.zoom-card-frame.type-attack  { border-color: #ef4444; background: linear-gradient(180deg, #4b2020 0%, #241215 62%, #140a0e 100%); }
+.zoom-card-frame.type-defense { border-color: #60a5fa; background: linear-gradient(180deg, #21344a 0%, #141f2d 62%, #0c121b 100%); }
+.zoom-card-frame.type-move    { border-color: #4ade80; background: linear-gradient(180deg, #1b3828 0%, #112119 62%, #0a1410 100%); }
+.zoom-card-frame.type-skill   { border-color: #a78bfa; background: linear-gradient(180deg, #33214d 0%, #1d142e 62%, #110c1b 100%); }
+.zoom-card-frame.rarity-rare  { border-color: #facc15; box-shadow: 0 24px 54px rgba(0, 0, 0, 0.92), 0 0 36px rgba(250, 204, 21, 0.55); }
+
+.zoom-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.zoom-cost-gem {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7dd3fc 0%, #0284c7 55%, #0c4a6e 100%);
+  border: 2px solid #fef08a;
+  color: #fff;
+  font-size: 0.96rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.zoom-type-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(12, 10, 18, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ede6d8;
+}
+
+.zoom-art-box {
+  position: relative;
+  width: 100%;
+  height: clamp(78px, 18vh, 106px);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid rgba(212, 168, 92, 0.65);
+  background: #0d0a12;
+}
+
+.zoom-range-badge {
+  position: absolute;
+  bottom: 4px;
+  right: 5px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(9, 8, 14, 0.88);
+  color: #fde68a;
+  border: 1px solid rgba(227, 150, 62, 0.55);
+}
+
+.zoom-title-ribbon {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #dfd0b0 0%, #bda478 100%);
+  border: 1px solid #6e5735;
+  color: #1c130c;
+  font-size: 0.94rem;
+  font-weight: 900;
+}
+
+.zoom-desc-parchment {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #eee2ca 0%, #d4c09c 100%);
+  border: 1px solid #7d643e;
+  color: #1c140e;
+}
+
+.zoom-desc-parchment p {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.42;
+}
+
+.zoom-status-foot {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.zoom-status-foot.ok {
+  background: rgba(22, 54, 36, 0.8);
+  border: 1px solid rgba(74, 222, 128, 0.55);
+  color: #bbf7d0;
+}
+
+.zoom-status-foot.warn {
+  background: rgba(88, 18, 22, 0.85);
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+}
+
+/* 슬레이 더 스파이어 곡선 타겟팅 화살표 오버레이 */
+.cb-target-arrow-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 75;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.sts-arrow-glow {
+  stroke-width: 10;
+  stroke-linecap: round;
+  opacity: 0.25;
+  filter: blur(4px);
+}
+.sts-arrow-glow.state-aim     { stroke: #fbbf24; }
+.sts-arrow-glow.state-locked  { stroke: #ef4444; opacity: 0.45; }
+.sts-arrow-glow.state-invalid { stroke: #94a3b8; opacity: 0.2; }
+
+.sts-arrow-seg.state-aim     { fill: #fde047; stroke: #78350f; stroke-width: 0.8; }
+.sts-arrow-seg.state-locked  { fill: #ff4d4d; stroke: #fef08a; stroke-width: 0.9; }
+.sts-arrow-seg.state-invalid { fill: #94a3b8; stroke: #1e293b; stroke-width: 0.8; }
+
+.sts-arrow-head.state-aim     { fill: #fbbf24; stroke: #fffbeb; stroke-width: 1.3; filter: drop-shadow(0 0 8px #f59e0b); }
+.sts-arrow-head.state-locked  { fill: #ff3b3b; stroke: #fef08a; stroke-width: 1.6; filter: drop-shadow(0 0 12px #ef4444); }
+.sts-arrow-head.state-invalid { fill: #64748b; stroke: #e2e8f0; stroke-width: 1.2; }
+
+/* 적에게 조준되었을 때 회전하는 타겟 레티클 */
+.cb-target-reticle {
+  position: absolute;
+  width: clamp(76px, 18vh, 116px);
+  height: clamp(76px, 18vh, 116px);
+  transform: translate(-50%, -50%);
+  z-index: 72;
+  pointer-events: none;
+}
+
+.reticle-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.reticle-ring.outer {
+  border: 2.5px dashed #ff4d4d;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.72), inset 0 0 14px rgba(239, 68, 68, 0.35);
+  animation: runeSpinSlow 5s linear infinite;
+}
+
+.reticle-ring.inner {
+  inset: 14%;
+  border: 2px solid #fef08a;
+  opacity: 0.85;
+  animation: runeSpinReverse 4s linear infinite;
+}
+
+.cb-target-reticle.state-invalid .reticle-ring.outer {
+  border-color: #94a3b8;
+  box-shadow: 0 0 12px rgba(148, 163, 184, 0.45);
+}
+.cb-target-reticle.state-invalid .reticle-ring.inner {
+  border-color: #f87171;
+}
+
+.enemy-unit.target-locked .unit-figure-wrap {
+  filter: drop-shadow(0 0 20px rgba(255, 65, 65, 0.92)) brightness(1.12);
+  transform: scale(1.06);
+}
+.enemy-unit.target-locked .unit-figure-wrap.flip-x {
+  transform: scaleX(-1) scale(1.06);
+}
+
+.player-unit.self-target-ready .unit-figure-wrap {
+  filter: drop-shadow(0 0 18px rgba(96, 165, 250, 0.88)) brightness(1.1);
+}
+
+/* 비타겟 카드 전장 드롭존 오라 */
+.cb-drop-zone {
+  position: absolute;
+  inset: 6px;
+  z-index: 10;
+  border-radius: 12px;
+  border: 2px dashed rgba(250, 204, 21, 0.55);
+  background: radial-gradient(circle at 50% 60%, rgba(227, 150, 62, 0.12), transparent 72%);
+  pointer-events: none;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.cb-drop-zone.ready {
+  border-color: #4ade80;
+  background: radial-gradient(circle at 50% 60%, rgba(74, 222, 128, 0.16), transparent 72%);
+  box-shadow: inset 0 0 28px rgba(74, 222, 128, 0.22);
+}
+
+.cb-drop-zone.invalid {
+  border-color: #f87171;
+  background: radial-gradient(circle at 50% 60%, rgba(239, 68, 68, 0.14), transparent 72%);
+}
+
+/* 드래그 / 불가 사유 플로팅 안내 배지 */
+.cb-drag-hint {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 85;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: clamp(0.68rem, 1.05vw, 0.8rem);
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.82);
+}
+
+.cb-drag-hint.kind-neutral {
+  background: rgba(16, 14, 24, 0.94);
+  border: 1.5px solid var(--accent-torch);
+  color: #fff4df;
+}
+
+.cb-drag-hint.kind-ready {
+  background: linear-gradient(135deg, rgba(165, 38, 34, 0.95), rgba(92, 18, 22, 0.95));
+  border: 1.5px solid #fde047;
+  color: #fef9c3;
+}
+
+.cb-drag-hint.kind-warn {
+  background: rgba(68, 16, 22, 0.96);
+  border: 1.5px solid #f87171;
+  color: #fecaca;
+}
+
+@media (max-height: 520px) {
+  .cb-card-zoom {
+    top: 42%;
+  }
+  .zoom-card-frame {
+    width: 184px;
+    padding: 7px;
+    gap: 5px;
+  }
+  .zoom-art-box {
+    height: 62px;
+  }
+  .zoom-title-ribbon {
+    font-size: 0.82rem;
+    padding: 3px 6px;
+  }
+  .zoom-desc-parchment {
+    padding: 5px 7px;
+  }
+  .zoom-desc-parchment p {
+    font-size: 0.74rem;
+    line-height: 1.32;
   }
 }
