@@ -1,14 +1,29 @@
+html, body {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
 .top-bar {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 14px;
-  background: rgba(12, 11, 16, 0.95);
-  border-bottom: 1px solid var(--border-stone);
-  position: sticky;
-  top: 0;
-  z-index: 20;
+  padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  background: rgba(12, 11, 16, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(148, 114, 60, 0.35);
   gap: 8px;
+  min-height: 40px;
 }
 
 .brand {
@@ -16,19 +31,24 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+  flex-shrink: 1;
 }
 
-.brand-emblem { font-size: 1.45rem; }
+.brand-text {
+  min-width: 0;
+}
 
 .brand h1 {
-  font-size: 1.02rem;
+  font-size: clamp(0.84rem, 1.6vw, 1.05rem);
   letter-spacing: 0.08em;
   color: var(--accent-torch);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .subtitle {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -36,43 +56,70 @@
 .top-right {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .top-status {
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 5px;
+  flex-wrap: nowrap;
   align-items: center;
 }
 
 .stat-pill {
-  background: var(--bg-panel-alt);
+  background: rgba(33, 29, 42, 0.9);
   border: 1px solid var(--border-stone);
-  padding: 4px 8px;
+  padding: 3px 8px;
   border-radius: 6px;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 
 .btn-top-action {
-  padding: 4px 10px;
-  font-size: 0.78rem;
+  padding: 4px 8px;
+  font-size: 0.74rem;
   white-space: nowrap;
 }
 
 .btn-icon {
-  padding: 4px 9px;
-  font-size: 0.9rem;
-  line-height: 1.2;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-icon svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .app-root {
-  max-width: 1200px;
-  margin: 12px auto 28px;
-  padding: 0 12px;
+  position: relative;
+  z-index: 5;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left));
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.app-root.hub-fit {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .loading-box {
@@ -81,25 +128,12 @@
   color: var(--text-muted);
 }
 
-.lobby-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 12px;
-}
-
-/* 던전 화면: 왼쪽 5x5 맵 + 오른쪽 탐험 정보 & 인벤토리 버튼 */
+/* 던전 화면: 왼쪽 5x5 맵 + 오른쪽 탐험 정보 */
 .dungeon-layout {
   display: grid;
-  grid-template-columns: minmax(280px, 430px) 1fr;
-  gap: 14px;
+  grid-template-columns: minmax(240px, 390px) minmax(0, 1fr);
+  gap: 12px;
   align-items: start;
-}
-
-.class-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
 }
 
 .slot-row {
@@ -117,7 +151,7 @@
 
 .choice-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 7px;
   margin-bottom: 10px;
 }
@@ -128,6 +162,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
+  min-width: 0;
 }
 
 .choice-btn.selected {
@@ -139,8 +174,8 @@
 .deck-preview-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 5px;
+  margin-top: 6px;
 }
 
 /* Modal & Overlay */
@@ -148,17 +183,18 @@
   position: fixed;
   inset: 0;
   background: rgba(5, 4, 8, 0.82);
+  backdrop-filter: blur(4px);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 60;
-  padding: 12px;
+  padding: 12px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left));
 }
 
 .modal-box {
   width: 100%;
   max-width: 540px;
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
   background: var(--bg-panel);
   border: 1px solid var(--border-gold);
@@ -175,15 +211,26 @@
   flex-wrap: wrap;
 }
 
-/* 모바일 가로 화면(높이 500px 이하) 컴팩트 최적화 */
-@media (max-height: 500px) {
-  .top-bar { padding: 5px 10px; }
+/* 모바일 가로 화면(높이 520px 이하) 컴팩트 최적화 */
+@media (max-height: 520px) {
+  .top-bar {
+    padding: 4px max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left));
+    min-height: 36px;
+  }
   .subtitle { display: none; }
-  .brand h1 { font-size: 0.92rem; }
-  .app-root { margin: 8px auto 16px; padding: 0 8px; }
+  .stat-pill { padding: 2px 6px; font-size: 0.7rem; }
+  .btn-top-action { padding: 3px 7px; font-size: 0.7rem; }
+  .btn-icon { width: 26px; height: 24px; }
+  .app-root {
+    padding: 5px max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left));
+  }
   .panel { padding: 10px 12px; }
   .dungeon-layout {
-    grid-template-columns: minmax(250px, 320px) 1fr;
+    grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
     gap: 10px;
   }
+}
+
+@media (max-width: 720px) {
+  .hide-narrow { display: none !important; }
 }

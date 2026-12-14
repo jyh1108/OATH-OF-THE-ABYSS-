@@ -1,8 +1,20 @@
 /**
  * 가로모드 강제 가드 & 전체화면 제어 모듈
- * - 세로모드(height > width)일 때 플레이를 차단하고 회전 안내 표시
- * - 가로모드로 변경되면 전체화면 자동 진입 시도 (브라우저 정책으로 차단 시 첫 탭에서 즉시 진입)
+ * - 세로모드(height > width)일 때 플레이 차단
+ * - 가로모드 전환 시 전체화면 시도 + SVG 아이콘 사용 (안드로이드 깨짐 방지)
  */
+const ICON_FS_ENTER = `
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+  </svg>
+`;
+
+const ICON_FS_EXIT = `
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+  </svg>
+`;
+
 export function initScreenManager() {
   const guardEl = document.getElementById("orientation-guard");
   const fsBannerEl = document.getElementById("fs-banner");
@@ -42,7 +54,6 @@ export function initScreenManager() {
       hideFsBanner();
       return true;
     } catch {
-      // 모바일/데스크톱 브라우저 보안 정책상 제스처 없는 자동 전체화면이 거부된 경우
       wantsFullscreen = true;
       showFsBanner();
       return false;
@@ -66,7 +77,7 @@ export function initScreenManager() {
         await screen.orientation.lock("landscape");
       }
     } catch {
-      // 지원하지 않는 브라우저(iOS Safari, 데스크톱 등)는 조용히 패스
+      // unsupported browsers
     }
   }
 
@@ -81,14 +92,14 @@ export function initScreenManager() {
 
   function updateFsButtonLabel() {
     if (!btnFsTop) return;
-    btnFsTop.textContent = isFullscreen() ? "🗗" : "⛶";
-    btnFsTop.title = isFullscreen() ? "전체화면 종료" : "전체화면 켜기";
-    if (isFullscreen()) hideFsBanner();
+    const fs = isFullscreen();
+    btnFsTop.innerHTML = fs ? ICON_FS_EXIT : ICON_FS_ENTER;
+    btnFsTop.title = fs ? "전체화면 종료" : "전체화면 켜기";
+    if (fs) hideFsBanner();
   }
 
   function checkOrientation() {
     const portrait = isPortrait();
-
     if (portrait) {
       guardEl.classList.remove("hidden");
       document.body.classList.add("portrait-blocked");
@@ -96,8 +107,6 @@ export function initScreenManager() {
     } else {
       guardEl.classList.add("hidden");
       document.body.classList.remove("portrait-blocked");
-
-      // 세로 → 가로 전환 시 전체화면 자동 시도
       if (wasPortrait) {
         wantsFullscreen = true;
         requestFullscreenSafe();
@@ -107,7 +116,6 @@ export function initScreenManager() {
     updateFsButtonLabel();
   }
 
-  // 세로모드 오버레이의 전환 버튼: 제스처 컨텍스트 안에서 전체화면 + 가로 잠금 동시 시도
   if (btnForceLandscape) {
     btnForceLandscape.addEventListener("click", async () => {
       await requestFullscreenSafe();
@@ -136,7 +144,6 @@ export function initScreenManager() {
     });
   }
 
-  // 가로 전환 직후 자동 전체화면이 막혔을 때, 사용자의 첫 탭에서 즉시 전체화면 진입
   document.addEventListener("pointerdown", () => {
     if (wantsFullscreen && !isPortrait() && !isFullscreen()) {
       requestFullscreenSafe();

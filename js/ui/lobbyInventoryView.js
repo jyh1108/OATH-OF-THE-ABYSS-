@@ -1,3 +1,4 @@
+import { soundFx } from "../soundFx.js";
 import { buildEquipmentDeckIds, calcBaseMaxHp, saveProfile } from "../state.js";
 
 export function renderLobbyInventory({ root, profile, data, onBack, onProfileChange }) {
@@ -23,7 +24,7 @@ export function renderLobbyInventory({ root, profile, data, onBack, onProfileCha
   ];
 
   root.innerHTML = `
-    <div class="lobby-sub-shell">
+    <div class="lobby-sub-shell fx-enter">
       <div class="sub-topbar">
         <div>
           <h2>🎒 은신처 인벤토리 · 장비 창고</h2>
@@ -109,6 +110,7 @@ export function renderLobbyInventory({ root, profile, data, onBack, onProfileCha
       const idx = profile.stash.indexOf(nextItem.id);
       if (idx !== -1) profile.stash.splice(idx, 1);
       profile.equipped[slot] = nextItem.id;
+      soundFx.playSteel();
       saveProfile(profile);
       onProfileChange();
     });

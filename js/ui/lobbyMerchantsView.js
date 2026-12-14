@@ -1,3 +1,4 @@
+import { soundFx } from "../soundFx.js";
 import { saveProfile } from "../state.js";
 import { getQuestProgress, claimQuestReward } from "../engine/quests.js";
 
@@ -117,7 +118,7 @@ export function renderLobbyMerchants({
   }
 
   root.innerHTML = `
-    <div class="lobby-sub-shell">
+    <div class="lobby-sub-shell fx-enter">
       <div class="sub-topbar">
         <div>
           <h2>⚖️ 은신처 상인 & 퀘스트</h2>
@@ -167,7 +168,10 @@ export function renderLobbyMerchants({
   root.querySelectorAll("[data-claim-quest]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const q = data.quests.find((item) => item.id === btn.dataset.claimQuest);
-      if (q && claimQuestReward(profile, q)) onProfileChange();
+      if (q && claimQuestReward(profile, q)) {
+        soundFx.playCoin();
+        onProfileChange();
+      }
     });
   });
 
@@ -177,6 +181,7 @@ export function renderLobbyMerchants({
       if (!item || profile.gold < item.value) return;
       profile.gold -= item.value;
       profile.stash.push(item.id);
+      soundFx.playCoin();
       saveProfile(profile);
       onProfileChange();
     });

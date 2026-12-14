@@ -2,6 +2,8 @@ import { loadGameData } from "./dataLoader.js";
 import { loadProfile, saveProfile } from "./state.js";
 import { recordQuestEvent } from "./engine/quests.js";
 import { initScreenManager } from "./screenManager.js";
+import { initAtmosphereCanvas } from "./ui/atmosphereCanvas.js";
+import { soundFx } from "./soundFx.js";
 import { CombatSession } from "./engine/combat.js";
 import {
   addItemToGrid,
@@ -40,11 +42,44 @@ const app = {
   screenMgr: null
 };
 
+
+const ICON_SND_ON = `
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+  </svg>
+`;
+
+const ICON_SND_OFF = `
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+    <line x1="23" y1="9" x2="17" y2="15"></line>
+    <line x1="17" y1="9" x2="23" y2="15"></line>
+  </svg>
+`;
+
+function initSoundButton() {
+  const btn = document.getElementById("btn-sound");
+  if (!btn) return;
+  const sync = () => {
+    btn.innerHTML = soundFx.muted ? ICON_SND_OFF : ICON_SND_ON;
+    btn.title = soundFx.muted ? "효과음 켜기" : "효과음 끄기";
+  };
+  btn.addEventListener("click", () => {
+    soundFx.toggleMute();
+    sync();
+  });
+  sync();
+}
+
 const rootEl = document.getElementById("app-root");
 const topStatusEl = document.getElementById("top-status");
 const invRootEl = document.getElementById("inventory-root");
 
 function renderTopStatus() {
+  if (app.screen !== "lobby") rootEl.classList.remove("hub-fit");
+
   if (app.screen === "login") {
     topStatusEl.innerHTML = `<span class="stat-pill">🔒 임시 로그인 대기</span>`;
     return;
@@ -55,7 +90,7 @@ function renderTopStatus() {
     topStatusEl.innerHTML = `
       <span class="stat-pill">👤 <strong>${userLabel}</strong></span>
       <span class="stat-pill">💰 <strong>${app.profile.gold}G</strong></span>
-      <span class="stat-pill">🌀 ${app.profile.runsCleared} | 💀 ${app.profile.runsFailed}</span>
+      <span class="stat-pill hide-narrow">🌀 ${app.profile.runsCleared} | 💀 ${app.profile.runsFailed}</span>
       <button id="btn-logout" class="btn-top-action">로그아웃</button>
     `;
     topStatusEl.querySelector("#btn-logout").addEventListener("click", () => {
@@ -150,10 +185,12 @@ function render() {
       root: rootEl,
       combat: app.combat,
       onPlayCard: (uid) => {
+        soundFx.playCard();
         app.combat.playCard(uid);
         handleCombatUpdate();
       },
       onUseSkill: (sid) => {
+        soundFx.playSteel();
         app.combat.useSkill(sid);
         handleCombatUpdate();
       },
@@ -547,6 +584,8 @@ window.addEventListener("keydown", (e) => {
 
 async function init() {
   app.screenMgr = initScreenManager();
+  initAtmosphereCanvas();
+  initSoundButton();
   try {
     app.data = await loadGameData();
     render();
