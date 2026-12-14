@@ -8,6 +8,9 @@ import {
 } from "./paperdollView.js";
 import { renderItemArtSvg } from "./itemArt.js";
 import { bindTetrisInventoryDrag, detachInventoryDrag } from "./gridDragController.js";
+import { soundFx } from "../soundFx.js";
+
+let activeRunLeftTab = "equip"; // "equip" | "detail"
 
 function renderGridItems(grid, zone, selected) {
   return grid.items
@@ -136,6 +139,7 @@ export function renderInventoryOverlay({
 }) {
   if (!isOpen || !run) {
     detachInventoryDrag();
+    activeRunLeftTab = "equip";
     root.classList.add("hidden");
     root.innerHTML = "";
     return;
@@ -153,10 +157,12 @@ export function renderInventoryOverlay({
           ${renderLeftEquipmentSheet({
             profile,
             data,
+            run,
             maxHp: run.maxHp,
             currentHp: run.hp,
             deckCount: run.deckIds.length,
             selected: run.selectedInv,
+            activeLeftTab: activeRunLeftTab,
             readOnly,
             allowStarterDrag: true,
             onShowDeckBtn: false
@@ -239,6 +245,31 @@ export function renderInventoryOverlay({
   root.querySelector("#btn-close-inv").addEventListener("click", () => {
     detachInventoryDrag();
     onClose();
+  });
+
+  root.querySelectorAll("[data-switch-left]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.switchLeft;
+      if (activeRunLeftTab === next) return;
+      activeRunLeftTab = next;
+      soundFx.playClick();
+      renderInventoryOverlay({
+        root,
+        profile,
+        run,
+        data,
+        isOpen,
+        readOnly,
+        onClose,
+        onSelectInv,
+        onInvAction,
+        onDragMove,
+        onDragMerge,
+        onDragEquip,
+        onDragUnequip,
+        onSwitchWeaponSet
+      });
+    });
   });
 
   root.querySelectorAll("[data-switch-wset]").forEach((btn) => {

@@ -3,12 +3,16 @@ import {
   EQUIP_SLOT_DEFS,
   getWeaponSetKeys,
   calcCharacterTotalStats,
+  calcProfileEquipmentStats,
+  checkDungeonEntry,
   getBaseFixedStats,
   formatStatEntries,
   formatAffixList,
   getSlotIcon
 } from "../engine/equipmentStats.js";
-import { getEquippedSlotInstance } from "../state.js";
+import { getHideoutBonuses } from "../engine/hideout.js";
+import { getEquippedSlotInstance, BASE_MAX_WEIGHT } from "../state.js";
+import { renderClassPortraitSvg } from "./heroArt.js";
 import { renderEmptySlotSilhouetteSvg, renderItemArtSvg } from "./itemArt.js";
 
 function renderPaperdollRuneBackdrop() {
@@ -23,23 +27,263 @@ function renderPaperdollRuneBackdrop() {
   `;
 }
 
+function renderCharacterDetailTab({
+  profile,
+  data,
+  run = null,
+  maxHp,
+  currentHp = null,
+  deckCount = 0,
+  onShowDeckBtn = true
+}) {
+  const curClass = data.classMap[profile.classId] || data.classes[0];
+  const cb = curClass.baseStats || { might: 9, vigor: 10, swift: 10, spirit: 9, armorRating: 40, wardRating: 40 };
+  const eqOnly = calcProfileEquipmentStats(profile, data);
+  const total = calcCharacterTotalStats(profile, data);
+  const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
+  const ho = run ? (run.hideoutBonuses || {}) : getHideoutBonuses(profile, data);
+  const normalCheck = checkDungeonEntry(profile, data, "normal");
+  const hrCheck = checkDungeonEntry(profile, data, "highroller");
+
+  const skills = (profile.selectedSkills || []).map((id) => data.skillMap[id]).filter(Boolean);
+  const perks = (profile.selectedPerks || []).map((id) => data.perkMap[id]).filter(Boolean);
+  const inscriptions =
+    run && Array.isArray(run.inscriptions)
+      ? run.inscriptions.map((id) => data.inscriptionMap[id]).filter(Boolean)
+      : [];
+
+  const packBonus = (profile.selectedPerks || []).includes("perk_pack_mule") ? 4 : 0;
+  const totalMaxWeight = run
+    ? run.maxWeight
+    : BASE_MAX_WEIGHT + packBonus + (ho.bonusWeight || 0) + (total.bonusWeight || 0);
+
+  const hpDisplay = currentHp !== null ? `${currentHp} / ${maxHp}` : `${maxHp}`;
+
+  const statCards = [
+    {
+      ico: "⚔️",
+      name: "완력",
+      val: total.might,
+      breakdown: `기본 ${cb.might} + 장비 ${eqOnly.might}`,
+      effect: `물리 공격 카드 대미지 +${total.attackBonus}`,
+      rule: "완력 3당 +1"
+    },
+    {
+      ico: "❤️",
+      name: "강인",
+      val: total.vigor,
+      breakdown: `기본 ${cb.vigor} + 장비 ${eqOnly.vigor}`,
+      effect: `최대 체력 ${hpDisplay} (강인 +${total.hpBonus})`,
+      rule: "강인 2당 HP +1"
+    },
+    {
+      ico: "⚡",
+      name: "신속",
+      val: total.swift,
+      breakdown: `기본 ${cb.swift} + 장비 ${eqOnly.swift}`,
+      effect: "행동 속도 · 적 이상 시 전투 선공",
+      rule: "선공 판정"
+    },
+    {
+      ico: "🔮",
+      name: "영력",
+      val: total.spirit,
+      breakdown: `기본 ${cb.spirit} + 장비 ${eqOnly.spirit}`,
+      effect: `스킬·마법 공격 대미지 +${total.skillBonus}`,
+      rule: "영력 3당 +1"
+    },
+    {
+      ico: "🛡️",
+      name: "갑주",
+      val: total.armorRating,
+      breakdown: `기본 ${cb.armorRating} + 장비 ${eqOnly.armorRating}`,
+      effect: `물리 받는 피해 -${total.physRedPct}% 감소`,
+      rule: "50당 5% (최대 75%)"
+    },
+    {
+      ico: "✨",
+      name: "항마",
+      val: total.wardRating,
+      breakdown: `기본 ${cb.wardRating} + 장비 ${eqOnly.wardRating}`,
+      effect: `마법·스킬 피해 -${total.magicRedPct}% 감소`,
+      rule: "50당 5% (최대 75%)"
+    }
+  ];
+
+  const hoTags = [];
+  if (ho.bonusHp > 0) hoTags.push(`❤️ 체력 +${ho.bonusHp}`);
+  if (ho.bonusAttackDamage > 0) hoTags.push(`⚔️ 공격 +${ho.bonusAttackDamage}`);
+  if (ho.startCombatBlock > 0) hoTags.push(`🛡️ 시작 방어 +${ho.startCombatBlock}`);
+  if (ho.bonusWeight > 0) hoTags.push(`📦 무게 +${ho.bonusWeight}`);
+  if (ho.goldBonusRate > 0) hoTags.push(`💰 정산 +${Math.round(ho.goldBonusRate * 100)}%`);
+  if (ho.firstTurnBonusDraw > 0) hoTags.push(`🃏 1턴 드로우 +${ho.firstTurnBonusDraw}`);
+  if (ho.firstTurnBonusEnergy > 0) hoTags.push(`⚡ 1턴 행동력 +${ho.firstTurnBonusEnergy}`);
+
+  return `
+    <div class="oath-detail-scroll">
+      <!-- 캐릭터 프로필 헤더 -->
+      <div class="detail-hero-card">
+        <div class="detail-hero-portrait" style="border-color:${curClass.themeColor || "var(--accent-torch)"};">
+          ${renderClassPortraitSvg(curClass)}
+        </div>
+        <div class="detail-hero-info">
+          <div class="detail-hero-name-row">
+            <strong>${profile.name}</strong>
+            <span class="badge" style="color:var(--accent-torch);border-color:rgba(227,150,62,0.55);">⚖️ ${total.gearScore} GS</span>
+          </div>
+          <div class="detail-hero-sub">${curClass.icon} ${curClass.name} · ${curClass.role}</div>
+          <div class="detail-hero-pills">
+            <span class="badge">🌀 생환 ${profile.runsCleared} · 💀 ${profile.runsFailed}</span>
+            <span class="badge">⚔️ ${activeSet}번 무기 활성</span>
+            ${
+              !run
+                ? `<span class="badge" style="color:${normalCheck.ok ? "#86efac" : "#fca5a5"};">일반 ${normalCheck.ok ? "✔" : "✖"}</span>
+                   <span class="badge" style="color:${hrCheck.ok ? "#86efac" : "#cbd5e1"};">하이롤러 ${hrCheck.ok ? "✔" : "60GS↑"}</span>`
+                : `<span class="badge" style="color:var(--accent-torch);">${run.modeDef ? `${run.modeDef.icon} ${run.modeDef.name}` : "탐험 중"}</span>`
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- 6대 오리지널 능력치 상세 그리드 -->
+      <div class="detail-sec-head">
+        <span>◆ 6대 핵심 능력치 ◆</span>
+      </div>
+      <div class="detail-stat-grid">
+        ${statCards
+          .map(
+            (s) => `
+            <div class="detail-stat-card">
+              <div class="detail-stat-top">
+                <span class="detail-stat-name">${s.ico} ${s.name}</span>
+                <strong class="detail-stat-num">${s.val}</strong>
+              </div>
+              <div class="detail-stat-effect">${s.effect}</div>
+              <div class="detail-stat-sub">
+                <span>${s.breakdown}</span>
+                <span>${s.rule}</span>
+              </div>
+            </div>
+          `
+          )
+          .join("")}
+      </div>
+
+      <!-- 탐험 & 부가 수치 요약 -->
+      <div class="detail-util-strip">
+        <div class="detail-util-item">
+          <span>📦 허용 무게</span>
+          <strong>${totalMaxWeight}</strong>
+        </div>
+        <div class="detail-util-item">
+          <span>💰 보물 정산</span>
+          <strong>+${total.goldBonus}%</strong>
+        </div>
+        <div class="detail-util-item">
+          <span>🛡️ 착용 장비</span>
+          <strong>${total.equippedCount}/13</strong>
+        </div>
+        <div class="detail-util-item">
+          <span>🃏 현재 덱</span>
+          <strong>${deckCount}장</strong>
+        </div>
+      </div>
+
+      ${
+        onShowDeckBtn
+          ? `<button type="button" id="btn-open-sheet-deck" class="detail-deck-btn">🃏 현재 시작 덱 전체 보기 (${deckCount}장)</button>`
+          : ""
+      }
+
+      <!-- 장착 액티브 스킬 -->
+      <div class="detail-sec-head">
+        <span>⚡ 장착 액티브 스킬 (${skills.length})</span>
+      </div>
+      <div class="detail-list-col">
+        ${
+          skills.length === 0
+            ? '<div class="muted" style="font-size:0.72rem;">장착된 스킬이 없습니다.</div>'
+            : skills
+                .map(
+                  (s) => `
+                  <div class="detail-entry-row">
+                    <span class="detail-entry-ico">${s.icon}</span>
+                    <div class="detail-entry-body">
+                      <div class="detail-entry-title">
+                        <strong>${s.name}</strong>
+                        <span class="badge">쿨 ${s.cooldown}턴</span>
+                      </div>
+                      <p>${s.desc}</p>
+                    </div>
+                  </div>
+                `
+                )
+                .join("")
+        }
+      </div>
+
+      <!-- 장착 출정 퍽 -->
+      <div class="detail-sec-head">
+        <span>✦ 장착 출정 퍽 (${perks.length})</span>
+      </div>
+      <div class="detail-list-col">
+        ${
+          perks.length === 0
+            ? '<div class="muted" style="font-size:0.72rem;">장착된 퍽이 없습니다.</div>'
+            : perks
+                .map(
+                  (p) => `
+                  <div class="detail-entry-row">
+                    <span class="detail-entry-ico">✦</span>
+                    <div class="detail-entry-body">
+                      <div class="detail-entry-title">
+                        <strong>${p.name}</strong>
+                        ${p.tag ? `<span class="badge">${p.tag}</span>` : ""}
+                      </div>
+                      <p>${p.desc}</p>
+                    </div>
+                  </div>
+                `
+                )
+                .join("")
+        }
+      </div>
+
+      ${
+        inscriptions.length > 0 || hoTags.length > 0
+          ? `
+        <div class="detail-sec-head">
+          <span>🔮 활성 각인 · 🏰 하이드아웃 축복</span>
+        </div>
+        <div class="detail-chip-wrap">
+          ${inscriptions.map((ins) => `<span class="badge dng-insc-chip" title="${ins.desc}">✨ ${ins.name}</span>`).join("")}
+          ${hoTags.map((t) => `<span class="badge dng-ho-chip">🏰 ${t}</span>`).join("")}
+        </div>
+      `
+          : ""
+      }
+    </div>
+  `;
+}
+
 export function renderLeftEquipmentSheet({
   profile,
   data,
+  run = null,
   maxHp,
   currentHp = null,
   deckCount = 0,
   selected = null,
+  activeLeftTab = "equip", // "equip" | "detail"
   readOnly = false,
   allowStarterDrag = false,
   onShowDeckBtn = true
 }) {
-  const curClass = data.classMap[profile.classId] || data.classes[0];
   const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
   const totalStats = calcCharacterTotalStats(profile, data);
-  const skills = (profile.selectedSkills || []).map((id) => data.skillMap[id]).filter(Boolean);
   const supPot = (profile.supplies && profile.supplies.loot_potion) || 0;
   const supOil = (profile.supplies && profile.supplies.loot_torch_oil) || 0;
+  const isDetailView = activeLeftTab === "detail";
 
   const buildDragAttrs = (slotKey, eq) => {
     const canDrag = !readOnly && (allowStarterDrag || !eq.freeBasic);
@@ -163,140 +407,104 @@ export function renderLeftEquipmentSheet({
     `;
   };
 
-  const renderSkillBox = (idx) => {
-    const s = skills[idx];
-    if (!s) return `<div class="oath-skill-sq empty"><span>·</span></div>`;
-    return `<div class="oath-skill-sq filled" title="${s.name}: ${s.desc}"><span>${s.icon}</span></div>`;
-  };
-
-  const hpDisplay = currentHp !== null ? `${currentHp}/${maxHp}` : `${maxHp}`;
-  const statRows = [
-    {
-      label: "⚔️ 완력",
-      value: `${totalStats.might} (+${totalStats.attackBonus}공)`,
-      hi: totalStats.attackBonus > 0,
-      tip: "완력 3당 물리 공격 카드 대미지 +1"
-    },
-    {
-      label: "❤️ 강인",
-      value: `${totalStats.vigor} (HP ${hpDisplay})`,
-      hi: true,
-      tip: `강인 2당 최대 체력 +1 (장비+기본 +${totalStats.hpBonus})`
-    },
-    {
-      label: "⚡ 신속",
-      value: `${totalStats.swift} (선공)`,
-      hi: totalStats.swift >= 13,
-      tip: "행동 속도 · 적보다 높거나 같으면 전투 선공"
-    },
-    {
-      label: "🔮 영력",
-      value: `${totalStats.spirit} (+${totalStats.skillBonus}스)`,
-      hi: totalStats.skillBonus > 0,
-      tip: "영력 3당 스킬·마법 대미지 +1"
-    },
-    {
-      label: "🛡️ 갑주",
-      value: `${totalStats.armorRating} (-${totalStats.physRedPct}%)`,
-      hi: totalStats.physRedPct > 0,
-      tip: `물리 받는 피해 ${totalStats.physRedPct}% 감소 (소수점 2자리 반올림)`
-    },
-    {
-      label: "✨ 항마",
-      value: `${totalStats.wardRating} (-${totalStats.magicRedPct}%)`,
-      hi: totalStats.magicRedPct > 0,
-      tip: `스킬·마법 받는 피해 ${totalStats.magicRedPct}% 감소 (소수점 2자리 반올림)`
-    }
-  ];
-
   return `
-    <div class="oath-left-sheet">
-      <!-- 상단: 겹침 없는 대칭 13슬롯 페이퍼돌 (퍽 박스 제거 · 넉넉한 여백) -->
-      <div class="oath-paperdoll-stage">
-        ${renderPaperdollRuneBackdrop()}
-
-        <div class="oath-pd-grid-v2">
-          <!-- 상단 1~3행: 좌측 1번 무기세트 | 중앙 머리 | 우측 2번 무기세트 -->
-          ${renderWeaponSetBox(1)}
-          ${renderSingleSocket("head")}
-          ${renderWeaponSetBox(2)}
-
-          <!-- 중단 4~5행 (가슴 행): GS문장 | 목걸이 | 가슴 | 망토 | 무기전환 -->
-          <div class="oath-gs-box area-gs" title="총 장비 점수(1·2번 세트 포함) · 현재 ${activeSet}번 무기 활성">
-            <span class="gs-mini-lbl">장비점수</span>
-            <strong class="gs-mini-num">${totalStats.gearScore}</strong>
-            <span class="gs-set-tag">${activeSet}번 활성</span>
-          </div>
-          ${renderSingleSocket("neck")}
-          ${renderSingleSocket("chest")}
-          ${renderSingleSocket("cloak")}
+    <div class="oath-left-sheet tabbed-sheet">
+      <!-- 좌측 상단 탭 바: [🛡️ 착용 장비] ↔ [📊 상세보기] -->
+      <div class="oath-left-header">
+        <div class="stash-tab-strip" role="tablist" aria-label="장비 및 상세보기 전환">
           <button
             type="button"
-            class="oath-swap-box area-swap"
-            data-switch-wset="${activeSet === 1 ? 2 : 1}"
-            ${readOnly ? "disabled" : ""}
-            title="활성 무기 세트 전환 (1번 ↔ 2번)"
+            class="stash-tab-btn ${!isDetailView ? "active" : ""}"
+            data-switch-left="equip"
+            title="13슬롯 착용 장비 화면"
           >
-            <span class="swap-ico">🔄</span>
-            <strong>${activeSet}번↔${activeSet === 1 ? 2 : 1}번</strong>
-            <small>스왑</small>
+            🛡️ 착용 장비
           </button>
+          <button
+            type="button"
+            class="stash-tab-btn ${isDetailView ? "active" : ""}"
+            data-switch-left="detail"
+            title="6대 능력치 · 스킬 · 퍽 · 상세 정보 보기"
+          >
+            📊 상세보기
+          </button>
+        </div>
+        <span class="badge left-gs-pill" title="현재 총 장비 점수">⚖️ ${totalStats.gearScore} GS</span>
+      </div>
 
-          <!-- 하단 6~8행 (다리 행): 벨트3 | 반지1+장갑 | 다리 | 반지2+신발 | 벨트4 -->
-          <div class="oath-belt area-belt3" title="출정 보급함 (연금 작업대 제작)">
-            <span class="belt-num">3</span>
-            <div class="belt-cell" title="출정 물약 보급"><span>🧪</span><small>${supPot}</small></div>
-            <div class="belt-cell" title="출정 횃불 기름 보급"><span>🔥</span><small>${supOil}</small></div>
-          </div>
-
-          ${renderSingleSocket("ring")}
-          ${renderSingleSocket("hands")}
-          ${renderSingleSocket("legs")}
-          ${renderSingleSocket("ring2")}
-          ${renderSingleSocket("feet")}
-
-          <div class="oath-belt area-belt4">
-            <span class="belt-num">4</span>
-            ${
+      ${
+        isDetailView
+          ? renderCharacterDetailTab({
+              profile,
+              data,
+              run,
+              maxHp,
+              currentHp,
+              deckCount,
               onShowDeckBtn
-                ? `<button type="button" id="btn-open-sheet-deck" class="belt-cell belt-btn" title="현재 덱 카드 목록 보기 (${deckCount}장)">
-                    <span>🃏</span><small>${deckCount}장</small>
-                  </button>`
-                : `<div class="belt-cell" title="현재 덱 장수"><span>🃏</span><small>${deckCount}장</small></div>`
-            }
-            <div class="belt-cell" title="현재 착용 장비 슬롯">
-              <span>🛡️</span><small>${totalStats.equippedCount}/13</small>
+            })
+          : `
+        <!-- 여유롭게 풀 높이로 확장된 13슬롯 대칭 페이퍼돌 (닉네임·스킬·능력치 제거) -->
+        <div class="oath-paperdoll-stage full-height-pd">
+          ${renderPaperdollRuneBackdrop()}
+
+          <div class="oath-pd-grid-v2 spacious-pd">
+            <!-- 상단 1~3행: 좌측 1번 무기세트 | 중앙 머리 | 우측 2번 무기세트 -->
+            ${renderWeaponSetBox(1)}
+            ${renderSingleSocket("head")}
+            ${renderWeaponSetBox(2)}
+
+            <!-- 중단 4~5행 (가슴 행): GS문장 | 목걸이 | 가슴 | 망토 | 세트전환 -->
+            <div class="oath-gs-box area-gs" title="총 장비 점수(1·2번 세트 포함) · 현재 ${activeSet}번 무기 활성">
+              <span class="gs-mini-lbl">장비점수</span>
+              <strong class="gs-mini-num">${totalStats.gearScore}</strong>
+              <span class="gs-set-tag">${activeSet}번 활성</span>
+            </div>
+            ${renderSingleSocket("neck")}
+            ${renderSingleSocket("chest")}
+            ${renderSingleSocket("cloak")}
+            <button
+              type="button"
+              class="oath-swap-box area-swap"
+              data-switch-wset="${activeSet === 1 ? 2 : 1}"
+              ${readOnly ? "disabled" : ""}
+              title="활성 무기 세트 전환 (1번 ↔ 2번)"
+            >
+              <span class="swap-ico">🔄</span>
+              <strong>${activeSet}번↔${activeSet === 1 ? 2 : 1}번</strong>
+              <small>스왑</small>
+            </button>
+
+            <!-- 하단 6~9행 (다리 행): 벨트3 | 반지1(2행)+장갑(2행) | 다리(4행) | 반지2(2행)+신발(2행) | 벨트4 -->
+            <div class="oath-belt area-belt3" title="출정 보급함 (연금 작업대 제작)">
+              <span class="belt-num">3</span>
+              <div class="belt-cell" title="출정 물약 보급"><span>🧪</span><small>${supPot}</small></div>
+              <div class="belt-cell" title="출정 횃불 기름 보급"><span>🔥</span><small>${supOil}</small></div>
+            </div>
+
+            ${renderSingleSocket("ring")}
+            ${renderSingleSocket("hands")}
+            ${renderSingleSocket("legs")}
+            ${renderSingleSocket("ring2")}
+            ${renderSingleSocket("feet")}
+
+            <div class="oath-belt area-belt4">
+              <span class="belt-num">4</span>
+              ${
+                onShowDeckBtn
+                  ? `<button type="button" id="btn-open-sheet-deck" class="belt-cell belt-btn" title="현재 덱 카드 목록 보기 (${deckCount}장)">
+                      <span>🃏</span><small>${deckCount}장</small>
+                    </button>`
+                  : `<div class="belt-cell" title="현재 덱 장수"><span>🃏</span><small>${deckCount}장</small></div>`
+              }
+              <div class="belt-cell" title="현재 착용 장비 슬롯">
+                <span>🛡️</span><small>${totalStats.equippedCount}/13</small>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- 중단: [스킬1] [캐릭터 명판] [스킬2] -->
-      <div class="oath-nameplate-bar">
-        ${renderSkillBox(0)}
-        <div class="oath-nameplate-box">
-          <strong>${profile.name}</strong>
-          <span>${curClass.icon} ${curClass.name} · ${activeSet}번 무기 세트</span>
-        </div>
-        ${renderSkillBox(1)}
-      </div>
-
-      <!-- 하단: ◆ 직업 능력치 ◆ -->
-      <div class="oath-stat-section">
-        <div class="oath-stat-title">◆ ${curClass.name} 능력치 ◆</div>
-        <div class="oath-stat-rows">
-          ${statRows
-            .map(
-              (r) => `
-              <div class="oath-stat-line" title="${r.tip || ""}">
-                <span>${r.label}</span>
-                <strong class="${r.hi ? "hi" : ""}">${r.value}</strong>
-              </div>
-            `
-            )
-            .join("")}
-        </div>
-      </div>
+      `
+      }
     </div>
   `;
 }

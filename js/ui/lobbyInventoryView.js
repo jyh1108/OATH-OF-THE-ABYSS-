@@ -41,7 +41,8 @@ import { bindTetrisInventoryDrag, detachInventoryDrag } from "./gridDragControll
 import { showModal } from "./modalView.js";
 
 let lobbyInvSelection = null; // { zone: "stash"|"bag", uid } | { zone: "equip", slotKey }
-let activeStorageTab = "stash"; // "bag" | "stash" (기본: 창고 1, 탭 클릭으로 가방 ↔ 창고 전환)
+let activeStorageTab = "stash"; // "bag" | "stash"
+let activeLeftTab = "equip";    // "equip" | "detail"
 
 export function renderLobbyInventory({ root, profile, data, animateEnter = false, onBack, onProfileChange }) {
   detachInventoryDrag();
@@ -178,6 +179,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
           maxHp,
           deckCount: deckIds.length,
           selected: lobbyInvSelection,
+          activeLeftTab,
           readOnly: false,
           allowStarterDrag: false,
           onShowDeckBtn: true
@@ -482,8 +484,23 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
 
   root.querySelector("#btn-back-hub").addEventListener("click", () => {
     lobbyInvSelection = null;
+    activeLeftTab = "equip";
     detachInventoryDrag();
     onBack();
+  });
+
+  // 좌측 착용 장비 ↔ 상세보기 탭 전환
+  root.querySelectorAll("[data-switch-left]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.switchLeft;
+      if (activeLeftTab === next) return;
+      activeLeftTab = next;
+      if (next === "detail" && lobbyInvSelection && lobbyInvSelection.zone === "equip") {
+        lobbyInvSelection = null;
+      }
+      soundFx.playClick();
+      onProfileChange();
+    });
   });
 
   // 가방 ↔ 창고 1 탭 전환
