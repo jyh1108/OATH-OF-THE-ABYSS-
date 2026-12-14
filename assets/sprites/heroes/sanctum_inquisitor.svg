@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300">
+  <defs>
+    <linearGradient id="sqGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#d49b27"/>
+      <stop offset="78%" stop-color="#854d0e"/>
+      <stop offset="100%" stop-color="#3b2006"/>
+    </linearGradient>
+    <linearGradient id="sqIvory" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#f5f1e6"/>
+      <stop offset="55%" stop-color="#c6baa2"/>
+      <stop offset="100%" stop-color="#6b604e"/>
+    </linearGradient>
+    <linearGradient id="sqAshCape" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6d645c"/>
+      <stop offset="55%" stop-color="#3c3531"/>
+      <stop offset="100%" stop-color="#191614"/>
+    </linearGradient>
+    <radialGradient id="sqFlame" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="rgba(234,88,12,0)"/>
+    </radialGradient>
+    <radialGradient id="sqShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.78)"/>
+      <stop offset="68%" stop-color="rgba(0,0,0,0.34)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="124" cy="276" rx="74" ry="15" fill="url(#sqShadow)"/>
+
+  <!-- 잿빛 성전 망토 -->
+  <g stroke="#0e0a08" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M104 94 C72 108, 46 164, 30 244 L76 248 L108 234 L124 112 Z" fill="url(#sqAshCape)"/>
+    <path d="M98 112 C74 156, 62 204, 56 244" fill="none" stroke="#1c1816" stroke-width="3" opacity="0.7"/>
+  </g>
+
+  <!-- 뒤쪽 & 앞쪽 중갑 다리 -->
+  <g stroke="#0e0a08" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M100 186 L82 232 L98 238 L116 192 Z" fill="#2c2520"/>
+    <path d="M80 226 L102 230 L94 268 L72 266 Z" fill="url(#sqGold)"/>
+    <path d="M70 266 L96 266 L108 276 L68 276 Z" fill="#3a2614"/>
+
+    <path d="M126 184 L154 222 L136 230 L112 192 Z" fill="#382f28"/>
+    <path d="M136 218 L160 224 L154 268 L134 268 Z" fill="url(#sqGold)"/>
+    <path d="M132 266 L158 266 L178 275 L176 279 L130 278 Z" fill="url(#sqGold)"/>
+  </g>
+
+  <!-- 상체 황금 흉갑 + 상아색 십자 타바드 -->
+  <g stroke="#0e0a08" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M96 100 Q126 88 152 104 L154 162 L98 160 Z" fill="url(#sqGold)"/>
+    <!-- 길게 내려오는 상아빛 성전 타바드 -->
+    <path d="M112 104 L144 106 L152 224 L128 214 L106 226 Z" fill="url(#sqIvory)"/>
+    <path d="M128 114 L129 194 M115 138 L143 138" stroke="#b45309" stroke-width="4.2" stroke-linecap="round"/>
+    <rect x="98" y="156" width="56" height="12" rx="3" fill="#522c12"/>
+    <rect x="122" y="154" width="14" height="16" rx="2" fill="url(#sqGold)"/>
+  </g>
+
+  <!-- 앞쪽 왼손: 쇠사슬에 매달려 타오르는 성화 향로 -->
+  <g stroke="#0e0a08" stroke-width="2" stroke-linejoin="round">
+    <path d="M148 114 L182 134 L174 146 L142 128 Z" fill="url(#sqGold)"/>
+    <!-- 쇠사슬 -->
+    <line x1="184" y1="142" x2="196" y2="184" stroke="#d49b27" stroke-width="2.6" stroke-dasharray="5 3"/>
+    <!-- 불타는 향로 본체 & 성화 광원 -->
+    <circle cx="198" cy="188" r="28" fill="url(#sqFlame)" stroke="none"/>
+    <polygon points="184,186 212,186 206,208 190,208" fill="url(#sqGold)"/>
+    <path d="M188 186 Q198 164 208 186 Z" fill="#fef08a" stroke="#ea580c" stroke-width="1.2"/>
+  </g>
+
+  <!-- 오른팔(뒤팔) & 어깨에 걸치듯 높이 든 잿빛 성전 대형 망치 -->
+  <g stroke="#0e0a08" stroke-width="2.2" stroke-linejoin="round">
+    <!-- 대형 망치 자루 -->
+    <line x1="108" y1="184" x2="188" y2="62" stroke="#5c2d12" stroke-width="7.5" stroke-linecap="round"/>
+    <line x1="108" y1="184" x2="188" y2="62" stroke="#b45309" stroke-width="2.4" stroke-dasharray="8 8"/>
+    <!-- 육중한 황금 워해머 머리 -->
+    <g transform="rotate(33 182 70)">
+      <circle cx="182" cy="70" r="30" fill="url(#sqFlame)" stroke="none" opacity="0.65"/>
+      <rect x="156" y="54" width="52" height="30" rx="5" fill="url(#sqGold)"/>
+      <path d="M168 54 V84 M196 54 V84" stroke="#422006" stroke-width="2"/>
+      <path d="M182 61 V77 M174 69 H190" stroke="#fef9c3" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <!-- 오른팔 갑주 & 황금 견갑 -->
+    <path d="M98 112 L92 158 L112 162 L118 118 Z" fill="url(#sqGold)"/>
+    <path d="M96 154 L120 174 L130 162 L110 146 Z" fill="url(#sqGold)"/>
+    <path d="M82 104 Q104 78 130 96 L124 124 Q98 128 82 112 Z" fill="url(#sqGold)"/>
+  </g>
+
+  <!-- 3/4 측면 날개 투구 -->
+  <g stroke="#0e0a08" stroke-width="2.2" stroke-linejoin="round">
+    <!-- 투구 측면 황금 날개 장식 -->
+    <path d="M114 58 C92 42, 74 20, 84 12 C94 24, 108 32, 122 44 Z" fill="#fef08a"/>
+    <path d="M112 66 C94 56, 80 42, 86 34 C96 42, 106 48, 118 56 Z" fill="url(#sqGold)"/>
+    <!-- 투구 본체 -->
+    <path d="M108 72 C108 40, 130 30, 150 44 C158 52, 160 66, 156 84 L138 92 L112 88 Z" fill="url(#sqGold)"/>
+    <path d="M134 62 L158 64 L156 70 L132 68 Z" fill="#18120c"/>
+    <path d="M142 64.5 L154 65.5" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+</svg>

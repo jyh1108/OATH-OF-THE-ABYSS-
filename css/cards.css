@@ -1373,3 +1373,143 @@
     line-height: 1.32;
   }
 }
+
+/* =========================================================
+   v0.26 교체 가능한 다크 판타지 전신 측면 스프라이트(PNG/SVG) & 석조 던전 배경 레이어
+   ========================================================= */
+.combat-bg-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.combat-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 58%;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.combat-torch-flicker-layer {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 4% 40%, rgba(251, 191, 36, 0.24) 0%, transparent 22%),
+    radial-gradient(circle at 33% 39%, rgba(245, 158, 11, 0.24) 0%, transparent 24%),
+    radial-gradient(circle at 67% 39%, rgba(245, 158, 11, 0.24) 0%, transparent 24%),
+    radial-gradient(circle at 96% 40%, rgba(251, 191, 36, 0.24) 0%, transparent 22%);
+  mix-blend-mode: screen;
+  animation: arenaTorchPulse 2.4s ease-in-out infinite alternate;
+}
+
+.combat-torch-flicker-layer.floor-3 {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(244, 63, 94, 0.22) 0%, transparent 38%),
+    radial-gradient(circle at 33% 39%, rgba(239, 68, 68, 0.24) 0%, transparent 24%),
+    radial-gradient(circle at 67% 39%, rgba(239, 68, 68, 0.24) 0%, transparent 24%);
+}
+
+@keyframes arenaTorchPulse {
+  0%   { filter: brightness(0.92); transform: scale(1); }
+  50%  { filter: brightness(1.08); transform: scale(1.015); }
+  100% { filter: brightness(0.96); transform: scale(1); }
+}
+
+.combat-darkness-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 54%, rgba(6, 5, 10, 0.25) 0%, rgba(4, 3, 7, 0.92) 86%);
+  transition: opacity 0.3s ease;
+}
+
+/* 전신 측면 스프라이트 컨테이너 (PNG/SVG 공용) */
+.unit-figure-wrap.sprite-stage-unit {
+  position: relative;
+  width: clamp(118px, 30vh, 218px);
+  height: clamp(134px, 34vh, 242px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform: translateY(var(--sprite-offset-y, 0px)) scale(var(--sprite-scale, 1));
+  transform-origin: bottom center;
+}
+
+.unit-figure-wrap.sprite-stage-unit.flip-x {
+  transform: translateY(var(--sprite-offset-y, 0px)) scaleX(-1) scale(var(--sprite-scale, 1));
+}
+
+.enemy-unit.target-locked .unit-figure-wrap.sprite-stage-unit {
+  filter: drop-shadow(0 0 20px rgba(255, 68, 68, 0.92)) brightness(1.12);
+  transform: translateY(var(--sprite-offset-y, 0px)) scale(calc(var(--sprite-scale, 1) * 1.05));
+}
+
+.enemy-unit.target-locked .unit-figure-wrap.sprite-stage-unit.flip-x {
+  transform: translateY(var(--sprite-offset-y, 0px)) scaleX(-1) scale(calc(var(--sprite-scale, 1) * 1.05));
+}
+
+.sprite-ground-shadow {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68%;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 58%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sprite-ground-shadow.boss-shadow {
+  width: 78%;
+  height: 20px;
+  background: radial-gradient(ellipse at center, rgba(120, 12, 34, 0.65) 0%, rgba(0, 0, 0, 0.5) 55%, transparent 100%);
+}
+
+.combat-sprite-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.78));
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.sprite-idle-breathe {
+  animation: spriteCombatBreathe 3.2s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.sprite-idle-breathe.enemy-idle-delay {
+  animation-delay: -1.4s;
+}
+
+@keyframes spriteCombatBreathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50%      { transform: translateY(-2px) scaleY(1.018); }
+}
+
+@media (max-height: 520px) {
+  .unit-figure-wrap.sprite-stage-unit {
+    width: clamp(98px, 28vh, 146px);
+    height: clamp(110px, 32vh, 164px);
+  }
+}
+
+@media (max-height: 400px) {
+  .unit-figure-wrap.sprite-stage-unit {
+    width: 88px;
+    height: 100px;
+  }
+}

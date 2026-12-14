@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300">
+  <defs>
+    <linearGradient id="ghSkin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6e7c68"/>
+      <stop offset="52%" stop-color="#434d40"/>
+      <stop offset="100%" stop-color="#1e241d"/>
+    </linearGradient>
+    <linearGradient id="ghDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#485245"/>
+      <stop offset="100%" stop-color="#181c17"/>
+    </linearGradient>
+    <radialGradient id="ghShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.8)"/>
+      <stop offset="68%" stop-color="rgba(0,0,0,0.34)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="132" cy="276" rx="80" ry="15" fill="url(#ghShadow)"/>
+
+  <!-- 뒤쪽 팔 (지면 스치는 발톱) -->
+  <g stroke="#0b0e0a" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M126 140 L74 176 L84 188 L136 156 Z" fill="url(#ghDark)"/>
+    <path d="M74 176 L46 212 L58 218 L86 186 Z" fill="url(#ghDark)"/>
+    <path d="M46 212 L24 222 M48 216 L28 232 M54 218 L38 238" stroke="#d9f99d" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- 뒤쪽 야수형 다리 -->
+  <g stroke="#0b0e0a" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M168 184 L204 224 L188 236 L154 198 Z" fill="url(#ghDark)"/>
+    <path d="M196 226 L184 268 L166 274 L178 230 Z" fill="url(#ghDark)"/>
+  </g>
+
+  <!-- 앞쪽 웅크린 도약 다리 -->
+  <g stroke="#0b0e0a" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M144 184 L112 224 L130 236 L160 198 Z" fill="url(#ghSkin)"/>
+    <path d="M114 226 L124 270 L102 276 L96 232 Z" fill="url(#ghSkin)"/>
+    <path d="M102 274 L86 276 M106 276 L92 279" stroke="#bef264" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- 심하게 굽은 야수형 상체 · 등뼈 돌기 · 찢어진 붕대 -->
+  <g stroke="#0b0e0a" stroke-width="2.3" stroke-linejoin="round">
+    <!-- 등뼈 가시 돌기 -->
+    <polygon points="132,102 146,84 150,104" fill="#84947e"/>
+    <polygon points="150,106 168,90 168,112" fill="#84947e"/>
+    <polygon points="168,116 186,104 182,126" fill="#71806b"/>
+    <polygon points="180,134 196,126 190,146" fill="#606e5b"/>
+    <!-- 웅크린 근육질 몸통 -->
+    <path d="M98 120 C124 94, 174 102, 192 146 L178 194 L126 192 L96 154 Z" fill="url(#ghSkin)"/>
+    <!-- 흉곽 갈비 근육 선 -->
+    <path d="M116 144 Q138 152 156 142 M122 158 Q142 164 158 156" fill="none" stroke="#222820" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- 허리에 감긴 찢어진 묘지 붕대 -->
+    <path d="M126 178 L182 178 L186 206 L164 196 L150 218 L134 198 L118 208 Z" fill="#57534e"/>
+  </g>
+
+  <!-- 전방으로 치켜든 긴 면도날 발톱 오른팔 -->
+  <g stroke="#0b0e0a" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M138 134 L94 148 L96 164 L144 152 Z" fill="url(#ghSkin)"/>
+    <path d="M94 148 L56 130 L48 144 L90 162 Z" fill="url(#ghSkin)"/>
+    <!-- 3갈래 독발톱 -->
+    <path d="M52 132 L18 118 M50 138 L14 134 M52 144 L22 152" stroke="#d9f99d" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- 낮게 돌출된 야수형 구울 두부 -->
+  <g stroke="#0b0e0a" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M126 106 C118 82, 88 80, 74 98 C66 108, 66 126, 78 134 L106 134 L126 122 Z" fill="url(#ghSkin)"/>
+    <!-- 찢어진 아귀 & 송곳니 -->
+    <path d="M72 118 Q88 128 106 120 L102 132 Q84 138 72 126 Z" fill="#2b0c12"/>
+    <polygon points="78,120 82,128 86,121" fill="#f5f5f4" stroke="none"/>
+    <polygon points="88,122 92,129 96,122" fill="#f5f5f4" stroke="none"/>
+    <!-- 맹독빛 눈 -->
+    <polygon points="80,104 94,107 84,112" fill="#bef264" stroke="none"/>
+  </g>
+</svg>

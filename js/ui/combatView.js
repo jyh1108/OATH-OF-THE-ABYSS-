@@ -1,12 +1,12 @@
 import { RARITY_META } from "../engine/cardRewards.js";
 import { getGridStats } from "../engine/gridInventory.js";
 import { calcReductionPct } from "../engine/equipmentStats.js";
-import { renderHeroCombatSvg } from "./heroArt.js";
+import { renderCardArtSvg } from "./combatArt.js";
 import {
-  renderCombatArenaBgSvg,
-  renderEnemyCombatSvg,
-  renderCardArtSvg
-} from "./combatArt.js";
+  renderArenaBackgroundLayer,
+  renderHeroCombatSprite,
+  renderEnemyCombatSprite
+} from "./spriteRenderer.js";
 import {
   bindCombatCardInteractions,
   detachCardInteraction
@@ -128,7 +128,7 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
     <div class="combat-viewport ${darkWarn ? "dark-mode" : ""}">
       <!-- 풀블리드 다크 판타지 지하 아레나 배경 -->
       <div class="combat-arena-layer">
-        ${renderCombatArenaBgSvg(run.floor, run.torch)}
+        ${renderArenaBackgroundLayer({ floor: run.floor, torchPct: run.torch, data })}
 
         <!-- 비타겟 카드 드래그 시 점등되는 드롭 영역 테두리 -->
         <div id="cb-drop-zone" class="cb-drop-zone hidden" aria-hidden="true"></div>
@@ -217,9 +217,11 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
                         ? `<div class="float-popup kind-${fx.playerPopupKind || "dmg"}">${fx.playerPopup}</div>`
                         : ""
                     }
-                    <div class="unit-figure-wrap ${playerFacesLeft ? "flip-x" : ""}">
-                      ${renderHeroCombatSvg(run.classId)}
-                    </div>
+                    ${renderHeroCombatSprite({
+                      classId: run.classId,
+                      data,
+                      faceLeft: playerFacesLeft
+                    })}
                     <div class="unit-foot-hud">
                       <div class="unit-hp-row">
                         <div class="metallic-hp-bar player">
@@ -247,9 +249,12 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
                         ? `<div class="float-popup kind-dmg">${fx.enemyPopup}</div>`
                         : ""
                     }
-                    <div class="unit-figure-wrap ${enemyFacesRight ? "flip-x" : ""}">
-                      ${renderEnemyCombatSvg(enemy.id)}
-                    </div>
+                    ${renderEnemyCombatSprite({
+                      enemyId: enemy.id,
+                      data,
+                      faceRight: enemyFacesRight,
+                      isBoss: Boolean(combat.enemyDef && combat.enemyDef.isBoss)
+                    })}
                     <div class="unit-foot-hud">
                       <div class="unit-hp-row">
                         <div class="metallic-hp-bar enemy">

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300">
+  <defs>
+    <linearGradient id="htCoat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#26453d"/>
+      <stop offset="52%" stop-color="#152824"/>
+      <stop offset="100%" stop-color="#091210"/>
+    </linearGradient>
+    <linearGradient id="htScarf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="60%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="htLeather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7c4a2a"/>
+      <stop offset="100%" stop-color="#2e180b"/>
+    </linearGradient>
+    <radialGradient id="htShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.78)"/>
+      <stop offset="68%" stop-color="rgba(0,0,0,0.34)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="122" cy="276" rx="74" ry="14" fill="url(#htShadow)"/>
+
+  <!-- 등 뒤 화살통 + 펄럭이는 스카프 & 롱코트 자락 -->
+  <g stroke="#080d0c" stroke-width="2.2" stroke-linejoin="round">
+    <!-- 등 뒤 가죽 화살통 & 깃털 화살 -->
+    <polygon points="82,78 104,88 88,154 68,144" fill="url(#htLeather)"/>
+    <line x1="86" y1="64" x2="90" y2="82" stroke="#6ee7b7" stroke-width="2.4"/>
+    <line x1="94" y1="62" x2="96" y2="84" stroke="#6ee7b7" stroke-width="2.4"/>
+    <line x1="100" y1="68" x2="100" y2="86" stroke="#a7f3d0" stroke-width="2.2"/>
+    <!-- 흩날리는 에메랄드 스카프 -->
+    <path d="M104 94 C72 96, 44 114, 22 142 L48 142 L34 160 L82 132 L114 106 Z" fill="url(#htScarf)"/>
+    <!-- 코트 뒷자락 -->
+    <path d="M98 164 L54 244 L96 236 L116 176 Z" fill="#101e1b"/>
+  </g>
+
+  <!-- 뒤쪽 & 앞쪽 야전 장화 다리 -->
+  <g stroke="#080d0c" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M106 184 L82 230 L98 236 L120 192 Z" fill="#1c2422"/>
+    <path d="M82 226 L72 266 L94 268 L100 232 Z" fill="url(#htLeather)"/>
+    <path d="M70 266 L96 266 L108 275 L68 275 Z" fill="#23140c"/>
+
+    <path d="M126 182 L158 220 L140 228 L114 192 Z" fill="#232e2b"/>
+    <path d="M140 218 L156 266 L136 268 L130 224 Z" fill="url(#htLeather)"/>
+    <path d="M134 266 L158 266 L178 275 L176 279 L132 278 Z" fill="#2d1a0f"/>
+  </g>
+
+  <!-- 상체 야전 트렌치 코트 & 탄띠 -->
+  <g stroke="#080d0c" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M98 102 Q128 92 152 108 L156 226 L132 214 L106 224 L96 156 Z" fill="url(#htCoat)"/>
+    <!-- 코트 라펠 & 가슴 탄띠 -->
+    <path d="M112 104 L152 156 L144 162 L104 110 Z" fill="url(#htLeather)"/>
+    <rect x="100" y="158" width="52" height="11" rx="3" fill="url(#htLeather)"/>
+    <rect x="128" y="156" width="10" height="15" rx="2" fill="#d4a04b"/>
+    <!-- 목 에메랄드 스카프 칼라 -->
+    <path d="M104 94 Q130 112 154 96 L150 112 Q128 124 102 108 Z" fill="url(#htScarf)"/>
+  </g>
+
+  <!-- 3/4 우측 측면 고딕 사냥꾼 챙모자 & 복면 얼굴 -->
+  <g stroke="#080d0c" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M114 74 C116 54, 142 52, 154 68 L154 92 L120 94 Z" fill="#0d1312"/>
+    <!-- 빛나는 사냥꾼 눈빛 -->
+    <polygon points="140,72 151,73 143,77" fill="#6ee7b7" stroke="none"/>
+    <!-- 넓은 챙모자 -->
+    <path d="M84 64 Q132 50 182 62 Q134 72 84 64 Z" fill="#182422"/>
+    <path d="M106 60 L116 32 Q134 26 150 34 L158 58 Z" fill="#111b19"/>
+    <path d="M109 53 Q134 49 156 53 L157 59 Q134 55 107 59 Z" fill="url(#htScarf)"/>
+  </g>
+
+  <!-- 양손으로 전방 우측을 정조준한 중형 사냥 석궁 -->
+  <g stroke="#080d0c" stroke-width="2.1" stroke-linejoin="round">
+    <!-- 팔 -->
+    <path d="M106 116 L138 144 L148 134 L120 108 Z" fill="url(#htCoat)"/>
+    <path d="M136 138 L174 134 L174 146 L138 148 Z" fill="url(#htLeather)"/>
+    <!-- 석궁 몸통 & 강철 활대 -->
+    <path d="M142 132 L222 128 L222 138 L140 144 Z" fill="url(#htLeather)"/>
+    <path d="M206 94 Q230 132 206 170" fill="none" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="206" y1="94" x2="176" y2="134" stroke="#cbd5e1" stroke-width="1.4"/>
+    <line x1="206" y1="170" x2="176" y2="134" stroke="#cbd5e1" stroke-width="1.4"/>
+    <!-- 장전된 에메랄드 볼트 화살 -->
+    <line x1="172" y1="132" x2="244" y2="128" stroke="#e2e8f0" stroke-width="2.8"/>
+    <polygon points="252,128 236,122 237,134" fill="#6ee7b7"/>
+  </g>
+</svg>

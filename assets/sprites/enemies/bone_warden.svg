@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300">
+  <defs>
+    <linearGradient id="bwSteel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="45%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#151b26"/>
+    </linearGradient>
+    <linearGradient id="bwDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="bwBronze" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e3963e"/>
+      <stop offset="100%" stop-color="#5c3312"/>
+    </linearGradient>
+    <radialGradient id="bwShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.82)"/>
+      <stop offset="68%" stop-color="rgba(0,0,0,0.38)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="134" cy="276" rx="82" ry="16" fill="url(#bwShadow)"/>
+
+  <!-- 거대한 오른팔 철퇴 (전방 상단 높이 들어 올림) -->
+  <g stroke="#080b12" stroke-width="2.3" stroke-linejoin="round">
+    <line x1="112" y1="176" x2="42" y2="56" stroke="#475569" stroke-width="8" stroke-linecap="round"/>
+    <!-- 6날 가시 철퇴 머리 -->
+    <circle cx="40" cy="54" r="21" fill="url(#bwDark)"/>
+    <polygon points="40,18 47,36 33,36" fill="#cbd5e1"/>
+    <polygon points="40,90 47,72 33,72" fill="#cbd5e1"/>
+    <polygon points="4,54 22,47 22,61" fill="#cbd5e1"/>
+    <polygon points="76,54 58,47 58,61" fill="#cbd5e1"/>
+    <polygon points="14,28 28,38 20,46" fill="#94a3b8"/>
+    <polygon points="66,28 52,38 60,46" fill="#94a3b8"/>
+  </g>
+
+  <!-- 묵직한 중갑 다리 -->
+  <g stroke="#080b12" stroke-width="2.3" stroke-linejoin="round">
+    <path d="M150 182 L176 226 L156 234 L134 190 Z" fill="url(#bwDark)"/>
+    <path d="M154 224 L182 224 L184 268 L156 268 Z" fill="url(#bwDark)"/>
+    <path d="M186 266 L154 266 L142 276 L190 276 Z" fill="#1e293b"/>
+
+    <path d="M126 180 L94 224 L116 232 L144 190 Z" fill="url(#bwSteel)"/>
+    <path d="M94 220 L122 224 L118 268 L90 266 Z" fill="url(#bwSteel)"/>
+    <path d="M120 266 L88 266 L70 275 L72 279 L122 278 Z" fill="url(#bwSteel)"/>
+  </g>
+
+  <!-- 거대한 중갑 흉갑 & 가시 견갑 -->
+  <g stroke="#080b12" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M96 90 Q138 74 176 92 L172 178 L100 176 Z" fill="url(#bwSteel)"/>
+    <path d="M100 174 L172 176 L178 216 L136 206 L94 218 Z" fill="#1e293b"/>
+    <rect x="98" y="162" width="76" height="14" rx="3" fill="url(#bwBronze)"/>
+    <!-- 오른팔 건틀릿 -->
+    <path d="M106 112 L84 156 L104 166 L124 126 Z" fill="url(#bwSteel)"/>
+    <!-- 거대한 뿔 달린 양쪽 견갑 -->
+    <path d="M84 102 Q104 72 134 90 L124 126 Q94 126 84 102 Z" fill="url(#bwSteel)"/>
+    <polygon points="90,88 70,68 106,78" fill="#cbd5e1"/>
+    <path d="M188 104 Q168 72 142 90 L150 126 Q178 126 188 104 Z" fill="url(#bwSteel)"/>
+    <polygon points="184,90 204,70 168,80" fill="#cbd5e1"/>
+  </g>
+
+  <!-- 3/4 좌측 중갑 그레이트헬름 -->
+  <g stroke="#080b12" stroke-width="2.3" stroke-linejoin="round">
+    <path d="M156 76 C156 40, 130 28, 108 42 C100 48, 98 62, 102 82 L124 90 L154 84 Z" fill="url(#bwSteel)"/>
+    <path d="M102 60 L132 62 L130 68 L100 66 Z" fill="#020617"/>
+    <path d="M106 63 L122 64" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="108" y1="74" x2="108" y2="82" stroke="#0f172a" stroke-width="2"/>
+    <line x1="115" y1="74" x2="115" y2="83" stroke="#0f172a" stroke-width="2"/>
+    <line x1="122" y1="74" x2="122" y2="82" stroke="#0f172a" stroke-width="2"/>
+  </g>
+
+  <!-- 왼팔 대형 철제 타워 실드 -->
+  <g stroke="#080b12" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M148 118 L194 114 L200 204 Q174 234 150 208 Z" fill="url(#bwDark)"/>
+    <path d="M155 124 L188 121 L193 198 Q174 222 156 202 Z" fill="none" stroke="url(#bwBronze)" stroke-width="2.8"/>
+    <path d="M172 132 L174 206 M158 160 L190 158" stroke="#94a3b8" stroke-width="3.4"/>
+  </g>
+</svg>

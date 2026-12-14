@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#17141e"/>
+      <stop offset="56%" stop-color="#272230"/>
+      <stop offset="100%" stop-color="#363042"/>
+    </linearGradient>
+    <linearGradient id="pillarGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1b1723"/>
+      <stop offset="42%" stop-color="#3c3548"/>
+      <stop offset="100%" stop-color="#1b1723"/>
+    </linearGradient>
+    <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#312c3b"/>
+      <stop offset="48%" stop-color="#221f2a"/>
+      <stop offset="100%" stop-color="#121017"/>
+    </linearGradient>
+    <radialGradient id="torchHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(245, 158, 11, 0.42)"/>
+      <stop offset="52%" stop-color="rgba(217, 119, 6, 0.14)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+    <radialGradient id="torchCoreHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(254, 240, 138, 0.52)"/>
+      <stop offset="100%" stop-color="rgba(245, 158, 11, 0)"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="46%" r="70%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0)"/>
+      <stop offset="62%" stop-color="rgba(6,5,10,0.34)"/>
+      <stop offset="100%" stop-color="rgba(3,2,6,0.88)"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 석조 벽체 & 줄눈 -->
+  <rect width="1200" height="352" fill="url(#wallGrad)"/>
+  <g><line x1="0" y1="24" x2="1200" y2="24" stroke="#0f0c14" stroke-width="1.6" opacity="0.55"/><line x1="0" y1="24" x2="0" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="68" y1="24" x2="68" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="136" y1="24" x2="136" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="204" y1="24" x2="204" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="272" y1="24" x2="272" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="340" y1="24" x2="340" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="408" y1="24" x2="408" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="476" y1="24" x2="476" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="544" y1="24" x2="544" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="612" y1="24" x2="612" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="680" y1="24" x2="680" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="748" y1="24" x2="748" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="816" y1="24" x2="816" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="884" y1="24" x2="884" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="952" y1="24" x2="952" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1020" y1="24" x2="1020" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1088" y1="24" x2="1088" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1156" y1="24" x2="1156" y2="56" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="0" y1="56" x2="1200" y2="56" stroke="#0f0c14" stroke-width="1.6" opacity="0.55"/><line x1="34" y1="56" x2="34" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="102" y1="56" x2="102" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="170" y1="56" x2="170" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="238" y1="56" x2="238" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="306" y1="56" x2="306" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="374" y1="56" x2="374" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="442" y1="56" x2="442" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="510" y1="56" x2="510" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="578" y1="56" x2="578" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="646" y1="56" x2="646" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="714" y1="56" x2="714" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="782" y1="56" x2="782" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="850" y1="56" x2="850" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="918" y1="56" x2="918" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="986" y1="56" x2="986" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1054" y1="56" x2="1054" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1122" y1="56" x2="1122" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1190" y1="56" x2="1190" y2="88" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="0" y1="88" x2="1200" y2="88" stroke="#0f0c14" stroke-width="1.6" opacity="0.55"/><line x1="0" y1="88" x2="0" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="68" y1="88" x2="68" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="136" y1="88" x2="136" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="204" y1="88" x2="204" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="272" y1="88" x2="272" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="340" y1="88" x2="340" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="408" y1="88" x2="408" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="476" y1="88" x2="476" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="544" y1="88" x2="544" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="612" y1="88" x2="612" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="680" y1="88" x2="680" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="748" y1="88" x2="748" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="816" y1="88" x2="816" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="884" y1="88" x2="884" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="952" y1="88" x2="952" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1020" y1="88" x2="1020" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1088" y1="88" x2="1088" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1156" y1="88" x2="1156" y2="120" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="0" y1="120" x2="1200" y2="120" stroke="#0f0c14" stroke-width="1.6" opacity="0.55"/><line x1="34" y1="120" x2="34" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="102" y1="120" x2="102" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="170" y1="120" x2="170" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="238" y1="120" x2="238" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="306" y1="120" x2="306" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="374" y1="120" x2="374" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="442" y1="120" x2="442" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="510" y1="120" x2="510" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="578" y1="120" x2="578" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="646" y1="120" x2="646" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="714" y1="120" x2="714" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="782" y1="120" x2="782" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="850" y1="120" x2="850" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="918" y1="120" x2="918" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="986" y1="120" x2="986" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1054" y1="120" x2="1054" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1122" y1="120" x2="1122" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1190" y1="120" x2="1190" y2="152" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="0" y1="152" x2="1200" y2="152" stroke="#0f0c14" stroke-width="1.6" opacity="0.55"/><line x1="0" y1="152" x2="0" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="68" y1="152" x2="68" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="136" y1="152" x2="136" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="204" y1="152" x2="204" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="272" y1="152" x2="272" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="340" y1="152" x2="340" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="408" y1="152" x2="408" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="476" y1="152" x2="476" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="544" y1="152" x2="544" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="612" y1="152" x2="612" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="680" y1="152" x2="680" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="748" y1="152" x2="748" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="816" y1="152" x2="816" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="884" y1="152" x2="884" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="952" y1="152" x2="952" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1020" y1="152" x2="1020" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1088" y1="152" x2="1088" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1156" y1="152" x2="1156" y2="184" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="0" y1="184" x2="1200" y2="184" stroke="#0f0c14" stroke-width="1.6" opacity="0.55"/><line x1="34" y1="184" x2="34" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="102" y1="184" x2="102" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="170" y1="184" x2="170" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="238" y1="184" x2="238" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="306" y1="184" x2="306" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="374" y1="184" x2="374" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="442" y1="184" x2="442" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="510" y1="184" x2="510" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="578" y1="184" x2="578" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="646" y1="184" x2="646" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="714" y1="184" x2="714" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="782" y1="184" x2="782" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="850" y1="184" x2="850" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="918" y1="184" x2="918" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="986" y1="184" x2="986" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1054" y1="184" x2="1054" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1122" y1="184" x2="1122" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1190" y1="184" x2="1190" y2="216" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="0" y1="216" x2="1200" y2="216" stroke="#0f0c14" stroke-width="1.6" opacity="0.55"/><line x1="0" y1="216" x2="0" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="68" y1="216" x2="68" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="136" y1="216" x2="136" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="204" y1="216" x2="204" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="272" y1="216" x2="272" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="340" y1="216" x2="340" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="408" y1="216" x2="408" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="476" y1="216" x2="476" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="544" y1="216" x2="544" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="612" y1="216" x2="612" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="680" y1="216" x2="680" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="748" y1="216" x2="748" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="816" y1="216" x2="816" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="884" y1="216" x2="884" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="952" y1="216" x2="952" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1020" y1="216" x2="1020" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1088" y1="216" x2="1088" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1156" y1="216" x2="1156" y2="248" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="0" y1="248" x2="1200" y2="248" stroke="#0f0c14" stroke-width="1.6" opacity="0.55"/><line x1="34" y1="248" x2="34" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="102" y1="248" x2="102" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="170" y1="248" x2="170" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="238" y1="248" x2="238" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="306" y1="248" x2="306" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="374" y1="248" x2="374" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="442" y1="248" x2="442" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="510" y1="248" x2="510" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="578" y1="248" x2="578" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="646" y1="248" x2="646" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="714" y1="248" x2="714" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="782" y1="248" x2="782" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="850" y1="248" x2="850" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="918" y1="248" x2="918" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="986" y1="248" x2="986" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1054" y1="248" x2="1054" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1122" y1="248" x2="1122" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1190" y1="248" x2="1190" y2="280" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="0" y1="280" x2="1200" y2="280" stroke="#0f0c14" stroke-width="1.6" opacity="0.55"/><line x1="0" y1="280" x2="0" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="68" y1="280" x2="68" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="136" y1="280" x2="136" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="204" y1="280" x2="204" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="272" y1="280" x2="272" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="340" y1="280" x2="340" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="408" y1="280" x2="408" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="476" y1="280" x2="476" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="544" y1="280" x2="544" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="612" y1="280" x2="612" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="680" y1="280" x2="680" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="748" y1="280" x2="748" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="816" y1="280" x2="816" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="884" y1="280" x2="884" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="952" y1="280" x2="952" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1020" y1="280" x2="1020" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1088" y1="280" x2="1088" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1156" y1="280" x2="1156" y2="312" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="0" y1="312" x2="1200" y2="312" stroke="#0f0c14" stroke-width="1.6" opacity="0.55"/><line x1="34" y1="312" x2="34" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="102" y1="312" x2="102" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="170" y1="312" x2="170" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="238" y1="312" x2="238" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="306" y1="312" x2="306" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="374" y1="312" x2="374" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="442" y1="312" x2="442" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="510" y1="312" x2="510" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="578" y1="312" x2="578" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="646" y1="312" x2="646" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="714" y1="312" x2="714" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="782" y1="312" x2="782" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="850" y1="312" x2="850" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="918" y1="312" x2="918" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="986" y1="312" x2="986" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1054" y1="312" x2="1054" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1122" y1="312" x2="1122" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/><line x1="1190" y1="312" x2="1190" y2="344" stroke="#0f0c14" stroke-width="1.4" opacity="0.45"/></g>
+
+  <!-- 좌측 고딕 아치 + 지하 감옥 철창 -->
+  <g>
+    <path d="M84 352 V196 Q186 102 288 196 V352 Z" fill="#07060b" stroke="#4c435a" stroke-width="10"/>
+    <path d="M94 352 V202 Q186 118 278 202 V352 Z" fill="#050408" stroke="#0f0c14" stroke-width="2.5"/>
+    <!-- 철창 격자 -->
+    <g stroke="#3d384a" stroke-width="4.5">
+      <line x1="124" y1="168" x2="124" y2="352"/>
+      <line x1="155" y1="146" x2="155" y2="352"/>
+      <line x1="186" y1="140" x2="186" y2="352"/>
+      <line x1="217" y1="146" x2="217" y2="352"/>
+      <line x1="248" y1="168" x2="248" y2="352"/>
+      <line x1="96" y1="216" x2="276" y2="216" stroke-width="3.6"/>
+      <line x1="92" y1="286" x2="280" y2="286" stroke-width="3.6"/>
+    </g>
+  </g>
+
+  <!-- 중앙 대형 심연 회랑 아치 + 올려진 철격자(포트컬리스) -->
+  <g>
+    <path d="M424 352 V186 Q600 44 776 186 V352 Z" fill="#050409" stroke="#4c435a" stroke-width="14"/>
+    <g><line x1="438.0" y1="200.0" x2="412.0" y2="200.0" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="443.5" y1="164.8" x2="418.4" y2="159.1" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="459.7" y1="132.0" x2="437.2" y2="121.0" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="485.4" y1="103.8" x2="467.1" y2="88.3" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="519.0" y1="82.2" x2="506.0" y2="63.2" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="558.1" y1="68.6" x2="551.3" y2="47.4" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="600.0" y1="64.0" x2="600.0" y2="42.0" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="641.9" y1="68.6" x2="648.7" y2="47.4" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="681.0" y1="82.2" x2="694.0" y2="63.2" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="714.6" y1="103.8" x2="732.9" y2="88.3" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="740.3" y1="132.0" x2="762.8" y2="121.0" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="756.5" y1="164.8" x2="781.6" y2="159.1" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/><line x1="762.0" y1="200.0" x2="788.0" y2="200.0" stroke="#0f0c14" stroke-width="2.2" opacity="0.72"/></g>
+    <!-- 내부 원근 2차/3차 아치 -->
+    <path d="M466 352 V208 Q600 106 734 208 V352 Z" fill="#030206" stroke="#282334" stroke-width="4"/>
+    <path d="M512 352 V234 Q600 166 688 234 V352 Z" fill="#010103" stroke="#1b1724" stroke-width="2.5"/>
+    <!-- 철격자 끝단 -->
+    <g stroke="#4b4559" stroke-width="3.6" opacity="0.78">
+      <line x1="518" y1="158" x2="518" y2="226"/>
+      <line x1="559" y1="138" x2="559" y2="226"/>
+      <line x1="600" y1="132" x2="600" y2="226"/>
+      <line x1="641" y1="138" x2="641" y2="226"/>
+      <line x1="682" y1="158" x2="682" y2="226"/>
+      <line x1="492" y1="190" x2="708" y2="190"/>
+      <line x1="484" y1="218" x2="716" y2="218"/>
+    </g>
+  </g>
+
+  <!-- 우측 고딕 아치 (깊은 석실 복도) -->
+  <g>
+    <path d="M912 352 V196 Q1014 102 1116 196 V352 Z" fill="#07060b" stroke="#4c435a" stroke-width="10"/>
+    <path d="M944 352 V218 Q1014 152 1084 218 V352 Z" fill="#030206" stroke="#262132" stroke-width="3"/>
+  </g>
+
+  <!-- 육중한 석조 기둥 4개 (주두 & 초석 포함) -->
+  <g stroke="#0f0c14" stroke-width="2.2">
+    <rect x="0"   y="0" width="84"  height="356" fill="url(#pillarGrad)"/>
+    <rect x="292" y="0" width="128" height="356" fill="url(#pillarGrad)"/>
+    <rect x="780" y="0" width="128" height="356" fill="url(#pillarGrad)"/>
+    <rect x="1116" y="0" width="84" height="356" fill="url(#pillarGrad)"/>
+    <!-- 기둥 상단 주두 & 하단 받침석 -->
+    <rect x="282" y="72" width="148" height="18" rx="2" fill="#4c435a"/>
+    <rect x="770" y="72" width="148" height="18" rx="2" fill="#4c435a"/>
+    <rect x="280" y="334" width="152" height="22" rx="2" fill="#4c435a"/>
+    <rect x="768" y="334" width="152" height="22" rx="2" fill="#4c435a"/>
+  </g>
+
+  <!-- 천장 교차 리브 볼트 아치 & 고드름/석조 균열 -->
+  <path d="M0 32 Q300 108 600 28 Q900 108 1200 32" fill="none" stroke="#4c435a" stroke-width="6" opacity="0.72"/>
+  <path d="M180 0 L188 26 L194 0 M512 0 L518 32 L524 0 M686 0 L692 24 L698 0 M1010 0 L1018 28 L1026 0" fill="#4c435a" opacity="0.42"/>
+
+  <!-- 층별 고유 건축 디테일 -->
+  
+        <g opacity="0.72">
+          <path d="M342 92 L386 92 L382 224 L364 202 L346 228 Z" fill="rgba(127, 29, 29, 0.45)" stroke="rgba(212, 160, 75, 0.45)" stroke-width="1.6"/>
+          <path d="M364 110 V184 M352 134 H376" stroke="rgba(212, 160, 75, 0.42)" stroke-width="2.5"/>
+          <path d="M814 92 L858 92 L854 228 L836 204 L818 222 Z" fill="rgba(127, 29, 29, 0.45)" stroke="rgba(212, 160, 75, 0.45)" stroke-width="1.6"/>
+          <path d="M836 110 V184 M824 134 H848" stroke="rgba(212, 160, 75, 0.42)" stroke-width="2.5"/>
+        </g>
+
+  <!-- 원근 석판 바닥 (Flagstone Floor) -->
+  <rect x="0" y="348" width="1200" height="172" fill="url(#floorGrad)"/>
+  <line x1="0" y1="348" x2="1200" y2="348" stroke="#4c435a" stroke-width="3"/>
+  <!-- 석판 원근 줄눈 & 균열 -->
+  <g stroke="#0f0c14" stroke-width="2" opacity="0.78">
+    <line x1="0" y1="378" x2="1200" y2="378"/>
+    <line x1="0" y1="418" x2="1200" y2="418"/>
+    <line x1="0" y1="468" x2="1200" y2="468"/>
+    <line x1="150" y1="348" x2="54"   y2="520"/>
+    <line x1="300" y1="348" x2="238"  y2="520"/>
+    <line x1="450" y1="348" x2="424"  y2="520"/>
+    <line x1="600" y1="348" x2="600"  y2="520"/>
+    <line x1="750" y1="348" x2="776"  y2="520"/>
+    <line x1="900" y1="348" x2="962"  y2="520"/>
+    <line x1="1050" y1="348" x2="1146" y2="520"/>
+  </g>
+  <!-- 바닥 돌 틈새 균열 및 잔돌 -->
+  <g fill="none" stroke="#08070d" stroke-width="1.6" opacity="0.7">
+    <path d="M262 396 L284 404 L276 418"/>
+    <path d="M640 432 L668 442 L682 436"/>
+    <path d="M890 388 L912 402"/>
+  </g>
+
+  <!-- 바닥에 드리운 따뜻한 횃불 반사광 & 차가운 심연 안개 -->
+  <ellipse cx="600" cy="364" rx="540" ry="44" fill="rgba(92, 80, 118, 0.14)"/>
+  <ellipse cx="380" cy="402" rx="160" ry="26" fill="rgba(245, 158, 11, 0.12)"/>
+  <ellipse cx="820" cy="402" rx="160" ry="26" fill="rgba(245, 158, 11, 0.12)"/>
+
+  <!-- 4개 벽면 철제 횃불 -->
+  
+        <g>
+          <circle cx="44" cy="204" r="145" fill="url(#torchHalo)"/>
+          <circle cx="44" cy="208" r="58" fill="url(#torchCoreHalo)"/>
+          <!-- 벽면 석조 브래킷 & 철제 횃불 거치대 -->
+          <path d="M32 222 H56 L51 262 H37 Z" fill="#1d1a24" stroke="#5b556b" stroke-width="1.6"/>
+          <rect x="29" y="216" width="30" height="7" rx="2" fill="#3a3547" stroke="#0c0a10" stroke-width="1.4"/>
+          <path d="M34 216 L31 204 H57 L54 216 Z" fill="#2a2433" stroke="#645c75" stroke-width="1.3"/>
+          <!-- 타오르는 횃불 다층 불꽃 -->
+          <path d="M32 206 Q36 174 44 162 Q54 178 56 206 Z" fill="#ea580c" opacity="0.92"/>
+          <path d="M36 206 Q40 186 44 174 Q50 188 52 206 Z" fill="#f59e0b"/>
+          <path d="M40 206 Q44 196 44 188 Q48 198 48 206 Z" fill="#fef08a"/>
+        </g>
+  
+        <g>
+          <circle cx="394" cy="198" r="145" fill="url(#torchHalo)"/>
+          <circle cx="394" cy="202" r="58" fill="url(#torchCoreHalo)"/>
+          <!-- 벽면 석조 브래킷 & 철제 횃불 거치대 -->
+          <path d="M382 216 H406 L401 256 H387 Z" fill="#1d1a24" stroke="#5b556b" stroke-width="1.6"/>
+          <rect x="379" y="210" width="30" height="7" rx="2" fill="#3a3547" stroke="#0c0a10" stroke-width="1.4"/>
+          <path d="M384 210 L381 198 H407 L404 210 Z" fill="#2a2433" stroke="#645c75" stroke-width="1.3"/>
+          <!-- 타오르는 횃불 다층 불꽃 -->
+          <path d="M382 200 Q386 168 394 156 Q404 172 406 200 Z" fill="#ea580c" opacity="0.92"/>
+          <path d="M386 200 Q390 180 394 168 Q400 182 402 200 Z" fill="#f59e0b"/>
+          <path d="M390 200 Q394 190 394 182 Q398 192 398 200 Z" fill="#fef08a"/>
+        </g>
+  
+        <g>
+          <circle cx="806" cy="198" r="145" fill="url(#torchHalo)"/>
+          <circle cx="806" cy="202" r="58" fill="url(#torchCoreHalo)"/>
+          <!-- 벽면 석조 브래킷 & 철제 횃불 거치대 -->
+          <path d="M794 216 H818 L813 256 H799 Z" fill="#1d1a24" stroke="#5b556b" stroke-width="1.6"/>
+          <rect x="791" y="210" width="30" height="7" rx="2" fill="#3a3547" stroke="#0c0a10" stroke-width="1.4"/>
+          <path d="M796 210 L793 198 H819 L816 210 Z" fill="#2a2433" stroke="#645c75" stroke-width="1.3"/>
+          <!-- 타오르는 횃불 다층 불꽃 -->
+          <path d="M794 200 Q798 168 806 156 Q816 172 818 200 Z" fill="#ea580c" opacity="0.92"/>
+          <path d="M798 200 Q802 180 806 168 Q812 182 814 200 Z" fill="#f59e0b"/>
+          <path d="M802 200 Q806 190 806 182 Q810 192 810 200 Z" fill="#fef08a"/>
+        </g>
+  
+        <g>
+          <circle cx="1156" cy="204" r="145" fill="url(#torchHalo)"/>
+          <circle cx="1156" cy="208" r="58" fill="url(#torchCoreHalo)"/>
+          <!-- 벽면 석조 브래킷 & 철제 횃불 거치대 -->
+          <path d="M1144 222 H1168 L1163 262 H1149 Z" fill="#1d1a24" stroke="#5b556b" stroke-width="1.6"/>
+          <rect x="1141" y="216" width="30" height="7" rx="2" fill="#3a3547" stroke="#0c0a10" stroke-width="1.4"/>
+          <path d="M1146 216 L1143 204 H1169 L1166 216 Z" fill="#2a2433" stroke="#645c75" stroke-width="1.3"/>
+          <!-- 타오르는 횃불 다층 불꽃 -->
+          <path d="M1144 206 Q1148 174 1156 162 Q1166 178 1168 206 Z" fill="#ea580c" opacity="0.92"/>
+          <path d="M1148 206 Q1152 186 1156 174 Q1162 188 1164 206 Z" fill="#f59e0b"/>
+          <path d="M1152 206 Q1156 196 1156 188 Q1160 198 1160 206 Z" fill="#fef08a"/>
+        </g>
+
+  <!-- 외곽 다크 판타지 비네팅 -->
+  <rect width="1200" height="520" fill="url(#vignette)"/>
+</svg>

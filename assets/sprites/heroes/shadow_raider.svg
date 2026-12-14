@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300">
+  <defs>
+    <linearGradient id="srCloak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3a2f52"/>
+      <stop offset="50%" stop-color="#1f182d"/>
+      <stop offset="100%" stop-color="#0d0a14"/>
+    </linearGradient>
+    <linearGradient id="srLeather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4c3d59"/>
+      <stop offset="55%" stop-color="#272033"/>
+      <stop offset="100%" stop-color="#120e19"/>
+    </linearGradient>
+    <linearGradient id="venomBlade" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#ecfccb"/>
+      <stop offset="45%" stop-color="#84cc16"/>
+      <stop offset="100%" stop-color="#365314"/>
+    </linearGradient>
+    <radialGradient id="srShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.78)"/>
+      <stop offset="68%" stop-color="rgba(0,0,0,0.34)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="126" cy="276" rx="74" ry="14" fill="url(#srShadow)"/>
+
+  <!-- 흩날리는 그림자 망토 & 스카프 꼬리 -->
+  <g stroke="#09070e" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M114 96 C74 102, 42 132, 16 176 L46 168 L28 206 L64 192 L58 228 L98 202 L124 114 Z" fill="url(#srCloak)"/>
+    <path d="M104 108 C72 126, 48 156, 36 196" fill="none" stroke="#6d5894" stroke-width="1.5" opacity="0.55"/>
+  </g>
+
+  <!-- 뒤쪽 다리 (낮게 구부린 도약 자세) -->
+  <g stroke="#09070e" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M108 186 L74 226 L88 236 L120 198 Z" fill="#1c1726"/>
+    <path d="M74 224 L62 266 L84 268 L94 232 Z" fill="url(#srLeather)"/>
+    <path d="M60 266 L86 266 L98 275 L58 275 Z" fill="#2c1d18"/>
+  </g>
+
+  <!-- 앞쪽 다리 (전진 런지 자세) -->
+  <g stroke="#09070e" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M128 182 L168 214 L154 226 L116 198 Z" fill="#241e30"/>
+    <path d="M150 216 L166 264 L146 266 L138 222 Z" fill="url(#srLeather)"/>
+    <path d="M144 264 L168 264 L188 274 L186 278 L142 277 Z" fill="#32211b"/>
+    <path d="M150 236 L164 236 M152 248 L166 248" stroke="#8c6d3b" stroke-width="1.8"/>
+  </g>
+
+  <!-- 왼손(앞팔) 전방으로 겨눈 독단검 -->
+  <g stroke="#09070e" stroke-width="2" stroke-linejoin="round">
+    <path d="M154 128 L186 146 L178 156 L146 140 Z" fill="url(#srLeather)"/>
+    <polygon points="184,146 246,132 232,148 184,156" fill="url(#venomBlade)"/>
+    <line x1="190" y1="149" x2="236" y2="138" stroke="#ffffff" stroke-width="1.1" opacity="0.8"/>
+    <rect x="176" y="140" width="6" height="18" rx="2" transform="rotate(14 179 149)" fill="#6d5a91"/>
+    <!-- 뚝뚝 떨어지는 독방울 -->
+    <circle cx="228" cy="156" r="2.5" fill="#a3e635" stroke="none"/>
+    <circle cx="238" cy="148" r="2" fill="#bef264" stroke="none"/>
+  </g>
+
+  <!-- 구부린 상체 (가죽 브리간딘 + 독병 벨트) -->
+  <g stroke="#09070e" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M104 114 C124 102, 152 108, 162 126 L146 184 L104 180 Z" fill="url(#srLeather)"/>
+    <!-- 가슴 교차 탄띠 -->
+    <path d="M112 114 L154 168 L146 174 L104 120 Z" fill="#523522"/>
+    <path d="M152 116 L108 168 L116 174 L160 122 Z" fill="#472d1c"/>
+    <!-- 허리띠 & 독약/연막 플라스크 -->
+    <rect x="102" y="168" width="48" height="11" rx="3" fill="#3a2315"/>
+    <circle cx="114" cy="182" r="6" fill="#84cc16"/>
+    <circle cx="130" cy="184" r="6" fill="#a78bfa"/>
+    <circle cx="144" cy="181" r="5" fill="#38bdf8"/>
+  </g>
+
+  <!-- 오른손(뒤팔) 역수로 쥔 보조 독단검 -->
+  <g stroke="#09070e" stroke-width="2" stroke-linejoin="round">
+    <path d="M114 126 L94 160 L108 168 L128 136 Z" fill="url(#srCloak)"/>
+    <path d="M96 158 L114 188 L126 182 L110 154 Z" fill="url(#srLeather)"/>
+    <polygon points="118,186 58,208 72,190 116,176" fill="url(#venomBlade)"/>
+    <rect x="112" y="174" width="6" height="18" rx="2" transform="rotate(-22 115 183)" fill="#6d5a91"/>
+  </g>
+
+  <!-- 깊은 고딕 두건 & 복면 (3/4 우측 측면) -->
+  <g stroke="#09070e" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M108 98 C108 66, 134 52, 160 66 C168 72, 174 84, 170 100 L150 112 L114 108 Z" fill="url(#srCloak)"/>
+    <!-- 후드 안쪽 깊은 어둠 -->
+    <path d="M132 72 C148 68, 164 78, 164 96 C152 104, 136 102, 130 92 Z" fill="#07050b"/>
+    <!-- 복면 천 -->
+    <path d="M132 92 Q150 98 164 92 L160 108 Q144 114 128 106 Z" fill="#2d243f"/>
+    <!-- 빛나는 자수정 눈빛 -->
+    <polygon points="145,82 157,84 148,88" fill="#d8b4fe" stroke="none"/>
+    <path d="M120 62 Q146 56 168 74" fill="none" stroke="#a78bfa" stroke-width="1.5" opacity="0.65"/>
+  </g>
+</svg>

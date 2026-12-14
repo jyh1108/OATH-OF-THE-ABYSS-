@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300">
+  <defs>
+    <linearGradient id="caHood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="55%" stop-color="#1e2430"/>
+      <stop offset="100%" stop-color="#0a0d14"/>
+    </linearGradient>
+    <linearGradient id="caBone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f0e1"/>
+      <stop offset="60%" stop-color="#a8a29e"/>
+      <stop offset="100%" stop-color="#44403c"/>
+    </linearGradient>
+    <radialGradient id="caShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.75)"/>
+      <stop offset="68%" stop-color="rgba(0,0,0,0.32)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="136" cy="276" rx="68" ry="14" fill="url(#caShadow)"/>
+
+  <!-- 등 뒤 화살통 & 찢어진 묘지 망토 -->
+  <g stroke="#080b10" stroke-width="2.1" stroke-linejoin="round">
+    <polygon points="164,84 188,78 198,154 176,158" fill="#4a2c18"/>
+    <line x1="170" y1="62" x2="174" y2="82" stroke="#7dd3fc" stroke-width="2.4"/>
+    <line x1="178" y1="60" x2="180" y2="80" stroke="#7dd3fc" stroke-width="2.4"/>
+    <line x1="186" y1="66" x2="184" y2="82" stroke="#bae6fd" stroke-width="2.2"/>
+    <path d="M154 96 C190 112, 214 166, 232 238 L194 226 L176 248 L152 214 L142 114 Z" fill="url(#caHood)"/>
+  </g>
+
+  <!-- 해골 다리 & 낡은 가죽 각반 -->
+  <g stroke="#080b10" stroke-width="2.1" stroke-linejoin="round">
+    <path d="M152 184 L170 228 L158 232 L142 190 Z" fill="url(#caBone)"/>
+    <path d="M160 230 L174 268 L160 270 L152 234 Z" fill="#2c2420"/>
+    <path d="M174 268 L154 268 L144 275 L178 275 Z" fill="#1e1714"/>
+
+    <path d="M132 184 L106 226 L118 232 L142 192 Z" fill="url(#caBone)"/>
+    <path d="M106 228 L98 268 L112 270 L118 232 Z" fill="#352b25"/>
+    <path d="M112 268 L94 268 L78 275 L80 278 L114 277 Z" fill="#261d18"/>
+  </g>
+
+  <!-- 굽은 상체 가죽 조끼 & 노출된 갈비뼈 -->
+  <g stroke="#080b10" stroke-width="2.1" stroke-linejoin="round">
+    <path d="M116 106 L160 112 L156 184 L118 182 Z" fill="url(#caHood)"/>
+    <path d="M120 124 Q136 130 148 124 M122 138 Q136 144 146 138" fill="none" stroke="url(#caBone)" stroke-width="4.2" stroke-linecap="round"/>
+    <rect x="116" y="166" width="44" height="10" rx="2" fill="#4a2c18"/>
+  </g>
+
+  <!-- 3/4 좌측 측면 후드 + 해골 얼굴 -->
+  <g stroke="#080b10" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M164 102 C164 64, 140 44, 110 56 C98 62, 94 78, 98 96 L118 108 L156 108 Z" fill="url(#caHood)"/>
+    <path d="M104 68 C114 60, 132 62, 136 78 C134 94, 118 100, 104 94 Z" fill="#070a10"/>
+    <ellipse cx="114" cy="79" rx="12" ry="13" fill="url(#caBone)"/>
+    <circle cx="108" cy="77" r="3.6" fill="#090d16"/>
+    <circle cx="119" cy="77" r="3.2" fill="#090d16"/>
+    <circle cx="108" cy="77" r="1.8" fill="#38bdf8" stroke="none"/>
+    <circle cx="119" cy="77" r="1.6" fill="#38bdf8" stroke="none"/>
+  </g>
+
+  <!-- 좌측으로 당겨 겨눈 뼈 장궁 & 빛나는 서리 화살 -->
+  <g stroke="#080b10" stroke-width="2.1" stroke-linejoin="round">
+    <!-- 활을 쥔 왼팔 -->
+    <path d="M122 122 L72 132 L74 142 L124 134 Z" fill="url(#caBone)"/>
+    <!-- 시위를 당긴 오른팔 -->
+    <path d="M148 124 L156 142 L134 140 L132 128 Z" fill="url(#caBone)"/>
+    <!-- 리커브 뼈 장궁 -->
+    <path d="M84 68 C48 106, 48 168, 84 206" fill="none" stroke="url(#caBone)" stroke-width="6.5" stroke-linecap="round"/>
+    <!-- 팽팽하게 당겨진 활시위 -->
+    <polyline points="84,70 134,136 84,204" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+    <!-- 화살 -->
+    <line x1="136" y1="136" x2="26" y2="136" stroke="#e2e8f0" stroke-width="2.8"/>
+    <polygon points="14,136 32,129 30,143" fill="#7dd3fc"/>
+    <polygon points="136,136 146,130 142,136 146,142" fill="#38bdf8" stroke="none"/>
+  </g>
+</svg>

@@ -1,0 +1,105 @@
+{
+  "note": "각 항목의 src 경로를 투명 배경 .png 또는 .svg 파일로 변경하면 코드 수정 없이 즉시 전투 캐릭터와 배경이 교체됩니다.",
+  "heroes": {
+    "iron_mercenary": {
+      "src": "./assets/sprites/heroes/iron_mercenary.svg",
+      "facing": "right",
+      "scale": 1.04,
+      "offsetY": 0,
+      "alt": "철갑 용병"
+    },
+    "shadow_raider": {
+      "src": "./assets/sprites/heroes/shadow_raider.svg",
+      "facing": "right",
+      "scale": 1.0,
+      "offsetY": 2,
+      "alt": "그림자 약탈자"
+    },
+    "sanctum_inquisitor": {
+      "src": "./assets/sprites/heroes/sanctum_inquisitor.svg",
+      "facing": "right",
+      "scale": 1.05,
+      "offsetY": 0,
+      "alt": "성역의 심판관"
+    },
+    "abyss_runecaster": {
+      "src": "./assets/sprites/heroes/abyss_runecaster.svg",
+      "facing": "right",
+      "scale": 1.02,
+      "offsetY": 0,
+      "alt": "심연의 룬술사"
+    },
+    "abyss_hunter": {
+      "src": "./assets/sprites/heroes/abyss_hunter.svg",
+      "facing": "right",
+      "scale": 1.02,
+      "offsetY": 0,
+      "alt": "심연 추적자"
+    },
+    "blood_oathbound": {
+      "src": "./assets/sprites/heroes/blood_oathbound.svg",
+      "facing": "right",
+      "scale": 1.06,
+      "offsetY": 0,
+      "alt": "핏빛 서약자"
+    }
+  },
+  "enemies": {
+    "skeleton_swordsman": {
+      "src": "./assets/sprites/enemies/skeleton_swordsman.svg",
+      "facing": "left",
+      "scale": 1.0,
+      "offsetY": 0,
+      "alt": "해골 검사"
+    },
+    "crypt_archer": {
+      "src": "./assets/sprites/enemies/crypt_archer.svg",
+      "facing": "left",
+      "scale": 1.0,
+      "offsetY": 0,
+      "alt": "묘지 해골 궁수"
+    },
+    "ghoul_stalker": {
+      "src": "./assets/sprites/enemies/ghoul_stalker.svg",
+      "facing": "left",
+      "scale": 1.02,
+      "offsetY": 4,
+      "alt": "어둠 구울"
+    },
+    "bone_warden": {
+      "src": "./assets/sprites/enemies/bone_warden.svg",
+      "facing": "left",
+      "scale": 1.1,
+      "offsetY": -2,
+      "alt": "납골당 파수꾼"
+    },
+    "rival_rogue": {
+      "src": "./assets/sprites/enemies/rival_rogue.svg",
+      "facing": "left",
+      "scale": 1.0,
+      "offsetY": 2,
+      "alt": "라이벌 그림자 약탈자"
+    },
+    "blood_moon_knight": {
+      "src": "./assets/sprites/enemies/blood_moon_knight.svg",
+      "facing": "left",
+      "scale": 1.18,
+      "offsetY": -4,
+      "alt": "혈월의 기사단장"
+    }
+  },
+  "backgrounds": {
+    "1": {
+      "src": "./assets/backgrounds/arena_floor1.svg",
+      "alt": "1층 폐허 예배당 전투 배경"
+    },
+    "2": {
+      "src": "./assets/backgrounds/arena_floor2.svg",
+      "alt": "2층 납골당 전투 배경"
+    },
+    "3": {
+      "src": "./assets/backgrounds/arena_floor3.svg",
+      "alt": "3층 혈월의 제단 전투 배경"
+    }
+  }
+}

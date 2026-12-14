@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300">
+  <defs>
+    <linearGradient id="rrCloak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b264d"/>
+      <stop offset="55%" stop-color="#1c1326"/>
+      <stop offset="100%" stop-color="#09060d"/>
+    </linearGradient>
+    <linearGradient id="rrBlade" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+    <radialGradient id="rrShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.8)"/>
+      <stop offset="68%" stop-color="rgba(0,0,0,0.34)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="134" cy="276" rx="74" ry="14" fill="url(#rrShadow)"/>
+
+  <!-- 펄럭이는 어둠 망토 -->
+  <g stroke="#09060e" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M148 96 C188 104, 218 134, 242 180 L212 172 L228 212 L192 196 L196 232 L160 206 L138 114 Z" fill="url(#rrCloak)"/>
+  </g>
+
+  <!-- 낮은 암살자 다리 스탠스 -->
+  <g stroke="#09060e" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M152 186 L186 226 L172 236 L140 198 Z" fill="#181222"/>
+    <path d="M186 224 L198 266 L176 268 L166 232 Z" fill="#231a30"/>
+    <path d="M200 266 L174 266 L162 275 L202 275 Z" fill="#120c18"/>
+
+    <path d="M132 182 L92 216 L106 228 L144 198 Z" fill="#221930"/>
+    <path d="M110 218 L94 266 L114 268 L122 224 Z" fill="#2d223d"/>
+    <path d="M116 266 L92 266 L72 275 L74 279 L118 278 Z" fill="#171020"/>
+  </g>
+
+  <!-- 오른손(앞팔) 좌측으로 뻗은 자수정 독단검 -->
+  <g stroke="#09060e" stroke-width="2" stroke-linejoin="round">
+    <path d="M108 130 L74 148 L82 158 L116 142 Z" fill="#251c33"/>
+    <polygon points="76,148 16,136 30,152 76,158" fill="url(#rrBlade)"/>
+    <rect x="78" y="142" width="6" height="18" rx="2" transform="rotate(-14 81 151)" fill="#d4a04b"/>
+  </g>
+
+  <!-- 상체 가죽 암살복 & 약탈 주머니 -->
+  <g stroke="#09060e" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M156 114 C136 102, 108 108, 98 126 L114 184 L156 180 Z" fill="#251c33"/>
+    <path d="M148 114 L106 168 L114 174 L156 120 Z" fill="#4c1d95"/>
+    <rect x="110" y="168" width="48" height="11" rx="3" fill="#3a2315"/>
+    <circle cx="144" cy="182" r="7" fill="#d97706"/>
+  </g>
+
+  <!-- 왼손(뒤팔) 역수 단검 -->
+  <g stroke="#09060e" stroke-width="2" stroke-linejoin="round">
+    <path d="M146 128 L166 162 L152 170 L132 138 Z" fill="url(#rrCloak)"/>
+    <path d="M164 160 L146 188 L134 182 L150 156 Z" fill="#251c33"/>
+    <polygon points="142,186 202,208 188,190 144,176" fill="url(#rrBlade)"/>
+  </g>
+
+  <!-- 3/4 좌측 깊은 암살자 후드 & 붉은 눈빛 -->
+  <g stroke="#09060e" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M152 98 C152 66, 126 52, 100 66 C92 72, 86 84, 90 100 L110 112 L146 108 Z" fill="url(#rrCloak)"/>
+    <path d="M128 72 C112 68, 96 78, 96 96 C108 104, 124 102, 130 92 Z" fill="#06040a"/>
+    <polygon points="114,82 102,84 111,88" fill="#f43f5e" stroke="none"/>
+  </g>
+</svg>

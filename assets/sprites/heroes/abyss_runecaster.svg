@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300">
+  <defs>
+    <linearGradient id="rcRobe" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#223e66"/>
+      <stop offset="48%" stop-color="#13223b"/>
+      <stop offset="100%" stop-color="#070d19"/>
+    </linearGradient>
+    <linearGradient id="rcTrim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <radialGradient id="rcOrb" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="42%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="rgba(2,132,199,0)"/>
+    </radialGradient>
+    <radialGradient id="rcShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.78)"/>
+      <stop offset="68%" stop-color="rgba(0,0,0,0.34)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="124" cy="276" rx="72" ry="14" fill="url(#rcShadow)"/>
+
+  <!-- 바닥에 스미는 비전 룬 기운 -->
+  <ellipse cx="126" cy="274" rx="56" ry="10" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="8 6" opacity="0.5"/>
+
+  <!-- 펄럭이는 공허 외투 & 길게 드리운 로브 자락 -->
+  <g stroke="#060a14" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M104 94 C68 112, 42 170, 26 252 L74 260 L102 252 L118 114 Z" fill="#0d172a"/>
+    <path d="M96 106 L154 114 L168 268 L128 274 L76 266 L86 156 Z" fill="url(#rcRobe)"/>
+    <!-- 로브 앞자락 룬 자수 띠 -->
+    <path d="M126 116 L146 118 L156 268 L134 272 Z" fill="#0c2847" stroke="url(#rcTrim)" stroke-width="1.5"/>
+    <polygon points="140,148 147,159 140,170 133,159" fill="#7dd3fc" stroke="none"/>
+    <polygon points="142,188 149,199 142,210 135,199" fill="#38bdf8" stroke="none"/>
+    <polygon points="144,228 151,239 144,250 137,239" fill="#7dd3fc" stroke="none"/>
+    <!-- 뾰족한 로브 밑 신발 끝 -->
+    <path d="M150 268 L174 274 L172 278 L146 277 Z" fill="#1e293b"/>
+  </g>
+
+  <!-- 앞쪽 왼손: 공중에 떠서 빛나는 봉인 마도서 & 비전 룬 구체 -->
+  <g stroke="#060a14" stroke-width="2" stroke-linejoin="round">
+    <path d="M144 126 L180 138 L174 152 L138 142 Z" fill="url(#rcRobe)"/>
+    <circle cx="206" cy="122" r="24" fill="url(#rcOrb)" stroke="none"/>
+    <!-- 펼쳐진 공중 마도서 -->
+    <path d="M188 134 Q202 126 212 134 Q222 126 234 134 L228 154 Q216 148 208 154 Q198 148 186 154 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.6"/>
+    <line x1="210" y1="134" x2="208" y2="154" stroke="#0284c7" stroke-width="1.6"/>
+    <polygon points="208,106 215,116 208,126 201,116" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.2"/>
+  </g>
+
+  <!-- 오른손: 높이 든 균열의 룬 지팡이 -->
+  <g stroke="#060a14" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M104 120 L118 164 L134 158 L124 116 Z" fill="url(#rcRobe)"/>
+    <!-- 뒤틀린 흑요석 지팡이 대 -->
+    <path d="M106 266 L128 154 L152 62" fill="none" stroke="#334155" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M106 266 L128 154 L152 62" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="10 8"/>
+    <!-- 지팡이 상단 초승달 룬 고리 & 부유 코어 -->
+    <circle cx="158" cy="48" r="32" fill="url(#rcOrb)" stroke="none"/>
+    <path d="M140 62 C132 38, 152 18, 174 28 C186 34, 184 56, 166 64" fill="none" stroke="url(#rcTrim)" stroke-width="3.6" stroke-linecap="round"/>
+    <polygon points="159,34 169,48 159,62 149,48" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.6"/>
+  </g>
+
+  <!-- 뾰족한 고딕 마도사 후드 (3/4 우측 측면) -->
+  <g stroke="#060a14" stroke-width="2.2" stroke-linejoin="round">
+    <!-- 어깨 룬 숄 -->
+    <path d="M88 106 Q128 90 162 112 L152 136 Q122 128 84 134 Z" fill="#162847" stroke="url(#rcTrim)" stroke-width="1.5"/>
+    <!-- 고딕 후드 -->
+    <path d="M88 94 C94 56, 114 34, 134 26 C146 38, 162 56, 166 86 L150 104 L104 102 Z" fill="url(#rcRobe)"/>
+    <path d="M126 62 C146 58, 162 72, 160 94 C146 102, 128 98, 124 84 Z" fill="#030712"/>
+    <!-- 푸른 비전 눈빛 -->
+    <circle cx="148" cy="78" r="3.8" fill="#7dd3fc" stroke="none"/>
+    <circle cx="155" cy="79" r="2.2" fill="#e0f2fe" stroke="none"/>
+  </g>
+</svg>

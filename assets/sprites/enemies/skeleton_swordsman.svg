@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300">
+  <defs>
+    <linearGradient id="skBone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f0e1"/>
+      <stop offset="52%" stop-color="#b8ae99"/>
+      <stop offset="100%" stop-color="#5c5548"/>
+    </linearGradient>
+    <linearGradient id="skRust" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9ca3af"/>
+      <stop offset="55%" stop-color="#57534e"/>
+      <stop offset="100%" stop-color="#272424"/>
+    </linearGradient>
+    <linearGradient id="skShroud" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#523738"/>
+      <stop offset="60%" stop-color="#2c1c1e"/>
+      <stop offset="100%" stop-color="#130b0d"/>
+    </linearGradient>
+    <linearGradient id="skWood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6b4226"/>
+      <stop offset="60%" stop-color="#3f2414"/>
+      <stop offset="100%" stop-color="#1f1108"/>
+    </linearGradient>
+    <radialGradient id="skShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.76)"/>
+      <stop offset="68%" stop-color="rgba(0,0,0,0.34)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="136" cy="276" rx="70" ry="14" fill="url(#skShadow)"/>
+
+  <!-- 등 뒤로 너덜너덜한 수의 망토 -->
+  <g stroke="#0c090a" stroke-width="2.1" stroke-linejoin="round">
+    <path d="M150 96 C182 110, 206 164, 224 232 L198 220 L204 248 L178 232 L166 246 L142 204 L136 112 Z" fill="url(#skShroud)"/>
+  </g>
+
+  <!-- 뒤쪽 다리 (오른다리 뼈 + 녹슨 정강이 보호대) -->
+  <g stroke="#0c090a" stroke-width="2.1" stroke-linejoin="round">
+    <path d="M152 184 L172 228 L162 232 L142 190 Z" fill="url(#skBone)"/>
+    <circle cx="168" cy="230" r="6" fill="url(#skBone)"/>
+    <path d="M164 234 L178 268 L168 270 L156 236 Z" fill="url(#skBone)"/>
+    <path d="M162 246 L180 246 L182 272 L164 272 Z" fill="url(#skRust)"/>
+    <path d="M182 270 L160 270 L150 276 L186 276 Z" fill="#2c2422"/>
+  </g>
+
+  <!-- 앞쪽 다리 (왼다리 — 좌측 전진 자세) -->
+  <g stroke="#0c090a" stroke-width="2.1" stroke-linejoin="round">
+    <path d="M132 184 L106 226 L116 232 L142 192 Z" fill="url(#skBone)"/>
+    <circle cx="110" cy="228" r="6.5" fill="url(#skBone)"/>
+    <path d="M106 232 L98 268 L110 270 L118 234 Z" fill="url(#skBone)"/>
+    <path d="M96 242 L114 244 L112 272 L94 270 Z" fill="url(#skRust)"/>
+    <path d="M112 268 L92 268 L76 275 L78 278 L114 277 Z" fill="#322723"/>
+  </g>
+
+  <!-- 오른팔(앞팔) & 좌하향으로 날카롭게 겨눈 이빨 빠진 녹슨 장검 -->
+  <g stroke="#0c090a" stroke-width="2" stroke-linejoin="round">
+    <!-- 검신 (이빨 빠진 낡은 장검) -->
+    <polygon points="108,188 18,236 10,244 24,244 56,226 60,231 74,218 114,196" fill="url(#skRust)"/>
+    <line x1="106" y1="192" x2="24" y2="238" stroke="#e2e8f0" stroke-width="1" opacity="0.65"/>
+    <!-- 녹슨 가드 & 손잡이 -->
+    <path d="M102 180 L118 202 L113 206 L97 184 Z" fill="#78350f"/>
+    <path d="M110 188 L130 176 L134 184 L114 196 Z" fill="#451a03"/>
+    <!-- 뼈 팔뚝 & 손가락 마디 -->
+    <path d="M126 114 L106 150 L116 156 L136 122 Z" fill="url(#skBone)"/>
+    <path d="M106 152 L124 180 L132 174 L116 148 Z" fill="url(#skBone)"/>
+  </g>
+
+  <!-- 골반 · 척추 · 갈비뼈 흉곽 + 녹슨 사슬 흉갑 조각 -->
+  <g stroke="#0c090a" stroke-width="2.1" stroke-linejoin="round">
+    <!-- 골반뼈 & 찢어진 허리천 -->
+    <path d="M116 170 L160 172 L156 196 L138 192 L120 198 Z" fill="url(#skBone)"/>
+    <path d="M112 174 L162 176 L166 218 L146 206 L124 222 L106 208 Z" fill="url(#skShroud)"/>
+    <!-- 척추 기둥 -->
+    <rect x="134" y="102" width="12" height="72" rx="4" fill="url(#skBone)"/>
+    <!-- 입체 갈비뼈 4열 -->
+    <path d="M114 114 Q138 122 158 114" fill="none" stroke="url(#skBone)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M116 128 Q138 136 156 128" fill="none" stroke="url(#skBone)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M120 142 Q138 149 152 142" fill="none" stroke="url(#skBone)" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M124 155 Q138 160 148 155" fill="none" stroke="url(#skBone)" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- 녹슨 철제 견갑 -->
+    <path d="M110 108 Q126 90 146 104 L138 126 Q118 124 110 108 Z" fill="url(#skRust)"/>
+    <path d="M168 110 Q154 90 138 104 L146 126 Q162 126 168 110 Z" fill="url(#skRust)"/>
+  </g>
+
+  <!-- 3/4 좌측 측면 해골 두개골 -->
+  <g stroke="#0c090a" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M150 76 C152 46, 128 36, 108 48 C100 54, 98 68, 102 80 L98 92 L118 98 L138 94 L148 86 Z" fill="url(#skBone)"/>
+    <!-- 광대뼈 음영 & 턱뼈 이빨 -->
+    <path d="M100 84 L120 88 L118 98 L100 94 Z" fill="url(#skBone)"/>
+    <line x1="104" y1="86" x2="104" y2="95" stroke="#292524" stroke-width="1.4"/>
+    <line x1="110" y1="87" x2="110" y2="96" stroke="#292524" stroke-width="1.4"/>
+    <line x1="116" y1="88" x2="116" y2="97" stroke="#292524" stroke-width="1.4"/>
+    <!-- 깊은 안와 & 붉게 타오르는 영혼 불꽃 -->
+    <ellipse cx="110" cy="68" rx="6" ry="5.5" fill="#0d090c"/>
+    <ellipse cx="126" cy="68" rx="5.5" ry="5" fill="#0d090c"/>
+    <circle cx="109" cy="68" r="2.6" fill="#f97316" stroke="none"/>
+    <circle cx="125" cy="68" r="2.4" fill="#f97316" stroke="none"/>
+    <!-- 코 구멍 & 이마 균열 -->
+    <polygon points="103,75 107,75 105,81" fill="#18181b" stroke="none"/>
+    <path d="M126 44 L132 54 L128 60" fill="none" stroke="#44403c" stroke-width="1.4"/>
+  </g>
+
+  <!-- 왼팔(뒤팔) & 금이 간 나무+철테 원형 방패 -->
+  <g stroke="#0c090a" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M158 118 L174 154 L162 160 L148 126 Z" fill="url(#skBone)"/>
+    <ellipse cx="174" cy="170" rx="22" ry="36" transform="rotate(-8 174 170)" fill="url(#skWood)"/>
+    <ellipse cx="174" cy="170" rx="18" ry="31" transform="rotate(-8 174 170)" fill="none" stroke="url(#skRust)" stroke-width="3.2"/>
+    <circle cx="173" cy="170" r="8" fill="url(#skRust)"/>
+    <!-- 방패 균열 -->
+    <path d="M164 146 L172 162 M176 184 L184 198" stroke="#0c090a" stroke-width="1.8"/>
+  </g>
+</svg>
