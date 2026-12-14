@@ -1,5 +1,5 @@
-import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile, buildLobbyBagGrid } from "../state.js";
-import { createGrid, addItemToGrid, getGridStats } from "./gridInventory.js";
+import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile, buildLobbyBagGrid, BAG_COLS, BAG_ROWS, BASE_MAX_WEIGHT } from "../state.js";
+import { createGrid, addItemToGrid, canPlaceAt, getGridStats } from "./gridInventory.js";
 import { generateFloorMap } from "./mapGenerator.js";
 import { ensureHideoutFields, getHideoutBonuses } from "./hideout.js";
 import {
@@ -18,15 +18,21 @@ export function createDungeonRun(profile, data, mode = "normal") {
   const maxHp = calcBaseMaxHp(profile, data);
   const packBonus = profile.selectedPerks.includes("perk_pack_mule") ? 4 : 0;
 
-  const bagGrid = createGrid(5, 4);
+  const bagGrid = createGrid(BAG_COLS, BAG_ROWS);
   const safeGrid = createGrid(2, 2);
 
-  // 로비 가방(5×4)에 미리 챙겨둔 아이템을 그대로 던전 가방에 지참
+  // 로비 가방(10×5 = 50칸)에 미리 챙겨둔 아이템을 원래 좌표 그대로 던전 가방에 지참
   const preBag = buildLobbyBagGrid(profile, data);
+  let carryUid = 5000;
   preBag.items.forEach((it) => {
-    const placed = addItemToGrid(bagGrid, { ...it });
-    if (placed && it.x !== undefined && it.y !== undefined) {
-      // 동일 좌표가 비어있다면 원래 배치 유지
+    if (
+      typeof it.x === "number" &&
+      typeof it.y === "number" &&
+      canPlaceAt(bagGrid, it.x, it.y, it.w, it.h)
+    ) {
+      bagGrid.items.push({ ...it, uid: carryUid++ });
+    } else {
+      addItemToGrid(bagGrid, { ...it });
     }
   });
   profile.lobbyBag = [];
@@ -68,7 +74,7 @@ export function createDungeonRun(profile, data, mode = "normal") {
     bagGrid,
     safeGrid,
     selectedInv: null,
-    maxWeight: 10 + packBonus + (hideoutBonuses.bonusWeight || 0) + (equipStats.bonusWeight || 0),
+    maxWeight: BASE_MAX_WEIGHT + packBonus + (hideoutBonuses.bonusWeight || 0) + (equipStats.bonusWeight || 0),
     burdenCards: 0,
     deckIds: buildEquipmentDeckIds(profile, data),
     draftedCardIds: [],

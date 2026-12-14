@@ -10,6 +10,7 @@ import {
   hasShieldEquipped,
   getEquippedSlotInstance,
   buildEquipmentDeckIds,
+  BASE_MAX_WEIGHT,
   MAX_CHARACTER_SLOTS
 } from "./state.js";
 import { recordQuestEvent } from "./engine/quests.js";
@@ -556,7 +557,7 @@ function syncRunEquipmentStats() {
 
   const packBonus = app.run.perks.includes("perk_pack_mule") ? 4 : 0;
   const hoWeight = (app.run.hideoutBonuses && app.run.hideoutBonuses.bonusWeight) || 0;
-  app.run.maxWeight = 10 + packBonus + hoWeight + (app.run.equipStats.bonusWeight || 0);
+  app.run.maxWeight = BASE_MAX_WEIGHT + packBonus + hoWeight + (app.run.equipStats.bonusWeight || 0);
   saveProfile(app.profile);
 }
 

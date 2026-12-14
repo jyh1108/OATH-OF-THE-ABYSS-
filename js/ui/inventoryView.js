@@ -16,13 +16,15 @@ function renderGridItems(grid, zone, selected) {
       const rar = normalizeRarity(it.rarity);
       const qty = Math.max(1, it.qty || 1);
       const maxStack = getItemMaxStack(it);
+      const isTiny = zone === "bag" && it.w === 1 && it.h === 1;
       const cls = [
         "tetris-item",
         `kind-${it.kind}`,
         `rarity-box-${rar}`,
         it.type ? `type-${it.type}` : "",
         it.safeAllowed ? "safe-ok" : "",
-        isSel ? "selected" : ""
+        isSel ? "selected" : "",
+        isTiny ? "tiny-cell" : ""
       ].join(" ");
       const style = `grid-column:${it.x + 1} / span ${it.w}; grid-row:${it.y + 1} / span ${it.h};`;
       return `
@@ -36,8 +38,8 @@ function renderGridItems(grid, zone, selected) {
         >
           ${it.twoHanded ? '<span class="tetris-2h-pill">양손</span>' : ""}
           <div class="tetris-art-wrap">${renderItemArtSvg(it)}</div>
-          <span class="tetris-item-name rarity-${rar}">${it.name}</span>
-          <span class="tetris-item-size">${it.w}×${it.h}</span>
+          ${!isTiny ? `<span class="tetris-item-name rarity-${rar}">${it.name}</span>` : ""}
+          ${!isTiny ? `<span class="tetris-item-size">${it.w}×${it.h}</span>` : ""}
           ${
             maxStack > 1
               ? `<span class="tetris-stack-qty ${qty >= maxStack ? "full" : ""}">×${qty}</span>`
@@ -166,39 +168,45 @@ export function renderInventoryOverlay({
           <div class="oath-bag-header">
             <div class="oath-bag-title">
               <span class="bag-title-ico">🎒</span>
-              <h2>가방 (소지품)</h2>
+              <h2>가방 (50칸)</h2>
               <span class="badge">${readOnly ? "전투 중 확인 전용" : `무게 ${bagStats.totalWeight}/${run.maxWeight} · 짐 ${run.burdenCards}`}</span>
             </div>
             <button id="btn-close-inv" class="btn-danger btn-inv-tool">✕ 닫기</button>
           </div>
 
           <div class="oath-grid-stage dungeon-bag-stage">
-            <div class="dungeon-bag-split">
+            <div class="dungeon-bag-stack">
               <div class="bag-main-wrap">
                 <div class="tetris-wrap full-stretch">
-                  <div class="tetris-bg-grid bag-5x4">
-                    ${Array.from({ length: 20 }, () => '<div class="tetris-slot"></div>').join("")}
+                  <div class="tetris-bg-grid bag-10x5">
+                    ${Array.from({ length: 50 }, () => '<div class="tetris-slot"></div>').join("")}
                   </div>
-                  <div class="tetris-items-layer bag-5x4" data-drop-grid="bag">
+                  <div class="tetris-items-layer bag-10x5" data-drop-grid="bag">
                     ${renderGridItems(run.bagGrid, "bag", run.selectedInv)}
                   </div>
                 </div>
               </div>
 
-              <div class="safe-side-wrap">
-                <div class="safe-mini-head">
-                  <strong>🔒 안전함</strong>
-                  <span>${safeStats.usedCells}/${safeStats.totalCells}</span>
-                </div>
-                <div class="tetris-wrap safe-box-wrap">
-                  <div class="tetris-bg-grid safe-2x2">
-                    ${Array.from({ length: 4 }, () => '<div class="tetris-slot"></div>').join("")}
-                  </div>
-                  <div class="tetris-items-layer safe-2x2" data-drop-grid="safe">
-                    ${renderGridItems(run.safeGrid, "safe", run.selectedInv)}
+              <div class="safe-bottom-bar">
+                <div class="safe-bar-grid">
+                  <div class="tetris-wrap safe-box-compact">
+                    <div class="tetris-bg-grid safe-2x2">
+                      ${Array.from({ length: 4 }, () => '<div class="tetris-slot"></div>').join("")}
+                    </div>
+                    <div class="tetris-items-layer safe-2x2" data-drop-grid="safe">
+                      ${renderGridItems(run.safeGrid, "safe", run.selectedInv)}
+                    </div>
                   </div>
                 </div>
-                <span class="muted safe-mini-tip">사망 시 보존<br/>(보석·열쇠·기름·약초)</span>
+                <div class="safe-bar-info">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <strong style="color:var(--accent-torch);font-size:0.78rem;">🔒 안전 보관함 (${safeStats.usedCells}/${safeStats.totalCells})</strong>
+                    <span class="badge">사망 시 보존</span>
+                  </div>
+                  <p class="muted" style="font-size:0.68rem;margin-top:3px;">
+                    보석·열쇠·횃불 기름·약초·희귀 재료를 드래그해 안전 보관함에 넣어두면 사망해도 잃지 않습니다.
+                  </p>
+                </div>
               </div>
             </div>
 

@@ -23,10 +23,11 @@ const ACCOUNT_KEY_PREFIX = "oath_abyss_account_v3_";
 const LEGACY_V2_KEY = "oath_abyss_save_v2";
 const LEGACY_V1_KEY = "crypt_extraction_save_v1";
 export const MAX_CHARACTER_SLOTS = 6;
-export const BAG_COLS = 5;
-export const BAG_ROWS = 4;
+export const BAG_COLS = 10;
+export const BAG_ROWS = 5;  // 50칸
 export const STASH_COLS = 10;
-export const STASH_ROWS = 6; // 60칸 = 인벤토리(20칸)의 정확히 3배
+export const STASH_ROWS = 15; // 150칸 = 가방(50칸)의 정확히 3배
+export const BASE_MAX_WEIGHT = 20;
 export const MAX_STASH_TABS = 3;
 
 let currentAccountKey = `${ACCOUNT_KEY_PREFIX}guest`;
@@ -267,7 +268,7 @@ function serializeGridItem(it) {
 }
 
 /**
- * 은신처 창고 1 (10×6 = 60칸, 인벤토리 5×4의 3배) 테트리스 그리드 동기화
+ * 은신처 창고 1 (10×15 = 150칸, 가방 10×5의 3배) 테트리스 그리드 동기화
  */
 export function buildLobbyStashGrid(profile, data) {
   const grid = createGrid(STASH_COLS, STASH_ROWS);
@@ -351,7 +352,7 @@ export function autoSortLobbyStash(profile, data) {
 }
 
 /**
- * 로비 출정 가방 (5×4 = 20칸) 테트리스 그리드 동기화
+ * 로비 출정 가방 (10×5 = 50칸) 테트리스 그리드 동기화
  */
 export function buildLobbyBagGrid(profile, data) {
   const grid = createGrid(BAG_COLS, BAG_ROWS);

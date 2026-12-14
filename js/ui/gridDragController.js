@@ -79,6 +79,21 @@ export function bindTetrisInventoryDrag({
     ghost.style.top = `${clientY}px`;
   };
 
+  // 150칸 스크롤 창고에서 드래그 중 상/하단 가장자리 접근 시 자동 스크롤
+  const autoScrollViewport = (clientX, clientY) => {
+    const scrollers = container.querySelectorAll(".tetris-scroll-viewport");
+    scrollers.forEach((sc) => {
+      const r = sc.getBoundingClientRect();
+      if (clientX < r.left - 12 || clientX > r.right + 12) return;
+      const edge = 36;
+      if (clientY >= r.top && clientY <= r.top + edge) {
+        sc.scrollTop -= 14;
+      } else if (clientY <= r.bottom && clientY >= r.bottom - edge) {
+        sc.scrollTop += 14;
+      }
+    });
+  };
+
   const cleanupDragVisuals = (stateRef = dragState) => {
     clearPreviewCells();
     if (stateRef && stateRef.ghost) {
@@ -152,8 +167,12 @@ export function bindTetrisInventoryDrag({
     // 2) 그리드 영역 (가방 / 안전함 / 창고) 위 확인
     const gridLayers = Array.from(container.querySelectorAll("[data-drop-grid]"));
     for (const layerEl of gridLayers) {
+      const scroller = layerEl.closest(".tetris-scroll-viewport");
+      const clipRect = scroller ? scroller.getBoundingClientRect() : null;
       const r = layerEl.getBoundingClientRect();
-      if (clientX >= r.left - 8 && clientX <= r.right + 8 && clientY >= r.top - 8 && clientY <= r.bottom + 8) {
+      const visTop = clipRect ? Math.max(r.top, clipRect.top) : r.top;
+      const visBot = clipRect ? Math.min(r.bottom, clipRect.bottom) : r.bottom;
+      if (clientX >= r.left - 8 && clientX <= r.right + 8 && clientY >= visTop - 8 && clientY <= visBot + 8) {
         const toZone = layerEl.dataset.dropGrid;
         const targetGrid = grids[toZone];
         if (!targetGrid) continue;
@@ -269,6 +288,7 @@ export function bindTetrisInventoryDrag({
     }
 
     e.preventDefault();
+    autoScrollViewport(e.clientX, e.clientY);
     positionGhost(dragState.ghost, e.clientX, e.clientY);
     clearPreviewCells();
     const hit = evaluateDropTarget(e.clientX, e.clientY);

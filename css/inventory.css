@@ -1246,3 +1246,112 @@
 .oath-stat-line strong {
   font-size: clamp(0.6rem, 0.92vw, 0.72rem);
 }
+
+/* =========================================================
+   v0.23 가방 50칸 (10×5) · 은신처 창고 150칸 (10×15 스크롤)
+   ========================================================= */
+.tetris-bg-grid.bag-10x5,
+.tetris-items-layer.bag-10x5 {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.tetris-scroll-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 9px;
+  border: 1px solid rgba(64, 56, 84, 0.85);
+  background: #0c0a12;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 114, 60, 0.55) #110e19;
+}
+
+.tetris-wrap.stash-scroll-wrap {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.tetris-wrap.stash-scroll-wrap .tetris-slot {
+  touch-action: pan-y;
+}
+
+.tetris-bg-grid.stash-10x15,
+.tetris-items-layer.stash-10x15 {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(15, clamp(34px, 7.2vh, 48px));
+  gap: 3px;
+  height: auto;
+}
+
+/* 던전 탐험 팝업: 상단 10×5(50칸) 가방 풀폭 + 하단 2×2 안전 보관함 바 */
+.dungeon-bag-stack {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 7px;
+}
+
+.safe-bottom-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(14, 12, 22, 0.9);
+  border: 1px solid rgba(148, 114, 60, 0.45);
+}
+
+.safe-bar-grid {
+  flex: 0 0 auto;
+}
+
+.safe-box-compact {
+  width: clamp(82px, 14vh, 108px);
+  height: clamp(82px, 14vh, 108px);
+  padding: 4px;
+}
+
+.safe-box-compact .tetris-items-layer {
+  inset: 4px;
+  gap: 3px;
+}
+
+.safe-box-compact .tetris-bg-grid {
+  gap: 3px;
+}
+
+.safe-bar-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+@media (max-height: 520px) {
+  .tetris-bg-grid.bag-10x5,
+  .tetris-items-layer.bag-10x5 {
+    gap: 2px;
+  }
+  .tetris-bg-grid.stash-10x15,
+  .tetris-items-layer.stash-10x15 {
+    grid-template-rows: repeat(15, 32px);
+    gap: 2px;
+  }
+  .safe-bottom-bar {
+    padding: 4px 6px;
+    gap: 8px;
+  }
+  .safe-box-compact {
+    width: 70px;
+    height: 70px;
+  }
+}

@@ -81,7 +81,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
         const rar = normalizeRarity(it.rarity);
         const qty = Math.max(1, it.qty || 1);
         const maxStack = getItemMaxStack(it);
-        const isTiny = zone === "stash" && it.w === 1 && it.h === 1;
+        const isTiny = it.w === 1 && it.h === 1;
         const style = `grid-column:${it.x + 1} / span ${it.w}; grid-row:${it.y + 1} / span ${it.h};`;
         return `
           <button
@@ -184,7 +184,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
         })}
       </section>
 
-      <!-- 우측 패널: 탭 전환형 가방(5×4=20칸) / 창고 1(10×6=60칸, 3배) -->
+      <!-- 우측 패널: 탭 전환형 가방(10×5=50칸) / 창고 1(10×15=150칸, 3배) -->
       <section class="oath-inv-panel right-col">
         <div class="oath-bag-header">
           <div class="stash-tab-strip" role="tablist" aria-label="가방 및 창고 전환">
@@ -193,18 +193,18 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
               class="stash-tab-btn ${isBagView ? "active" : ""}"
               data-switch-storage="bag"
               data-drop-tab="bag"
-              title="내 출정 가방 (5×4 = 20칸 · 아이템을 이 탭 위로 드래그해도 이동 가능)"
+              title="내 출정 가방 (10×5 = 50칸 · 아이템을 이 탭 위로 드래그해도 이동 가능)"
             >
-              🎒 가방 (${bagStats.usedCells}/20)
+              🎒 가방 (${bagStats.usedCells}/50)
             </button>
             <button
               type="button"
               class="stash-tab-btn ${!isBagView ? "active" : ""}"
               data-switch-storage="stash"
               data-drop-tab="stash"
-              title="은신처 창고 1 (10×6 = 60칸 · 가방의 3배 · 아이템을 이 탭 위로 드래그해도 보관 가능)"
+              title="은신처 창고 1 (10×15 = 150칸 · 가방의 3배 · 아이템을 이 탭 위로 드래그해도 보관 가능)"
             >
-              📦 창고 1 (${stashStats.usedCells}/60)
+              📦 창고 1 (${stashStats.usedCells}/150)
             </button>
             ${Array.from({ length: MAX_STASH_TABS - 1 }, (_, i) => {
               const tabNum = i + 2;
@@ -233,14 +233,31 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
         </div>
 
         <div class="oath-grid-stage">
-          <div class="tetris-wrap full-stretch">
-            <div class="tetris-bg-grid ${isBagView ? "bag-5x4" : "stash-10x6"}">
-              ${Array.from({ length: isBagView ? 20 : 60 }, () => '<div class="tetris-slot"></div>').join("")}
+          ${
+            isBagView
+              ? `
+            <div class="tetris-wrap full-stretch">
+              <div class="tetris-bg-grid bag-10x5">
+                ${Array.from({ length: 50 }, () => '<div class="tetris-slot"></div>').join("")}
+              </div>
+              <div class="tetris-items-layer bag-10x5" data-drop-grid="bag">
+                ${renderGridItemsHtml(currentGrid, "bag")}
+              </div>
             </div>
-            <div class="tetris-items-layer ${isBagView ? "bag-5x4" : "stash-10x6"}" data-drop-grid="${currentZone}">
-              ${renderGridItemsHtml(currentGrid, currentZone)}
+          `
+              : `
+            <div class="tetris-scroll-viewport" id="stash-scroll-viewport">
+              <div class="tetris-wrap stash-scroll-wrap">
+                <div class="tetris-bg-grid stash-10x15">
+                  ${Array.from({ length: 150 }, () => '<div class="tetris-slot"></div>').join("")}
+                </div>
+                <div class="tetris-items-layer stash-10x15" data-drop-grid="stash">
+                  ${renderGridItemsHtml(currentGrid, "stash")}
+                </div>
+              </div>
             </div>
-          </div>
+          `
+          }
 
           ${renderFloatingInspectorHtml()}
         </div>
@@ -253,7 +270,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
               <strong>${currentStats.usedCells} / ${currentStats.totalCells}칸</strong>
             </span>
             <span class="muted hide-narrow" style="font-size:0.7rem;">
-              ${isBagView ? "· 5×4 (출정 시 지참 · 창고 탭으로 드래그 보관)" : "· 10×6 (가방의 3배 · 가방 탭으로 드래그 지참)"}
+              ${isBagView ? "· 10×5 (출정 시 지참 · 창고 탭으로 드래그 보관)" : "· 10×15 (가방 3배 · 빈 칸 스와이프로 스크롤)"}
             </span>
           </div>
           <button id="btn-sort-active-storage" class="btn-primary btn-shine btn-autosort-gold">
@@ -449,7 +466,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       soundFx.playClassSelect("locked");
       showModal({
         title: `⚠️ ${toZone === "bag" ? "가방" : "창고 1"} 공간 부족`,
-        bodyHtml: `<p>${toZone === "bag" ? "출정 가방(5×4)" : "은신처 창고 1(10×6)"}에 빈 칸이 부족합니다.</p>`,
+        bodyHtml: `<p>${toZone === "bag" ? "출정 가방(10×5 · 50칸)" : "은신처 창고 1(10×15 · 150칸)"}에 빈 칸이 부족합니다.</p>`,
         actions: [{ label: "확인", className: "btn-primary" }]
       });
       return;
@@ -488,7 +505,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       soundFx.playClassSelect("locked");
       showModal({
         title: `🔒 은신처 창고 ${tabNum} (확장 예정)`,
-        bodyHtml: `<p>현재 <strong>창고 1 (10×6 = 60칸 · 가방의 3배)</strong>이 기본 개방되어 있습니다.</p><p class="muted" style="margin-top:6px;">추후 보급관 마르코 상점에서 창고 확장권으로 ${tabNum}번 창고를 추가 해금할 수 있습니다.</p>`,
+        bodyHtml: `<p>현재 <strong>창고 1 (10×15 = 150칸 · 가방의 3배)</strong>이 기본 개방되어 있습니다.</p><p class="muted" style="margin-top:6px;">추후 보급관 마르코 상점에서 창고 확장권으로 ${tabNum}번 창고를 추가 해금할 수 있습니다.</p>`,
         actions: [{ label: "확인", className: "btn-primary" }]
       });
     });
