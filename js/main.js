@@ -152,7 +152,7 @@ function spendRunGold(amount) {
 }
 
 function renderTopStatus() {
-  if (app.screen !== "lobby" && app.screen !== "classSelect" && app.screen !== "dungeon") {
+  if (app.screen !== "lobby" && app.screen !== "classSelect" && app.screen !== "dungeon" && app.screen !== "combat") {
     rootEl.classList.remove("hub-fit");
   }
 
@@ -448,7 +448,6 @@ function render() {
       root: rootEl,
       combat: app.combat,
       onPlayCard: (uid) => {
-        soundFx.playCard();
         app.combat.playCard(uid);
         handleCombatUpdate();
       },

@@ -163,6 +163,20 @@ class SoundEngine {
     }, 65);
   }
 
+  playImpact() {
+    this.playTone({ freq: 210, endFreq: 68, duration: 0.14, type: "sawtooth", gain: 0.08 });
+    setTimeout(() => {
+      this.playTone({ freq: 520, endFreq: 190, duration: 0.09, type: "triangle", gain: 0.05 });
+    }, 25);
+  }
+
+  playShield() {
+    this.playTone({ freq: 420, endFreq: 640, duration: 0.11, type: "triangle", gain: 0.06 });
+    setTimeout(() => {
+      this.playTone({ freq: 760, endFreq: 540, duration: 0.12, type: "sine", gain: 0.045 });
+    }, 40);
+  }
+
   playCard() {
     this.playTone({ freq: 380, endFreq: 210, duration: 0.075, type: "triangle", gain: 0.06 });
   }

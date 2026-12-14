@@ -13,6 +13,8 @@ export class CombatSession {
     this.movedThisTurn = false;
     this.canSmokeEscape = false;
     this.logs = [];
+    this.lastFx = null;
+    this.fxSeq = 0;
     this.status = "ongoing"; // "ongoing" | "victory" | "defeat" | "escaped"
 
     const cls = data.classMap[run.classId] || data.classes[0];
@@ -299,6 +301,11 @@ export class CombatSession {
     return { dmg, wasStealth };
   }
 
+  recordFx(payload) {
+    this.fxSeq += 1;
+    this.lastFx = { seq: this.fxSeq, ...payload };
+  }
+
   playCard(uid) {
     const card = this.deck.hand.find((c) => c.uid === uid);
     if (!card) return false;
@@ -308,6 +315,10 @@ export class CombatSession {
       return false;
     }
 
+    const snapEnemyHp = this.enemy.hp;
+    const snapEnemyBlock = this.enemy.block;
+    const snapPlayerHp = this.player.hp;
+    const snapPlayerBlock = this.player.block;
     this.energy -= card.cost;
     let isBackstab = false;
 
@@ -433,6 +444,18 @@ export class CombatSession {
     if (card.energy) this.energy += card.energy;
     if (card.draw) this.deck.draw(card.draw);
 
+    const enemyHpDelta = Math.max(0, snapEnemyHp - this.enemy.hp);
+    const enemyBlkUsed = Math.max(0, snapEnemyBlock - this.enemy.block);
+    const playerHealDelta = Math.max(0, this.player.hp - snapPlayerHp);
+    const playerBlkGain = Math.max(0, this.player.block - snapPlayerBlock);
+    this.recordFx({
+      actor: "player",
+      playerLunge: Boolean(card.damage),
+      enemyHit: enemyHpDelta > 0 || enemyBlkUsed > 0,
+      enemyPopup: enemyHpDelta > 0 ? `-${enemyHpDelta}` : enemyBlkUsed > 0 ? `🛡️-${enemyBlkUsed}` : "",
+      playerPopup: playerHealDelta > 0 ? `+${playerHealDelta}` : playerBlkGain > 0 ? `🛡️+${playerBlkGain}` : "",
+      playerPopupKind: playerHealDelta > 0 ? "heal" : "block"
+    });
     this.deck.discardFromHand(uid, Boolean(card.exhaust));
     this.checkOutcome();
     return true;
@@ -451,6 +474,9 @@ export class CombatSession {
     if ((this.skillCooldowns[skillId] || 0) > 0) return false;
     const def = this.data.skillMap[skillId];
     if (!def) return false;
+    const snapEnemyHp = this.enemy.hp;
+    const snapPlayerHp = this.player.hp;
+    const snapPlayerBlock = this.player.block;
 
     if (skillId === "skill_second_wind") {
       const healed = this.player.heal(10);
@@ -538,6 +564,17 @@ export class CombatSession {
       this.addLog(`[고통의 폭발] 잃은 체력 비례 ${dmg} 피해 (체력 -${res.hpLoss})!`);
     }
 
+    const enemyHpDelta = Math.max(0, snapEnemyHp - this.enemy.hp);
+    const playerHealDelta = Math.max(0, this.player.hp - snapPlayerHp);
+    const playerBlkGain = Math.max(0, this.player.block - snapPlayerBlock);
+    this.recordFx({
+      actor: "player",
+      playerLunge: enemyHpDelta > 0,
+      enemyHit: enemyHpDelta > 0,
+      enemyPopup: enemyHpDelta > 0 ? `-${enemyHpDelta}` : "",
+      playerPopup: playerHealDelta > 0 ? `+${playerHealDelta}` : playerBlkGain > 0 ? `🛡️+${playerBlkGain}` : "",
+      playerPopupKind: playerHealDelta > 0 ? "heal" : "block"
+    });
     this.skillCooldowns[skillId] = def.cooldown;
     this.checkOutcome();
     return true;
@@ -569,6 +606,9 @@ export class CombatSession {
   }
 
   executeEnemyTurn() {
+    const snapPlayerHp = this.player.hp;
+    const snapPlayerBlock = this.player.block;
+    const snapEnemyHp = this.enemy.hp;
     this.enemy.block = 0;
 
     if (this.enemy.poison > 0) {
@@ -635,6 +675,18 @@ export class CombatSession {
     if (intent.moveAway && this.enemy.isAlive()) {
       this.moveUnit(this.enemy, this.player, -intent.moveAway);
     }
+    const pHpLoss = Math.max(0, snapPlayerHp - this.player.hp);
+    const pBlkUsed = Math.max(0, snapPlayerBlock - this.player.block);
+    const eHpLoss = Math.max(0, snapEnemyHp - this.enemy.hp);
+    this.recordFx({
+      actor: "enemy",
+      enemyLunge: pHpLoss > 0 || pBlkUsed > 0,
+      playerHit: pHpLoss > 0,
+      enemyHit: eHpLoss > 0,
+      playerPopup: pHpLoss > 0 ? `-${pHpLoss}` : pBlkUsed > 0 ? `🛡️막음` : "",
+      playerPopupKind: pHpLoss > 0 ? "dmg" : "block",
+      enemyPopup: eHpLoss > 0 ? `-${eHpLoss}` : ""
+    });
   }
 
   checkOutcome() {

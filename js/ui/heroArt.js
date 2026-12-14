@@ -243,3 +243,7 @@ export function renderClassPortraitSvg(cls) {
     </svg>
   `;
 }
+
+export function renderHeroCombatSvg(classId) {
+  return renderHeroSvgByClassId(classId, "cbt").replace('class="hero-svg"', 'class="combat-unit-svg"');
+}
