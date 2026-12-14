@@ -24,3 +24,4 @@ GitHub Pages에 그대로 업로드하면 별도 빌드 없이 바로 실행되�
 2. 이 폴더 안의 파일/폴더를 저장소 최상위(root)에 업로드
 3. 저장소 상단 `Settings` → 좌측 `Pages` → Source를 `Deploy from a branch`, Branch를 `main` / `/ (root)` 선택 후 `Save`
 4. 약 1~2분 뒤 `https://<본인아이디>.github.io/<저장소이름>/` 주소로 접속해 플레이!
+
