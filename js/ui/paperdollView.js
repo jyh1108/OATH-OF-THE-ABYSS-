@@ -37,7 +37,7 @@ function renderCharacterDetailTab({
   onShowDeckBtn = true
 }) {
   const curClass = data.classMap[profile.classId] || data.classes[0];
-  const cb = curClass.baseStats || { might: 9, vigor: 10, swift: 10, spirit: 9, armorRating: 40, wardRating: 40 };
+  const cb = curClass.baseStats || { might: 0, vigor: 0, swift: 0, spirit: 0, armorRating: 0, wardRating: 0 };
   const eqOnly = calcProfileEquipmentStats(profile, data);
   const total = calcCharacterTotalStats(profile, data);
   const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;

@@ -63,7 +63,7 @@
           "damageKind": "physical"
         }
       ],
-      "swift": 10,
+      "swift": 0,
       "armorRating": 40,
       "wardRating": 15
     },
@@ -101,7 +101,7 @@
           "damageKind": "physical"
         }
       ],
-      "swift": 14,
+      "swift": 2,
       "armorRating": 20,
       "wardRating": 25
     },
@@ -140,7 +140,7 @@
           "damageKind": "physical"
         }
       ],
-      "swift": 15,
+      "swift": 4,
       "armorRating": 30,
       "wardRating": 35
     },
@@ -181,7 +181,7 @@
           "damageKind": "physical"
         }
       ],
-      "swift": 8,
+      "swift": 0,
       "armorRating": 120,
       "wardRating": 40
     },
@@ -223,7 +223,7 @@
           "damageKind": "physical"
         }
       ],
-      "swift": 17,
+      "swift": 7,
       "armorRating": 50,
       "wardRating": 65
     },
@@ -265,7 +265,7 @@
           "damageKind": "magic"
         }
       ],
-      "swift": 13,
+      "swift": 5,
       "armorRating": 140,
       "wardRating": 110
     }

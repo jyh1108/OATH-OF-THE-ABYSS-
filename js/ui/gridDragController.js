@@ -58,15 +58,16 @@ export function bindTetrisInventoryDrag({
     layerEl.appendChild(box);
   };
 
-  const createGhostEl = (item) => {
+  const createGhostEl = (item, pointerType = "mouse") => {
     removeAllOrphanGhosts();
     const rar = getRarityInfo(item.rarity);
-    const qtyTag = (item.qty || 1) > 1 ? ` ×${item.qty}` : "";
+    const isTouch = pointerType === "touch" || pointerType === "pen";
+    const qtyTag = (item.qty || 1) > 1 ? `×${item.qty}` : "";
     const ghost = document.createElement("div");
-    ghost.className = `inv-drag-ghost rarity-box-${rar.id}`;
+    ghost.className = `inv-drag-ghost ${isTouch ? "is-touch" : "is-mouse"} rarity-box-${rar.id}`;
     ghost.innerHTML = `
       <div class="ghost-art">${renderItemArtSvg(item)}</div>
-      <span class="ghost-name rarity-${rar.id}">${item.name}${qtyTag}</span>
+      ${qtyTag ? `<span class="ghost-qty">${qtyTag}</span>` : ""}
       <span class="ghost-meta" id="inv-ghost-meta">${item.w}×${item.h}</span>
     `;
     document.body.appendChild(ghost);
@@ -127,13 +128,13 @@ export function bindTetrisInventoryDrag({
         const canEquip = canEquipItemToSlot(item, targetSlotKey);
         slotEl.classList.add(canEquip ? "equip-drop-valid" : "equip-drop-invalid");
 
-        let label = "❌ 장착 불가 부위";
+        let label = "✖ 불가";
         if (canEquip) {
           if (item.slot === "weapon" && item.twoHanded) {
             const setN = targetSlotKey === "weapon2" || targetSlotKey === "offhand2" ? 2 : 1;
-            label = `⚔️ ${setN}번 세트 양손 장착`;
+            label = `⚔️ ${setN}번 양손`;
           } else {
-            label = `⚔️ ${slotEl.dataset.slotLabel || "장비"} 장착`;
+            label = `⚔️ 장착`;
           }
         }
 
@@ -154,7 +155,7 @@ export function bindTetrisInventoryDrag({
         const toZone = tabEl.dataset.dropTab;
         if (sourceType === "grid" && fromZone === toZone) continue;
         tabEl.classList.add("equip-drop-valid");
-        const zLabel = toZone === "bag" ? "🎒 가방으로 이동" : "📦 창고 1로 보관";
+        const zLabel = toZone === "bag" ? "🎒 가방" : "📦 창고";
         return {
           type: "tab",
           valid: true,
@@ -190,7 +191,7 @@ export function bindTetrisInventoryDrag({
             type: "grid",
             valid: false,
             toZone,
-            label: "🔒 안전 보관함 수납 불가"
+            label: "🔒 불가"
           };
         }
 
@@ -220,7 +221,7 @@ export function bindTetrisInventoryDrag({
               valid: true,
               toZone,
               targetUid: underItem.uid,
-              label: `➕ 스택 합치기 (최대 ${maxStack}개)`
+              label: `➕ 합치기`
             };
           }
         }
@@ -249,8 +250,8 @@ export function bindTetrisInventoryDrag({
             toZone,
             spot: smartSpot,
             label: smartSpot.autoRotated
-              ? `🔄 자동 회전 (${smartSpot.w}×${smartSpot.h})`
-              : `${smartSpot.w}×${smartSpot.h} 배치`
+              ? `🔄 ${smartSpot.w}×${smartSpot.h}`
+              : `${smartSpot.w}×${smartSpot.h}`
           };
         } else {
           const cx = Math.max(0, Math.min(targetGrid.cols - Math.min(targetGrid.cols, item.w), rawCol));
@@ -264,7 +265,7 @@ export function bindTetrisInventoryDrag({
             type: "grid",
             valid: false,
             toZone,
-            label: "⚠️ 공간 부족"
+            label: "✖ 좁음"
           };
         }
       }
@@ -283,7 +284,7 @@ export function bindTetrisInventoryDrag({
       if (readOnly || dist < 8) return;
       dragState.isDragging = true;
       dragState.sourceEl.classList.add("dragging-source");
-      dragState.ghost = createGhostEl(dragState.item);
+      dragState.ghost = createGhostEl(dragState.item, e.pointerType);
       soundFx.playClick();
     }
 
