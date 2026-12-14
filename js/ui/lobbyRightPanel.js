@@ -1,0 +1,411 @@
+import {
+  buildEquipmentDeckIds,
+  calcBaseMaxHp,
+  resetCharacterProfile
+} from "../state.js";
+import { countClaimableQuests, getQuestProgress } from "../engine/quests.js";
+import {
+  countUpgradeableFacilities,
+  getTotalHideoutLevel
+} from "../engine/hideout.js";
+import { soundFx } from "../soundFx.js";
+
+function renderPvePanel({ profile, data }) {
+  const activeQuests = data.quests
+    .filter((q) => !getQuestProgress(profile, q).claimed)
+    .slice(0, 2);
+
+  return `
+    <div class="deploy-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-title">🗺️ PvE 던전</strong>
+        <span class="badge right-head-badge">5×5</span>
+      </div>
+      <div class="dungeon-select-list">
+        ${data.dungeons
+          .map(
+            (d) => `
+            <button class="dungeon-opt-btn ${d.unlocked ? "selected" : ""}" ${d.unlocked ? "" : "disabled"} title="${d.desc}">
+              <span class="dungeon-opt-name">
+                <span>${d.icon}</span>
+                <strong>${d.name}</strong>
+              </span>
+              <span class="${d.unlocked ? "badge" : "pill-soon"}">${d.unlocked ? "1~3층" : "준비중"}</span>
+            </button>
+          `
+          )
+          .join("")}
+      </div>
+      <button id="btn-enter-selected" data-action-mode="pve" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">
+        🕯️ 던전 출정
+      </button>
+    </div>
+
+    <div class="quest-mini-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-sub">📜 의뢰</strong>
+        <button data-direct-tab="merchants" style="padding:2px 6px;font-size:0.66rem;">전체</button>
+      </div>
+      ${
+        activeQuests.length === 0
+          ? '<span class="muted" style="font-size:0.72rem;">모든 의뢰 완료!</span>'
+          : activeQuests
+              .map((q) => {
+                const p = getQuestProgress(profile, q);
+                return `
+                  <div class="quest-mini-row">
+                    <span>${q.title}</span>
+                    <span class="badge" style="flex-shrink:0;${p.claimable ? "color:#4ade80;border-color:#4ade80;" : ""}">
+                      ${p.claimable ? "수령!" : `${p.current}/${p.target}`}
+                    </span>
+                  </div>
+                `;
+              })
+              .join("")
+      }
+      <div class="btn-reset-row" style="margin-top:2px;">
+        <button id="btn-reset-save" style="width:100%;padding:3px 6px;font-size:0.68rem;">현재 캐릭터 초기화</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPvpPanel({ profile }) {
+  return `
+    <div class="deploy-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-title">🛡️ PvP 결투</strong>
+        <span class="pill-soon">준비중</span>
+      </div>
+      <p class="preview-desc">
+        비동기 고스트 매칭과 실시간 4인 던전 약탈전이 단계적으로 추가됩니다.
+      </p>
+      <div class="preview-info-list">
+        <div class="preview-info-row">
+          <span>👻 고스트 결투</span>
+          <span class="badge">Phase 4</span>
+        </div>
+        <div class="preview-info-row">
+          <span>⚔️ 4인 실시간 PvP</span>
+          <span class="badge">Phase 5</span>
+        </div>
+      </div>
+      <button id="btn-enter-selected" data-action-mode="pvp" class="btn-primary btn-shine btn-deploy-main">
+        🛡️ PvP 모드 입장하기
+      </button>
+    </div>
+
+    <div class="quest-mini-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-sub">📊 내 전투 기록</strong>
+      </div>
+      <div class="quest-mini-row">
+        <span>생환 / 사망</span>
+        <span class="badge">🌀 ${profile.runsCleared} / 💀 ${profile.runsFailed}</span>
+      </div>
+      <div class="quest-mini-row">
+        <span>최고 도달 층</span>
+        <span class="badge">${profile.questStats?.deepestFloor || 1}층</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderHideoutPanel({ profile, data, lobbyState }) {
+  const totalLv = getTotalHideoutLevel(profile);
+  const maxLv = data.facilities.length * 3;
+  const upgradeable = countUpgradeableFacilities(profile, data);
+  const curSubTab = lobbyState.hideoutTab || "facilities";
+
+  return `
+    <div class="deploy-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-title">🏰 하이드아웃</strong>
+        <span class="badge right-head-badge" style="color:var(--accent-torch);">Lv.${totalLv}/${maxLv}</span>
+      </div>
+      <p class="preview-desc">
+        던전 잔해와 전투에서 파밍한 재료로 은신처를 증축하고 보급품·장비를 제작합니다.
+      </p>
+      <div class="dungeon-select-list">
+        <button class="dungeon-opt-btn ${curSubTab === "facilities" ? "selected" : ""}" data-preselect-hideout="facilities">
+          <span class="dungeon-opt-name">
+            <span>🏗️</span>
+            <strong>시설 증축 (5종)</strong>
+          </span>
+          ${
+            upgradeable > 0
+              ? `<span class="pill-alert">가능 ${upgradeable}</span>`
+              : `<span class="badge">Lv.${totalLv}</span>`
+          }
+        </button>
+        <button class="dungeon-opt-btn ${curSubTab === "craft" ? "selected" : ""}" data-preselect-hideout="craft">
+          <span class="dungeon-opt-name">
+            <span>🛠️</span>
+            <strong>은신처 제작대</strong>
+          </span>
+          <span class="badge">${data.recipes.length}종</span>
+        </button>
+      </div>
+      <button id="btn-enter-selected" data-action-mode="hideout" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">
+        🏰 하이드아웃 입장하기
+      </button>
+    </div>
+
+    <div class="quest-mini-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-sub">⛏️ 보유 재료</strong>
+      </div>
+      <div class="preview-chip-grid">
+        ${data.materials
+          .map((m) => {
+            const cnt = (profile.materials && profile.materials[m.id]) || 0;
+            return `<span class="badge preview-mat-chip" title="${m.name}">${m.icon} ${cnt}</span>`;
+          })
+          .join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderMerchantsPanel({ profile, data, lobbyState }) {
+  const activeNpc = lobbyState.merchantNpc || "npc_guild";
+  const claimableCount = countClaimableQuests(profile, data);
+  const npcObj = data.merchants.find((m) => m.id === activeNpc) || data.merchants[0];
+
+  return `
+    <div class="deploy-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-title">⚖️ 상인 · 퀘스트</strong>
+        ${
+          claimableCount > 0
+            ? `<span class="pill-alert">보상 ${claimableCount}</span>`
+            : `<span class="badge right-head-badge">NPC ${data.merchants.length}</span>`
+        }
+      </div>
+      <div class="dungeon-select-list">
+        ${data.merchants
+          .map((m) => {
+            const isSel = m.id === activeNpc;
+            const tag =
+              m.id === "npc_guild"
+                ? claimableCount > 0
+                  ? `<span class="pill-alert">${claimableCount}</span>`
+                  : `<span class="badge">의뢰</span>`
+                : m.id === "npc_blacksmith"
+                ? `<span class="badge">장비</span>`
+                : `<span class="pill-soon">준비중</span>`;
+            return `
+              <button class="dungeon-opt-btn ${isSel ? "selected" : ""}" data-preselect-npc="${m.id}" title="${m.title}">
+                <span class="dungeon-opt-name">
+                  <span>${m.icon}</span>
+                  <strong>${m.name}</strong>
+                </span>
+                ${tag}
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+      <button id="btn-enter-selected" data-action-mode="merchants" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">
+        ⚖️ ${npcObj.name.split(" ")[0]} 입장하기
+      </button>
+    </div>
+
+    <div class="quest-mini-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-sub">💰 보유 골드</strong>
+        <span class="badge" style="color:var(--accent-torch);">${profile.gold}G</span>
+      </div>
+      <span class="muted" style="font-size:0.7rem;">상인을 선택한 뒤 입장하면 바로 해당 창구로 연결됩니다.</span>
+    </div>
+  `;
+}
+
+function renderMarketPanel({ profile }) {
+  return `
+    <div class="deploy-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-title">🏛️ 심연 거래소</strong>
+        <span class="pill-soon">준비중</span>
+      </div>
+      <p class="preview-desc">
+        유저 간 희귀 장비와 보물을 거래하는 서버 연동 경매장 프리뷰입니다.
+      </p>
+      <div class="preview-info-list">
+        <div class="preview-info-row">
+          <span class="rarity-rare">🛡️ 강철 미늘창</span>
+          <span class="badge" style="color:var(--accent-torch);">140G</span>
+        </div>
+        <div class="preview-info-row">
+          <span class="rarity-rare">🗡️ 밤송곳니 독단검</span>
+          <span class="badge" style="color:var(--accent-torch);">135G</span>
+        </div>
+      </div>
+      <button id="btn-enter-selected" data-action-mode="market" class="btn-primary btn-shine btn-deploy-main">
+        🏛️ 거래소 입장하기
+      </button>
+    </div>
+
+    <div class="quest-mini-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-sub">⚖️ 거래 안내</strong>
+        <span class="badge">수수료 5%</span>
+      </div>
+      <div class="quest-mini-row">
+        <span>내 보유 골드</span>
+        <span class="badge" style="color:var(--accent-torch);">${profile.gold}G</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderSkillsPanel({ profile, data }) {
+  const skillNames = (profile.selectedSkills || [])
+    .map((sid) => data.skillMap[sid])
+    .filter(Boolean);
+  const perkNames = (profile.selectedPerks || [])
+    .map((pid) => data.perkMap[pid])
+    .filter(Boolean);
+
+  return `
+    <div class="deploy-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-title">✨ 스킬 · 퍽</strong>
+        <span class="pill-soon">테스트</span>
+      </div>
+      <div class="preview-info-list">
+        <div class="preview-sub-label">장착 출정 스킬 (${skillNames.length}/2)</div>
+        <div class="preview-chip-grid">
+          ${skillNames.map((s) => `<span class="badge">${s.icon} ${s.name}</span>`).join("")}
+        </div>
+        <div class="preview-sub-label" style="margin-top:4px;">장착 출정 퍽 (${perkNames.length}/3)</div>
+        <div class="preview-chip-grid">
+          ${perkNames.map((p) => `<span class="badge">✦ ${p.name}</span>`).join("")}
+        </div>
+      </div>
+      <button id="btn-enter-selected" data-action-mode="skills" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">
+        ✨ 스킬 · 퍽 입장하기
+      </button>
+    </div>
+
+    <div class="quest-mini-card fx-panel-swap">
+      <span class="muted" style="font-size:0.71rem;">
+        출정 전 스킬 2개와 패시브 퍽 최대 3개를 자유롭게 조합할 수 있습니다.
+      </span>
+    </div>
+  `;
+}
+
+function renderInventoryPanel({ profile, data }) {
+  const deckIds = buildEquipmentDeckIds(profile, data);
+  const maxHp = calcBaseMaxHp(profile, data);
+  const supPot = (profile.supplies && profile.supplies.loot_potion) || 0;
+  const supOil = (profile.supplies && profile.supplies.loot_torch_oil) || 0;
+
+  return `
+    <div class="deploy-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-title">🎒 인벤토리 · 창고</strong>
+        <span class="badge right-head-badge">보유 ${profile.stash.length + 3}</span>
+      </div>
+      <p class="preview-desc">
+        장착한 무기·보조·갑옷이 전투 시작 덱을 구성합니다. 창고에서 장비를 교체하세요.
+      </p>
+      <div class="preview-info-list">
+        <div class="preview-info-row">
+          <span>❤️ 최대 체력</span>
+          <strong style="color:#4ade80;font-size:0.78rem;">${maxHp}</strong>
+        </div>
+        <div class="preview-info-row">
+          <span>🃏 시작 덱 구성</span>
+          <strong style="color:var(--accent-torch);font-size:0.78rem;">${deckIds.length}장</strong>
+        </div>
+        <div class="preview-info-row">
+          <span>📦 창고 보관 장비</span>
+          <strong style="font-size:0.78rem;">${profile.stash.length}점</strong>
+        </div>
+      </div>
+      <button id="btn-enter-selected" data-action-mode="inventory" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">
+        🎒 인벤토리 입장하기
+      </button>
+    </div>
+
+    <div class="quest-mini-card fx-panel-swap">
+      <div class="right-card-head">
+        <strong class="right-card-sub">🧪 출정 보급함</strong>
+      </div>
+      <div class="quest-mini-row">
+        <span>제작 물약 / 횃불 기름</span>
+        <span class="badge">🧪 ${supPot} · 🔥 ${supOil}</span>
+      </div>
+    </div>
+  `;
+}
+
+export function renderLobbyRightPanel({ selectedMenu, profile, data, lobbyState }) {
+  if (selectedMenu === "pvp") return renderPvpPanel({ profile, data });
+  if (selectedMenu === "hideout") return renderHideoutPanel({ profile, data, lobbyState });
+  if (selectedMenu === "merchants") return renderMerchantsPanel({ profile, data, lobbyState });
+  if (selectedMenu === "market") return renderMarketPanel({ profile, data });
+  if (selectedMenu === "skills") return renderSkillsPanel({ profile, data });
+  if (selectedMenu === "inventory") return renderInventoryPanel({ profile, data });
+  return renderPvePanel({ profile, data });
+}
+
+export function bindLobbyRightPanelEvents({
+  root,
+  profile,
+  data,
+  lobbyState,
+  onStartRun,
+  onEnterTab,
+  onProfileChange
+}) {
+  const enterBtn = root.querySelector("#btn-enter-selected");
+  if (enterBtn) {
+    enterBtn.addEventListener("click", () => {
+      const mode = enterBtn.dataset.actionMode;
+      if (mode === "pve") {
+        soundFx.playDeploy();
+        onStartRun();
+      } else {
+        soundFx.playSteel();
+        onEnterTab(mode);
+      }
+    });
+  }
+
+  root.querySelectorAll("[data-direct-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      soundFx.playClick();
+      const target = btn.dataset.directTab;
+      lobbyState.selectedMenu = target;
+      onEnterTab(target);
+    });
+  });
+
+  root.querySelectorAll("[data-preselect-npc]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      soundFx.playClick();
+      lobbyState.merchantNpc = btn.dataset.preselectNpc;
+      onProfileChange();
+    });
+  });
+
+  root.querySelectorAll("[data-preselect-hideout]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      soundFx.playClick();
+      lobbyState.hideoutTab = btn.dataset.preselectHideout;
+      onProfileChange();
+    });
+  });
+
+  const resetBtn = root.querySelector("#btn-reset-save");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      soundFx.playClick();
+      resetCharacterProfile(profile, data);
+      onProfileChange();
+    });
+  }
+}

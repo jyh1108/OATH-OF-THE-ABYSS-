@@ -58,7 +58,7 @@ const app = {
   activeRoom: null,
   inventoryOpen: false,
   pendingLootModal: null,
-  lobbyState: { tab: "hub", merchantNpc: "npc_guild", hideoutTab: "facilities" },
+  lobbyState: { tab: "hub", selectedMenu: "pve", merchantNpc: "npc_guild", hideoutTab: "facilities" },
   screenMgr: null
 };
 
@@ -232,6 +232,7 @@ function render() {
         saveAccount(app.account);
         app.profile = getActiveCharacter(app.account);
         app.lobbyState.tab = "hub";
+        app.lobbyState.selectedMenu = "pve";
         app.screen = "lobby";
         render();
       },
@@ -240,6 +241,7 @@ function render() {
         if (!created) return;
         app.profile = created;
         app.lobbyState.tab = "hub";
+        app.lobbyState.selectedMenu = "pve";
         app.screen = "lobby";
         render();
       },

@@ -1,9 +1,8 @@
 import {
   buildEquipmentDeckIds,
-  calcBaseMaxHp,
-  resetCharacterProfile
+  calcBaseMaxHp
 } from "../state.js";
-import { countClaimableQuests, getQuestProgress } from "../engine/quests.js";
+import { countClaimableQuests } from "../engine/quests.js";
 import {
   countUpgradeableFacilities,
   getTotalHideoutLevel
@@ -14,6 +13,10 @@ import { renderLobbyInventory } from "./lobbyInventoryView.js";
 import { renderLobbyMerchants } from "./lobbyMerchantsView.js";
 import { renderLobbyHideout } from "./lobbyHideoutView.js";
 import { renderLobbySubComingSoon } from "./lobbyComingSoonView.js";
+import {
+  renderLobbyRightPanel,
+  bindLobbyRightPanelEvents
+} from "./lobbyRightPanel.js";
 
 export function renderLobby({
   root,
@@ -24,6 +27,8 @@ export function renderLobby({
   onOpenClassSelect,
   onProfileChange
 }) {
+  if (!lobbyState.selectedMenu) lobbyState.selectedMenu = "pve";
+
   const goHub = () => {
     soundFx.playClick();
     lobbyState.tab = "hub";
@@ -84,9 +89,10 @@ export function renderLobby({
     return;
   }
 
-  // 메인 허브: 100% 뷰포트 핏 + 살아있는 캐릭터 무대
+  // 메인 허브: 좌측 메뉴 선택 → 우측 전용 프리뷰 & 입장하기 버튼
   root.classList.add("hub-fit");
 
+  const selectedMenu = lobbyState.selectedMenu || "pve";
   const curClass = data.classMap[profile.classId] || data.classes[0];
   const deckIds = buildEquipmentDeckIds(profile, data);
   const maxHp = calcBaseMaxHp(profile, data);
@@ -98,15 +104,11 @@ export function renderLobby({
   const eqOff = data.itemMap[profile.equipped.offhand];
   const eqArmor = data.itemMap[profile.equipped.armor];
 
-  const activeQuests = data.quests
-    .filter((q) => !getQuestProgress(profile, q).claimed)
-    .slice(0, 2);
-
   root.innerHTML = `
     <div class="sanctuary-hub fx-enter">
-      <!-- 좌측 게임 메뉴 독 (7개 핵심 메뉴) -->
+      <!-- 좌측 게임 메뉴 독 (클릭 시 우측 프리뷰 & 입장하기 패널 전환) -->
       <nav class="hub-nav-dock" aria-label="은신처 메뉴">
-        <button class="hub-nav-btn active" data-tab="hub">
+        <button class="hub-nav-btn ${selectedMenu === "pve" ? "active" : ""}" data-select-menu="pve">
           <div class="hub-nav-left">
             <span class="hub-nav-icon">⚔️</span>
             <div class="hub-nav-text">
@@ -117,7 +119,7 @@ export function renderLobby({
           <span class="badge" style="color:var(--accent-emerald);flex-shrink:0;">PLAY</span>
         </button>
 
-        <button class="hub-nav-btn" data-tab="pvp">
+        <button class="hub-nav-btn ${selectedMenu === "pvp" ? "active" : ""}" data-select-menu="pvp">
           <div class="hub-nav-left">
             <span class="hub-nav-icon">🛡️</span>
             <div class="hub-nav-text">
@@ -128,7 +130,7 @@ export function renderLobby({
           <span class="pill-soon">준비중</span>
         </button>
 
-        <button class="hub-nav-btn" data-tab="hideout">
+        <button class="hub-nav-btn ${selectedMenu === "hideout" ? "active" : ""}" data-select-menu="hideout">
           <div class="hub-nav-left">
             <span class="hub-nav-icon">🏰</span>
             <div class="hub-nav-text">
@@ -143,7 +145,7 @@ export function renderLobby({
           }
         </button>
 
-        <button class="hub-nav-btn" data-tab="merchants">
+        <button class="hub-nav-btn ${selectedMenu === "merchants" ? "active" : ""}" data-select-menu="merchants">
           <div class="hub-nav-left">
             <span class="hub-nav-icon">⚖️</span>
             <div class="hub-nav-text">
@@ -154,7 +156,7 @@ export function renderLobby({
           ${claimableCount > 0 ? `<span class="pill-alert">보상 ${claimableCount}</span>` : ""}
         </button>
 
-        <button class="hub-nav-btn" data-tab="market">
+        <button class="hub-nav-btn ${selectedMenu === "market" ? "active" : ""}" data-select-menu="market">
           <div class="hub-nav-left">
             <span class="hub-nav-icon">🏛️</span>
             <div class="hub-nav-text">
@@ -165,7 +167,7 @@ export function renderLobby({
           <span class="pill-soon">준비중</span>
         </button>
 
-        <button class="hub-nav-btn" data-tab="skills">
+        <button class="hub-nav-btn ${selectedMenu === "skills" ? "active" : ""}" data-select-menu="skills">
           <div class="hub-nav-left">
             <span class="hub-nav-icon">✨</span>
             <div class="hub-nav-text">
@@ -176,7 +178,7 @@ export function renderLobby({
           <span class="pill-soon">준비중</span>
         </button>
 
-        <button class="hub-nav-btn" data-tab="inventory">
+        <button class="hub-nav-btn ${selectedMenu === "inventory" ? "active" : ""}" data-select-menu="inventory">
           <div class="hub-nav-left">
             <span class="hub-nav-icon">🎒</span>
             <div class="hub-nav-text">
@@ -206,90 +208,34 @@ export function renderLobby({
         </div>
 
         <div class="hero-loadout-strip">
-          <button class="loadout-mini-slot" data-open-inv="1" title="${eqWeapon.name}">
+          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqWeapon.name}">
             <div class="loadout-mini-label">⚔️ 무기</div>
             <div class="loadout-mini-val rarity-${eqWeapon.rarity}">${eqWeapon.name}</div>
           </button>
-          <button class="loadout-mini-slot" data-open-inv="1" title="${eqOff.name}">
+          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqOff.name}">
             <div class="loadout-mini-label">🛡️ 보조</div>
             <div class="loadout-mini-val rarity-${eqOff.rarity}">${eqOff.name}</div>
           </button>
-          <button class="loadout-mini-slot" data-open-inv="1" title="${eqArmor.name}">
+          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqArmor.name}">
             <div class="loadout-mini-label">🥋 갑옷</div>
             <div class="loadout-mini-val rarity-${eqArmor.rarity}">${eqArmor.name}</div>
           </button>
         </div>
       </section>
 
-      <!-- 우측 던전 출정 & 퀘스트 요약 -->
+      <!-- 우측 선택 메뉴 프리뷰 & 입장하기 패널 -->
       <aside class="hub-right-panel">
-        <div class="deploy-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <strong style="color:var(--accent-torch);font-size:0.82rem;white-space:nowrap;">🗺️ PvE 던전</strong>
-            <span class="badge" style="font-size:0.65rem;">5×5</span>
-          </div>
-          <div class="dungeon-select-list">
-            ${data.dungeons
-              .map(
-                (d) => `
-                <button class="dungeon-opt-btn ${d.unlocked ? "selected" : ""}" ${d.unlocked ? "" : "disabled"} title="${d.desc}">
-                  <span class="dungeon-opt-name">
-                    <span>${d.icon}</span>
-                    <strong>${d.name}</strong>
-                  </span>
-                  <span class="${d.unlocked ? "badge" : "pill-soon"}">${d.unlocked ? "1~3층" : "준비중"}</span>
-                </button>
-              `
-              )
-              .join("")}
-          </div>
-          <button id="btn-enter-dungeon" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">
-            🕯️ 던전 출정
-          </button>
-        </div>
-
-        <div class="quest-mini-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <strong style="font-size:0.78rem;color:var(--accent-torch);white-space:nowrap;">📜 의뢰</strong>
-            <button data-tab="merchants" style="padding:2px 6px;font-size:0.66rem;">전체</button>
-          </div>
-          ${
-            activeQuests.length === 0
-              ? '<span class="muted" style="font-size:0.72rem;">모든 의뢰 완료!</span>'
-              : activeQuests
-                  .map((q) => {
-                    const p = getQuestProgress(profile, q);
-                    return `
-                      <div class="quest-mini-row">
-                        <span>${q.title}</span>
-                        <span class="badge" style="flex-shrink:0;${p.claimable ? "color:#4ade80;border-color:#4ade80;" : ""}">
-                          ${p.claimable ? "수령!" : `${p.current}/${p.target}`}
-                        </span>
-                      </div>
-                    `;
-                  })
-                  .join("")
-          }
-          <div class="btn-reset-row" style="margin-top:2px;">
-            <button id="btn-reset-save" style="width:100%;padding:3px 6px;font-size:0.68rem;">현재 캐릭터 초기화</button>
-          </div>
-        </div>
+        ${renderLobbyRightPanel({ selectedMenu, profile, data, lobbyState })}
       </aside>
     </div>
   `;
 
-  root.querySelectorAll("[data-tab]").forEach((btn) => {
+  root.querySelectorAll("[data-select-menu]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      const nextMenu = btn.dataset.selectMenu;
+      if (lobbyState.selectedMenu === nextMenu) return;
       soundFx.playClick();
-      lobbyState.tab = btn.dataset.tab;
-      onProfileChange();
-    });
-  });
-
-  root.querySelectorAll("[data-open-inv]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      soundFx.playClick();
-      lobbyState.tab = "inventory";
+      lobbyState.selectedMenu = nextMenu;
       onProfileChange();
     });
   });
@@ -312,17 +258,16 @@ export function renderLobby({
     });
   }
 
-  root.querySelector("#btn-enter-dungeon").addEventListener("click", () => {
-    soundFx.playDeploy();
-    onStartRun();
-  });
-
-  const resetBtn = root.querySelector("#btn-reset-save");
-  if (resetBtn) {
-    resetBtn.addEventListener("click", () => {
-      soundFx.playClick();
-      resetCharacterProfile(profile, data);
+  bindLobbyRightPanelEvents({
+    root,
+    profile,
+    data,
+    lobbyState,
+    onStartRun,
+    onEnterTab: (targetTab) => {
+      lobbyState.tab = targetTab;
       onProfileChange();
-    });
-  }
+    },
+    onProfileChange
+  });
 }
