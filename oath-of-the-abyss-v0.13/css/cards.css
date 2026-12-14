@@ -1,0 +1,259 @@
+.combat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.arena-5tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 14px 10px;
+  background: linear-gradient(180deg, #1b1724 0%, #110f16 100%);
+  border: 1px solid var(--border-stone);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.arena-5tiles.dark-mode {
+  background: linear-gradient(180deg, #0b090f 0%, #050408 100%);
+  border-color: #4d253b;
+}
+
+.tile-cell {
+  min-height: 148px;
+  border: 1px dashed #3b354a;
+  border-radius: 8px;
+  padding: 8px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+/* Hover / Target preview highlights */
+.tile-cell.preview-range {
+  border: 1px solid rgba(201, 61, 61, 0.65);
+  background: rgba(201, 61, 61, 0.1);
+}
+
+.tile-cell.preview-hit {
+  border: 2px solid var(--accent-blood);
+  background: rgba(201, 61, 61, 0.24);
+  box-shadow: 0 0 12px rgba(201, 61, 61, 0.4);
+}
+
+.tile-cell.preview-move {
+  border: 2px solid var(--accent-emerald);
+  background: rgba(71, 163, 106, 0.2);
+  box-shadow: 0 0 10px rgba(71, 163, 106, 0.35);
+}
+
+.tile-index {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.unit-token {
+  width: 100%;
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: #231f2e;
+  border: 1px solid var(--border-stone);
+}
+
+.unit-token.player {
+  border-color: var(--accent-torch);
+  background: linear-gradient(180deg, #2b2333, #1e1a26);
+}
+
+.unit-token.enemy {
+  border-color: var(--accent-blood);
+  background: linear-gradient(180deg, #321d24, #1e151a);
+}
+
+.unit-avatar { font-size: 1.8rem; line-height: 1.1; }
+.unit-name { font-size: 0.76rem; font-weight: 700; margin-top: 3px; }
+
+.hp-bar-wrap {
+  width: 100%;
+  height: 7px;
+  background: #0f0d14;
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 4px 0 3px;
+}
+
+.hp-bar-fill {
+  height: 100%;
+  background: var(--accent-blood);
+  transition: width 0.2s ease;
+}
+
+.unit-token.player .hp-bar-fill { background: var(--accent-emerald); }
+.unit-stats { font-size: 0.72rem; color: var(--text-main); }
+
+.status-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.status-chip {
+  font-size: 0.66rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.status-chip.poison { background: #263612; color: #bef264; border: 1px solid var(--accent-poison); }
+.status-chip.stealth { background: #2b2042; color: #ddd6fe; border: 1px solid var(--accent-stealth); }
+.status-chip.buff { background: #3b2814; color: #fde68a; border: 1px solid var(--accent-torch); }
+
+.intent-badge {
+  margin-top: 4px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #3d1b22;
+  border: 1px solid var(--accent-blood);
+  font-size: 0.68rem;
+  color: #ffd0d0;
+}
+
+.combat-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.skill-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hand-zone {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.game-card {
+  width: 152px;
+  min-height: 188px;
+  background: linear-gradient(180deg, #252131 0%, #17141f 100%);
+  border: 1px solid #4c445e;
+  border-radius: 10px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.game-card:hover:not(:disabled) {
+  transform: translateY(-7px);
+  border-color: var(--accent-torch);
+  box-shadow: 0 10px 20px rgba(227, 150, 62, 0.22);
+}
+
+.game-card.type-attack { border-top: 3px solid var(--accent-blood); }
+.game-card.type-defense { border-top: 3px solid var(--accent-shield); }
+.game-card.type-move { border-top: 3px solid var(--accent-emerald); }
+.game-card.type-skill { border-top: 3px solid var(--accent-torch); }
+.game-card.type-curse {
+  border-top: 3px solid #71717a;
+  background: linear-gradient(180deg, #232026, #141217);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-cost {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--accent-torch);
+  color: #16100a;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+}
+
+.card-icon { font-size: 1.4rem; }
+.card-title { font-weight: 700; font-size: 0.88rem; margin: 5px 0 3px; }
+.card-range { font-size: 0.72rem; color: var(--accent-torch); margin-bottom: 3px; }
+.card-desc { font-size: 0.75rem; color: #cfc7d8; }
+
+.combat-log {
+  margin-top: 10px;
+  max-height: 125px;
+  overflow-y: auto;
+  background: #110f17;
+  border: 1px solid var(--border-stone);
+  border-radius: 8px;
+  padding: 9px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.combat-log p { margin-bottom: 4px; }
+.combat-log p:first-child { color: var(--text-main); font-weight: 600; }
+
+@media (max-width: 600px) {
+  .arena-5tiles { gap: 4px; padding: 8px 4px; }
+  .tile-cell { min-height: 126px; padding: 5px 2px; }
+  .unit-avatar { font-size: 1.45rem; }
+  .unit-name { font-size: 0.68rem; }
+  .intent-badge { font-size: 0.6rem; }
+  .game-card { width: 46%; min-height: 165px; }
+}
+
+
+@media (max-height: 500px) {
+  .arena-5tiles { padding: 8px 6px; margin-bottom: 8px; }
+  .tile-cell { min-height: 112px; padding: 5px 4px; }
+  .unit-avatar { font-size: 1.4rem; }
+  .hand-zone { padding: 6px 0; gap: 6px; }
+  .game-card { width: 136px; min-height: 148px; padding: 7px; }
+  .card-title { font-size: 0.8rem; }
+  .card-desc { font-size: 0.69rem; }
+  .combat-log { max-height: 76px; font-size: 0.74rem; }
+}
+
+/* v0.9 신규 직업 상태이상 칩 */
+.status-chip.burn { background: #451a03; color: #fde047; border: 1px solid #f59e0b; }
+.status-chip.mark { background: #064e3b; color: #6ee7b7; border: 1px solid #34d399; }
+.status-chip.rune { background: #0c4a6e; color: #bae6fd; border: 1px solid #38bdf8; }
+
+/* v0.10 힘·가시·약화·다음턴 칩 + 희귀도 카드 테두리 */
+.status-chip.strength { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
+.status-chip.thorns { background: #365314; color: #d9f99d; border: 1px solid #84cc16; }
+.status-chip.weak { background: #312e81; color: #c7d2fe; border: 1px solid #818cf8; }
+.status-chip.next { background: #1e293b; color: #e2e8f0; border: 1px solid #94a3b8; }
+
+.game-card.card-rarity-uncommon {
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+.game-card.card-rarity-rare {
+  box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.72), 0 0 12px rgba(250, 204, 21, 0.16);
+}

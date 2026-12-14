@@ -1,0 +1,348 @@
+{
+  "classes": [
+    {
+      "id": "iron_mercenary",
+      "name": "철갑 용병",
+      "title": "불굴의 강철 서약자",
+      "role": "전사 · 1~2칸 공수 밸런스",
+      "icon": "🛡️",
+      "themeKey": "iron",
+      "themeColor": "#e3963e",
+      "rangeTag": "1~2칸 근·중거리",
+      "difficulty": "입문 추천 · ★★☆",
+      "traits": [
+        "철벽 방어",
+        "벽 충돌 넉백",
+        "쌍수 전환"
+      ],
+      "oathQuote": "강철이 부러지기 전까지, 심연은 한 걸음도 넘지 못한다.",
+      "lore": "무너진 국경 성채의 마지막 생존자. 두꺼운 방패로 적의 맹공을 받아내 반격하고, 묵직한 넉백으로 적을 벽에 몰아붙여 분쇄합니다.",
+      "baseHp": 48,
+      "startingGold": 90,
+      "startingStash": [
+        "wpn_greataxe_iron"
+      ],
+      "startingMaterials": {
+        "mat_scrap_iron": 2,
+        "mat_ash_timber": 1,
+        "mat_crypt_herb": 0,
+        "mat_ember_core": 0,
+        "mat_abyss_shard": 0
+      },
+      "suggestedNames": [
+        "발레리안",
+        "가렌드",
+        "강철의 브루노",
+        "카시우스",
+        "알드릭"
+      ],
+      "starterSummary": "90G · 철제 전투도끼 · 고철 2 · 고목재 1",
+      "starter": {
+        "weapon": "wpn_longsword_basic",
+        "offhand": "off_shield_basic",
+        "armor": "arm_chain_basic"
+      },
+      "skills": [
+        "skill_second_wind",
+        "skill_tactical_charge",
+        "skill_hone_blade"
+      ],
+      "defaultSkills": [
+        "skill_tactical_charge",
+        "skill_hone_blade"
+      ],
+      "defaultPerks": [
+        "perk_iron_counter",
+        "perk_weapon_master"
+      ],
+      "desc": "단단한 방어와 넉백 벽충돌, 쌍수 전환까지 유연한 정통 근접 용병."
+    },
+    {
+      "id": "shadow_raider",
+      "name": "그림자 약탈자",
+      "title": "어둠 속의 독니 도굴꾼",
+      "role": "도적 · 1칸 배후 · 은신·독·파밍",
+      "icon": "🥷",
+      "themeKey": "shadow",
+      "themeColor": "#a78bfa",
+      "rangeTag": "1칸 초근접 · 배후",
+      "difficulty": "숙련자 · ★★★",
+      "traits": [
+        "은신 기습",
+        "방어무시 중독",
+        "연막 안전도주"
+      ],
+      "oathQuote": "횃불이 꺼지는 순간이 바로 사냥이 시작되는 시간이다.",
+      "lore": "어둠을 두려워하지 않고 역이용하는 지하묘지 도굴꾼. 적의 등 뒤로 파고들어 치명적인 독을 스며들게 하고, 위기 시 연막으로 전장을 이탈합니다.",
+      "baseHp": 40,
+      "startingGold": 115,
+      "startingStash": [
+        "off_dagger_twin"
+      ],
+      "startingMaterials": {
+        "mat_scrap_iron": 0,
+        "mat_ash_timber": 0,
+        "mat_crypt_herb": 2,
+        "mat_ember_core": 1,
+        "mat_abyss_shard": 0
+      },
+      "suggestedNames": [
+        "니크스",
+        "베스퍼",
+        "그림자 리안",
+        "코르빈",
+        "셀레네"
+      ],
+      "starterSummary": "115G · 쌍수 보조 단검 · 약초 2 · 잉걸불 핵 1",
+      "starter": {
+        "weapon": "wpn_dirk_basic",
+        "offhand": "off_parry_dagger_basic",
+        "armor": "arm_cloak_basic"
+      },
+      "skills": [
+        "skill_shadow_veil",
+        "skill_smoke_bomb",
+        "skill_coat_poison"
+      ],
+      "defaultSkills": [
+        "skill_shadow_veil",
+        "skill_coat_poison"
+      ],
+      "defaultPerks": [
+        "perk_backstab_ambush",
+        "perk_dark_eyes",
+        "perk_pack_mule"
+      ],
+      "desc": "어둠과 은신, 중독, 배후 기습으로 싸우며 함정과 전리품 파밍에 특화된 도적."
+    },
+    {
+      "id": "sanctum_inquisitor",
+      "name": "성역의 심판관",
+      "title": "잿빛 화염의 성전사",
+      "role": "성기사 · 1~2칸 신성 화상·치유·횃불",
+      "icon": "⚜️",
+      "themeKey": "sanctum",
+      "themeColor": "#facc15",
+      "rangeTag": "1~2칸 근·중거리",
+      "difficulty": "입문 추천 · ★★☆",
+      "traits": [
+        "신성 화상",
+        "자가 치유",
+        "횃불 유지"
+      ],
+      "oathQuote": "꺼지지 않는 잿빛 성화가 심연의 거짓을 태우리라.",
+      "lore": "무너진 성당의 불씨를 지키는 심판관. 잿빛 화염으로 적을 불태우며 횃불과 체력을 스스로 복원하고, 강인한 방어로 장기전을 압도합니다.",
+      "baseHp": 52,
+      "startingGold": 85,
+      "startingStash": [
+        "wpn_sunforged_flail"
+      ],
+      "startingMaterials": {
+        "mat_scrap_iron": 1,
+        "mat_ash_timber": 0,
+        "mat_crypt_herb": 0,
+        "mat_ember_core": 2,
+        "mat_abyss_shard": 0
+      },
+      "suggestedNames": [
+        "오렐리우스",
+        "세라피나",
+        "성화의 루카스",
+        "이그니스",
+        "클라라"
+      ],
+      "starterSummary": "85G · 태양벼림 철퇴 · 잉걸불 핵 2 · 고철 1",
+      "starter": {
+        "weapon": "wpn_ash_hammer_basic",
+        "offhand": "off_censer_basic",
+        "armor": "arm_inquisitor_mail_basic"
+      },
+      "skills": [
+        "skill_sanctuary_vow",
+        "skill_cinder_judgment",
+        "skill_purifying_flame"
+      ],
+      "defaultSkills": [
+        "skill_sanctuary_vow",
+        "skill_cinder_judgment"
+      ],
+      "defaultPerks": [
+        "perk_sanctified_ash",
+        "perk_torch_bearer"
+      ],
+      "desc": "신성 화상과 자가 회복, 횃불 유지에 특화된 불굴의 성기사."
+    },
+    {
+      "id": "abyss_runecaster",
+      "name": "심연의 룬술사",
+      "title": "금기의 공허 마도사",
+      "role": "마도사 · 2~4칸 원거리·룬 충전·폭파",
+      "icon": "🔮",
+      "themeKey": "arcane",
+      "themeColor": "#38bdf8",
+      "rangeTag": "2~4칸 원거리 제어",
+      "difficulty": "전략가 · ★★★",
+      "traits": [
+        "룬 충전 폭발",
+        "공간 도약",
+        "원거리 제어"
+      ],
+      "oathQuote": "고대 룬의 봉인이 풀릴 때, 거리 자체가 무기가 된다.",
+      "lore": "심연의 비전 문자를 해독한 마도사. 5칸 전장의 끝에서 룬 충전을 누적한 뒤 한 번에 폭발시키며, 공간 도약으로 적의 접근을 원천 봉쇄합니다.",
+      "baseHp": 36,
+      "startingGold": 100,
+      "startingStash": [
+        "off_void_prism"
+      ],
+      "startingMaterials": {
+        "mat_scrap_iron": 0,
+        "mat_ash_timber": 0,
+        "mat_crypt_herb": 0,
+        "mat_ember_core": 1,
+        "mat_abyss_shard": 1
+      },
+      "suggestedNames": [
+        "알카르",
+        "리라",
+        "공허의 테오",
+        "미르나",
+        "솔라리스"
+      ],
+      "starterSummary": "100G · 공허의 프리즘 · 공허 파편 1 · 잉걸불 핵 1",
+      "starter": {
+        "weapon": "wpn_rune_staff_basic",
+        "offhand": "off_grimoire_basic",
+        "armor": "arm_runic_robe_basic"
+      },
+      "skills": [
+        "skill_rune_surge",
+        "skill_blink_shift",
+        "skill_arcane_detonate"
+      ],
+      "defaultSkills": [
+        "skill_rune_surge",
+        "skill_arcane_detonate"
+      ],
+      "defaultPerks": [
+        "perk_arcane_resonance",
+        "perk_weapon_master"
+      ],
+      "desc": "룬 충전과 원거리 밀쳐내기, 공간 도약으로 전장을 지배하는 마도사."
+    },
+    {
+      "id": "abyss_hunter",
+      "name": "심연 추적자",
+      "title": "밤안개의 현상금 사냥꾼",
+      "role": "사냥꾼 · 2~4칸 표식·저격·덫",
+      "icon": "🏹",
+      "themeKey": "hunter",
+      "themeColor": "#34d399",
+      "rangeTag": "2~4칸 저격 · 카이팅",
+      "difficulty": "중급 · ★★☆",
+      "traits": [
+        "사냥감 표식",
+        "후퇴 카이팅",
+        "강철 덫 넉백"
+      ],
+      "oathQuote": "표식이 새겨진 사냥감은 어둠 속에서도 달아날 수 없다.",
+      "lore": "괴수를 추적하며 살아남은 베테랑 석궁수. 적에게 표식을 새겨 치명적인 저격을 꽂아 넣고, 덫과 후퇴 사격으로 완벽한 거리를 유지합니다.",
+      "baseHp": 42,
+      "startingGold": 105,
+      "startingStash": [
+        "wpn_repeating_crossbow"
+      ],
+      "startingMaterials": {
+        "mat_scrap_iron": 1,
+        "mat_ash_timber": 2,
+        "mat_crypt_herb": 0,
+        "mat_ember_core": 0,
+        "mat_abyss_shard": 0
+      },
+      "suggestedNames": [
+        "케일런",
+        "실비아",
+        "추적자 호크",
+        "로완",
+        "아스트리드"
+      ],
+      "starterSummary": "105G · 연발 사냥 석궁 · 고목재 2 · 고철 1",
+      "starter": {
+        "weapon": "wpn_hunting_crossbow_basic",
+        "offhand": "off_quiver_basic",
+        "armor": "arm_ranger_coat_basic"
+      },
+      "skills": [
+        "skill_hunters_mark",
+        "skill_tactical_vault",
+        "skill_volley_prep"
+      ],
+      "defaultSkills": [
+        "skill_hunters_mark",
+        "skill_tactical_vault"
+      ],
+      "defaultPerks": [
+        "perk_deadeye_range",
+        "perk_pack_mule"
+      ],
+      "desc": "표식 1.5배 저격과 후퇴 사격, 덫 제어에 특화된 원거리 사냥꾼."
+    },
+    {
+      "id": "blood_oathbound",
+      "name": "핏빛 서약자",
+      "title": "선혈의 금기 기사",
+      "role": "혈기사 · 1~2칸 자해 폭딜·흡혈",
+      "icon": "🩸",
+      "themeKey": "blood",
+      "themeColor": "#f43f5e",
+      "rangeTag": "1~2칸 근접 광폭",
+      "difficulty": "고급 · ★★★",
+      "traits": [
+        "자해 대가 폭딜",
+        "전투 흡혈",
+        "잃은 체력 비례"
+      ],
+      "oathQuote": "내 피를 제물로 바치니, 네 심장으로 그 대가를 치르라.",
+      "lore": "금지된 선혈 의식을 받아들인 서약자. 자신의 체력을 깎아 행동력과 막대한 화력을 끌어낸 뒤, 치명적인 흡혈 참격으로 생명을 되찾습니다.",
+      "baseHp": 54,
+      "startingGold": 80,
+      "startingStash": [
+        "off_blood_chalice"
+      ],
+      "startingMaterials": {
+        "mat_scrap_iron": 0,
+        "mat_ash_timber": 0,
+        "mat_crypt_herb": 2,
+        "mat_ember_core": 1,
+        "mat_abyss_shard": 0
+      },
+      "suggestedNames": [
+        "카르밀라",
+        "블라드",
+        "선혈의 드레이크",
+        "모르가나",
+        "루시안"
+      ],
+      "starterSummary": "80G · 선혈의 성배 · 약초 2 · 잉걸불 핵 1",
+      "starter": {
+        "weapon": "wpn_crimson_scythe_basic",
+        "offhand": "off_blood_talisman_basic",
+        "armor": "arm_oath_shroud_basic"
+      },
+      "skills": [
+        "skill_blood_pact",
+        "skill_crimson_siphon",
+        "skill_hemorrhage_burst"
+      ],
+      "defaultSkills": [
+        "skill_blood_pact",
+        "skill_crimson_siphon"
+      ],
+      "defaultPerks": [
+        "perk_blood_tithe",
+        "perk_dual_frenzy"
+      ],
+      "desc": "체력을 대가로 폭발적인 화력과 드로우를 얻고 흡혈로 버티는 광폭 혈기사."
+    }
+  ],
+  "upcomingClasses": []
+}

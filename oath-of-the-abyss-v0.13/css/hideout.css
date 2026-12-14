@@ -1,0 +1,332 @@
+/* 하이드아웃 (은신처 증축 · 재료 창고 · 제작대) */
+.ho-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ho-tab-btn {
+  padding: 6px 11px;
+  font-size: 0.78rem;
+}
+
+.ho-tab-btn.selected {
+  border-color: var(--accent-torch);
+  background: rgba(154, 84, 26, 0.42);
+  color: #fff6e8;
+}
+
+.ho-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ho-mat-bar {
+  padding: 11px 14px;
+}
+
+.ho-mat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 7px;
+}
+
+.ho-mat-slot {
+  background: #13111a;
+  border: 1px solid var(--border-stone);
+  border-radius: 8px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ho-mat-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ho-mat-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ho-mat-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ho-mat-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ho-mat-qty {
+  font-size: 0.92rem;
+  color: var(--accent-torch);
+  flex-shrink: 0;
+}
+
+.ho-sell-btn {
+  width: 100%;
+  padding: 3px 6px;
+  font-size: 0.68rem;
+}
+
+.ho-buff-strip {
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ho-buff-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-torch);
+  white-space: nowrap;
+}
+
+.ho-buff-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ho-buff-chip {
+  color: #d9f99d;
+  border-color: rgba(71, 163, 106, 0.55);
+  background: rgba(24, 42, 30, 0.78);
+}
+
+/* 시설 5종 카드 그리드 */
+.ho-facility-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.ho-facility-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(160deg, #1b1725 0%, #121019 100%);
+  border: 1px solid var(--border-stone);
+}
+
+.ho-facility-card.upgradeable {
+  border-color: rgba(227, 150, 62, 0.72);
+  box-shadow: 0 0 18px rgba(227, 150, 62, 0.14);
+}
+
+.ho-facility-card.maxed {
+  border-color: rgba(71, 163, 106, 0.65);
+}
+
+.ho-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ho-fac-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ho-fac-title h3 {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+.ho-fac-icon {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.ho-lv-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #252034;
+  border: 1px solid var(--border-gold);
+  color: var(--accent-torch);
+  white-space: nowrap;
+}
+
+.ho-lv-badge.max {
+  color: #86efac;
+  border-color: var(--accent-emerald);
+  background: #14281d;
+}
+
+.ho-lv-pips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.ho-pip {
+  height: 5px;
+  border-radius: 999px;
+  background: #282334;
+  border: 1px solid #3c354f;
+}
+
+.ho-pip.filled {
+  background: linear-gradient(90deg, #e3963e, #fbbf24);
+  border-color: #fde68a;
+  box-shadow: 0 0 8px rgba(227, 150, 62, 0.45);
+}
+
+.ho-effect-box {
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #100e17;
+  border: 1px solid #2b2639;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.76rem;
+}
+
+.ho-effect-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.35;
+}
+
+.ho-effect-line.next {
+  color: #fff2da;
+}
+
+.ho-upgrade-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ho-cost-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ho-cost-pill {
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.ho-cost-pill.ok {
+  background: rgba(24, 46, 33, 0.9);
+  border: 1px solid rgba(74, 222, 128, 0.5);
+  color: #bbf7d0;
+}
+
+.ho-cost-pill.lack {
+  background: rgba(54, 20, 24, 0.9);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+.ho-action-btn {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+}
+
+/* 제작대 그리드 */
+.ho-craft-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.ho-craft-card {
+  background: #14111d;
+  border: 1px solid var(--border-stone);
+  border-radius: 9px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ho-craft-card.ready {
+  border-color: rgba(227, 150, 62, 0.65);
+}
+
+.ho-craft-card.locked {
+  opacity: 0.72;
+}
+
+.ho-req-tag {
+  margin-top: 5px;
+  font-size: 0.7rem;
+  color: #c4b5fd;
+}
+
+/* 멀티 전리품 & 재료 노획 모달 목록 */
+.loot-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.loot-modal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #14111d;
+  border: 1px solid var(--border-stone);
+}
+
+.loot-modal-row.kind-material {
+  border-color: rgba(56, 189, 248, 0.48);
+  background: linear-gradient(135deg, rgba(20, 34, 48, 0.7), rgba(18, 16, 26, 0.92));
+}
+
+.loot-modal-row.stowed {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+.loot-row-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+@media (max-height: 520px) {
+  .ho-mat-grid {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  }
+  .ho-facility-grid {
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  }
+}

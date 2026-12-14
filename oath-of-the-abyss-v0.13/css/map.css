@@ -1,0 +1,738 @@
+/* =========================================================
+   v0.13 시네마틱 1인칭 던전 탐험 풀스테이지 (100dvh 1화면 맞춤)
+   ========================================================= */
+
+.dungeon-stage-shell {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) clamp(210px, 28vw, 315px);
+  gap: clamp(8px, 1.2vw, 14px);
+  padding: clamp(6px, 1.1vh, 12px);
+  border-radius: 14px;
+  border: 1px solid rgba(148, 114, 60, 0.5);
+  background:
+    radial-gradient(circle at 38% 40%, rgba(227, 150, 62, 0.1) 0%, rgba(16, 13, 24, 0.72) 55%, rgba(8, 7, 12, 0.92) 100%);
+  box-shadow: var(--shadow-deep), inset 0 0 42px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.dungeon-stage-shell.floor-theme-2 {
+  border-color: rgba(100, 136, 196, 0.55);
+  background:
+    radial-gradient(circle at 38% 40%, rgba(100, 136, 196, 0.12) 0%, rgba(13, 16, 26, 0.78) 55%, rgba(7, 9, 14, 0.94) 100%);
+}
+
+.dungeon-stage-shell.floor-theme-3 {
+  border-color: rgba(201, 61, 61, 0.62);
+  background:
+    radial-gradient(circle at 38% 40%, rgba(201, 61, 61, 0.16) 0%, rgba(22, 10, 16, 0.8) 55%, rgba(9, 5, 8, 0.95) 100%);
+}
+
+.dungeon-stage-shell > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 좌측: 1인칭 뷰포트 + 하단 이동 바 */
+.dng-viewport-col {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(6px, 1.1vh, 10px);
+  min-height: 0;
+}
+
+.dng-scene-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 114, 60, 0.55);
+  background: #07060b;
+  box-shadow: inset 0 0 48px rgba(0, 0, 0, 0.88), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.dng-scene-frame.torch-critical {
+  border-color: rgba(201, 61, 61, 0.85);
+  box-shadow: inset 0 0 58px rgba(153, 27, 27, 0.5), 0 0 18px rgba(201, 61, 61, 0.25);
+}
+
+.corridor-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 이동 시 부드러운 발걸음 전진 줌 모션 (깜빡임 없음) */
+.dng-scene-frame.corridor-step .corridor-svg {
+  animation: corridorStepZoom 0.32s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+@keyframes corridorStepZoom {
+  0%   { transform: scale(1.06); filter: brightness(0.86); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* 씬 내부 살아있는 SVG 애니메이션 */
+.scene-flame {
+  animation: sceneFlameFlicker 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes sceneFlameFlicker {
+  0%   { opacity: 0.85; filter: drop-shadow(0 0 4px #f59e0b); }
+  50%  { opacity: 1; filter: drop-shadow(0 0 9px #fbbf24); }
+  100% { opacity: 0.88; filter: drop-shadow(0 0 5px #ea580c); }
+}
+
+.scene-spin-slow { animation: runeSpinSlow 16s linear infinite; }
+.scene-spin-rev  { animation: runeSpinReverse 11s linear infinite; }
+
+.scene-float {
+  animation: sceneCrystalFloat 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes sceneCrystalFloat {
+  from { transform: translateY(3px); }
+  to   { transform: translateY(-5px); }
+}
+
+.scene-mote {
+  animation: sceneMoteDrift 4.2s ease-in-out infinite alternate;
+}
+
+.scene-mote-slow {
+  animation: sceneMoteDrift 6s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes sceneMoteDrift {
+  0%   { opacity: 0.15; transform: translate(0px, 6px); }
+  100% { opacity: 0.7; transform: translate(6px, -10px); }
+}
+
+/* 씬 상단 HUD 오버레이 */
+.dng-hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(7px, 1.2vh, 12px) clamp(9px, 1.4vw, 14px);
+  background: linear-gradient(180deg, rgba(6, 5, 10, 0.84) 0%, rgba(6, 5, 10, 0.35) 70%, transparent 100%);
+  pointer-events: none;
+}
+
+.dng-location-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(14, 12, 22, 0.78);
+  border: 1px solid rgba(148, 114, 60, 0.45);
+  backdrop-filter: blur(5px);
+}
+
+.dng-floor-tag {
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(227, 150, 62, 0.22);
+  border: 1px solid var(--accent-torch);
+  color: var(--accent-torch);
+}
+
+.dng-loc-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.dng-loc-text strong {
+  font-size: clamp(0.76rem, 1.25vw, 0.9rem);
+  color: #fff3dd;
+}
+
+.dng-loc-text span {
+  font-size: clamp(0.64rem, 0.95vw, 0.72rem);
+  color: var(--text-muted);
+}
+
+.dng-torch-hud {
+  min-width: clamp(118px, 18vw, 165px);
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: rgba(14, 12, 22, 0.78);
+  border: 1px solid rgba(227, 150, 62, 0.48);
+  backdrop-filter: blur(5px);
+}
+
+.dng-torch-hud.danger {
+  border-color: var(--accent-blood);
+  background: rgba(60, 14, 20, 0.85);
+}
+
+.dng-torch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(0.64rem, 0.95vw, 0.74rem);
+  margin-bottom: 4px;
+}
+
+.dng-mini-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(6, 5, 10, 0.9);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dng-mini-bar-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.dng-mini-bar-fill.torch {
+  background: linear-gradient(90deg, #b91c1c, #e3963e, #fde047);
+}
+
+.dng-mini-bar-fill.hp {
+  background: linear-gradient(90deg, #15803d, #4ade80);
+}
+
+/* 씬 하단 캐릭터 HUD & 현장 묘사 오버레이 */
+.dng-hud-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+  padding: clamp(8px, 1.3vh, 14px) clamp(9px, 1.4vw, 14px);
+  background: linear-gradient(0deg, rgba(6, 5, 10, 0.92) 0%, rgba(6, 5, 10, 0.55) 68%, transparent 100%);
+  pointer-events: none;
+}
+
+.dng-hero-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px 5px 6px;
+  border-radius: 10px;
+  background: rgba(14, 12, 22, 0.82);
+  border: 1px solid rgba(148, 114, 60, 0.45);
+  backdrop-filter: blur(5px);
+  flex-shrink: 0;
+}
+
+.dng-hero-portrait {
+  width: clamp(34px, 6.2vh, 46px);
+  height: clamp(34px, 6.2vh, 46px);
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1.5px solid var(--accent-torch);
+  flex-shrink: 0;
+}
+
+.dng-hero-vitals {
+  min-width: clamp(92px, 13vw, 132px);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dng-hero-name {
+  font-size: clamp(0.7rem, 1.05vw, 0.8rem);
+  font-weight: 800;
+  color: #fff4df;
+  white-space: nowrap;
+}
+
+.dng-hero-nums {
+  display: flex;
+  gap: 6px;
+  font-size: clamp(0.62rem, 0.9vw, 0.7rem);
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.dng-burden-warn {
+  color: #fca5a5;
+  font-weight: 700;
+}
+
+.dng-room-caption {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(12, 10, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(4px);
+}
+
+.dng-caption-title {
+  font-size: clamp(0.7rem, 1.05vw, 0.8rem);
+  font-weight: 800;
+  color: var(--accent-torch);
+}
+
+.dng-caption-desc {
+  font-size: clamp(0.66rem, 0.98vw, 0.76rem);
+  color: #dcd4c8;
+  line-height: 1.32;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 하단 4방향 전술 이동 패널 */
+.dng-nav-panel {
+  padding: clamp(6px, 1vh, 10px) clamp(8px, 1.2vw, 12px);
+  border-radius: 11px;
+  background: rgba(17, 15, 25, 0.92);
+  border: 1px solid rgba(82, 70, 104, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 0.8vh, 8px);
+}
+
+.dir-section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(0.74rem, 1.1vw, 0.84rem);
+  color: var(--accent-torch);
+}
+
+.dir-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(5px, 0.9vw, 8px);
+}
+
+.dir-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: clamp(6px, 1vh, 9px) clamp(8px, 1.1vw, 11px);
+  border-radius: 9px;
+  text-align: left;
+  background: linear-gradient(150deg, #211c2d 0%, #14111c 100%);
+  border: 1px solid #483e5e;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.dir-choice-btn.unknown {
+  border-color: rgba(227, 150, 62, 0.58);
+  background: linear-gradient(150deg, #261e2f 0%, #14101b 100%);
+}
+
+.dir-choice-btn.unknown:hover {
+  border-color: var(--accent-torch);
+  box-shadow: 0 0 16px rgba(227, 150, 62, 0.25);
+  transform: translateY(-1px);
+}
+
+.dir-choice-btn.visited {
+  border-color: rgba(71, 163, 106, 0.58);
+  background: linear-gradient(150deg, #192622 0%, #111816 100%);
+}
+
+.dir-choice-btn.visited:hover {
+  border-color: var(--accent-emerald);
+  box-shadow: 0 0 14px rgba(71, 163, 106, 0.24);
+  transform: translateY(-1px);
+}
+
+.dir-choice-btn.blocked {
+  background: #100e15;
+  border-color: #231f2e;
+  border-style: dashed;
+  opacity: 0.42;
+}
+
+.dir-choice-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dir-arrow {
+  font-size: clamp(0.88rem, 1.5vh, 1.05rem);
+  line-height: 1;
+}
+
+.dir-choice-head strong {
+  font-size: clamp(0.74rem, 1.15vw, 0.84rem);
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+.dir-badge-unknown {
+  color: #fde68a;
+  border-color: rgba(227, 150, 62, 0.55);
+  background: rgba(154, 84, 26, 0.24);
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.dir-badge-visited {
+  color: #86efac;
+  border-color: rgba(71, 163, 106, 0.55);
+  background: rgba(22, 54, 36, 0.55);
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.dir-badge-blocked {
+  font-size: 0.6rem;
+  white-space: nowrap;
+}
+
+.dir-choice-sub {
+  font-size: clamp(0.64rem, 0.95vw, 0.72rem);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* 우측 원정 전술 HUD 컬럼 */
+.dng-console-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1vh, 9px);
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
+}
+
+.dng-console-card {
+  background: rgba(18, 15, 27, 0.9);
+  border: 1px solid rgba(68, 59, 88, 0.82);
+  border-radius: 10px;
+  padding: clamp(7px, 1.1vh, 11px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dng-console-card.special-card {
+  padding: 6px;
+  border-color: var(--border-gold);
+}
+
+.dng-special-btn {
+  width: 100%;
+  padding: 9px 10px;
+  font-size: clamp(0.76rem, 1.15vw, 0.86rem);
+}
+
+.dng-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.dng-card-head strong {
+  font-size: clamp(0.74rem, 1.1vw, 0.82rem);
+  color: var(--accent-torch);
+}
+
+.explore-tools-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.explore-tool-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: clamp(6px, 0.95vh, 8px) 9px;
+  text-align: left;
+  border-radius: 8px;
+}
+
+.tool-btn-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.explore-tool-btn strong {
+  display: block;
+  font-size: clamp(0.74rem, 1.05vw, 0.82rem);
+  white-space: nowrap;
+}
+
+.explore-tool-btn .muted {
+  display: block;
+  font-size: clamp(0.63rem, 0.92vw, 0.7rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.explore-tool-icon {
+  font-size: clamp(1.05rem, 2vh, 1.28rem);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* 원정 일지 피드 */
+.dng-log-card {
+  flex: 1 1 auto;
+  min-height: 76px;
+}
+
+.dng-log-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.dng-log-line {
+  font-size: clamp(0.65rem, 0.95vw, 0.73rem);
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.dng-log-line.latest {
+  color: #f3eadb;
+  font-weight: 600;
+}
+
+.dng-insc-chip {
+  color: #ddd6fe;
+  border-color: rgba(167, 139, 250, 0.55);
+  background: rgba(43, 32, 66, 0.75);
+  font-size: 0.68rem;
+}
+
+.dng-ho-chip {
+  color: #d9f99d;
+  border-color: rgba(71, 163, 106, 0.55);
+  background: rgba(24, 42, 30, 0.78);
+  font-size: 0.68rem;
+}
+
+/* =========================================================
+   별도 팝업형 안개 지도 (Fog of War Map Modal)
+   ========================================================= */
+.map-modal-box {
+  width: 100%;
+  max-width: 680px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: linear-gradient(170deg, #191623 0%, #100e17 100%);
+  border: 1px solid var(--border-gold);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: var(--shadow-deep);
+}
+
+.map-modal-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.fmap-board-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.fmap-compass-top,
+.fmap-compass-bot,
+.fmap-compass-side {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.fmap-board-mid {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.fmap-grid-5x5 {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  background: #09080e;
+  padding: 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 114, 60, 0.38);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9);
+}
+
+.fmap-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-height: 44px;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  text-align: center;
+  gap: 1px;
+  overflow: visible;
+}
+
+.fmap-cell.fog-unknown {
+  background: radial-gradient(circle at 50% 45%, #12101a 0%, #09080d 100%);
+  border: 1px solid #1a1724;
+  color: #363047;
+}
+
+.fmap-fog-mark {
+  font-size: 0.95rem;
+  font-weight: 800;
+  opacity: 0.45;
+}
+
+.fmap-cell.visited {
+  background: #221d2d;
+  border: 1px solid rgba(148, 114, 60, 0.62);
+  box-shadow: inset 0 0 10px rgba(227, 150, 62, 0.12);
+}
+
+.fmap-cell.visited.is-portal {
+  border-color: var(--accent-portal);
+  background: #172438;
+}
+
+.fmap-cell.visited.is-stairs {
+  border-color: var(--accent-blood);
+  background: #2f171c;
+}
+
+.fmap-cell.current {
+  border: 2px solid var(--accent-torch);
+  background: linear-gradient(160deg, #3a2a3f, #241b2c);
+  box-shadow: 0 0 14px rgba(227, 150, 62, 0.55);
+  z-index: 2;
+}
+
+.fmap-link {
+  position: absolute;
+  background: var(--accent-torch);
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fmap-link.link-n { width: 3px; height: 8px; top: -7px; left: 50%; transform: translateX(-50%); }
+.fmap-link.link-s { width: 3px; height: 8px; bottom: -7px; left: 50%; transform: translateX(-50%); }
+.fmap-link.link-w { height: 3px; width: 8px; left: -7px; top: 50%; transform: translateY(-50%); }
+.fmap-link.link-e { height: 3px; width: 8px; right: -7px; top: 50%; transform: translateY(-50%); }
+
+.fmap-icon { font-size: 1rem; line-height: 1; }
+.fmap-label {
+  font-size: 0.54rem;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96%;
+}
+
+.fmap-side-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fmap-stat-card,
+.fmap-legend-box {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #13111b;
+  border: 1px solid var(--border-stone);
+}
+
+.fmap-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  padding: 3px 0;
+}
+
+.fmap-legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* 모바일 가로 화면(높이 520px 이하) 1화면 완벽 피팅 최적화 */
+@media (max-height: 520px) {
+  .dungeon-stage-shell {
+    grid-template-columns: minmax(0, 1.8fr) clamp(190px, 27vw, 250px);
+    gap: 6px;
+    padding: 5px;
+  }
+  .dng-viewport-col { gap: 5px; }
+  .dng-hud-top { padding: 5px 7px; }
+  .dng-hud-bottom { padding: 5px 7px; }
+  .dng-location-pill { padding: 3px 7px; }
+  .dng-torch-hud { padding: 3px 7px; min-width: 105px; }
+  .dng-hero-badge { padding: 3px 7px 3px 4px; }
+  .dng-hero-portrait { width: 30px; height: 30px; }
+  .dng-room-caption { padding: 3px 7px; }
+  .dng-caption-desc { -webkit-line-clamp: 1; }
+  .dng-nav-panel { padding: 5px 7px; gap: 4px; }
+  .dir-choice-grid { gap: 4px; }
+  .dir-choice-btn { padding: 5px 7px; gap: 1px; }
+  .dng-console-col { gap: 5px; }
+  .dng-console-card { padding: 6px 7px; gap: 4px; }
+  .explore-tool-btn { padding: 5px 7px; gap: 6px; }
+  .dng-buffs-card { display: none; }
+  .fmap-cell { min-height: 36px; }
+  .map-modal-box { padding: 12px; }
+}
+
+@media (max-height: 390px) {
+  .dng-room-caption { display: none; }
+  .dir-choice-sub { display: none; }
+}

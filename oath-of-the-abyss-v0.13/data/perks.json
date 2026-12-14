@@ -1,0 +1,132 @@
+{
+  "lobbyPerks": [
+    {
+      "id": "perk_iron_counter",
+      "name": "철벽 반격",
+      "tag": "방패 특화",
+      "desc": "방어도로 적 공격 피해를 완전히 막으면 적에게 6 반격 피해."
+    },
+    {
+      "id": "perk_dual_frenzy",
+      "name": "쌍수 광기",
+      "tag": "노방패 특화",
+      "desc": "방패 미장착 시 공격 피해 +2, 매 턴 첫 이동 시 드로우 +1."
+    },
+    {
+      "id": "perk_weapon_master",
+      "name": "무기 달인",
+      "tag": "범용 화력",
+      "desc": "사거리 2칸 이상 또는 배후 공격 시 추가 피해 +3."
+    },
+    {
+      "id": "perk_backstab_ambush",
+      "name": "배후 습격",
+      "tag": "도적 특화",
+      "desc": "배후 침투 또는 은신 상태에서 공격 시 추가 피해 +4, 중독 +1."
+    },
+    {
+      "id": "perk_dark_eyes",
+      "name": "어둠의 시야",
+      "tag": "횃불 역이용",
+      "desc": "횃불 30% 이하에서도 적 의도 확인 + 공격 피해 +3."
+    },
+    {
+      "id": "perk_pack_mule",
+      "name": "능숙한 도굴꾼",
+      "tag": "파밍 · 함정",
+      "desc": "가방 허용 무게 +4, 함정 피해 무효화, 보물 정산 골드 +20%."
+    },
+    {
+      "id": "perk_torch_bearer",
+      "name": "꺼지지 않는 등불",
+      "tag": "생존 특화",
+      "desc": "방 이동 횃불 소모 절반, 횃불 60% 이상에서 매 턴 방어도 +3."
+    },
+    {
+      "id": "perk_sanctified_ash",
+      "name": "정화된 잿불",
+      "tag": "성기사 · 화상",
+      "desc": "화상을 부여할 때 화상 +1 추가, 턴 종료 시 적이 화상 상태면 방어도 +3."
+    },
+    {
+      "id": "perk_arcane_resonance",
+      "name": "비전 공명",
+      "tag": "마도사 · 룬",
+      "desc": "전투 시작 시 룬 충전 +2, 룬 충전을 소모할 때마다 방어도 +3."
+    },
+    {
+      "id": "perk_deadeye_range",
+      "name": "매의 눈",
+      "tag": "사냥꾼 · 원거리",
+      "desc": "적과의 거리가 3칸 이상일 때 공격 피해 +4, 표식 대상 공격 시 드로우 +1."
+    },
+    {
+      "id": "perk_blood_tithe",
+      "name": "선혈의 십일조",
+      "tag": "혈기사 · 자해",
+      "desc": "체력이 60% 이하일 때 모든 공격 피해 +4, 자해 카드 사용 시 방어도 +4."
+    }
+  ],
+  "dungeonInscriptions": [
+    {
+      "id": "insc_blood_edge",
+      "name": "피의 서약 각인",
+      "desc": "모든 공격 카드 피해 +2 (이번 탐험 한정)"
+    },
+    {
+      "id": "insc_stone_skin",
+      "name": "석화 피부 각인",
+      "desc": "전투 시작 시 방어도 10 획득 (이번 탐험 한정)"
+    },
+    {
+      "id": "insc_swift_boots",
+      "name": "신속의 룬 각인",
+      "desc": "매 턴 카드 드로우 +1 (이번 탐험 한정)"
+    },
+    {
+      "id": "insc_vampire_fang",
+      "name": "흡혈 송곳니 각인",
+      "desc": "전투 승리 시 체력 8 회복 (이번 탐험 한정)"
+    },
+    {
+      "id": "insc_wall_crusher",
+      "name": "충격파 각인",
+      "desc": "적 밀쳐내기/끌어당기기 시 추가 피해 +5 (이번 탐험 한정)"
+    },
+    {
+      "id": "insc_ember_heart",
+      "name": "잉걸불 심장 각인",
+      "desc": "전투 승리 시 횃불 +15% 회복 (이번 탐험 한정)"
+    },
+    {
+      "id": "insc_toxic_mist",
+      "name": "맹독 안개 각인",
+      "desc": "전투 시작 시 적에게 중독 3 부여 (이번 탐험 한정)"
+    },
+    {
+      "id": "insc_phantom_step",
+      "name": "환영 걸음 각인",
+      "desc": "전투 시작 시 은신 1회 획득 (이번 탐험 한정)"
+    },
+    {
+      "id": "insc_cinder_brand",
+      "name": "잿불 낙인 각인",
+      "desc": "전투 시작 시 적에게 화상 4 부여 (이번 탐험 한정)"
+    },
+    {
+      "id": "insc_rune_well",
+      "name": "비전 샘 각인",
+      "desc": "매 턴 시작 시 룬 충전 +1 획득 (이번 탐험 한정)"
+    },
+    {
+      "id": "insc_predator_eye",
+      "name": "포식자의 시선 각인",
+      "desc": "전투 시작 시 적에게 표식 2회 부여 (이번 탐험 한정)"
+    },
+    {
+      "id": "insc_crimson_heart",
+      "name": "선혈 심장 각인",
+      "desc": "체력 소모(자해) 시 다음 공격 피해 +4 (이번 탐험 한정)"
+    }
+  ]
+}

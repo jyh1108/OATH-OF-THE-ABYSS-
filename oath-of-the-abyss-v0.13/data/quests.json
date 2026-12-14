@@ -1,0 +1,89 @@
+{
+  "merchants": [
+    {
+      "id": "npc_guild",
+      "name": "길드장 엘레나",
+      "title": "모험가 길드 · 의뢰 담당",
+      "icon": "📜",
+      "greeting": "심연에서 살아 돌아온 자만이 보상을 쥘 자격이 있지. 오늘의 의뢰를 확인해 보게."
+    },
+    {
+      "id": "npc_blacksmith",
+      "name": "대장장이 브란",
+      "title": "무구점 · 장비 거래",
+      "icon": "⚒️",
+      "greeting": "좋은 강철은 네 덱을 강하게 만들지. 물론 죽으면 심연에 두고 와야 하지만 말이야."
+    },
+    {
+      "id": "npc_quartermaster",
+      "name": "보급관 마르코",
+      "title": "원정 보급 · 입장 열쇠",
+      "icon": "🕯️",
+      "greeting": "파산했다고 좌절할 건 없네. 기본 무구는 언제든 내어주지. 상위 던전 열쇠는 곧 입고될 예정이야."
+    }
+  ],
+  "quests": [
+    {
+      "id": "q_first_blood",
+      "merchantId": "npc_guild",
+      "title": "지하묘지 정찰",
+      "desc": "던전에서 몬스터를 2회 처치하세요.",
+      "metric": "kills",
+      "target": 2,
+      "rewardGold": 60
+    },
+    {
+      "id": "q_first_extract",
+      "merchantId": "npc_guild",
+      "title": "생환의 서약",
+      "desc": "파란 탈출 포털을 통해 무사히 1회 탈출하세요.",
+      "metric": "extractions",
+      "target": 1,
+      "rewardGold": 100
+    },
+    {
+      "id": "q_deep_descent",
+      "merchantId": "npc_guild",
+      "title": "붉은 계단 너머로",
+      "desc": "던전 2층 이상에 1회 도달하세요.",
+      "metric": "deepestFloor",
+      "target": 2,
+      "rewardGold": 120
+    },
+    {
+      "id": "q_elite_hunter",
+      "merchantId": "npc_guild",
+      "title": "심연의 강적 사냥",
+      "desc": "강적(엘리트/라이벌/보스)을 1회 처치하세요.",
+      "metric": "eliteKills",
+      "target": 1,
+      "rewardGold": 150
+    }
+  ],
+  "dungeons": [
+    {
+      "id": "cursed_crypt",
+      "name": "저주받은 지하묘지",
+      "difficulty": "입문 · 1~3층",
+      "icon": "🕯️",
+      "unlocked": true,
+      "desc": "폐허 예배당 → 납골당 → 혈월의 제단. 근·원거리 밸런스형 던전."
+    },
+    {
+      "id": "obsidian_mine",
+      "name": "버려진 흑요석 광산",
+      "difficulty": "중급 · 준비중",
+      "icon": "🌋",
+      "unlocked": false,
+      "desc": "좁은 통로와 화상·함정 기믹. 광석·무기 특화 파밍 던전."
+    },
+    {
+      "id": "frozen_abbey",
+      "name": "얼어붙은 수도원",
+      "difficulty": "고난도 · 준비중",
+      "icon": "❄️",
+      "unlocked": false,
+      "desc": "횃불 소모 2배, 냉기 디버프. 마법 장신구·전설 퍽 드롭."
+    }
+  ]
+}

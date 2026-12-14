@@ -1,0 +1,1150 @@
+import { loadGameData } from "./dataLoader.js";
+import {
+  loadAccount,
+  saveAccount,
+  saveProfile,
+  addCharacterToAccount,
+  deleteCharacterFromAccount,
+  getActiveCharacter,
+  MAX_CHARACTER_SLOTS
+} from "./state.js";
+import { recordQuestEvent } from "./engine/quests.js";
+import {
+  rollClassCardChoices,
+  rollMerchantClassCards,
+  RARITY_META
+} from "./engine/cardRewards.js";
+import { initScreenManager } from "./screenManager.js";
+import { initAtmosphereCanvas } from "./ui/atmosphereCanvas.js";
+import { soundFx } from "./soundFx.js";
+import { CombatSession } from "./engine/combat.js";
+import {
+  addItemToGrid,
+  removeItemFromGrid,
+  findAutoPlacement,
+  getGridStats
+} from "./engine/gridInventory.js";
+import { markRoomVisited } from "./engine/mapGenerator.js";
+import {
+  createDungeonRun,
+  descendToNextFloor,
+  consumeTorchOnMove,
+  rollLootDrop,
+  rollMaterialDrop,
+  updateBurdenCards,
+  settleExtraction,
+  settleDeath,
+  pushRunLog
+} from "./engine/dungeon.js";
+import { renderLogin } from "./ui/loginView.js";
+import {
+  renderClassSelect,
+  detachClassSelectListeners
+} from "./ui/classSelectView.js";
+import { renderLobby } from "./ui/lobbyView.js";
+import { renderDungeon, detachDungeonListeners } from "./ui/dungeonView.js";
+import { renderMapOverlay } from "./ui/mapView.js";
+import { renderInventoryOverlay } from "./ui/inventoryView.js";
+import { renderCombat } from "./ui/combatView.js";
+import { showModal } from "./ui/modalView.js";
+import { showPatchNotesModal } from "./ui/patchNotesModal.js";
+import {
+  showCardRewardModal,
+  showDeckViewerModal
+} from "./ui/cardRewardModal.js";
+
+const app = {
+  data: null,
+  account: null,
+  profile: null,
+  auth: null, // { userId, isGuest }
+  screen: "login", // "login" | "classSelect" | "lobby" | "dungeon" | "combat"
+  classSelectState: {
+    mode: "roster", // "roster" | "create"
+    selectedCharId: null,
+    selectedClassId: null,
+    draftName: "",
+    from: "login"
+  },
+  run: null,
+  combat: null,
+  activeRoom: null,
+  inventoryOpen: false,
+  mapOpen: false,
+  pendingLootModal: null,
+  lobbyState: { tab: "hub", selectedMenu: "pve", merchantNpc: "npc_guild", hideoutTab: "facilities" },
+  lastViewKey: "",
+  lastTopStatusHtml: "",
+  screenMgr: null
+};
+
+const ICON_SND_ON = `
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+  </svg>
+`;
+
+const ICON_SND_OFF = `
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+    <line x1="23" y1="9" x2="17" y2="15"></line>
+    <line x1="17" y1="9" x2="23" y2="15"></line>
+  </svg>
+`;
+
+const ICON_PATCH_NOTES = `
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+    <polyline points="14 2 14 8 20 8"></polyline>
+    <line x1="8" y1="13" x2="16" y2="13"></line>
+    <line x1="8" y1="17" x2="13" y2="17"></line>
+  </svg>
+`;
+
+function initPatchNotesButton() {
+  const btn = document.getElementById("btn-patch-notes");
+  if (!btn) return;
+  btn.innerHTML = ICON_PATCH_NOTES;
+  btn.addEventListener("click", () => {
+    if (!app.data || !app.data.patchNotes) return;
+    soundFx.playClick();
+    app.mapOpen = false;
+    app.inventoryOpen = false;
+    renderMap();
+    renderInventory();
+    showPatchNotesModal({ patchNotes: app.data.patchNotes });
+  });
+}
+
+function initSoundButton() {
+  const btn = document.getElementById("btn-sound");
+  if (!btn) return;
+  const sync = () => {
+    btn.innerHTML = soundFx.muted ? ICON_SND_OFF : ICON_SND_ON;
+    btn.title = soundFx.muted ? "효과음 켜기" : "효과음 끄기";
+  };
+  btn.addEventListener("click", () => {
+    soundFx.toggleMute();
+    sync();
+  });
+  sync();
+}
+
+const rootEl = document.getElementById("app-root");
+const topStatusEl = document.getElementById("top-status");
+const invRootEl = document.getElementById("inventory-root");
+const mapRootEl = document.getElementById("map-root");
+
+function spendRunGold(amount) {
+  const total = app.profile.gold + app.run.goldEarned;
+  if (total < amount) return false;
+  if (app.run.goldEarned >= amount) {
+    app.run.goldEarned -= amount;
+  } else {
+    const rest = amount - app.run.goldEarned;
+    app.run.goldEarned = 0;
+    app.profile.gold -= rest;
+  }
+  saveProfile(app.profile);
+  return true;
+}
+
+function renderTopStatus() {
+  if (app.screen !== "lobby" && app.screen !== "classSelect" && app.screen !== "dungeon") {
+    rootEl.classList.remove("hub-fit");
+  }
+
+  let html = "";
+  let mode = app.screen;
+
+  if (app.screen === "login") {
+    html = `<span class="stat-pill">🔒 임시 로그인 대기</span>`;
+  } else if (app.screen === "classSelect") {
+    const userLabel = app.auth ? app.auth.userId : "게스트";
+    const count = app.account ? app.account.characters.length : 0;
+    html = `
+      <span class="stat-pill">👤 <strong>${userLabel}</strong></span>
+      <span class="stat-pill hide-narrow">⚔️ 캐릭터 ${count}/${MAX_CHARACTER_SLOTS}</span>
+      <button id="btn-logout" class="btn-top-action">로그아웃</button>
+    `;
+  } else if (app.screen === "lobby" && app.profile) {
+    const curCls = app.data.classMap[app.profile.classId] || app.data.classes[0];
+    html = `
+      <span class="stat-pill">${curCls.icon} <strong>${app.profile.name}</strong></span>
+      <span class="stat-pill">💰 <strong>${app.profile.gold}G</strong></span>
+      <span class="stat-pill hide-narrow">🌀 ${app.profile.runsCleared} | 💀 ${app.profile.runsFailed}</span>
+      <button id="btn-logout" class="btn-top-action">로그아웃</button>
+    `;
+  } else if (app.run) {
+    mode = "run";
+    const bagStats = getGridStats(app.run.bagGrid);
+    html = `
+      <span class="stat-pill">❤️ ${app.run.hp}/${app.run.maxHp}</span>
+      <span class="stat-pill">🔥 ${app.run.torch}%</span>
+      <span class="stat-pill">💰 ${app.run.goldEarned}G</span>
+      <button id="btn-top-map" class="btn-top-action">🗺️ 지도</button>
+      <button id="btn-top-deck" class="btn-top-action hide-narrow">🃏 덱 (${app.run.deckIds.length})</button>
+      <button id="btn-top-inventory" class="btn-primary btn-top-action">
+        🎒 인벤토리 (${bagStats.usedCells}/${bagStats.totalCells})
+      </button>
+    `;
+  }
+
+  // 내용이 완전히 동일하면 상단 바 DOM을 건드리지 않아 클릭 깜빡임 차단
+  if (app.lastTopStatusHtml === html) return;
+  app.lastTopStatusHtml = html;
+  topStatusEl.innerHTML = html;
+
+  if (mode === "classSelect" || mode === "lobby") {
+    const logoutBtn = topStatusEl.querySelector("#btn-logout");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        detachClassSelectListeners();
+        app.auth = null;
+        app.account = null;
+        app.profile = null;
+        app.screen = "login";
+        render();
+      });
+    }
+  } else if (mode === "run") {
+    topStatusEl.querySelector("#btn-top-map").addEventListener("click", () => {
+      soundFx.playClick();
+      app.inventoryOpen = false;
+      app.mapOpen = !app.mapOpen;
+      renderInventory();
+      renderMap();
+    });
+    const deckBtn = topStatusEl.querySelector("#btn-top-deck");
+    if (deckBtn) {
+      deckBtn.addEventListener("click", () => {
+        soundFx.playClick();
+        app.mapOpen = false;
+        renderMap();
+        showDeckViewerModal({ run: app.run, data: app.data, mode: "view" });
+      });
+    }
+    topStatusEl.querySelector("#btn-top-inventory").addEventListener("click", () => {
+      app.mapOpen = false;
+      app.inventoryOpen = !app.inventoryOpen;
+      renderMap();
+      renderInventory();
+    });
+  }
+}
+
+function renderMap() {
+  renderMapOverlay({
+    root: mapRootEl,
+    run: app.run,
+    data: app.data,
+    isOpen: app.mapOpen,
+    onClose: () => {
+      soundFx.playClick();
+      app.mapOpen = false;
+      renderMap();
+    }
+  });
+}
+
+function isAnyOverlayOpen() {
+  const modalRoot = document.getElementById("modal-root");
+  const modalOpen = modalRoot && !modalRoot.classList.contains("hidden");
+  return Boolean(app.mapOpen || app.inventoryOpen || modalOpen);
+}
+
+function renderInventory() {
+  renderInventoryOverlay({
+    root: invRootEl,
+    run: app.run,
+    isOpen: app.inventoryOpen,
+    readOnly: app.screen === "combat",
+    onClose: () => {
+      app.inventoryOpen = false;
+      render();
+      if (app.pendingLootModal) {
+        const reopen = app.pendingLootModal;
+        app.pendingLootModal = null;
+        promptLootModal(reopen);
+      }
+    },
+    onSelectInv: (zone, uid) => {
+      app.run.selectedInv = { zone, uid };
+      renderInventory();
+    },
+    onInvAction: handleInvAction
+  });
+}
+
+function openCharacterScreen(from = "login") {
+  const chars = app.account.characters || [];
+  const active = getActiveCharacter(app.account);
+  const defaultCls = app.data.classes[0];
+  app.classSelectState = {
+    mode: chars.length > 0 ? "roster" : "create",
+    selectedCharId: active ? active.id : null,
+    selectedClassId: defaultCls.id,
+    draftName: (defaultCls.suggestedNames && defaultCls.suggestedNames[0]) || "",
+    from
+  };
+  app.screen = "classSelect";
+  render();
+}
+
+function getCurrentViewKey() {
+  if (app.screen === "lobby") return `lobby:${app.lobbyState.tab}`;
+  if (app.screen === "classSelect") return `classSelect:${app.classSelectState.mode}`;
+  return app.screen;
+}
+
+function render() {
+  if (app.screen !== "classSelect") {
+    detachClassSelectListeners();
+  }
+  if (app.screen !== "dungeon") {
+    detachDungeonListeners();
+  }
+
+  const nextViewKey = getCurrentViewKey();
+  const isViewChanged = app.lastViewKey !== nextViewKey;
+  const savedScrollTop = isViewChanged ? 0 : rootEl.scrollTop;
+  app.lastViewKey = nextViewKey;
+
+  renderTopStatus();
+
+  if (app.screen === "login") {
+    app.inventoryOpen = false;
+    app.mapOpen = false;
+    renderInventory();
+    renderMap();
+    renderLogin({
+      root: rootEl,
+      onLoginSuccess: (session) => {
+        app.auth = session;
+        app.account = loadAccount(session.userId, app.data);
+        app.profile = getActiveCharacter(app.account);
+        if (app.screenMgr) app.screenMgr.requestFullscreen();
+        openCharacterScreen("login");
+      }
+    });
+  } else if (app.screen === "classSelect") {
+    app.inventoryOpen = false;
+    app.mapOpen = false;
+    renderInventory();
+    renderMap();
+    renderClassSelect({
+      root: rootEl,
+      account: app.account,
+      data: app.data,
+      uiState: app.classSelectState,
+      from: app.classSelectState.from,
+      animateEnter: isViewChanged,
+      onStateChange: render,
+      onEnterLobby: (charId) => {
+        app.account.activeCharacterId = charId;
+        saveAccount(app.account);
+        app.profile = getActiveCharacter(app.account);
+        app.lobbyState.tab = "hub";
+        app.lobbyState.selectedMenu = "pve";
+        app.screen = "lobby";
+        render();
+      },
+      onCreateCharacter: (classId, name) => {
+        const created = addCharacterToAccount(app.account, classId, name, app.data);
+        if (!created) return;
+        app.profile = created;
+        app.lobbyState.tab = "hub";
+        app.lobbyState.selectedMenu = "pve";
+        app.screen = "lobby";
+        render();
+      },
+      onDeleteCharacter: (char) => {
+        showModal({
+          title: "🗑️ 캐릭터 삭제 확인",
+          bodyHtml: `
+            <p><strong>${char.name}</strong> 캐릭터를 정말 삭제하시겠습니까?</p>
+            <p class="muted" style="margin-top:6px;">
+              보유 골드(${char.gold}G), 창고 장비, 하이드아웃 증축 및 재료가 영구적으로 삭제됩니다.
+            </p>
+          `,
+          actions: [
+            { label: "취소" },
+            {
+              label: "영구 삭제",
+              className: "btn-danger",
+              onClick: () => {
+                deleteCharacterFromAccount(app.account, char.id);
+                app.profile = getActiveCharacter(app.account);
+                openCharacterScreen(app.account.characters.length > 0 ? app.classSelectState.from : "login");
+              }
+            }
+          ]
+        });
+      },
+      onBack: () => {
+        if (app.classSelectState.from === "lobby" && app.profile) {
+          app.screen = "lobby";
+        } else {
+          app.auth = null;
+          app.account = null;
+          app.profile = null;
+          app.screen = "login";
+        }
+        render();
+      }
+    });
+  } else if (app.screen === "lobby") {
+    app.inventoryOpen = false;
+    app.mapOpen = false;
+    renderInventory();
+    renderMap();
+    renderLobby({
+      root: rootEl,
+      profile: app.profile,
+      data: app.data,
+      lobbyState: app.lobbyState,
+      animateEnter: isViewChanged,
+      onStartRun: startDungeonRun,
+      onOpenClassSelect: () => openCharacterScreen("lobby"),
+      onProfileChange: render
+    });
+  } else if (app.screen === "dungeon") {
+    renderDungeon({
+      root: rootEl,
+      run: app.run,
+      data: app.data,
+      onMoveRoom: handleMoveRoom,
+      onUseCurrentRoom: () => {
+        const { r, c } = app.run.map.playerPos;
+        triggerRoomEvent(app.run.map.grid[r][c]);
+      },
+      onOpenMap: () => {
+        app.inventoryOpen = false;
+        app.mapOpen = !app.mapOpen;
+        renderInventory();
+        renderMap();
+      },
+      onOpenInventory: () => {
+        app.mapOpen = false;
+        app.inventoryOpen = true;
+        renderMap();
+        renderInventory();
+      },
+      onOpenDeck: () => {
+        app.mapOpen = false;
+        renderMap();
+        soundFx.playClick();
+        showDeckViewerModal({ run: app.run, data: app.data, mode: "view" });
+      },
+      animateEnter: isViewChanged,
+      isOverlayActive: isAnyOverlayOpen
+    });
+    renderInventory();
+    renderMap();
+  } else if (app.screen === "combat") {
+    renderCombat({
+      root: rootEl,
+      combat: app.combat,
+      onPlayCard: (uid) => {
+        soundFx.playCard();
+        app.combat.playCard(uid);
+        handleCombatUpdate();
+      },
+      onUseSkill: (sid) => {
+        soundFx.playSteel();
+        app.combat.useSkill(sid);
+        handleCombatUpdate();
+      },
+      onSmokeEscape: () => {
+        app.combat.triggerSmokeEscape();
+        handleCombatUpdate();
+      },
+      onEndTurn: () => {
+        app.combat.endPlayerTurn();
+        handleCombatUpdate();
+      }
+    });
+    renderInventory();
+    renderMap();
+  }
+
+  if (!isViewChanged && savedScrollTop > 0) {
+    rootEl.scrollTop = savedScrollTop;
+  }
+}
+
+function startDungeonRun() {
+  app.run = createDungeonRun(app.profile, app.data);
+  app.inventoryOpen = false;
+  app.mapOpen = false;
+  app.screen = "dungeon";
+  if (app.screenMgr) app.screenMgr.requestFullscreen();
+  render();
+}
+
+function handleInvAction(action) {
+  const sel = app.run.selectedInv;
+  if (!sel) return;
+  const fromGrid = sel.zone === "bag" ? app.run.bagGrid : app.run.safeGrid;
+  const item = fromGrid.items.find((i) => i.uid === sel.uid);
+  if (!item) return;
+
+  const rate = (app.run.hideoutBonuses && app.run.hideoutBonuses.consumableBonusRate) || 1.0;
+
+  if (action === "use") {
+    if (item.id === "loot_potion") {
+      const healAmt = Math.round(18 * rate);
+      app.run.hp = Math.min(app.run.maxHp, app.run.hp + healAmt);
+    }
+    if (item.id === "loot_torch_oil") {
+      const oilAmt = Math.round(35 * rate);
+      app.run.torch = Math.min(100, app.run.torch + oilAmt);
+    }
+    removeItemFromGrid(fromGrid, item.uid);
+    app.run.selectedInv = null;
+  } else if (action === "to-safe") {
+    if (item.safeAllowed && findAutoPlacement(app.run.safeGrid, item.w, item.h)) {
+      removeItemFromGrid(app.run.bagGrid, item.uid);
+      addItemToGrid(app.run.safeGrid, item);
+      app.run.selectedInv = null;
+    } else {
+      showModal({
+        title: "🔒 안전 보관함 공간 부족",
+        bodyHtml: "<p>2×2 안전 보관함에 빈 자리가 부족합니다.</p>",
+        actions: [{ label: "확인", className: "btn-primary" }]
+      });
+    }
+  } else if (action === "to-bag") {
+    if (findAutoPlacement(app.run.bagGrid, item.w, item.h)) {
+      removeItemFromGrid(app.run.safeGrid, item.uid);
+      addItemToGrid(app.run.bagGrid, item);
+      app.run.selectedInv = null;
+    }
+  } else if (action === "drop") {
+    removeItemFromGrid(fromGrid, item.uid);
+    app.run.selectedInv = null;
+  }
+
+  updateBurdenCards(app.run);
+  render();
+}
+
+function promptLootModal({ title, extraHtml = "", loot, loots, onDone }) {
+  const items = Array.isArray(loots) ? loots : loot ? [loot] : [];
+  if (items.length === 0) {
+    if (onDone) onDone();
+    return;
+  }
+
+  const remaining = items.filter((it) => !it._stowed);
+  const anyUnfit = remaining.some((it) => !findAutoPlacement(app.run.bagGrid, it.w, it.h));
+  const bagStats = getGridStats(app.run.bagGrid);
+
+  const rowsHtml = items
+    .map((it, idx) => {
+      const fits = !it._stowed && Boolean(findAutoPlacement(app.run.bagGrid, it.w, it.h));
+      const kindTag =
+        it.kind === "material"
+          ? "하이드아웃 재료"
+          : it.kind === "equipment"
+          ? "장비"
+          : "전리품";
+      return `
+        <div class="loot-modal-row kind-${it.kind} ${it._stowed ? "stowed" : ""}">
+          <div class="loot-row-info">
+            <div>
+              ${it.icon} <strong>${it.name}</strong>
+              <span class="badge">${kindTag} · ${it.w}×${it.h}칸 · 무게 ${it.weight}</span>
+              ${it.safeAllowed ? '<span class="badge" style="color:var(--accent-torch);">🔒안전함</span>' : ""}
+            </div>
+            <p class="muted" style="font-size:0.74rem;margin-top:3px;">${it.desc}</p>
+          </div>
+          <button
+            class="btn-primary"
+            style="flex-shrink:0;padding:6px 10px;font-size:0.76rem;"
+            data-stow-idx="${idx}"
+            ${it._stowed || !fits ? "disabled" : ""}
+          >
+            ${it._stowed ? "✔ 수납됨" : fits ? "가방 수납" : "공간 부족"}
+          </button>
+        </div>
+      `;
+    })
+    .join("");
+
+  const actions = [];
+  if (anyUnfit) {
+    actions.push({
+      label: "🎒 인벤토리 비우고 다시 보기",
+      onClick: () => {
+        app.pendingLootModal = { title, extraHtml, loots: items, onDone };
+        app.inventoryOpen = true;
+        renderInventory();
+      }
+    });
+  }
+
+  if (remaining.length > 0) {
+    actions.push({
+      label: "모두 수납",
+      className: "btn-primary",
+      onClick: () => {
+        let addedAny = false;
+        items.forEach((it) => {
+          if (!it._stowed && findAutoPlacement(app.run.bagGrid, it.w, it.h)) {
+            const { _stowed, ...cleanItem } = it;
+            addItemToGrid(app.run.bagGrid, cleanItem);
+            it._stowed = true;
+            addedAny = true;
+          }
+        });
+        if (addedAny) {
+          soundFx.playLoot();
+          updateBurdenCards(app.run);
+        }
+        const stillLeft = items.some((it) => !it._stowed);
+        if (stillLeft) {
+          promptLootModal({ title, extraHtml, loots: items, onDone });
+        } else {
+          onDone();
+        }
+      }
+    });
+  }
+
+  actions.push({
+    label: remaining.length === 0 ? "탐색 계속" : "남은 전리품 두고 가기",
+    className: remaining.length === 0 ? "btn-primary" : "",
+    onClick: onDone
+  });
+
+  showModal({
+    title,
+    bodyHtml: `
+      ${extraHtml}
+      <p class="muted" style="margin-top:4px;font-size:0.78rem;">
+        현재 가방: ${bagStats.usedCells}/${bagStats.totalCells}칸 · 무게 ${bagStats.totalWeight}/${app.run.maxWeight}
+      </p>
+      <div class="loot-modal-list">${rowsHtml}</div>
+    `,
+    actions,
+    onMount: (bodyEl) => {
+      bodyEl.querySelectorAll("[data-stow-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.stowIdx);
+          const it = items[idx];
+          if (!it || it._stowed) return;
+          if (findAutoPlacement(app.run.bagGrid, it.w, it.h)) {
+            const { _stowed, ...cleanItem } = it;
+            addItemToGrid(app.run.bagGrid, cleanItem);
+            it._stowed = true;
+            soundFx.playLoot();
+            updateBurdenCards(app.run);
+            renderTopStatus();
+            promptLootModal({ title, extraHtml, loots: items, onDone });
+          }
+        });
+      });
+    }
+  });
+}
+
+function openDungeonMerchant(cell) {
+  if (!cell.merchantOffers) {
+    cell.merchantOffers = rollMerchantClassCards({
+      classId: app.run.classId,
+      data: app.data,
+      count: 2,
+      floor: app.run.floor
+    });
+  }
+
+  const cls = app.data.classMap[app.run.classId] || app.data.classes[0];
+  const totalGold = app.profile.gold + app.run.goldEarned;
+  const potDef = app.data.treasureMap.loot_potion;
+  const potFits = Boolean(findAutoPlacement(app.run.bagGrid, potDef.w, potDef.h));
+  const removeCost = 30;
+  const canRemove = !cell.cardRemoved && app.run.deckIds.length > 4 && totalGold >= removeCost;
+
+  const cardsHtml = cell.merchantOffers
+    .map((offer, idx) => {
+      const c = offer.card;
+      const rLabel = (RARITY_META[c.rarity] && RARITY_META[c.rarity].label) || "일반";
+      const canBuy = !offer.sold && totalGold >= offer.price;
+      return `
+        <div class="merchant-card-row ${offer.sold ? "sold" : ""}">
+          <div class="loot-row-info">
+            <div>
+              ${c.icon} <strong>${c.name}</strong>
+              <span class="draft-rarity-pill rarity-${c.rarity}" style="margin-left:4px;">${rLabel}</span>
+              <span class="badge">코스트 ${c.cost}</span>
+            </div>
+            <p class="muted" style="font-size:0.74rem;margin-top:3px;">${c.desc}</p>
+          </div>
+          <button
+            class="btn-primary"
+            style="flex-shrink:0;padding:6px 10px;font-size:0.76rem;"
+            data-buy-mcard="${idx}"
+            ${canBuy ? "" : "disabled"}
+          >
+            ${offer.sold ? "✔ 구매 완료" : `${offer.price}G 구매`}
+          </button>
+        </div>
+      `;
+    })
+    .join("");
+
+  showModal({
+    title: `⚖️ 심연의 떠돌이 상인 (${cls.icon} ${cls.name} 전용 상품)`,
+    bodyHtml: `
+      <p>
+        사용 가능 골드: <strong style="color:var(--accent-torch);">${totalGold}G</strong>
+        <span class="muted">(탐험 ${app.run.goldEarned}G + 은신처 ${app.profile.gold}G)</span>
+      </p>
+      <div class="merchant-card-list">${cardsHtml}</div>
+      ${!potFits ? '<p class="muted" style="color:#ff8585;margin-top:6px;font-size:0.76rem;">⚠️ 가방이 가득 차 물약은 구매할 수 없습니다.</p>' : ""}
+    `,
+    actions: [
+      {
+        label: cell.cardRemoved ? "✂️ 카드 제거 완료" : `✂️ 덱 카드 1장 제거 (${removeCost}G)`,
+        disabled: !canRemove,
+        onClick: () => {
+          showDeckViewerModal({
+            run: app.run,
+            data: app.data,
+            mode: "remove",
+            removeCost,
+            onRemoveIndex: (deckIdx) => {
+              if (!spendRunGold(removeCost)) return;
+              app.run.deckIds.splice(deckIdx, 1);
+              cell.cardRemoved = true;
+              renderTopStatus();
+              openDungeonMerchant(cell);
+            },
+            onClose: () => openDungeonMerchant(cell)
+          });
+        }
+      },
+      {
+        label: cell.boughtPotion ? "🧪 물약 구매 완료" : potFits ? "🧪 응급 물약 (25G)" : "🧪 물약 (가방 가득)",
+        className: "btn-primary",
+        disabled: cell.boughtPotion || !potFits || totalGold < 25,
+        onClick: () => {
+          if (!findAutoPlacement(app.run.bagGrid, potDef.w, potDef.h)) return;
+          if (!spendRunGold(25)) return;
+          addItemToGrid(app.run.bagGrid, { kind: "treasure", ...potDef });
+          updateBurdenCards(app.run);
+          cell.boughtPotion = true;
+          soundFx.playCoin();
+          renderTopStatus();
+          openDungeonMerchant(cell);
+        }
+      },
+      {
+        label: cell.boughtOil ? "🔥 기름 구매 완료" : "🔥 횃불 기름 +40% (20G)",
+        className: "btn-primary",
+        disabled: cell.boughtOil || totalGold < 20,
+        onClick: () => {
+          if (!spendRunGold(20)) return;
+          app.run.torch = Math.min(100, app.run.torch + 40);
+          cell.boughtOil = true;
+          soundFx.playCoin();
+          renderTopStatus();
+          openDungeonMerchant(cell);
+        }
+      },
+      { label: "상점 떠나기", onClick: render }
+    ],
+    onMount: (bodyEl) => {
+      bodyEl.querySelectorAll("[data-buy-mcard]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const offer = cell.merchantOffers[Number(btn.dataset.buyMcard)];
+          if (!offer || offer.sold) return;
+          if (!spendRunGold(offer.price)) return;
+          offer.sold = true;
+          app.run.deckIds.push(offer.card.id);
+          app.run.draftedCardIds.push(offer.card.id);
+          soundFx.playConfirmOath();
+          renderTopStatus();
+          openDungeonMerchant(cell);
+        });
+      });
+    }
+  });
+}
+
+function handleMoveRoom(r, c) {
+  const prevPos = app.run.map.playerPos;
+  const cell = app.run.map.grid[r][c];
+  app.run.map.playerPos = { r, c };
+  consumeTorchOnMove(app.run, cell.cleared);
+  markRoomVisited(app.run.map, prevPos.r, prevPos.c, r, c);
+  app.activeRoom = cell;
+  app.mapOpen = false;
+  triggerRoomEvent(cell);
+}
+
+function triggerRoomEvent(cell) {
+
+  if (cell.type === "portal") {
+    pushRunLog(app.run, "어둠 속에서 푸른 탈출 포털을 발견했습니다!");
+    showModal({
+      title: "🌀 파란 탈출 포털",
+      bodyHtml: "<p>지금 탈출하면 가방과 보관함의 모든 장비·전리품·하이드아웃 재료·골드를 안전하게 은신처로 가져갑니다.</p>",
+      actions: [
+        { label: "더 탐색하기", onClick: render },
+        {
+          label: "은신처로 탈출!",
+          className: "btn-portal",
+          onClick: () => {
+            const draftedCnt = (app.run.draftedCardIds || []).length;
+            const res = settleExtraction(app.profile, app.run);
+            recordQuestEvent(app.profile, "extract", 1);
+            saveProfile(app.profile);
+            showModal({
+              title: "🌀 탈출 성공!",
+              bodyHtml: `
+                <p>💰 정산 골드: <strong>+${res.totalGold}G</strong></p>
+                <p style="margin-top:6px;">🃏 이번 탐험 전용 카드 드래프트: <strong>${draftedCnt}장 획득</strong></p>
+                <p style="margin-top:6px;">🛡️ 창고 보관 장비: ${
+                  res.extractedEquip.length ? res.extractedEquip.join(", ") : "없음"
+                }</p>
+                <p style="margin-top:6px;">⛏️ 하이드아웃 재료 확보: <strong>${
+                  res.extractedMaterials.length ? res.extractedMaterials.join(", ") : "없음"
+                }</strong></p>
+              `,
+              actions: [{
+                label: "은신처로 돌아가기",
+                className: "btn-portal",
+                onClick: () => {
+                  app.run = null;
+                  app.inventoryOpen = false;
+                  app.screen = "lobby";
+                  render();
+                }
+              }]
+            });
+          }
+        }
+      ]
+    });
+    return;
+  }
+
+  if (cell.type === "stairs") {
+    pushRunLog(app.run, `${app.run.floor + 1}층으로 내려가는 붉은 계단을 발견했습니다.`);
+    showModal({
+      title: `🩸 붉은 계단 (${app.run.floor + 1}층 하강)`,
+      bodyHtml: "<p>더 깊은 층으로 내려가면 희귀 전용 카드와 공허의 파편 등 고가치 보상이 기다립니다. 사망 시 모든 장비를 잃습니다.</p>",
+      actions: [
+        { label: "아직 머무르기", onClick: render },
+        {
+          label: `${app.run.floor + 1}층으로 하강`,
+          className: "btn-danger",
+          onClick: () => {
+            descendToNextFloor(app.run, app.data);
+            recordQuestEvent(app.profile, "floor", app.run.floor);
+            render();
+          }
+        }
+      ]
+    });
+    return;
+  }
+
+  if (cell.cleared) {
+    pushRunLog(app.run, "이미 탐색을 마친 조용한 석실로 돌아왔습니다.");
+    render();
+    return;
+  }
+
+  if (cell.type === "campfire") {
+    cell.cleared = true;
+    const bonusHeal = (app.run.hideoutBonuses && app.run.hideoutBonuses.campfireHealBonus) || 0;
+    const totalHeal = 18 + bonusHeal;
+    app.run.hp = Math.min(app.run.maxHp, app.run.hp + totalHeal);
+    app.run.torch = Math.min(100, app.run.torch + 28);
+    pushRunLog(app.run, `모닥불에서 휴식해 체력 +${totalHeal}, 횃불 +28% 회복했습니다.`);
+    showModal({
+      title: "🔥 꺼져가는 모닥불",
+      bodyHtml: `<p>불빛 아래 숨을 돌렸습니다. (체력 +${totalHeal}${bonusHeal > 0 ? ` [화로 +${bonusHeal}]` : ""}, 횃불 +28%)</p>`,
+      actions: [{ label: "계속 탐색", className: "btn-primary", onClick: render }]
+    });
+    return;
+  }
+
+  if (cell.type === "salvage") {
+    cell.cleared = true;
+    const mat1 = rollMaterialDrop(app.data, app.run.floor, false);
+    const mat2 = rollMaterialDrop(app.data, app.run.floor, app.run.floor >= 2);
+    pushRunLog(app.run, "폐허 잔해에서 하이드아웃 재료를 채집했습니다.");
+    promptLootModal({
+      title: "⛏️ 고대 폐허 잔해 채집!",
+      extraHtml: "<p class='muted'>하이드아웃 시설 증축과 장비 제작에 필요한 재료를 발견했습니다.</p>",
+      loots: [mat1, mat2],
+      onDone: render
+    });
+    return;
+  }
+
+  if (cell.type === "trap") {
+    cell.cleared = true;
+    if (app.run.perks.includes("perk_pack_mule")) {
+      const mat = rollMaterialDrop(app.data, app.run.floor, false);
+      app.run.goldEarned += 20;
+      promptLootModal({
+        title: "⚠️ 바닥 가시 함정 — 해제 성공!",
+        extraHtml: "<p><strong>능숙한 도굴꾼</strong> 퍽으로 함정을 해제해 동전 +20G와 부품을 챙겼습니다.</p>",
+        loots: [mat],
+        onDone: render
+      });
+      return;
+    }
+    app.run.hp = Math.max(1, app.run.hp - 8);
+    pushRunLog(app.run, "어둠 속 가시 함정을 밟아 체력 -8 피해를 입었습니다.");
+    showModal({
+      title: "⚠️ 바닥 가시 함정 발동!",
+      bodyHtml: "<p>어둠 속 함정을 밟았습니다! (체력 -8)</p>",
+      actions: [{ label: "상처를 감싸고 이동", className: "btn-danger", onClick: render }]
+    });
+    return;
+  }
+
+  if (cell.type === "merchant") {
+    cell.cleared = true;
+    pushRunLog(app.run, "심연의 떠돌이 상인을 만났습니다.");
+    openDungeonMerchant(cell);
+    return;
+  }
+
+  if (cell.type === "treasure") {
+    cell.cleared = true;
+    const loot = rollLootDrop(app.data, false, app.run.classId);
+    const mat = rollMaterialDrop(app.data, app.run.floor, false);
+    pushRunLog(app.run, "잠긴 보물 상자를 열어 전리품을 발견했습니다.");
+    promptLootModal({ title: "🧰 잠긴 보물 상자!", loots: [loot, mat], onDone: render });
+    return;
+  }
+
+  if (cell.type === "altar") {
+    cell.cleared = true;
+    const altarHeal = (app.run.hideoutBonuses && app.run.hideoutBonuses.altarHealBonus) || 0;
+    if (altarHeal > 0) {
+      app.run.hp = Math.min(app.run.maxHp, app.run.hp + altarHeal);
+    }
+
+    const pool = app.data.inscriptions
+      .filter((i) => !app.run.inscriptions.includes(i.id))
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+
+    if (pool.length === 0) {
+      app.run.hp = Math.min(app.run.maxHp, app.run.hp + 12);
+      showModal({
+        title: "🔮 고대 각인 제단",
+        bodyHtml: `<p>모든 각인을 보유 중이어서 체력 +${12 + altarHeal}를 회복했습니다.</p>`,
+        actions: [{ label: "계속 탐색", className: "btn-primary", onClick: render }]
+      });
+      return;
+    }
+
+    showModal({
+      title: "🔮 고대 각인 제단 (3택 1)",
+      bodyHtml: `<p class='muted'>이번 탐험 동안 유지되는 로그라이크 패시브를 고르세요.${
+        altarHeal > 0 ? ` (서약의 제단 축복: 체력 +${altarHeal} 회복)` : ""
+      }</p>`,
+      actions: pool.map((insc) => ({
+        label: `${insc.name} — ${insc.desc}`,
+        className: "btn-primary",
+        onClick: () => {
+          app.run.inscriptions.push(insc.id);
+          pushRunLog(app.run, `고대 제단에서 [${insc.name}] 각인을 새겼습니다.`);
+          render();
+        }
+      }))
+    });
+    return;
+  }
+
+  if (cell.type === "combat" || cell.type === "elite" || cell.type === "boss") {
+    const enemyDef = app.data.enemyUnits[cell.enemyId];
+    if (enemyDef.isRival) {
+      showModal({
+        title: "🥷 적대 모험가 조우!",
+        bodyHtml: `
+          <p><strong>${enemyDef.name}</strong>을(를) 발견했습니다.</p>
+          <p class="muted" style="margin-top:6px;">정찰 정보: ${enemyDef.scoutInfo}</p>
+        `,
+        actions: [
+          {
+            label: "은밀히 도주 (횃불 -10%)",
+            onClick: () => {
+              app.run.torch = Math.max(0, app.run.torch - 10);
+              cell.cleared = true;
+              render();
+            }
+          },
+          { label: "교전 및 약탈!", className: "btn-danger", onClick: () => startCombat(enemyDef) }
+        ]
+      });
+      return;
+    }
+    startCombat(enemyDef);
+  }
+}
+
+function startCombat(enemyDef) {
+  app.inventoryOpen = false;
+  app.mapOpen = false;
+  app.combat = new CombatSession({ run: app.run, enemyDef, data: app.data });
+  app.screen = "combat";
+  render();
+}
+
+function handleCombatUpdate() {
+  if (app.combat.status === "escaped") {
+    pushRunLog(app.run, "연막 탄환으로 전투에서 무사히 빠져나왔습니다.");
+    app.combat = null;
+    app.screen = "dungeon";
+    showModal({
+      title: "💨 연막 도주 성공!",
+      bodyHtml: "<p>연막 탄환을 터뜨리고 전투에서 무사히 빠져나왔습니다.</p>",
+      actions: [{ label: "던전 지도로 복귀", className: "btn-portal", onClick: render }]
+    });
+    return;
+  }
+
+  if (app.combat.status === "victory") {
+    const enemyDef = app.combat.enemyDef;
+    recordQuestEvent(app.profile, "kill", 1);
+    if (enemyDef.isElite) recordQuestEvent(app.profile, "eliteKill", 1);
+    if (app.activeRoom) app.activeRoom.cleared = true;
+    app.run.goldEarned += enemyDef.rewardGold;
+    pushRunLog(app.run, `${enemyDef.name}을(를) 처치하고 +${enemyDef.rewardGold}G를 획득했습니다.`);
+    app.combat = null;
+    app.screen = "dungeon";
+    render();
+
+    const cls = app.data.classMap[app.run.classId] || app.data.classes[0];
+    const choices = rollClassCardChoices({
+      classId: app.run.classId,
+      data: app.data,
+      count: 3,
+      floor: app.run.floor,
+      isElite: Boolean(enemyDef.isElite),
+      isBoss: Boolean(enemyDef.isBoss)
+    });
+
+    const openPostCombatLoot = (cardSummaryHtml) => {
+      const loot = rollLootDrop(app.data, Boolean(enemyDef.isElite), app.run.classId);
+      const mat = rollMaterialDrop(app.data, app.run.floor, Boolean(enemyDef.isElite));
+      promptLootModal({
+        title: `🏆 전투 전리품 (${enemyDef.name} 처치)`,
+        extraHtml: `<p>획득 골드: <strong>+${enemyDef.rewardGold}G</strong>${cardSummaryHtml}</p>`,
+        loots: [loot, mat],
+        onDone: render
+      });
+    };
+
+    if (choices.length > 0) {
+      showCardRewardModal({
+        classDef: cls,
+        choices,
+        enemyName: enemyDef.name,
+        isElite: Boolean(enemyDef.isElite),
+        isBoss: Boolean(enemyDef.isBoss),
+        skipGold: 10,
+        onPick: (card) => {
+          app.run.deckIds.push(card.id);
+          app.run.draftedCardIds.push(card.id);
+          renderTopStatus();
+          openPostCombatLoot(` · 🃏 <strong>${card.icon} ${card.name}</strong> 덱 합류!`);
+        },
+        onSkip: (bonusG) => {
+          app.run.goldEarned += bonusG;
+          renderTopStatus();
+          openPostCombatLoot(` · 카드 건너뛰기 (+${bonusG}G)`);
+        }
+      });
+    } else {
+      openPostCombatLoot("");
+    }
+    return;
+  }
+
+  if (app.combat.status === "defeat") {
+    const res = settleDeath(app.profile, app.run, app.data);
+    saveProfile(app.profile);
+    app.combat = null;
+    app.inventoryOpen = false;
+
+    showModal({
+      title: "💀 탐험 실패 — 사망",
+      bodyHtml: `
+        <p>던전에서 쓰러졌습니다. 가방 전리품과 재료는 모두 소실되었습니다.</p>
+        <p style="margin-top:8px;">🔒 안전 보관함 보존 골드: <strong>+${res.savedGold}G</strong></p>
+        <p style="margin-top:6px;">⛏️ 안전 보관함 보존 재료: <strong>${
+          res.savedMaterials.length ? res.savedMaterials.join(", ") : "없음"
+        }</strong></p>
+        <p style="margin-top:6px;">💔 소실된 유료 장비: ${
+          res.lostGear.length ? res.lostGear.join(", ") : "없음 (기본 장비 무료 복구)"
+        }</p>
+      `,
+      actions: [{
+        label: "은신처에서 재정비",
+        className: "btn-danger",
+        onClick: () => {
+          app.run = null;
+          app.screen = "lobby";
+          render();
+        }
+      }]
+    });
+    return;
+  }
+
+  render();
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const pnBox = document.querySelector(".pn-modal-box");
+    if (pnBox) {
+      const mRoot = document.getElementById("modal-root");
+      if (mRoot) {
+        mRoot.classList.add("hidden");
+        mRoot.innerHTML = "";
+      }
+      return;
+    }
+    if (app.mapOpen) {
+      app.mapOpen = false;
+      renderMap();
+    } else if (app.inventoryOpen) {
+      app.inventoryOpen = false;
+      render();
+    }
+  }
+});
+
+async function init() {
+  app.screenMgr = initScreenManager();
+  initAtmosphereCanvas();
+  initPatchNotesButton();
+  initSoundButton();
+  try {
+    app.data = await loadGameData();
+    render();
+  } catch (err) {
+    rootEl.innerHTML = `
+      <div class="panel" style="max-width:560px;margin:40px auto;">
+        <h2>⚠️ 데이터 로드 오류</h2>
+        <p class="muted" style="margin-top:8px;">${err.message}</p>
+      </div>
+    `;
+  }
+}
+
+init();

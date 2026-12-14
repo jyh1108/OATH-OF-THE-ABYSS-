@@ -1,0 +1,344 @@
+import {
+  buildEquipmentDeckIds,
+  calcBaseMaxHp
+} from "../state.js";
+import { countClaimableQuests } from "../engine/quests.js";
+import {
+  countUpgradeableFacilities,
+  getTotalHideoutLevel
+} from "../engine/hideout.js";
+import { renderHeroAltarArt } from "./heroArt.js";
+import { soundFx } from "../soundFx.js";
+import { renderLobbyInventory } from "./lobbyInventoryView.js";
+import { renderLobbyMerchants } from "./lobbyMerchantsView.js";
+import { renderLobbyHideout } from "./lobbyHideoutView.js";
+import { renderLobbySubComingSoon } from "./lobbyComingSoonView.js";
+import {
+  renderLobbyRightPanel,
+  bindLobbyRightPanelEvents
+} from "./lobbyRightPanel.js";
+
+function renderRightPanelOnly({ root, profile, data, lobbyState, onStartRun, onProfileChange, animateSwap = false }) {
+  const rightEl = root.querySelector(".hub-right-panel");
+  if (!rightEl) return false;
+
+  const selectedMenu = lobbyState.selectedMenu || "pve";
+  rightEl.innerHTML = renderLobbyRightPanel({
+    selectedMenu,
+    profile,
+    data,
+    lobbyState,
+    animateSwap
+  });
+
+  bindLobbyRightPanelEvents({
+    root: rightEl,
+    profile,
+    data,
+    lobbyState,
+    onStartRun,
+    onEnterTab: (targetTab) => {
+      lobbyState.tab = targetTab;
+      onProfileChange();
+    },
+    onRightPanelChange: () => {
+      renderRightPanelOnly({
+        root,
+        profile,
+        data,
+        lobbyState,
+        onStartRun,
+        onProfileChange,
+        animateSwap: false
+      });
+    },
+    onProfileChange
+  });
+  return true;
+}
+
+export function renderLobby({
+  root,
+  profile,
+  data,
+  lobbyState,
+  animateEnter = false,
+  onStartRun,
+  onOpenClassSelect,
+  onProfileChange
+}) {
+  if (!lobbyState.selectedMenu) lobbyState.selectedMenu = "pve";
+
+  const goHub = () => {
+    soundFx.playClick();
+    lobbyState.tab = "hub";
+    onProfileChange();
+  };
+
+  if (lobbyState.tab === "hideout") {
+    root.classList.remove("hub-fit");
+    renderLobbyHideout({
+      root,
+      profile,
+      data,
+      animateEnter,
+      hideoutTab: lobbyState.hideoutTab || "facilities",
+      onSelectTab: (subTab) => {
+        lobbyState.hideoutTab = subTab;
+        onProfileChange();
+      },
+      onBack: goHub,
+      onProfileChange
+    });
+    return;
+  }
+
+  if (lobbyState.tab === "inventory") {
+    root.classList.remove("hub-fit");
+    renderLobbyInventory({ root, profile, data, animateEnter, onBack: goHub, onProfileChange });
+    return;
+  }
+
+  if (lobbyState.tab === "merchants") {
+    root.classList.remove("hub-fit");
+    renderLobbyMerchants({
+      root,
+      profile,
+      data,
+      animateEnter,
+      activeNpcId: lobbyState.merchantNpc,
+      onSelectNpc: (npcId) => {
+        soundFx.playClick();
+        lobbyState.merchantNpc = npcId;
+        onProfileChange();
+      },
+      onBack: goHub,
+      onProfileChange
+    });
+    return;
+  }
+
+  if (lobbyState.tab === "pvp" || lobbyState.tab === "market" || lobbyState.tab === "skills") {
+    root.classList.remove("hub-fit");
+    renderLobbySubComingSoon({
+      root,
+      tab: lobbyState.tab,
+      profile,
+      data,
+      animateEnter,
+      onBack: goHub,
+      onProfileChange
+    });
+    return;
+  }
+
+  // 메인 허브: 이미 같은 캐릭터로 허브가 마운트돼 있으면 전체 DOM을 날리지 않고 부분 패치만 수행!
+  root.classList.add("hub-fit");
+
+  const selectedMenu = lobbyState.selectedMenu || "pve";
+  const curClass = data.classMap[profile.classId] || data.classes[0];
+  const deckIds = buildEquipmentDeckIds(profile, data);
+  const maxHp = calcBaseMaxHp(profile, data);
+  const claimableCount = countClaimableQuests(profile, data);
+  const hideoutLv = getTotalHideoutLevel(profile);
+  const upgradeableCount = countUpgradeableFacilities(profile, data);
+
+  const eqWeapon = data.itemMap[profile.equipped.weapon];
+  const eqOff = data.itemMap[profile.equipped.offhand];
+  const eqArmor = data.itemMap[profile.equipped.armor];
+
+  const existingHub = root.querySelector(".sanctuary-hub");
+  const hubKey = `${profile.id}|${profile.classId}|${profile.equipped.weapon}|${profile.equipped.offhand}|${profile.equipped.armor}|${hideoutLv}|${claimableCount}|${upgradeableCount}|${profile.stash.length}`;
+
+  if (existingHub && existingHub.dataset.hubKey === hubKey) {
+    existingHub.querySelectorAll(".hub-nav-btn[data-select-menu]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.selectMenu === selectedMenu);
+    });
+    renderRightPanelOnly({
+      root,
+      profile,
+      data,
+      lobbyState,
+      onStartRun,
+      onProfileChange,
+      animateSwap: false
+    });
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="sanctuary-hub ${animateEnter ? "fx-enter" : ""}" data-hub-key="${hubKey}">
+      <!-- 좌측 게임 메뉴 독 (클릭 시 중앙 캐릭터 리셋 없이 우측 패널만 즉시 전환) -->
+      <nav class="hub-nav-dock" aria-label="은신처 메뉴">
+        <button class="hub-nav-btn ${selectedMenu === "pve" ? "active" : ""}" data-select-menu="pve">
+          <div class="hub-nav-left">
+            <span class="hub-nav-icon">⚔️</span>
+            <div class="hub-nav-text">
+              <div class="hub-nav-title">PvE 모드</div>
+              <div class="hub-nav-sub">심연 던전 출정</div>
+            </div>
+          </div>
+          <span class="badge" style="color:var(--accent-emerald);flex-shrink:0;">PLAY</span>
+        </button>
+
+        <button class="hub-nav-btn ${selectedMenu === "pvp" ? "active" : ""}" data-select-menu="pvp">
+          <div class="hub-nav-left">
+            <span class="hub-nav-icon">🛡️</span>
+            <div class="hub-nav-text">
+              <div class="hub-nav-title">PvP 모드</div>
+              <div class="hub-nav-sub">고스트 · 결투</div>
+            </div>
+          </div>
+          <span class="pill-soon">준비중</span>
+        </button>
+
+        <button class="hub-nav-btn ${selectedMenu === "hideout" ? "active" : ""}" data-select-menu="hideout">
+          <div class="hub-nav-left">
+            <span class="hub-nav-icon">🏰</span>
+            <div class="hub-nav-text">
+              <div class="hub-nav-title">하이드아웃</div>
+              <div class="hub-nav-sub">증축 · 재료 제작</div>
+            </div>
+          </div>
+          ${
+            upgradeableCount > 0
+              ? `<span class="pill-alert">증축 ${upgradeableCount}</span>`
+              : `<span class="badge" style="color:var(--accent-torch);flex-shrink:0;">Lv.${hideoutLv}</span>`
+          }
+        </button>
+
+        <button class="hub-nav-btn ${selectedMenu === "merchants" ? "active" : ""}" data-select-menu="merchants">
+          <div class="hub-nav-left">
+            <span class="hub-nav-icon">⚖️</span>
+            <div class="hub-nav-text">
+              <div class="hub-nav-title">상인 · 퀘스트</div>
+              <div class="hub-nav-sub">의뢰 · 대장간</div>
+            </div>
+          </div>
+          ${claimableCount > 0 ? `<span class="pill-alert">보상 ${claimableCount}</span>` : ""}
+        </button>
+
+        <button class="hub-nav-btn ${selectedMenu === "market" ? "active" : ""}" data-select-menu="market">
+          <div class="hub-nav-left">
+            <span class="hub-nav-icon">🏛️</span>
+            <div class="hub-nav-text">
+              <div class="hub-nav-title">거래소</div>
+              <div class="hub-nav-sub">유저 경매장</div>
+            </div>
+          </div>
+          <span class="pill-soon">준비중</span>
+        </button>
+
+        <button class="hub-nav-btn ${selectedMenu === "skills" ? "active" : ""}" data-select-menu="skills">
+          <div class="hub-nav-left">
+            <span class="hub-nav-icon">✨</span>
+            <div class="hub-nav-text">
+              <div class="hub-nav-title">스킬 · 퍽</div>
+              <div class="hub-nav-sub">빌드 · 특성</div>
+            </div>
+          </div>
+          <span class="pill-soon">준비중</span>
+        </button>
+
+        <button class="hub-nav-btn ${selectedMenu === "inventory" ? "active" : ""}" data-select-menu="inventory">
+          <div class="hub-nav-left">
+            <span class="hub-nav-icon">🎒</span>
+            <div class="hub-nav-text">
+              <div class="hub-nav-title">인벤토리</div>
+              <div class="hub-nav-sub">장비 · 창고</div>
+            </div>
+          </div>
+          <span class="badge" style="flex-shrink:0;">${profile.stash.length + 3}</span>
+        </button>
+      </nav>
+
+      <!-- 중앙 은신처 캐릭터 무대 -->
+      <section class="hub-center-stage">
+        <div class="stage-top-bar">
+          <div class="class-switcher">
+            <button id="btn-change-class" class="class-pill-btn selected" title="캐릭터 선택 / 생성 화면으로 이동">
+              🔄 캐릭터 변경
+            </button>
+          </div>
+          <span class="badge stage-stat-badge">❤️ ${maxHp} · 🃏 ${deckIds.length}장 · 🏰 Lv.${hideoutLv}</span>
+        </div>
+
+        <div class="hero-altar">
+          ${renderHeroAltarArt(curClass.id)}
+          <div class="hero-name-title">${profile.name}</div>
+          <div class="hero-role-sub">${curClass.icon} ${curClass.name} · ${curClass.role}</div>
+        </div>
+
+        <div class="hero-loadout-strip">
+          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqWeapon.name}">
+            <div class="loadout-mini-label">⚔️ 무기</div>
+            <div class="loadout-mini-val rarity-${eqWeapon.rarity}">${eqWeapon.name}</div>
+          </button>
+          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqOff.name}">
+            <div class="loadout-mini-label">🛡️ 보조</div>
+            <div class="loadout-mini-val rarity-${eqOff.rarity}">${eqOff.name}</div>
+          </button>
+          <button class="loadout-mini-slot" data-select-menu="inventory" title="${eqArmor.name}">
+            <div class="loadout-mini-label">🥋 갑옷</div>
+            <div class="loadout-mini-val rarity-${eqArmor.rarity}">${eqArmor.name}</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 우측 선택 메뉴 프리뷰 & 입장하기 패널 -->
+      <aside class="hub-right-panel"></aside>
+    </div>
+  `;
+
+  // 좌측 메뉴 & 하단 장비 슬롯 클릭 시 전체 리렌더링 없이 우측 패널과 활성 상태만 즉시 교체!
+  root.querySelectorAll("[data-select-menu]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextMenu = btn.dataset.selectMenu;
+      if (lobbyState.selectedMenu === nextMenu) return;
+      soundFx.playClick();
+      lobbyState.selectedMenu = nextMenu;
+
+      root.querySelectorAll(".hub-nav-btn[data-select-menu]").forEach((navBtn) => {
+        navBtn.classList.toggle("active", navBtn.dataset.selectMenu === nextMenu);
+      });
+
+      renderRightPanelOnly({
+        root,
+        profile,
+        data,
+        lobbyState,
+        onStartRun,
+        onProfileChange,
+        animateSwap: true
+      });
+    });
+  });
+
+  const changeClassBtn = root.querySelector("#btn-change-class");
+  if (changeClassBtn && onOpenClassSelect) {
+    changeClassBtn.addEventListener("click", () => {
+      soundFx.playClick();
+      onOpenClassSelect();
+    });
+  }
+
+  const heroWrap = root.querySelector("#hero-svg-wrap");
+  if (heroWrap) {
+    heroWrap.addEventListener("click", () => {
+      soundFx.playSteel();
+      heroWrap.classList.remove("flourish");
+      void heroWrap.offsetWidth;
+      heroWrap.classList.add("flourish");
+    });
+  }
+
+  renderRightPanelOnly({
+    root,
+    profile,
+    data,
+    lobbyState,
+    onStartRun,
+    onProfileChange,
+    animateSwap: false
+  });
+}

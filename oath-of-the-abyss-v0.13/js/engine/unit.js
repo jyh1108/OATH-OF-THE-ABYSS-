@@ -1,0 +1,55 @@
+/**
+ * 대칭 전투 유닛 (플레이어 · 몬스터 · 라이벌 공용)
+ */
+export class Unit {
+  constructor({ id, name, icon, maxHp, hp, pos, team, isShield = false }) {
+    this.id = id;
+    this.name = name;
+    this.icon = icon;
+    this.maxHp = maxHp;
+    this.hp = hp ?? maxHp;
+    this.block = 0;
+    this.pos = pos; // 0 ~ 4
+    this.team = team;
+    this.isShield = isShield;
+    this.doubleNextAttack = false;
+    this.bonusNextAttack = 0;
+    this.strength = 0;
+    this.thorns = 0;
+    this.weak = 0;
+    this.nextTurnBlock = 0;
+    this.nextTurnEnergy = 0;
+    this.stealth = 0;
+    this.poison = 0;
+    this.poisonCoat = 0;
+    this.burn = 0;
+    this.mark = 0;
+    this.runeCharge = 0;
+  }
+
+  gainBlock(amount) {
+    this.block += Math.max(0, amount);
+  }
+
+  takeDamage(rawDamage, ignoreBlock = false) {
+    if (ignoreBlock) {
+      this.hp = Math.max(0, this.hp - rawDamage);
+      return { blocked: 0, hpLoss: rawDamage, fullyBlocked: false };
+    }
+    const blocked = Math.min(this.block, rawDamage);
+    this.block -= blocked;
+    const hpLoss = Math.max(0, rawDamage - blocked);
+    this.hp = Math.max(0, this.hp - hpLoss);
+    return { blocked, hpLoss, fullyBlocked: rawDamage > 0 && hpLoss === 0 };
+  }
+
+  heal(amount) {
+    const before = this.hp;
+    this.hp = Math.min(this.maxHp, this.hp + Math.max(0, amount));
+    return this.hp - before;
+  }
+
+  isAlive() {
+    return this.hp > 0;
+  }
+}
