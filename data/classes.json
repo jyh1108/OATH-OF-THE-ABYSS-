@@ -55,7 +55,15 @@
         "perk_iron_counter",
         "perk_weapon_master"
       ],
-      "desc": "단단한 방어와 넉백 벽충돌, 쌍수 전환까지 유연한 정통 근접 용병."
+      "desc": "단단한 방어와 넉백 벽충돌, 쌍수 전환까지 유연한 정통 근접 용병.",
+      "baseStats": {
+        "might": 12,
+        "vigor": 14,
+        "swift": 9,
+        "spirit": 6,
+        "armorRating": 80,
+        "wardRating": 30
+      }
     },
     {
       "id": "shadow_raider",
@@ -113,7 +121,15 @@
         "perk_dark_eyes",
         "perk_pack_mule"
       ],
-      "desc": "어둠과 은신, 중독, 배후 기습으로 싸우며 함정과 전리품 파밍에 특화된 도적."
+      "desc": "어둠과 은신, 중독, 배후 기습으로 싸우며 함정과 전리품 파밍에 특화된 도적.",
+      "baseStats": {
+        "might": 9,
+        "vigor": 8,
+        "swift": 16,
+        "spirit": 9,
+        "armorRating": 35,
+        "wardRating": 45
+      }
     },
     {
       "id": "sanctum_inquisitor",
@@ -170,7 +186,15 @@
         "perk_sanctified_ash",
         "perk_torch_bearer"
       ],
-      "desc": "신성 화상과 자가 회복, 횃불 유지에 특화된 불굴의 성기사."
+      "desc": "신성 화상과 자가 회복, 횃불 유지에 특화된 불굴의 성기사.",
+      "baseStats": {
+        "might": 10,
+        "vigor": 14,
+        "swift": 8,
+        "spirit": 12,
+        "armorRating": 75,
+        "wardRating": 75
+      }
     },
     {
       "id": "abyss_runecaster",
@@ -227,7 +251,15 @@
         "perk_arcane_resonance",
         "perk_weapon_master"
       ],
-      "desc": "룬 충전과 원거리 밀쳐내기, 공간 도약으로 전장을 지배하는 마도사."
+      "desc": "룬 충전과 원거리 밀쳐내기, 공간 도약으로 전장을 지배하는 마도사.",
+      "baseStats": {
+        "might": 5,
+        "vigor": 6,
+        "swift": 12,
+        "spirit": 16,
+        "armorRating": 25,
+        "wardRating": 90
+      }
     },
     {
       "id": "abyss_hunter",
@@ -284,7 +316,15 @@
         "perk_deadeye_range",
         "perk_pack_mule"
       ],
-      "desc": "표식 1.5배 저격과 후퇴 사격, 덫 제어에 특화된 원거리 사냥꾼."
+      "desc": "표식 1.5배 저격과 후퇴 사격, 덫 제어에 특화된 원거리 사냥꾼.",
+      "baseStats": {
+        "might": 10,
+        "vigor": 9,
+        "swift": 15,
+        "spirit": 9,
+        "armorRating": 40,
+        "wardRating": 45
+      }
     },
     {
       "id": "blood_oathbound",
@@ -341,7 +381,15 @@
         "perk_blood_tithe",
         "perk_dual_frenzy"
       ],
-      "desc": "체력을 대가로 폭발적인 화력과 드로우를 얻고 흡혈로 버티는 광폭 혈기사."
+      "desc": "체력을 대가로 폭발적인 화력과 드로우를 얻고 흡혈로 버티는 광폭 혈기사.",
+      "baseStats": {
+        "might": 13,
+        "vigor": 16,
+        "swift": 11,
+        "spirit": 10,
+        "armorRating": 50,
+        "wardRating": 50
+      }
     }
   ],
   "upcomingClasses": []

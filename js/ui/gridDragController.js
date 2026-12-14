@@ -31,7 +31,8 @@ export function bindTetrisInventoryDrag({
   onDropToGrid,
   onMergeStack,
   onDropToEquip,
-  onDropEquipToGrid
+  onDropEquipToGrid,
+  onDropToTab
 }) {
   detachInventoryDrag();
   if (!container) return;
@@ -40,7 +41,7 @@ export function bindTetrisInventoryDrag({
 
   const clearPreviewCells = () => {
     container.querySelectorAll(".tetris-preview-box").forEach((el) => el.remove());
-    container.querySelectorAll("[data-equip-slot]").forEach((el) => {
+    container.querySelectorAll("[data-equip-slot], [data-drop-tab]").forEach((el) => {
       el.classList.remove("equip-drop-valid", "equip-drop-invalid");
     });
   };
@@ -126,6 +127,24 @@ export function bindTetrisInventoryDrag({
           valid: canEquip,
           slotKey: targetSlotKey,
           label
+        };
+      }
+    }
+
+    // 1-B) 가방/창고 전환 탭 버튼 위 드롭 확인 (탭 전환 없이 바로 반대 보관소로 전송!)
+    const tabTargets = Array.from(container.querySelectorAll("[data-drop-tab]"));
+    for (const tabEl of tabTargets) {
+      const r = tabEl.getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+        const toZone = tabEl.dataset.dropTab;
+        if (sourceType === "grid" && fromZone === toZone) continue;
+        tabEl.classList.add("equip-drop-valid");
+        const zLabel = toZone === "bag" ? "🎒 가방으로 이동" : "📦 창고 1로 보관";
+        return {
+          type: "tab",
+          valid: true,
+          toZone,
+          label: zLabel
         };
       }
     }
@@ -298,7 +317,17 @@ export function bindTetrisInventoryDrag({
       return;
     }
 
-    if (d.sourceType === "grid" && drop.type === "merge") {
+    if (drop.type === "tab") {
+      if (onDropToTab) {
+        onDropToTab({
+          sourceType: d.sourceType,
+          fromZone: d.fromZone,
+          uid: d.item && d.item.uid,
+          slotKey: d.slotKey,
+          toZone: drop.toZone
+        });
+      }
+    } else if (d.sourceType === "grid" && drop.type === "merge") {
       if (onMergeStack) {
         onMergeStack({
           fromZone: d.fromZone,

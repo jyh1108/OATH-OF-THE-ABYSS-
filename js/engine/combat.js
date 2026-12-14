@@ -1,4 +1,5 @@
 import { Unit } from "./unit.js";
+import { applyDamageReduction, calcReductionPct } from "./equipmentStats.js";
 import { DeckManager } from "./deck.js";
 
 export class CombatSession {
@@ -28,7 +29,10 @@ export class CombatSession {
       hp: run.hp,
       pos: 1,
       team: "player",
-      isShield: run.hasShield
+      isShield: run.hasShield,
+      swift: this.equipStats.swift ?? 10,
+      armorRating: this.equipStats.armorRating ?? 0,
+      wardRating: this.equipStats.wardRating ?? 0
     });
 
     this.enemy = new Unit({
@@ -37,7 +41,10 @@ export class CombatSession {
       icon: enemyDef.icon,
       maxHp: Math.round(enemyDef.maxHp * (this.modeDef.enemyHpMult || 1)),
       pos: enemyDef.preferredRange >= 3 ? 4 : 3,
-      team: "enemy"
+      team: "enemy",
+      swift: (enemyDef.swift ?? 10) + (this.modeDef.enemySwiftAdd || 0),
+      armorRating: (enemyDef.armorRating ?? 0) + (this.modeDef.enemyArmorAdd || 0),
+      wardRating: (enemyDef.wardRating ?? 0) + (this.modeDef.enemyWardAdd || 0)
     });
 
     this.deck = new DeckManager(run.deckIds, data.cardMap, run.burdenCards);
@@ -70,7 +77,20 @@ export class CombatSession {
       this.addLog("포식자의 시선 각인 발동! 적 표식 +2");
     }
 
-    this.startPlayerTurn();
+    // 신속(행동 속도) 비교 선공 판정
+    if (this.enemy.swift > this.player.swift) {
+      this.firstMover = "enemy";
+      this.addLog(`⚠️ 적의 신속 우세 (적 ⚡${this.enemy.swift} > 내 ⚡${this.player.swift}) — 적이 먼저 선공합니다!`);
+      this.executeEnemyTurn();
+      this.checkOutcome();
+      if (this.status === "ongoing") {
+        this.startPlayerTurn();
+      }
+    } else {
+      this.firstMover = "player";
+      this.addLog(`⚡ 신속 우세 (내 ⚡${this.player.swift} vs 적 ⚡${this.enemy.swift}) — 선공을 잡았습니다!`);
+      this.startPlayerTurn();
+    }
   }
 
   hasPerk(id) { return this.run.perks.includes(id); }
@@ -145,10 +165,7 @@ export class CombatSession {
       this.player.gainBlock(this.hideout.startCombatBlock);
       this.addLog(`암흑 대장간 보강 발동! 방어도 +${this.hideout.startCombatBlock}`);
     }
-    if (this.turn === 1 && this.equipStats.startBlock > 0) {
-      this.player.gainBlock(this.equipStats.startBlock);
-      this.addLog(`장비 방어 태세! 전투 시작 방어도 +${this.equipStats.startBlock}`);
-    }
+
     if (this.turn === 1 && this.hideout.firstTurnBonusEnergy > 0) {
       this.energy += this.hideout.firstTurnBonusEnergy;
       this.addLog(`서약의 제단 축복! 1턴 행동력 +${this.hideout.firstTurnBonusEnergy}`);
@@ -166,10 +183,7 @@ export class CombatSession {
     if (this.turn === 1 && this.hideout.firstTurnBonusDraw > 0) {
       drawCount += this.hideout.firstTurnBonusDraw;
     }
-    if (this.turn === 1 && this.equipStats.firstTurnDraw > 0) {
-      drawCount += this.equipStats.firstTurnDraw;
-      this.addLog(`장비 기민 옵션! 1턴 추가 드로우 +${this.equipStats.firstTurnDraw}`);
-    }
+
     this.deck.draw(drawCount);
   }
 
@@ -286,7 +300,12 @@ export class CombatSession {
       this.player.bonusNextAttack = 0;
     }
     if (this.hideout.bonusAttackDamage > 0) dmg += this.hideout.bonusAttackDamage;
-    if (this.equipStats.attackPower > 0) dmg += this.equipStats.attackPower;
+    const isMagicCard = card.damageKind === "magic" || card.type === "skill";
+    if (isMagicCard) {
+      if ((this.equipStats.skillBonus || 0) > 0) dmg += this.equipStats.skillBonus;
+    } else {
+      if ((this.equipStats.attackBonus || 0) > 0) dmg += this.equipStats.attackBonus;
+    }
     if (wasStealth && card.stealthBonus) dmg += card.stealthBonus;
     if (wasMarked && card.markBonus) dmg += card.markBonus;
     if (!this.player.isShield && this.hasPerk("perk_dual_frenzy")) dmg += 2;
@@ -362,7 +381,7 @@ export class CombatSession {
       }
     }
 
-    if (card.block) this.player.gainBlock(card.block + (this.equipStats.blockPower || 0));
+    if (card.block) this.player.gainBlock(card.block);
     if (card.nextTurnBlock) {
       this.player.nextTurnBlock += card.nextTurnBlock;
       this.addLog(`다음 턴 방어도 +${card.nextTurnBlock} 예약`);
@@ -406,11 +425,15 @@ export class CombatSession {
 
     if (card.damage) {
       const hits = Math.max(1, card.hits || 1);
+      const isMagicDmg = card.damageKind === "magic" || card.type === "skill";
+      const enemyResistRating = isMagicDmg ? this.enemy.wardRating : this.enemy.armorRating;
       for (let h = 0; h < hits && this.enemy.isAlive(); h++) {
         const { dmg, wasStealth } = this.calcPlayerDamage(card, isBackstab, h);
-        const res = this.enemy.takeDamage(dmg);
+        const mit = applyDamageReduction(dmg, enemyResistRating);
+        const res = this.enemy.takeDamage(mit.finalDamage);
         const hitLabel = hits > 1 ? ` (${h + 1}/${hits}타)` : "";
-        this.addLog(`${card.name}${hitLabel} → ${dmg} 피해 (체력 -${res.hpLoss})`);
+        const mitTag = mit.reducedPct > 0 ? ` [${isMagicDmg ? "항마" : "갑주"} -${mit.reducedPct}%]` : "";
+        this.addLog(`${card.name}${hitLabel} → ${mit.finalDamage} 피해${mitTag} (체력 -${res.hpLoss})`);
 
         if (card.lifesteal && res.hpLoss > 0) {
           const drain = Math.max(1, Math.round(res.hpLoss * card.lifesteal));
@@ -530,10 +553,11 @@ export class CombatSession {
       this.run.torch = Math.min(100, this.run.torch + 6);
       this.addLog("[잿빛 심판] 횃불 +6% 복원!");
     } else if (skillId === "skill_purifying_flame") {
-      const burst = Math.max(4, this.enemy.burn * 2);
-      this.enemy.takeDamage(burst, true);
+      const rawBurst = Math.max(4, this.enemy.burn * 2) + (this.equipStats.skillBonus || 0);
+      const mit = applyDamageReduction(rawBurst, this.enemy.wardRating);
+      this.enemy.takeDamage(mit.finalDamage, true);
       this.player.gainBlock(4);
-      this.addLog(`[정화의 불꽃] 방어 무시 화염 피해 ${burst}, 방어도 +4!`);
+      this.addLog(`[정화의 불꽃] 방어 무시 화염 피해 ${mit.finalDamage} (항마 -${mit.reducedPct}%), 방어도 +4!`);
     } else if (skillId === "skill_rune_surge") {
       this.player.runeCharge += 3;
       this.deck.draw(1);
@@ -545,10 +569,11 @@ export class CombatSession {
       this.addLog(`[공간 도약] 뒤로 ${moved}칸 이동 + 방어도 5`);
     } else if (skillId === "skill_arcane_detonate") {
       const stacks = this.player.runeCharge;
-      const burst = stacks > 0 ? stacks * 4 : 4;
+      const rawBurst = (stacks > 0 ? stacks * 4 : 4) + (this.equipStats.skillBonus || 0);
+      const mit = applyDamageReduction(rawBurst, this.enemy.wardRating);
       this.player.runeCharge = 0;
-      this.enemy.takeDamage(burst, true);
-      this.addLog(`[비전 폭파] 룬 ${stacks} 폭발! 방어 무시 피해 ${burst}`);
+      this.enemy.takeDamage(mit.finalDamage, true);
+      this.addLog(`[비전 폭파] 룬 ${stacks} 폭발! 피해 ${mit.finalDamage} (항마 -${mit.reducedPct}%)`);
       if (stacks > 0 && this.hasPerk("perk_arcane_resonance")) {
         this.player.gainBlock(3);
         this.addLog("비전 공명 발동! 방어도 +3");
@@ -560,8 +585,9 @@ export class CombatSession {
     } else if (skillId === "skill_tactical_vault") {
       const moved = this.moveUnit(this.player, this.enemy, -1);
       if (moved > 0) this.onPlayerMoved();
-      const res = this.enemy.takeDamage(5);
-      this.addLog(`[도약 사격] 후퇴 + 5 피해 (체력 -${res.hpLoss})`);
+      const mit = applyDamageReduction(5 + (this.equipStats.skillBonus || 0), this.enemy.wardRating);
+      const res = this.enemy.takeDamage(mit.finalDamage);
+      this.addLog(`[도약 사격] 후퇴 + ${mit.finalDamage} 피해 (체력 -${res.hpLoss})`);
     } else if (skillId === "skill_volley_prep") {
       this.energy += 1;
       this.player.bonusNextAttack += 5;
@@ -572,14 +598,16 @@ export class CombatSession {
       this.deck.draw(2);
       this.addLog("[피의 계약] 행동력 +1, 카드 2장 드로우!");
     } else if (skillId === "skill_crimson_siphon") {
-      const res = this.enemy.takeDamage(6);
-      const healed = this.player.heal(6);
-      this.addLog(`[선혈 흡수] 6 피해 (체력 -${res.hpLoss}), 체력 +${healed} 회복`);
+      const mit = applyDamageReduction(6 + (this.equipStats.skillBonus || 0), this.enemy.wardRating);
+      const res = this.enemy.takeDamage(mit.finalDamage);
+      const healed = this.player.heal(mit.finalDamage);
+      this.addLog(`[선혈 흡수] ${mit.finalDamage} 피해 (체력 -${res.hpLoss}), 체력 +${healed} 회복`);
     } else if (skillId === "skill_hemorrhage_burst") {
       const missing = Math.max(0, this.player.maxHp - this.player.hp);
-      const dmg = Math.min(20, Math.max(6, Math.round(missing * 0.3)));
-      const res = this.enemy.takeDamage(dmg);
-      this.addLog(`[고통의 폭발] 잃은 체력 비례 ${dmg} 피해 (체력 -${res.hpLoss})!`);
+      const rawDmg = Math.min(22, Math.max(6, Math.round(missing * 0.3))) + (this.equipStats.skillBonus || 0);
+      const mit = applyDamageReduction(rawDmg, this.enemy.wardRating);
+      const res = this.enemy.takeDamage(mit.finalDamage);
+      this.addLog(`[고통의 폭발] 잃은 체력 비례 ${mit.finalDamage} 피해 (항마 -${mit.reducedPct}%, 체력 -${res.hpLoss})!`);
     }
 
     const enemyHpDelta = Math.max(0, snapEnemyHp - this.enemy.hp);
@@ -666,9 +694,13 @@ export class CombatSession {
           this.enemy.weak > 0
             ? Math.max(1, Math.floor(intent.damage * 0.75))
             : intent.damage;
-        const weakTag = this.enemy.weak > 0 ? " (약화 -25%)" : "";
-        const res = this.player.takeDamage(rawEnemyDmg);
-        this.addLog(`${this.enemy.name}의 [${intent.name}]${weakTag}! ${rawEnemyDmg} 피해 (막음 ${res.blocked}, 피해 ${res.hpLoss})`);
+        const isMagicIntent = intent.damageKind === "magic";
+        const playerResist = isMagicIntent ? this.player.wardRating : this.player.armorRating;
+        const mit = applyDamageReduction(rawEnemyDmg, playerResist);
+        const weakTag = this.enemy.weak > 0 ? " 약화" : "";
+        const mitTag = mit.reducedPct > 0 ? ` · ${isMagicIntent ? "항마" : "갑주"} -${mit.reducedPct}%` : "";
+        const res = this.player.takeDamage(mit.finalDamage);
+        this.addLog(`${this.enemy.name}의 [${intent.name}]${weakTag}! ${mit.finalDamage} 피해${mitTag} (막음 ${res.blocked}, 체력 -${res.hpLoss})`);
 
         if (this.player.thorns > 0 && this.enemy.isAlive()) {
           this.enemy.takeDamage(this.player.thorns);

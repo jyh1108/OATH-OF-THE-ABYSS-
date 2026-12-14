@@ -15,7 +15,7 @@ import {
   getWeaponSetKeys,
   normalizeEquipInstance,
   rollEquipmentInstance,
-  calcProfileEquipmentStats,
+  calcCharacterTotalStats,
   getSlotIcon
 } from "./engine/equipmentStats.js";
 
@@ -553,9 +553,9 @@ export function buildEquipmentDeckIds(profile, data) {
 
 export function calcBaseMaxHp(profile, data) {
   const cls = data.classMap[profile.classId] || data.classes[0];
-  const eqStats = calcProfileEquipmentStats(profile, data);
+  const totalStats = calcCharacterTotalStats(profile, data);
   const hideoutBonus = getHideoutBonuses(profile, data).bonusHp || 0;
-  return cls.baseHp + (eqStats.maxHp || 0) + hideoutBonus;
+  return cls.baseHp + (totalStats.hpBonus || 0) + hideoutBonus;
 }
 
 export function hasShieldEquipped(profile, data) {

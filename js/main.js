@@ -36,7 +36,7 @@ import {
 } from "./engine/gridInventory.js";
 import { getRarityInfo } from "./engine/rarity.js";
 import {
-  calcProfileEquipmentStats,
+  calcCharacterTotalStats,
   checkDungeonEntry,
   getSlotIcon,
   formatAffixList,
@@ -548,7 +548,7 @@ function syncRunEquipmentStats() {
   app.run.deckIds = [...baseEqCards, ...drafted];
 
   const prevMaxHp = app.run.maxHp;
-  app.run.equipStats = calcProfileEquipmentStats(app.profile, app.data);
+  app.run.equipStats = calcCharacterTotalStats(app.profile, app.data);
   app.run.maxHp = calcBaseMaxHp(app.profile, app.data);
   const diff = app.run.maxHp - prevMaxHp;
   app.run.hp = Math.max(1, Math.min(app.run.maxHp, app.run.hp + Math.max(0, diff)));

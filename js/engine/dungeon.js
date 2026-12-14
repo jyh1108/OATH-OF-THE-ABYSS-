@@ -5,7 +5,7 @@ import { ensureHideoutFields, getHideoutBonuses } from "./hideout.js";
 import {
   EQUIP_SLOT_KEYS,
   DUNGEON_MODES,
-  calcProfileEquipmentStats,
+  calcCharacterTotalStats,
   rollEquipmentInstance,
   getSlotIcon
 } from "./equipmentStats.js";
@@ -14,7 +14,7 @@ export function createDungeonRun(profile, data, mode = "normal") {
   ensureHideoutFields(profile);
   const modeDef = DUNGEON_MODES[mode] || DUNGEON_MODES.normal;
   const hideoutBonuses = getHideoutBonuses(profile, data);
-  const equipStats = calcProfileEquipmentStats(profile, data);
+  const equipStats = calcCharacterTotalStats(profile, data);
   const maxHp = calcBaseMaxHp(profile, data);
   const packBonus = profile.selectedPerks.includes("perk_pack_mule") ? 4 : 0;
 
@@ -104,10 +104,7 @@ export function consumeTorchOnMove(run, isClearedRoom = false) {
   const modeMult = (run.modeDef && run.modeDef.torchMult) || 1.0;
   cost = Math.round(cost * modeMult);
   if (run.perks.includes("perk_torch_bearer")) cost = Math.ceil(cost / 2);
-  const savePct = (run.equipStats && run.equipStats.torchSave) || 0;
-  if (savePct > 0) {
-    cost = Math.max(2, Math.round(cost * (1 - savePct / 100)));
-  }
+
   run.torch = Math.max(0, run.torch - cost);
 }
 

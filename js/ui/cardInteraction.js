@@ -59,7 +59,7 @@ function renderZoomCardHtml(card, check) {
     <div class="zoom-card-frame type-${card.type} rarity-${rarity} ${check.ok ? "" : "unplayable"}">
       <div class="zoom-card-top">
         <span class="zoom-cost-gem">${card.cost}</span>
-        <span class="zoom-type-pill">${typeLabel}</span>
+        <span class="zoom-type-pill">${card.damageKind === "magic" ? "🔮 마법·스킬" : card.damage ? "⚔️ 물리 공격" : typeLabel}</span>
         <span class="draft-rarity-pill rarity-${rarity}">${rLabel}</span>
       </div>
 

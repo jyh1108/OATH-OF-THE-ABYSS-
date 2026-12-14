@@ -42,7 +42,8 @@
           "damage": 7,
           "minRange": 1,
           "maxRange": 1,
-          "name": "녹슨 검격"
+          "name": "녹슨 검격",
+          "damageKind": "physical"
         },
         {
           "type": "defend_attack",
@@ -50,16 +51,21 @@
           "block": 5,
           "minRange": 1,
           "maxRange": 1,
-          "name": "방패 베기"
+          "name": "방패 베기",
+          "damageKind": "physical"
         },
         {
           "type": "heavy",
           "damage": 11,
           "minRange": 1,
           "maxRange": 1,
-          "name": "내려찍기"
+          "name": "내려찍기",
+          "damageKind": "physical"
         }
-      ]
+      ],
+      "swift": 10,
+      "armorRating": 40,
+      "wardRating": 15
     },
     "crypt_archer": {
       "id": "crypt_archer",
@@ -74,7 +80,8 @@
           "damage": 8,
           "minRange": 2,
           "maxRange": 4,
-          "name": "뼈 화살"
+          "name": "뼈 화살",
+          "damageKind": "physical"
         },
         {
           "type": "retreat_shot",
@@ -82,16 +89,21 @@
           "moveAway": 1,
           "minRange": 1,
           "maxRange": 4,
-          "name": "후퇴 사격"
+          "name": "후퇴 사격",
+          "damageKind": "physical"
         },
         {
           "type": "heavy",
           "damage": 12,
           "minRange": 2,
           "maxRange": 4,
-          "name": "관통 조준"
+          "name": "관통 조준",
+          "damageKind": "physical"
         }
-      ]
+      ],
+      "swift": 14,
+      "armorRating": 20,
+      "wardRating": 25
     },
     "ghoul_stalker": {
       "id": "ghoul_stalker",
@@ -107,14 +119,16 @@
           "moveTowards": 2,
           "minRange": 1,
           "maxRange": 2,
-          "name": "도약 할퀴기"
+          "name": "도약 할퀴기",
+          "damageKind": "magic"
         },
         {
           "type": "attack",
           "damage": 11,
           "minRange": 1,
           "maxRange": 1,
-          "name": "광란의 물어뜯기"
+          "name": "광란의 물어뜯기",
+          "damageKind": "physical"
         },
         {
           "type": "defend_attack",
@@ -122,9 +136,13 @@
           "block": 7,
           "minRange": 1,
           "maxRange": 1,
-          "name": "웅크린 반격"
+          "name": "웅크린 반격",
+          "damageKind": "physical"
         }
-      ]
+      ],
+      "swift": 15,
+      "armorRating": 30,
+      "wardRating": 35
     },
     "bone_warden": {
       "id": "bone_warden",
@@ -141,7 +159,8 @@
           "block": 10,
           "minRange": 1,
           "maxRange": 2,
-          "name": "철퇴 수비"
+          "name": "철퇴 수비",
+          "damageKind": "physical"
         },
         {
           "type": "heavy",
@@ -149,7 +168,8 @@
           "minRange": 1,
           "maxRange": 1,
           "knockback": 1,
-          "name": "파쇄 강타"
+          "name": "파쇄 강타",
+          "damageKind": "physical"
         },
         {
           "type": "lunge",
@@ -157,9 +177,13 @@
           "moveTowards": 1,
           "minRange": 1,
           "maxRange": 2,
-          "name": "갑옷 돌진"
+          "name": "갑옷 돌진",
+          "damageKind": "physical"
         }
-      ]
+      ],
+      "swift": 8,
+      "armorRating": 120,
+      "wardRating": 40
     },
     "rival_rogue": {
       "id": "rival_rogue",
@@ -178,7 +202,8 @@
           "moveTowards": 2,
           "minRange": 1,
           "maxRange": 2,
-          "name": "그림자 습격"
+          "name": "그림자 습격",
+          "damageKind": "magic"
         },
         {
           "type": "retreat_shot",
@@ -186,16 +211,21 @@
           "moveAway": 1,
           "minRange": 1,
           "maxRange": 3,
-          "name": "연막 투척"
+          "name": "연막 투척",
+          "damageKind": "magic"
         },
         {
           "type": "heavy",
           "damage": 14,
           "minRange": 1,
           "maxRange": 1,
-          "name": "급소 찌르기"
+          "name": "급소 찌르기",
+          "damageKind": "physical"
         }
-      ]
+      ],
+      "swift": 17,
+      "armorRating": 50,
+      "wardRating": 65
     },
     "blood_moon_knight": {
       "id": "blood_moon_knight",
@@ -213,7 +243,8 @@
           "moveTowards": 1,
           "minRange": 1,
           "maxRange": 2,
-          "name": "혈월 돌진"
+          "name": "혈월 돌진",
+          "damageKind": "magic"
         },
         {
           "type": "defend_attack",
@@ -221,7 +252,8 @@
           "block": 12,
           "minRange": 1,
           "maxRange": 2,
-          "name": "피의 방벽"
+          "name": "피의 방벽",
+          "damageKind": "physical"
         },
         {
           "type": "heavy",
@@ -229,9 +261,13 @@
           "minRange": 1,
           "maxRange": 2,
           "knockback": 1,
-          "name": "단죄의 참격"
+          "name": "단죄의 참격",
+          "damageKind": "magic"
         }
-      ]
+      ],
+      "swift": 13,
+      "armorRating": 140,
+      "wardRating": 110
     }
   }
 }

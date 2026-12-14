@@ -12,7 +12,8 @@
       "icon": "⚔️",
       "classId": "iron_mercenary",
       "rarity": "starter",
-      "rewardable": false
+      "rewardable": false,
+      "damageKind": "physical"
     },
     {
       "id": "pommel_bash",
@@ -27,7 +28,8 @@
       "icon": "🗡️",
       "classId": "iron_mercenary",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "lunging_thrust",
@@ -42,7 +44,8 @@
       "icon": "🔱",
       "classId": "iron_mercenary",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "heavy_cleave",
@@ -57,7 +60,8 @@
       "icon": "🪓",
       "classId": "iron_mercenary",
       "rarity": "uncommon",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "halberd_sweep",
@@ -71,7 +75,8 @@
       "icon": "⚔️",
       "classId": "iron_mercenary",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "halberd_hook",
@@ -86,7 +91,8 @@
       "icon": "🪝",
       "classId": "iron_mercenary",
       "rarity": "uncommon",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "quick_dagger",
@@ -100,7 +106,8 @@
       "icon": "🔪",
       "classId": "shadow_raider",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "venom_stab",
@@ -115,7 +122,8 @@
       "icon": "🧪",
       "classId": "shadow_raider",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "shadow_ambush",
@@ -130,7 +138,8 @@
       "icon": "🌑",
       "classId": "shadow_raider",
       "rarity": "uncommon",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "flank_step",
@@ -145,7 +154,8 @@
       "icon": "💨",
       "classId": "shadow_raider",
       "rarity": "uncommon",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "throwing_knife",
@@ -160,7 +170,8 @@
       "icon": "🎯",
       "classId": "shadow_raider",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "iron_guard",
@@ -188,7 +199,8 @@
       "icon": "🛡️",
       "classId": "iron_mercenary",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "brace_stance",
@@ -264,7 +276,8 @@
       "icon": "📯",
       "classId": "iron_mercenary",
       "rarity": "uncommon",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "throwing_axe",
@@ -278,7 +291,8 @@
       "icon": "🪓",
       "classId": "iron_mercenary",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "heavy_burden",
@@ -305,7 +319,8 @@
       "icon": "🔨",
       "classId": "sanctum_inquisitor",
       "rarity": "starter",
-      "rewardable": false
+      "rewardable": false,
+      "damageKind": "magic"
     },
     {
       "id": "cinder_wave",
@@ -321,7 +336,8 @@
       "icon": "🔥",
       "classId": "sanctum_inquisitor",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "sanctified_ward",
@@ -350,7 +366,8 @@
       "icon": "🕯️",
       "classId": "sanctum_inquisitor",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "radiant_verdict",
@@ -366,7 +383,8 @@
       "icon": "☀️",
       "classId": "sanctum_inquisitor",
       "rarity": "uncommon",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "pilgrim_march",
@@ -394,7 +412,8 @@
       "icon": "🔮",
       "classId": "abyss_runecaster",
       "rarity": "starter",
-      "rewardable": false
+      "rewardable": false,
+      "damageKind": "magic"
     },
     {
       "id": "rune_channel",
@@ -407,7 +426,8 @@
       "icon": "✨",
       "classId": "abyss_runecaster",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "void_lance",
@@ -422,7 +442,8 @@
       "icon": "☄️",
       "classId": "abyss_runecaster",
       "rarity": "uncommon",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "force_pulse",
@@ -437,7 +458,8 @@
       "icon": "🌀",
       "classId": "abyss_runecaster",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "mana_barrier",
@@ -477,7 +499,8 @@
       "icon": "🏹",
       "classId": "abyss_hunter",
       "rarity": "starter",
-      "rewardable": false
+      "rewardable": false,
+      "damageKind": "physical"
     },
     {
       "id": "trackers_mark",
@@ -490,7 +513,8 @@
       "icon": "🎯",
       "classId": "abyss_hunter",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "snare_shot",
@@ -506,7 +530,8 @@
       "icon": "🪤",
       "classId": "abyss_hunter",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "piercing_snipe",
@@ -521,7 +546,8 @@
       "icon": "💥",
       "classId": "abyss_hunter",
       "rarity": "uncommon",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "quick_reload",
@@ -534,7 +560,8 @@
       "icon": "🔄",
       "classId": "abyss_hunter",
       "rarity": "uncommon",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "ranger_roll",
@@ -563,7 +590,8 @@
       "icon": "🩸",
       "classId": "blood_oathbound",
       "rarity": "starter",
-      "rewardable": false
+      "rewardable": false,
+      "damageKind": "physical"
     },
     {
       "id": "crimson_reap",
@@ -578,7 +606,8 @@
       "icon": "🦇",
       "classId": "blood_oathbound",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "sanguine_offering",
@@ -592,7 +621,8 @@
       "icon": "🍷",
       "classId": "blood_oathbound",
       "rarity": "uncommon",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "clot_armor",
@@ -621,7 +651,8 @@
       "icon": "⚡",
       "classId": "blood_oathbound",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "physical"
     },
     {
       "id": "abyss_execution",
@@ -637,7 +668,8 @@
       "icon": "💀",
       "classId": "blood_oathbound",
       "rarity": "uncommon",
-      "rewardable": true
+      "rewardable": true,
+      "damageKind": "magic"
     },
     {
       "id": "iron_rampart",
@@ -666,7 +698,8 @@
       "damage": 7,
       "knockback": 1,
       "desc": "사거리 1~3칸. 앞으로 최대 2칸 돌진 후 7 피해 + 1칸 밀쳐냄.",
-      "icon": "🐂"
+      "icon": "🐂",
+      "damageKind": "physical"
     },
     {
       "id": "spiked_plate",
@@ -692,7 +725,8 @@
       "strength": 3,
       "exhaust": true,
       "desc": "소멸. 이번 전투 동안 힘(모든 공격 피해) +3 획득.",
-      "icon": "💪"
+      "icon": "💪",
+      "damageKind": "magic"
     },
     {
       "id": "colossus_slam",
@@ -708,7 +742,8 @@
       "blockDamage": true,
       "knockback": 2,
       "desc": "사거리 1칸. 12 + 현재 방어도만큼 추가 피해 + 2칸 강하게 밀쳐냄.",
-      "icon": "🔨"
+      "icon": "🔨",
+      "damageKind": "physical"
     },
     {
       "id": "fortress_oath",
@@ -739,7 +774,8 @@
       "hits": 2,
       "poison": 1,
       "desc": "사거리 1칸. 3 피해 × 2회 연타 + 타격마다 중독 1 부여.",
-      "icon": "🐍"
+      "icon": "🐍",
+      "damageKind": "physical"
     },
     {
       "id": "caltrop_toss",
@@ -755,7 +791,8 @@
       "weak": 2,
       "moveSelf": -1,
       "desc": "사거리 1~3칸. 5 피해 + 적 약화 2턴 + 뒤로 1칸 후퇴.",
-      "icon": "✴️"
+      "icon": "✴️",
+      "damageKind": "physical"
     },
     {
       "id": "smoke_step",
@@ -768,7 +805,8 @@
       "stealthGain": 1,
       "draw": 1,
       "desc": "은신 1회 획득 + 카드 1장 드로우.",
-      "icon": "🌫️"
+      "icon": "🌫️",
+      "damageKind": "magic"
     },
     {
       "id": "plague_flask",
@@ -783,7 +821,8 @@
       "poison": 5,
       "weak": 1,
       "desc": "사거리 1~3칸. 적에게 중독 5 + 약화 1턴 부여.",
-      "icon": "🧪"
+      "icon": "🧪",
+      "damageKind": "magic"
     },
     {
       "id": "venom_catalyst",
@@ -796,7 +835,8 @@
       "doublePoison": true,
       "exhaust": true,
       "desc": "소멸. 적에게 쌓인 현재 중독 수치를 2배로 증폭합니다!",
-      "icon": "☠️"
+      "icon": "☠️",
+      "damageKind": "magic"
     },
     {
       "id": "phantom_execution",
@@ -813,7 +853,8 @@
       "stealthBonus": 10,
       "draw": 1,
       "desc": "사거리 1~2칸. 배후 침투 + 12 피해(은신 시 +10) + 1장 드로우.",
-      "icon": "🌑"
+      "icon": "🌑",
+      "damageKind": "magic"
     },
     {
       "id": "ember_prayer",
@@ -827,7 +868,8 @@
       "torchGain": 6,
       "nextTurnBlock": 4,
       "desc": "0코스트. 체력 4 회복 + 횃불 +6% + 다음 턴 방어도 4.",
-      "icon": "🙏"
+      "icon": "🙏",
+      "damageKind": "magic"
     },
     {
       "id": "zealot_brand",
@@ -843,7 +885,8 @@
       "burn": 3,
       "weak": 1,
       "desc": "사거리 1~2칸. 6 피해 + 화상 3 + 적 약화 1턴.",
-      "icon": "🔱"
+      "icon": "🔱",
+      "damageKind": "magic"
     },
     {
       "id": "ash_consecration",
@@ -871,7 +914,8 @@
       "heal": 6,
       "exhaust": true,
       "desc": "소멸. 이번 전투 동안 힘 +2, 가시 +3 + 체력 6 회복.",
-      "icon": "⚜️"
+      "icon": "⚜️",
+      "damageKind": "magic"
     },
     {
       "id": "solar_flare",
@@ -887,7 +931,8 @@
       "doubleBurn": true,
       "torchGain": 10,
       "desc": "사거리 1~3칸. 9 피해 + 적의 현재 화상 수치 2배 증폭 + 횃불 +10%.",
-      "icon": "☀️"
+      "icon": "☀️",
+      "damageKind": "magic"
     },
     {
       "id": "judgment_pillar",
@@ -903,7 +948,8 @@
       "burnDamageBonus": true,
       "heal": 6,
       "desc": "사거리 1~2칸. 13 + 적 화상 수치만큼 추가 피해 + 체력 6 회복.",
-      "icon": "⚡"
+      "icon": "⚡",
+      "damageKind": "magic"
     },
     {
       "id": "rune_spark",
@@ -918,7 +964,8 @@
       "damage": 3,
       "runeGain": 2,
       "desc": "0코스트. 사거리 2~4칸. 3 피해 + 룬 충전 +2.",
-      "icon": "⚡"
+      "icon": "⚡",
+      "damageKind": "magic"
     },
     {
       "id": "aether_push",
@@ -949,7 +996,8 @@
       "damage": 4,
       "hits": 3,
       "desc": "사거리 2~4칸. 4 피해 × 3회 연타.",
-      "icon": "✨"
+      "icon": "✨",
+      "damageKind": "magic"
     },
     {
       "id": "leyline_focus",
@@ -964,7 +1012,8 @@
       "draw": 1,
       "exhaust": true,
       "desc": "소멸. 룬 충전 +4 + 다음 턴 행동력 +1 + 카드 1장 드로우.",
-      "icon": "🔮"
+      "icon": "🔮",
+      "damageKind": "magic"
     },
     {
       "id": "astral_nova",
@@ -980,7 +1029,8 @@
       "consumeRunes": 5,
       "knockback": 2,
       "desc": "사거리 2~4칸. 10 피해 + 모든 룬 소모(스택당 +5 피해) + 2칸 밀쳐냄.",
-      "icon": "🌟"
+      "icon": "🌟",
+      "damageKind": "magic"
     },
     {
       "id": "singularity_orb",
@@ -995,7 +1045,8 @@
       "block": 8,
       "exhaust": true,
       "desc": "소멸. 이번 전투 동안 힘 +2 + 룬 충전 +5 + 방어도 8.",
-      "icon": "🌌"
+      "icon": "🌌",
+      "damageKind": "magic"
     },
     {
       "id": "rapid_bolts",
@@ -1010,7 +1061,8 @@
       "damage": 4,
       "hits": 2,
       "desc": "사거리 2~4칸. 4 피해 × 2회 연타.",
-      "icon": "🏹"
+      "icon": "🏹",
+      "damageKind": "physical"
     },
     {
       "id": "concussive_trap",
@@ -1026,7 +1078,8 @@
       "weak": 2,
       "knockback": 1,
       "desc": "사거리 1~3칸. 6 피해 + 적 약화 2턴 + 1칸 밀쳐냄.",
-      "icon": "🪤"
+      "icon": "🪤",
+      "damageKind": "physical"
     },
     {
       "id": "eagle_focus",
@@ -1040,7 +1093,8 @@
       "nextTurnEnergy": 1,
       "draw": 1,
       "desc": "적에게 표식 2회 + 다음 턴 행동력 +1 + 카드 1장 드로우.",
-      "icon": "🦅"
+      "icon": "🦅",
+      "damageKind": "magic"
     },
     {
       "id": "barbed_volley",
@@ -1056,7 +1110,8 @@
       "poison": 3,
       "moveSelf": -1,
       "desc": "사거리 2~4칸. 5 피해 + 중독 3 + 뒤로 1칸 후퇴.",
-      "icon": "🎯"
+      "icon": "🎯",
+      "damageKind": "physical"
     },
     {
       "id": "killshot_arrow",
@@ -1072,7 +1127,8 @@
       "markBonus": 10,
       "draw": 2,
       "desc": "사거리 2~4칸. 15 피해(표식 시 +10) + 카드 2장 드로우.",
-      "icon": "💥"
+      "icon": "💥",
+      "damageKind": "physical"
     },
     {
       "id": "stalker_instinct",
@@ -1087,7 +1143,8 @@
       "stealthGain": 1,
       "exhaust": true,
       "desc": "소멸. 이번 전투 힘 +3 + 적 표식 3회 + 은신 1회 획득.",
-      "icon": "🐺"
+      "icon": "🐺",
+      "damageKind": "magic"
     },
     {
       "id": "crimson_fang",
@@ -1103,7 +1160,8 @@
       "damage": 7,
       "draw": 1,
       "desc": "0코스트. 체력 2 소모 → 사거리 1~2칸 7 피해 + 1장 드로우.",
-      "icon": "🩸"
+      "icon": "🩸",
+      "damageKind": "physical"
     },
     {
       "id": "blood_frenzy",
@@ -1119,7 +1177,8 @@
       "damage": 5,
       "hits": 2,
       "desc": "체력 3 소모. 사거리 1칸. 5 피해 × 2회 연타.",
-      "icon": "⚔️"
+      "icon": "⚔️",
+      "damageKind": "physical"
     },
     {
       "id": "hemorrhage_rite",
@@ -1134,7 +1193,8 @@
       "block": 6,
       "exhaust": true,
       "desc": "소멸. 체력 5 소모 → 이번 전투 힘 +4 + 방어도 6.",
-      "icon": "🔥"
+      "icon": "🔥",
+      "damageKind": "magic"
     },
     {
       "id": "vampiric_sweep",
@@ -1150,7 +1210,8 @@
       "lifesteal": 0.8,
       "weak": 1,
       "desc": "사거리 1~2칸. 8 피해 + 피해의 80% 흡혈 + 적 약화 1턴.",
-      "icon": "🦇"
+      "icon": "🦇",
+      "damageKind": "magic"
     },
     {
       "id": "sanguine_storm",
@@ -1167,7 +1228,8 @@
       "hits": 3,
       "lifesteal": 0.35,
       "desc": "체력 5 소모. 사거리 1~2칸. 7 피해 × 3회 연타 + 피해의 35% 흡혈.",
-      "icon": "🌪️"
+      "icon": "🌪️",
+      "damageKind": "magic"
     },
     {
       "id": "immortal_oath",
@@ -1182,7 +1244,8 @@
       "nextTurnEnergy": 1,
       "exhaust": true,
       "desc": "소멸. 체력 12 회복 + 방어도 12 + 다음 턴 행동력 +1.",
-      "icon": "💎"
+      "icon": "💎",
+      "damageKind": "magic"
     }
   ]
 }

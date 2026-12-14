@@ -1,5 +1,6 @@
 import { RARITY_META } from "../engine/cardRewards.js";
 import { getGridStats } from "../engine/gridInventory.js";
+import { calcReductionPct } from "../engine/equipmentStats.js";
 import { renderHeroCombatSvg } from "./heroArt.js";
 import {
   renderCombatArenaBgSvg,
@@ -55,7 +56,7 @@ function renderIntentOverhead(intent, enemy, visible) {
           : ""
       }
       <div class="intent-pill attack">
-        <span class="intent-ico">⚔️</span>
+        <span class="intent-ico">${intent.damageKind === "magic" ? "🔮" : "⚔️"}</span>
         <div class="intent-num-col">
           <strong>${dmg}${enemy.weak > 0 ? "↓" : ""}</strong>
           <span>${intent.name}</span>
@@ -150,7 +151,7 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
           <div class="cb-floor-plaque">
             <div class="cb-plaque-title">
               <span>${floorDef.name}</span>
-              <span class="cb-turn-pill">${combat.turn}턴 · 거리 ${dist}칸</span>
+              <span class="cb-turn-pill">${combat.turn}턴 · 거리 ${dist}칸 · ⚡${player.swift} vs ${enemy.swift}</span>
             </div>
             <div class="cb-ticker-row">
               <span class="cb-ticker-text">${latestLog}</span>
@@ -326,7 +327,7 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
 
                   <div class="card-art-frame">
                     ${renderCardArtSvg(card)}
-                    <span class="card-range-pill">${rangeText}</span>
+                    <span class="card-range-pill">${card.damageKind === "magic" ? "🔮" : card.damage ? "⚔️" : ""}${rangeText}</span>
                   </div>
 
                   <div class="card-name-ribbon">${card.name}</div>

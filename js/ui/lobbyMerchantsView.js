@@ -105,7 +105,7 @@ export function renderLobbyMerchants({
                 </div>
                 <strong class="rarity-${rarInfo.id}">${item.name}</strong>
                 <span class="muted" style="font-size:0.7rem;">${fixedSummary || item.desc}</span>
-                <span style="font-size:0.68rem;color:#93c5fd;">✦ 랜덤 옵션 +${rarInfo.affixCount}개</span>
+                ${rarInfo.affixCount > 0 ? `<span style="font-size:0.68rem;color:#93c5fd;">✦ 랜덤 옵션 +${rarInfo.affixCount}개</span>` : `<span class="muted" style="font-size:0.66rem;">고정 스탯 전용</span>`}
                 <span style="color:var(--accent-torch);font-size:0.78rem;font-weight:700;">
                   ${item.value}G 구매
                 </span>

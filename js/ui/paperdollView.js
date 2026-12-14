@@ -2,7 +2,7 @@ import { getRarityInfo } from "../engine/rarity.js";
 import {
   EQUIP_SLOT_DEFS,
   getWeaponSetKeys,
-  calcProfileEquipmentStats,
+  calcCharacterTotalStats,
   getBaseFixedStats,
   formatStatEntries,
   formatAffixList,
@@ -36,7 +36,7 @@ export function renderLeftEquipmentSheet({
 }) {
   const curClass = data.classMap[profile.classId] || data.classes[0];
   const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
-  const eqStats = calcProfileEquipmentStats(profile, data);
+  const totalStats = calcCharacterTotalStats(profile, data);
   const skills = (profile.selectedSkills || []).map((id) => data.skillMap[id]).filter(Boolean);
   const supPot = (profile.supplies && profile.supplies.loot_potion) || 0;
   const supOil = (profile.supplies && profile.supplies.loot_torch_oil) || 0;
@@ -169,14 +169,44 @@ export function renderLeftEquipmentSheet({
     return `<div class="oath-skill-sq filled" title="${s.name}: ${s.desc}"><span>${s.icon}</span></div>`;
   };
 
-  const hpDisplay = currentHp !== null ? `${currentHp} / ${maxHp}` : `${maxHp}`;
+  const hpDisplay = currentHp !== null ? `${currentHp}/${maxHp}` : `${maxHp}`;
   const statRows = [
-    { label: "공격 위력", value: `+${eqStats.attackPower}`, hi: eqStats.attackPower > 0 },
-    { label: "방어 숙련", value: `+${eqStats.blockPower}`, hi: eqStats.blockPower > 0 },
-    { label: "전투 시작 방어", value: `+${eqStats.startBlock}`, hi: eqStats.startBlock > 0 },
-    { label: "체력", value: hpDisplay, hi: true },
-    { label: "허용 무게", value: `${10 + eqStats.bonusWeight}`, hi: eqStats.bonusWeight > 0 },
-    { label: "횃불/골드", value: `${eqStats.torchSave}%/+${eqStats.goldBonus}%`, hi: eqStats.torchSave > 0 || eqStats.goldBonus > 0 }
+    {
+      label: "⚔️ 완력",
+      value: `${totalStats.might} (+${totalStats.attackBonus}공)`,
+      hi: totalStats.attackBonus > 0,
+      tip: "완력 3당 물리 공격 카드 대미지 +1"
+    },
+    {
+      label: "❤️ 강인",
+      value: `${totalStats.vigor} (HP ${hpDisplay})`,
+      hi: true,
+      tip: `강인 2당 최대 체력 +1 (장비+기본 +${totalStats.hpBonus})`
+    },
+    {
+      label: "⚡ 신속",
+      value: `${totalStats.swift} (선공)`,
+      hi: totalStats.swift >= 13,
+      tip: "행동 속도 · 적보다 높거나 같으면 전투 선공"
+    },
+    {
+      label: "🔮 영력",
+      value: `${totalStats.spirit} (+${totalStats.skillBonus}스)`,
+      hi: totalStats.skillBonus > 0,
+      tip: "영력 3당 스킬·마법 대미지 +1"
+    },
+    {
+      label: "🛡️ 갑주",
+      value: `${totalStats.armorRating} (-${totalStats.physRedPct}%)`,
+      hi: totalStats.physRedPct > 0,
+      tip: `물리 받는 피해 ${totalStats.physRedPct}% 감소 (소수점 2자리 반올림)`
+    },
+    {
+      label: "✨ 항마",
+      value: `${totalStats.wardRating} (-${totalStats.magicRedPct}%)`,
+      hi: totalStats.magicRedPct > 0,
+      tip: `스킬·마법 받는 피해 ${totalStats.magicRedPct}% 감소 (소수점 2자리 반올림)`
+    }
   ];
 
   return `
@@ -194,7 +224,7 @@ export function renderLeftEquipmentSheet({
           <!-- 중단 4~5행 (가슴 행): GS문장 | 목걸이 | 가슴 | 망토 | 무기전환 -->
           <div class="oath-gs-box area-gs" title="총 장비 점수(1·2번 세트 포함) · 현재 ${activeSet}번 무기 활성">
             <span class="gs-mini-lbl">장비점수</span>
-            <strong class="gs-mini-num">${eqStats.gearScore}</strong>
+            <strong class="gs-mini-num">${totalStats.gearScore}</strong>
             <span class="gs-set-tag">${activeSet}번 활성</span>
           </div>
           ${renderSingleSocket("neck")}
@@ -208,8 +238,8 @@ export function renderLeftEquipmentSheet({
             title="활성 무기 세트 전환 (1번 ↔ 2번)"
           >
             <span class="swap-ico">🔄</span>
-            <strong>${activeSet}번 세트</strong>
-            <small>전환</small>
+            <strong>${activeSet}번↔${activeSet === 1 ? 2 : 1}번</strong>
+            <small>스왑</small>
           </button>
 
           <!-- 하단 6~8행 (다리 행): 벨트3 | 반지1+장갑 | 다리 | 반지2+신발 | 벨트4 -->
@@ -235,7 +265,7 @@ export function renderLeftEquipmentSheet({
                 : `<div class="belt-cell" title="현재 덱 장수"><span>🃏</span><small>${deckCount}장</small></div>`
             }
             <div class="belt-cell" title="현재 착용 장비 슬롯">
-              <span>🛡️</span><small>${eqStats.equippedCount}/13</small>
+              <span>🛡️</span><small>${totalStats.equippedCount}/13</small>
             </div>
           </div>
         </div>
@@ -258,7 +288,7 @@ export function renderLeftEquipmentSheet({
           ${statRows
             .map(
               (r) => `
-              <div class="oath-stat-line">
+              <div class="oath-stat-line" title="${r.tip || ""}">
                 <span>${r.label}</span>
                 <strong class="${r.hi ? "hi" : ""}">${r.value}</strong>
               </div>

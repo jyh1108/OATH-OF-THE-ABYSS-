@@ -1225,3 +1225,24 @@
   .tetris-bg-grid.stash-10x6,
   .tetris-items-layer.stash-10x6 { gap: 2px; }
 }
+
+/* v0.22 탭 전환형 가방/창고 드롭 하이라이트 & 6대 능력치 장부 */
+.stash-tab-btn.equip-drop-valid {
+  border-color: #4ade80 !important;
+  background: rgba(22, 62, 40, 0.92) !important;
+  color: #bbf7d0 !important;
+  box-shadow: 0 0 16px rgba(74, 222, 128, 0.6) !important;
+  transform: scale(1.04);
+}
+
+.oath-swap-box strong {
+  white-space: nowrap;
+}
+
+.oath-stat-line span {
+  font-size: clamp(0.6rem, 0.9vw, 0.7rem);
+}
+
+.oath-stat-line strong {
+  font-size: clamp(0.6rem, 0.92vw, 0.72rem);
+}

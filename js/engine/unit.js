@@ -2,7 +2,7 @@
  * 대칭 전투 유닛 (플레이어 · 몬스터 · 라이벌 공용)
  */
 export class Unit {
-  constructor({ id, name, icon, maxHp, hp, pos, team, isShield = false }) {
+  constructor({ id, name, icon, maxHp, hp, pos, team, isShield = false, swift = 10, armorRating = 0, wardRating = 0 }) {
     this.id = id;
     this.name = name;
     this.icon = icon;
@@ -12,6 +12,9 @@ export class Unit {
     this.pos = pos; // 0 ~ 4
     this.team = team;
     this.isShield = isShield;
+    this.swift = swift;
+    this.armorRating = armorRating;
+    this.wardRating = wardRating;
     this.doubleNextAttack = false;
     this.bonusNextAttack = 0;
     this.strength = 0;
