@@ -227,3 +227,15 @@
   .intent-badge { font-size: 0.6rem; }
   .game-card { width: 46%; min-height: 165px; }
 }
+
+
+@media (max-height: 500px) {
+  .arena-5tiles { padding: 8px 6px; margin-bottom: 8px; }
+  .tile-cell { min-height: 112px; padding: 5px 4px; }
+  .unit-avatar { font-size: 1.4rem; }
+  .hand-zone { padding: 6px 0; gap: 6px; }
+  .game-card { width: 136px; min-height: 148px; padding: 7px; }
+  .card-title { font-size: 0.8rem; }
+  .card-desc { font-size: 0.69rem; }
+  .combat-log { max-height: 76px; font-size: 0.74rem; }
+}

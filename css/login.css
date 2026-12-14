@@ -1,0 +1,174 @@
+/* 세로모드 차단 가드 */
+body.portrait-blocked {
+  overflow: hidden;
+}
+
+.orientation-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at center, #1c1626 0%, #09080d 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.orientation-box {
+  max-width: 360px;
+  padding: 28px 22px;
+  border-radius: 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-deep);
+}
+
+.orientation-box h2 {
+  color: var(--accent-torch);
+  margin: 12px 0 8px;
+  font-size: 1.2rem;
+}
+
+.rotate-phone-icon {
+  font-size: 3rem;
+  display: inline-block;
+  animation: rotatePhoneHint 2.2s ease-in-out infinite;
+}
+
+@keyframes rotatePhoneHint {
+  0%, 20% { transform: rotate(0deg); }
+  50%, 75% { transform: rotate(90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* 전체화면 1탭 안내 배너 */
+.fs-banner {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(23, 21, 30, 0.96);
+  border: 1px solid var(--accent-torch);
+  box-shadow: var(--shadow-deep);
+  font-size: 0.82rem;
+}
+
+.fs-banner button {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+}
+
+/* 임시 로그인 화면 (가로모드 최적화 2컬럼 카드) */
+.login-shell {
+  min-height: calc(100vh - 96px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 780px;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 20px;
+  background: linear-gradient(160deg, #1d1927 0%, #121018 100%);
+  border: 1px solid var(--border-gold);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: var(--shadow-deep);
+}
+
+.login-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding-right: 16px;
+  border-right: 1px solid var(--border-stone);
+}
+
+.login-emblem {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.login-hero h2 {
+  font-size: 1.55rem;
+  letter-spacing: 0.08em;
+  color: var(--accent-torch);
+}
+
+.login-notice {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(227, 150, 62, 0.08);
+  border: 1px dashed rgba(227, 150, 62, 0.4);
+  font-size: 0.78rem;
+  color: #e2c7a4;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-group label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.field-group input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border-stone);
+  background: #100e16;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.field-group input:focus {
+  border-color: var(--accent-torch);
+}
+
+.login-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* 모바일 짧은 가로 화면 대응 */
+@media (max-height: 500px) {
+  .login-shell {
+    min-height: calc(100vh - 64px);
+    padding: 4px 0;
+  }
+  .login-card {
+    padding: 14px 18px;
+    gap: 14px;
+  }
+  .login-emblem { font-size: 1.8rem; }
+  .login-hero h2 { font-size: 1.2rem; }
+  .field-group input { padding: 7px 10px; font-size: 0.84rem; }
+  .login-actions button { padding: 7px 10px; font-size: 0.84rem; }
+}

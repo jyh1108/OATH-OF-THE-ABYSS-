@@ -1,3 +1,32 @@
+.inv-modal-box {
+  width: 100%;
+  max-width: 780px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow-deep);
+}
+
+.inv-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-stone);
+}
+
+.inv-modal-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.9fr;
+  gap: 14px;
+  align-items: start;
+}
+
 .inv-section-head {
   display: flex;
   justify-content: space-between;
@@ -22,13 +51,13 @@
 
 .tetris-bg-grid.bag-5x4 {
   grid-template-columns: repeat(5, 1fr);
-  grid-template-rows: repeat(4, 52px);
+  grid-template-rows: repeat(4, 48px);
 }
 
 .tetris-bg-grid.safe-2x2 {
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 52px);
-  max-width: 210px;
+  grid-template-rows: repeat(2, 48px);
+  max-width: 196px;
 }
 
 .tetris-slot {
@@ -47,13 +76,13 @@
 
 .tetris-items-layer.bag-5x4 {
   grid-template-columns: repeat(5, 1fr);
-  grid-template-rows: repeat(4, 52px);
+  grid-template-rows: repeat(4, 48px);
 }
 
 .tetris-items-layer.safe-2x2 {
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 52px);
-  max-width: 210px;
+  grid-template-rows: repeat(2, 48px);
+  max-width: 196px;
 }
 
 .tetris-item {
@@ -90,9 +119,9 @@
   z-index: 3;
 }
 
-.tetris-item-icon { font-size: 1.25rem; line-height: 1.1; }
+.tetris-item-icon { font-size: 1.2rem; line-height: 1.1; }
 .tetris-item-name {
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   color: var(--text-main);
   white-space: nowrap;
   overflow: hidden;
@@ -106,7 +135,7 @@
   background: #13111a;
   border: 1px solid var(--border-stone);
   border-radius: 8px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
 .inv-inspector-actions {
@@ -114,4 +143,16 @@
   gap: 6px;
   flex-wrap: wrap;
   margin-top: 8px;
+}
+
+@media (max-height: 500px) {
+  .inv-modal-box { padding: 12px; }
+  .tetris-bg-grid.bag-5x4,
+  .tetris-items-layer.bag-5x4 {
+    grid-template-rows: repeat(4, 40px);
+  }
+  .tetris-bg-grid.safe-2x2,
+  .tetris-items-layer.safe-2x2 {
+    grid-template-rows: repeat(2, 40px);
+  }
 }

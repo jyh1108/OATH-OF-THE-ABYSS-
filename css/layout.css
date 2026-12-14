@@ -2,38 +2,48 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 16px;
-  background: rgba(12, 11, 16, 0.94);
+  padding: 8px 14px;
+  background: rgba(12, 11, 16, 0.95);
   border-bottom: 1px solid var(--border-stone);
   position: sticky;
   top: 0;
   z-index: 20;
-  flex-wrap: wrap;
   gap: 8px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
 }
 
-.brand-emblem { font-size: 1.65rem; }
+.brand-emblem { font-size: 1.45rem; }
 
 .brand h1 {
-  font-size: 1.1rem;
+  font-size: 1.02rem;
   letter-spacing: 0.08em;
   color: var(--accent-torch);
+  white-space: nowrap;
 }
 
 .subtitle {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .top-status {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   align-items: center;
 }
@@ -41,14 +51,27 @@
 .stat-pill {
   background: var(--bg-panel-alt);
   border: 1px solid var(--border-stone);
-  padding: 4px 9px;
+  padding: 4px 8px;
   border-radius: 6px;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.btn-top-action {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.btn-icon {
+  padding: 4px 9px;
+  font-size: 0.9rem;
+  line-height: 1.2;
 }
 
 .app-root {
   max-width: 1200px;
-  margin: 16px auto 40px;
+  margin: 12px auto 28px;
   padding: 0 12px;
 }
 
@@ -61,59 +84,50 @@
 .lobby-grid {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
-  gap: 14px;
+  gap: 12px;
 }
 
+/* 던전 화면: 왼쪽 5x5 맵 + 오른쪽 탐험 정보 & 인벤토리 버튼 */
 .dungeon-layout {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: minmax(280px, 430px) 1fr;
   gap: 14px;
-}
-
-@media (max-width: 880px) {
-  .lobby-grid,
-  .dungeon-layout {
-    grid-template-columns: 1fr;
-  }
+  align-items: start;
 }
 
 .class-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-@media (max-width: 520px) {
-  .class-grid { grid-template-columns: 1fr; }
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .slot-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px;
+  padding: 8px 10px;
   background: var(--bg-panel-alt);
   border: 1px solid var(--border-stone);
   border-radius: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
   gap: 8px;
   flex-wrap: wrap;
 }
 
 .choice-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
 }
 
 .choice-btn {
   text-align: left;
-  padding: 10px;
+  padding: 9px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .choice-btn.selected {
@@ -129,27 +143,27 @@
   margin-top: 8px;
 }
 
-/* Modal */
+/* Modal & Overlay */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 4, 8, 0.8);
+  background: rgba(5, 4, 8, 0.82);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 60;
-  padding: 14px;
+  padding: 12px;
 }
 
 .modal-box {
   width: 100%;
   max-width: 540px;
-  max-height: 88vh;
+  max-height: 90vh;
   overflow-y: auto;
   background: var(--bg-panel);
   border: 1px solid var(--border-gold);
   border-radius: 12px;
-  padding: 18px;
+  padding: 16px 18px;
   box-shadow: var(--shadow-deep);
 }
 
@@ -159,4 +173,17 @@
   gap: 8px;
   margin-top: 14px;
   flex-wrap: wrap;
+}
+
+/* 모바일 가로 화면(높이 500px 이하) 컴팩트 최적화 */
+@media (max-height: 500px) {
+  .top-bar { padding: 5px 10px; }
+  .subtitle { display: none; }
+  .brand h1 { font-size: 0.92rem; }
+  .app-root { margin: 8px auto 16px; padding: 0 8px; }
+  .panel { padding: 10px 12px; }
+  .dungeon-layout {
+    grid-template-columns: minmax(250px, 320px) 1fr;
+    gap: 10px;
+  }
 }

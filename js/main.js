@@ -1,10 +1,12 @@
 import { loadGameData } from "./dataLoader.js";
 import { loadProfile, saveProfile } from "./state.js";
+import { initScreenManager } from "./screenManager.js";
 import { CombatSession } from "./engine/combat.js";
 import {
   addItemToGrid,
   removeItemFromGrid,
-  findAutoPlacement
+  findAutoPlacement,
+  getGridStats
 } from "./engine/gridInventory.js";
 import { revealAdjacent } from "./engine/mapGenerator.js";
 import {
@@ -16,42 +18,110 @@ import {
   settleExtraction,
   settleDeath
 } from "./engine/dungeon.js";
+import { renderLogin } from "./ui/loginView.js";
 import { renderLobby } from "./ui/lobbyView.js";
 import { renderDungeon } from "./ui/dungeonView.js";
+import { renderInventoryOverlay } from "./ui/inventoryView.js";
 import { renderCombat } from "./ui/combatView.js";
 import { showModal } from "./ui/modalView.js";
 
 const app = {
   data: null,
   profile: loadProfile(),
-  screen: "lobby",
+  auth: null, // { userId, isGuest }
+  screen: "login", // "login" | "lobby" | "dungeon" | "combat"
   run: null,
   combat: null,
-  activeRoom: null
+  activeRoom: null,
+  inventoryOpen: false,
+  pendingLootModal: null,
+  screenMgr: null
 };
 
 const rootEl = document.getElementById("app-root");
 const topStatusEl = document.getElementById("top-status");
+const invRootEl = document.getElementById("inventory-root");
 
 function renderTopStatus() {
+  if (app.screen === "login") {
+    topStatusEl.innerHTML = `<span class="stat-pill">🔒 임시 로그인 대기</span>`;
+    return;
+  }
+
   if (app.screen === "lobby") {
+    const userLabel = app.auth ? app.auth.userId : "게스트";
     topStatusEl.innerHTML = `
-      <span class="stat-pill">💰 골드: <strong>${app.profile.gold}G</strong></span>
-      <span class="stat-pill">🌀 탈출 ${app.profile.runsCleared} | 💀 사망 ${app.profile.runsFailed}</span>
+      <span class="stat-pill">👤 <strong>${userLabel}</strong></span>
+      <span class="stat-pill">💰 <strong>${app.profile.gold}G</strong></span>
+      <span class="stat-pill">🌀 ${app.profile.runsCleared} | 💀 ${app.profile.runsFailed}</span>
+      <button id="btn-logout" class="btn-top-action">로그아웃</button>
     `;
-  } else if (app.run) {
+    topStatusEl.querySelector("#btn-logout").addEventListener("click", () => {
+      app.auth = null;
+      app.screen = "login";
+      render();
+    });
+    return;
+  }
+
+  if (app.run) {
+    const bagStats = getGridStats(app.run.bagGrid);
     topStatusEl.innerHTML = `
       <span class="stat-pill">❤️ ${app.run.hp}/${app.run.maxHp}</span>
-      <span class="stat-pill">🔥 횃불 ${app.run.torch}%</span>
+      <span class="stat-pill">🔥 ${app.run.torch}%</span>
       <span class="stat-pill">💰 ${app.run.goldEarned}G</span>
+      <button id="btn-top-inventory" class="btn-primary btn-top-action">
+        🎒 인벤토리 (${bagStats.usedCells}/${bagStats.totalCells})
+      </button>
     `;
+    topStatusEl.querySelector("#btn-top-inventory").addEventListener("click", () => {
+      app.inventoryOpen = !app.inventoryOpen;
+      renderInventory();
+    });
   }
+}
+
+function renderInventory() {
+  renderInventoryOverlay({
+    root: invRootEl,
+    run: app.run,
+    isOpen: app.inventoryOpen,
+    readOnly: app.screen === "combat",
+    onClose: () => {
+      app.inventoryOpen = false;
+      render();
+      if (app.pendingLootModal) {
+        const reopen = app.pendingLootModal;
+        app.pendingLootModal = null;
+        promptLootModal(reopen);
+      }
+    },
+    onSelectInv: (zone, uid) => {
+      app.run.selectedInv = { zone, uid };
+      renderInventory();
+    },
+    onInvAction: handleInvAction
+  });
 }
 
 function render() {
   renderTopStatus();
 
-  if (app.screen === "lobby") {
+  if (app.screen === "login") {
+    app.inventoryOpen = false;
+    renderInventory();
+    renderLogin({
+      root: rootEl,
+      onLoginSuccess: (session) => {
+        app.auth = session;
+        app.screen = "lobby";
+        if (app.screenMgr) app.screenMgr.requestFullscreen();
+        render();
+      }
+    });
+  } else if (app.screen === "lobby") {
+    app.inventoryOpen = false;
+    renderInventory();
     renderLobby({
       root: rootEl,
       profile: app.profile,
@@ -65,12 +135,12 @@ function render() {
       run: app.run,
       data: app.data,
       onMoveRoom: handleMoveRoom,
-      onSelectInv: (zone, uid) => {
-        app.run.selectedInv = { zone, uid };
-        render();
-      },
-      onInvAction: handleInvAction
+      onOpenInventory: () => {
+        app.inventoryOpen = true;
+        renderInventory();
+      }
     });
+    renderInventory();
   } else if (app.screen === "combat") {
     renderCombat({
       root: rootEl,
@@ -92,12 +162,15 @@ function render() {
         handleCombatUpdate();
       }
     });
+    renderInventory();
   }
 }
 
 function startDungeonRun() {
   app.run = createDungeonRun(app.profile, app.data);
+  app.inventoryOpen = false;
   app.screen = "dungeon";
+  if (app.screenMgr) app.screenMgr.requestFullscreen();
   render();
 }
 
@@ -142,6 +215,30 @@ function handleInvAction(action) {
 
 function promptLootModal({ title, extraHtml = "", loot, onDone }) {
   const fits = Boolean(findAutoPlacement(app.run.bagGrid, loot.w, loot.h));
+  const actions = [{ label: "두고 가기", onClick: onDone }];
+
+  if (!fits) {
+    actions.push({
+      label: "🎒 인벤토리 비우고 다시 보기",
+      onClick: () => {
+        app.pendingLootModal = { title, extraHtml, loot, onDone };
+        app.inventoryOpen = true;
+        renderInventory();
+      }
+    });
+  }
+
+  actions.push({
+    label: fits ? "가방에 수납" : "가방 공간 부족",
+    className: "btn-primary",
+    disabled: !fits,
+    onClick: () => {
+      addItemToGrid(app.run.bagGrid, loot);
+      updateBurdenCards(app.run);
+      onDone();
+    }
+  });
+
   showModal({
     title,
     bodyHtml: `
@@ -153,19 +250,7 @@ function promptLootModal({ title, extraHtml = "", loot, onDone }) {
       <p class="muted" style="margin-top:4px;">${loot.desc}</p>
       ${!fits ? '<p style="color:#ff8585;margin-top:8px;">⚠️ 테트리스 가방에 들어갈 빈 칸이 부족합니다!</p>' : ""}
     `,
-    actions: [
-      { label: "두고 가기", onClick: onDone },
-      {
-        label: fits ? "가방에 수납" : "가방 공간 부족",
-        className: "btn-primary",
-        disabled: !fits,
-        onClick: () => {
-          addItemToGrid(app.run.bagGrid, loot);
-          updateBurdenCards(app.run);
-          onDone();
-        }
-      }
-    ]
+    actions
   });
 }
 
@@ -201,6 +286,7 @@ function handleMoveRoom(r, c) {
                 className: "btn-portal",
                 onClick: () => {
                   app.run = null;
+                  app.inventoryOpen = false;
                   app.screen = "lobby";
                   render();
                 }
@@ -254,7 +340,7 @@ function handleMoveRoom(r, c) {
     if (app.run.perks.includes("perk_pack_mule")) {
       showModal({
         title: "⚠️ 바닥 가시 함정 — 해제 성공!",
-        bodyHtml: "<p><strong>능숙한 도굴꾼</strong> 퍽 덕분에 함정을 가볍게 해제하고 동전 +20G를 챙겼습니다.</p>",
+        bodyHtml: "<p><strong>능숙한 도굴꾼</strong> 퍽 덕분에 함정을 해제하고 동전 +20G를 챙겼습니다.</p>",
         actions: [{
           label: "계속 탐색",
           className: "btn-primary",
@@ -276,7 +362,7 @@ function handleMoveRoom(r, c) {
     cell.cleared = true;
     showModal({
       title: "⚖️ 심연의 떠돌이 상인",
-      bodyHtml: `<p>현재 탐험 획득 골드: <strong>${app.run.goldEarned}G</strong> (은신처 골드 ${app.profile.gold}G 사용 가능)</p>`,
+      bodyHtml: `<p>탐험 골드: <strong>${app.run.goldEarned}G</strong> (은신처 골드 ${app.profile.gold}G 합산 사용)</p>`,
       actions: [
         { label: "그냥 지나가기", onClick: render },
         {
@@ -377,6 +463,7 @@ function handleMoveRoom(r, c) {
 }
 
 function startCombat(enemyDef) {
+  app.inventoryOpen = false;
   app.combat = new CombatSession({ run: app.run, enemyDef, data: app.data });
   app.screen = "combat";
   render();
@@ -415,6 +502,7 @@ function handleCombatUpdate() {
     const res = settleDeath(app.profile, app.run, app.data);
     saveProfile(app.profile);
     app.combat = null;
+    app.inventoryOpen = false;
 
     showModal({
       title: "💀 탐험 실패 — 사망",
@@ -441,7 +529,16 @@ function handleCombatUpdate() {
   render();
 }
 
+// ESC 키로 인벤토리 닫기 지원
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && app.inventoryOpen) {
+    app.inventoryOpen = false;
+    render();
+  }
+});
+
 async function init() {
+  app.screenMgr = initScreenManager();
   try {
     app.data = await loadGameData();
     render();

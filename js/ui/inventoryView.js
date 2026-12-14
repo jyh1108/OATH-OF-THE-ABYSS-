@@ -22,7 +22,13 @@ function renderGridItems(grid, zone, selected) {
     .join("");
 }
 
-export function renderInventoryPanel({ run }) {
+export function renderInventoryOverlay({ root, run, isOpen, readOnly = false, onClose, onSelectInv, onInvAction }) {
+  if (!isOpen || !run) {
+    root.classList.add("hidden");
+    root.innerHTML = "";
+    return;
+  }
+
   const bagStats = getGridStats(run.bagGrid);
   const safeStats = getGridStats(run.safeGrid);
 
@@ -32,69 +38,109 @@ export function renderInventoryPanel({ run }) {
     selectedItem = grid.items.find((i) => i.uid === run.selectedInv.uid) || null;
   }
 
-  return `
-    <section class="panel">
-      <div class="inv-section-head">
-        <h2>🎒 테트리스 가방 (${bagStats.usedCells}/${bagStats.totalCells}칸)</h2>
-        <span class="badge">무게 ${bagStats.totalWeight}/${run.maxWeight} · 짐 카드 ${run.burdenCards}장</span>
-      </div>
-      <p class="muted">아이템을 클릭해 사용·보관함 이동·버리기를 할 수 있습니다.</p>
-
-      <div class="tetris-wrap">
-        <div class="tetris-bg-grid bag-5x4">
-          ${Array.from({ length: 20 }, () => '<div class="tetris-slot"></div>').join("")}
+  root.classList.remove("hidden");
+  root.innerHTML = `
+    <div class="inv-modal-box" id="inv-modal-box">
+      <div class="inv-modal-header">
+        <div>
+          <h2 style="color:var(--accent-torch);margin:0;">🎒 탐험 인벤토리</h2>
+          <span class="muted">
+            ${readOnly ? "전투 중에는 확인만 가능합니다." : "아이템을 클릭해 사용 · 안전 보관함 이동 · 버리기를 할 수 있습니다."}
+          </span>
         </div>
-        <div class="tetris-items-layer bag-5x4">
-          ${renderGridItems(run.bagGrid, "bag", run.selectedInv)}
-        </div>
+        <button id="btn-close-inv" class="btn-danger">✕ 닫기</button>
       </div>
 
-      ${
-        selectedItem
-          ? `
-        <div class="inv-inspector">
-          <div>
-            <strong>${selectedItem.icon} ${selectedItem.name}</strong>
-            <span class="badge">${selectedItem.w}×${selectedItem.h}칸 · 무게 ${selectedItem.weight} · ${selectedItem.value}G</span>
+      <div class="inv-modal-grid">
+        <div>
+          <div class="inv-section-head">
+            <h3>테트리스 가방 (${bagStats.usedCells}/${bagStats.totalCells}칸)</h3>
+            <span class="badge">무게 ${bagStats.totalWeight}/${run.maxWeight} · 짐 카드 ${run.burdenCards}장</span>
           </div>
-          <p class="muted" style="margin-top:4px;">${selectedItem.desc}</p>
-          <div class="inv-inspector-actions">
-            ${
-              selectedItem.type === "consumable"
-                ? `<button class="btn-primary" data-inv-action="use">즉시 사용</button>`
-                : ""
-            }
-            ${
-              run.selectedInv.zone === "bag" && selectedItem.safeAllowed
-                ? `<button class="btn-portal" data-inv-action="to-safe">안전 보관함 이동</button>`
-                : ""
-            }
-            ${
-              run.selectedInv.zone === "safe"
-                ? `<button data-inv-action="to-bag">가방으로 꺼내기</button>`
-                : ""
-            }
-            <button class="btn-danger" data-inv-action="drop">버리기</button>
+
+          <div class="tetris-wrap">
+            <div class="tetris-bg-grid bag-5x4">
+              ${Array.from({ length: 20 }, () => '<div class="tetris-slot"></div>').join("")}
+            </div>
+            <div class="tetris-items-layer bag-5x4">
+              ${renderGridItems(run.bagGrid, "bag", run.selectedInv)}
+            </div>
           </div>
         </div>
-      `
-          : ""
-      }
 
-      <div class="inv-section-head" style="margin-top: 14px;">
-        <h3>🔒 안전 보관함 (${safeStats.usedCells}/${safeStats.totalCells}칸)</h3>
-        <span class="badge">사망 시 100% 보존</span>
-      </div>
-      <p class="muted">보석·열쇠·기름(주황 테두리)만 수납 가능 (무기·방어구 불가)</p>
+        <div>
+          <div class="inv-section-head">
+            <h3>🔒 안전 보관함 (${safeStats.usedCells}/${safeStats.totalCells}칸)</h3>
+            <span class="badge">사망 시 보존</span>
+          </div>
+          <p class="muted">보석·열쇠·기름(주황 테두리)만 수납 가능</p>
 
-      <div class="tetris-wrap" style="max-width: 224px;">
-        <div class="tetris-bg-grid safe-2x2">
-          ${Array.from({ length: 4 }, () => '<div class="tetris-slot"></div>').join("")}
-        </div>
-        <div class="tetris-items-layer safe-2x2">
-          ${renderGridItems(run.safeGrid, "safe", run.selectedInv)}
+          <div class="tetris-wrap" style="max-width: 210px;">
+            <div class="tetris-bg-grid safe-2x2">
+              ${Array.from({ length: 4 }, () => '<div class="tetris-slot"></div>').join("")}
+            </div>
+            <div class="tetris-items-layer safe-2x2">
+              ${renderGridItems(run.safeGrid, "safe", run.selectedInv)}
+            </div>
+          </div>
+
+          ${
+            selectedItem
+              ? `
+            <div class="inv-inspector">
+              <div>
+                <strong>${selectedItem.icon} ${selectedItem.name}</strong>
+                <span class="badge">${selectedItem.w}×${selectedItem.h}칸 · ${selectedItem.value}G</span>
+              </div>
+              <p class="muted" style="margin-top:4px;">${selectedItem.desc}</p>
+              ${
+                !readOnly
+                  ? `
+                <div class="inv-inspector-actions">
+                  ${
+                    selectedItem.type === "consumable"
+                      ? `<button class="btn-primary" data-inv-action="use">즉시 사용</button>`
+                      : ""
+                  }
+                  ${
+                    run.selectedInv.zone === "bag" && selectedItem.safeAllowed
+                      ? `<button class="btn-portal" data-inv-action="to-safe">보관함 이동</button>`
+                      : ""
+                  }
+                  ${
+                    run.selectedInv.zone === "safe"
+                      ? `<button data-inv-action="to-bag">가방으로</button>`
+                      : ""
+                  }
+                  <button class="btn-danger" data-inv-action="drop">버리기</button>
+                </div>
+              `
+                  : ""
+              }
+            </div>
+          `
+              : `<div class="inv-inspector muted">아이템을 선택하면 상세 정보와 조작 버튼이 표시됩니다.</div>`
+          }
         </div>
       </div>
-    </section>
+    </div>
   `;
+
+  root.onclick = (e) => {
+    if (e.target === root) onClose();
+  };
+
+  root.querySelector("#btn-close-inv").addEventListener("click", () => onClose());
+
+  root.querySelectorAll("[data-inv-uid]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      onSelectInv(btn.dataset.invZone, Number(btn.dataset.invUid));
+    });
+  });
+
+  root.querySelectorAll("[data-inv-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      onInvAction(btn.dataset.invAction);
+    });
+  });
 }

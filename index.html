@@ -2,30 +2,59 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>OATH OF THE ABYSS — 다크 판타지 익스트랙션 덱빌딩</title>
   <link rel="stylesheet" href="./css/theme.css" />
   <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/login.css" />
   <link rel="stylesheet" href="./css/map.css" />
   <link rel="stylesheet" href="./css/inventory.css" />
   <link rel="stylesheet" href="./css/cards.css" />
 </head>
 <body>
-  <header class="top-bar">
+  <!-- 세로모드 차단 오버레이 -->
+  <div id="orientation-guard" class="orientation-guard hidden" role="dialog" aria-modal="true">
+    <div class="orientation-box">
+      <div class="rotate-phone-icon">📱</div>
+      <h2>가로모드로 전환해 주세요</h2>
+      <p class="muted">
+        <strong>OATH OF THE ABYSS</strong>는 가로 화면 전용 게임입니다.<br />
+        기기를 가로로 돌리면 전체화면으로 플레이할 수 있습니다.
+      </p>
+      <button id="btn-force-landscape" class="btn-primary" style="margin-top:14px;">
+        ⛶ 가로모드 · 전체화면 전환 시도
+      </button>
+    </div>
+  </div>
+
+  <!-- 전체화면 안내 토스트 (브라우저 자동 전체화면 차단 시 1탭 안내) -->
+  <div id="fs-banner" class="fs-banner hidden">
+    <span>⛶ 화면을 탭하거나 버튼을 누르면 전체화면으로 전환됩니다.</span>
+    <button id="btn-fs-banner" class="btn-primary">전체화면 켜기</button>
+  </div>
+
+  <header id="top-bar" class="top-bar">
     <div class="brand">
       <span class="brand-emblem">🕯️</span>
       <div>
         <h1>OATH OF THE ABYSS</h1>
-        <p class="subtitle">다크 판타지 익스트랙션 로그라이크 덱빌딩 · v0.2</p>
+        <p class="subtitle">다크 판타지 익스트랙션 로그라이크 덱빌딩 · v0.3</p>
       </div>
     </div>
-    <div id="top-status" class="top-status"></div>
+    <div class="top-right">
+      <div id="top-status" class="top-status"></div>
+      <button id="btn-fullscreen" class="btn-icon" title="전체화면 전환">⛶</button>
+    </div>
   </header>
 
   <main id="app-root" class="app-root">
     <div class="loading-box">심연의 데이터를 불러오는 중...</div>
   </main>
 
+  <!-- 인벤토리 전용 팝업 레이어 -->
+  <div id="inventory-root" class="modal-backdrop hidden"></div>
+
+  <!-- 일반 이벤트/정산 모달 레이어 -->
   <div id="modal-root" class="modal-backdrop hidden"></div>
 
   <script type="module" src="./js/main.js"></script>
