@@ -1,7 +1,8 @@
 /**
- * ModularCharacterRenderer v3.0 — Zero-build ES Module for real-time 2D paper-doll rendering.
+ * ModularCharacterRenderer v4.0 — Zero-build ES Module for real-time 2D paper-doll rendering.
  * Supports 6 classes x 2 genders (12 faces + 12 portraits), bare-headed or 4 headgear overlays,
- * 4 armor materials across all slots, 4 animated cape colors, and 16 weapon/shield poses (incl. morningstar).
+ * 4 armor materials across all slots, 4 animated cape colors, and 20 weapon/shield poses
+ * (including morningstar, rapier, and crystal orb).
  * Canvas coordinate system: 768x1024, bottom-center ground pivot (384, 970).
  */
 export const TWO_HANDED_WEAPONS = new Set([
@@ -16,18 +17,33 @@ export const TWO_HANDED_WEAPONS = new Set([
 export function resolveWeaponPose(mainHand = 'none', offHand = 'none') {
   if (TWO_HANDED_WEAPONS.has(mainHand)) return mainHand;
   if (mainHand === 'arming_sword') {
-    return offHand === 'kite_shield' ? 'sword_kite' : 'sword_buckler';
+    if (offHand === 'kite_shield') return 'sword_kite';
+    if (offHand === 'crystal_orb') return 'rapier_orb';
+    return 'sword_buckler';
   }
   if (mainHand === 'morningstar') {
     if (offHand === 'kite_shield') return 'morningstar_kite';
-    if (offHand === 'round_buckler') return 'morningstar_buckler';
+    if (offHand === 'round_buckler' || offHand === 'buckler') return 'morningstar_buckler';
     return 'morningstar_right';
   }
+  if (mainHand === 'rapier') {
+    if (offHand === 'round_buckler' || offHand === 'buckler') return 'rapier_buckler';
+    if (offHand === 'crystal_orb' || offHand === 'orb') return 'rapier_orb';
+    return 'rapier_right';
+  }
+  if (mainHand === 'crystal_orb' || mainHand === 'orb') {
+    return 'orb_right';
+  }
   if (mainHand === 'dagger') {
-    return offHand === 'dagger' ? 'dual_daggers' : 'dagger_right';
+    if (offHand === 'dagger') return 'dual_daggers';
+    if (offHand === 'crystal_orb' || offHand === 'orb') return 'rapier_orb';
+    return 'dagger_right';
   }
   if (mainHand === 'hand_crossbow') {
     return offHand === 'dagger' ? 'hand_crossbow_dagger' : 'hand_crossbow_right';
+  }
+  if (offHand === 'crystal_orb' || offHand === 'orb') {
+    return 'orb_right';
   }
   return 'unarmed';
 }
@@ -66,20 +82,6 @@ export class ModularCharacterRenderer {
 
   /**
    * Build ordered layer file paths for a given character + equipment loadout.
-   * @param {Object} eq
-   * @param {string} [eq.characterClass='fighter'] 'fighter'|'rogue'|'ranger'|'wizard'|'barbarian'|'cleric'
-   * @param {string} [eq.gender='male']            'male'|'female'
-   * @param {string} [eq.headgear]                 'none'|'cloth'|'leather'|'chainmail'|'plate' (also accepts legacy eq.head)
-   * @param {string} [eq.armor='cloth']            'cloth'|'leather'|'chainmail'|'plate'
-   * @param {string} [eq.pants='cloth']            'cloth'|'leather'|'chainmail'|'plate'
-   * @param {string} [eq.boots='cloth']            'cloth'|'leather'|'chainmail'|'plate'
-   * @param {string} [eq.hands='cloth']            'cloth'|'leather'|'chainmail'|'plate'
-   * @param {string} [eq.cape='none']              'none'|'burgundy'|'green'|'blue'|'red'
-   * @param {string} [eq.pose]                     Direct pose key override (optional)
-   * @param {string} [eq.mainHand='none']          Main-hand weapon ID
-   * @param {string} [eq.offHand='none']           Off-hand weapon/shield ID
-   * @param {boolean} [flutter=true]               Animate cape flutter
-   * @param {number} [timeMs=0]                    Animation timestamp (ms)
    */
   getLayerPaths(eq, flutter = true, timeMs = 0) {
     const cls = eq.characterClass || eq.classId || 'fighter';
@@ -115,9 +117,6 @@ export class ModularCharacterRenderer {
     return paths;
   }
 
-  /**
-   * Draw the modular character onto any CanvasRenderingContext2D.
-   */
   async draw(ctx, eq, opts = {}) {
     const {
       x = 0,

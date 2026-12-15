@@ -207,7 +207,7 @@
     },
     {
       "id": "off_parry_dagger_basic",
-      "name": "스틸레토",
+      "name": "단검",
       "slot": "offhand",
       "rarity": "poor",
       "freeBasic": true,
@@ -227,7 +227,7 @@
         "feint_parry",
         "throwing_knife"
       ],
-      "desc": "오른손에 쥐는 얇은 보조 단검.",
+      "desc": "오른손에 쥐는 보조 단검.",
       "classId": "shadow_raider",
       "visualArchetype": "dagger_stiletto",
       "modularWeapon": "dagger",
@@ -288,6 +288,35 @@
       "visualArchetype": "sword_arming",
       "modularWeapon": "arming_sword",
       "modularIcon": "arming_sword"
+    },
+    {
+      "id": "wpn_rapier_common",
+      "name": "레이피어",
+      "slot": "weapon",
+      "rarity": "common",
+      "freeBasic": false,
+      "twoHanded": false,
+      "hand": "left",
+      "w": 1,
+      "h": 2,
+      "weight": 2,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 1,
+        "swift": 2
+      },
+      "cards": [
+        "quick_dagger",
+        "lunging_thrust",
+        "feint_parry",
+        "venom_stab"
+      ],
+      "desc": "빠른 찌르기에 특화된 한손 세검.",
+      "classId": "shadow_raider",
+      "visualArchetype": "sword_rapier",
+      "modularWeapon": "rapier",
+      "modularIcon": "rapier"
     },
     {
       "id": "wpn_dirk_basic",
@@ -673,7 +702,7 @@
     },
     {
       "id": "wpn_abyssal_claymore",
-      "name": "대검",
+      "name": "장검",
       "slot": "weapon",
       "rarity": "epic",
       "freeBasic": false,
@@ -694,7 +723,7 @@
         "lunging_thrust",
         "battle_forged"
       ],
-      "desc": "양손으로 휘두르는 대형 양날 검.",
+      "desc": "양손으로 휘두르는 긴 양날 장검.",
       "classId": "iron_mercenary",
       "visualArchetype": "sword_arming",
       "modularWeapon": "greatsword",
@@ -726,8 +755,8 @@
       "desc": "빠른 찌르기에 특화된 한손 세검.",
       "classId": "shadow_raider",
       "visualArchetype": "sword_rapier",
-      "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
+      "modularWeapon": "rapier",
+      "modularIcon": "rapier"
     },
     {
       "id": "wpn_seraphic_mace",
@@ -849,7 +878,7 @@
     },
     {
       "id": "wpn_sovereign_greatsword",
-      "name": "대검",
+      "name": "장검",
       "slot": "weapon",
       "rarity": "legendary",
       "freeBasic": false,
@@ -870,7 +899,7 @@
         "solar_flare",
         "war_cry"
       ],
-      "desc": "양손으로 휘두르는 대형 양날 검.",
+      "desc": "양손으로 휘두르는 긴 양날 장검.",
       "classId": "neutral",
       "visualArchetype": "sword_arming",
       "modularWeapon": "greatsword",
@@ -878,7 +907,7 @@
     },
     {
       "id": "off_dagger_twin",
-      "name": "스틸레토",
+      "name": "단검",
       "slot": "offhand",
       "rarity": "common",
       "freeBasic": false,
@@ -899,7 +928,7 @@
         "quick_dagger",
         "flank_step"
       ],
-      "desc": "오른손에 쥐는 얇은 보조 단검.",
+      "desc": "오른손에 쥐는 보조 단검.",
       "classId": "shadow_raider",
       "visualArchetype": "dagger_stiletto",
       "modularWeapon": "dagger",
@@ -930,8 +959,8 @@
       "desc": "마력을 증폭하는 오른손 보조 수정구.",
       "classId": "abyss_runecaster",
       "visualArchetype": "magic_crystal_ball",
-      "modularWeapon": "none",
-      "modularIcon": "mage_staff"
+      "modularWeapon": "crystal_orb",
+      "modularIcon": "crystal_orb"
     },
     {
       "id": "off_sword_short",
@@ -1020,35 +1049,6 @@
       "modularIcon": "round_buckler"
     },
     {
-      "id": "off_bear_trap_kit",
-      "name": "스틸레토",
-      "slot": "offhand",
-      "rarity": "rare",
-      "freeBasic": false,
-      "isShield": false,
-      "hand": "right",
-      "armorPen": 3,
-      "w": 1,
-      "h": 2,
-      "weight": 1,
-      "value": 110,
-      "bonusHp": 0,
-      "baseStats": {
-        "swift": 2,
-        "might": 2
-      },
-      "cards": [
-        "quick_dagger",
-        "venom_stab",
-        "flank_step"
-      ],
-      "desc": "오른손에 쥐는 얇은 보조 단검.",
-      "classId": "shadow_raider",
-      "visualArchetype": "dagger_stiletto",
-      "modularWeapon": "dagger",
-      "modularIcon": "dagger"
-    },
-    {
       "id": "off_blood_chalice",
       "name": "수정구",
       "slot": "offhand",
@@ -1074,8 +1074,8 @@
       "desc": "마력을 증폭하는 오른손 보조 수정구.",
       "classId": "blood_oathbound",
       "visualArchetype": "magic_crystal_ball",
-      "modularWeapon": "none",
-      "modularIcon": "mage_staff"
+      "modularWeapon": "crystal_orb",
+      "modularIcon": "crystal_orb"
     },
     {
       "id": "off_eye_of_abyss",
@@ -1103,8 +1103,8 @@
       "desc": "마력을 증폭하는 오른손 보조 수정구.",
       "classId": "neutral",
       "visualArchetype": "magic_crystal_ball",
-      "modularWeapon": "none",
-      "modularIcon": "mage_staff"
+      "modularWeapon": "crystal_orb",
+      "modularIcon": "crystal_orb"
     },
     {
       "id": "head_leather_cap",

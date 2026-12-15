@@ -526,8 +526,8 @@ const CAPE_COLOR_KO = {
   red: "빨강"
 };
 
-export function renderEquipStatBlockHtml(itemDef, affixes = []) {
-  const fixedList = formatStatEntries(getBaseFixedStats(itemDef));
+export function renderEquipStatBlockHtml(itemDef, affixes = [], rarityOverride = null) {
+  const fixedList = formatStatEntries(getBaseFixedStats(itemDef, rarityOverride || (itemDef && itemDef.rarity)));
   const affixList = formatAffixList(affixes);
   const matInfo = itemDef && itemDef.modularMaterial ? MATERIAL_BADGE_MAP[itemDef.modularMaterial] : null;
   const matBadge = matInfo

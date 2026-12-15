@@ -7,6 +7,7 @@ import {
   DUNGEON_MODES,
   calcCharacterTotalStats,
   rollEquipmentInstance,
+  getScaledItemValue,
   getSlotIcon
 } from "./equipmentStats.js";
 
@@ -152,22 +153,41 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
   const equipChance = isElite ? 1.0 : isHR ? 0.56 : 0.42;
 
   if (Math.random() < equipChance) {
-    const allNonBasic = data.items.filter((i) => !i.freeBasic);
-    let allowedRarities;
-    if (isHR) {
-      allowedRarities = isElite ? ["epic", "legendary"] : ["rare", "epic", "legendary"];
-    } else {
-      allowedRarities = isElite ? ["rare", "epic"] : ["common", "uncommon", "rare"];
+    // 1) 난이도/엘리트별 드롭 등급 추첨 (모든 부위·장비 전설까지 드롭 가능!)
+    const rarityTable = isHR
+      ? isElite
+        ? [["epic", 52], ["legendary", 48]]
+        : [["rare", 44], ["epic", 38], ["legendary", 18]]
+      : isElite
+      ? [["rare", 48], ["epic", 39], ["legendary", 13]]
+      : [["common", 44], ["uncommon", 32], ["rare", 18], ["epic", 5], ["legendary", 1]];
+
+    const totalW = rarityTable.reduce((s, [, w]) => s + w, 0);
+    let roll = Math.random() * totalW;
+    let rolledRarity = rarityTable[0][0];
+    for (const [rarKey, weight] of rarityTable) {
+      roll -= weight;
+      if (roll <= 0) {
+        rolledRarity = rarKey;
+        break;
+      }
     }
 
-    const tierFiltered = allNonBasic.filter((i) => allowedRarities.includes(i.rarity));
-    const basePool = tierFiltered.length > 0 ? tierFiltered : allNonBasic;
+    // 2) 모든 부위(무기·보조·머리·가슴·다리·장갑·신발·망토·목걸이·반지) 균등 풀에서 추첨
+    const allNonBasic = data.items.filter((i) => !i.freeBasic);
     const classEquip = classId
-      ? basePool.filter((i) => i.classId === classId || i.classId === "neutral")
+      ? allNonBasic.filter((i) => i.classId === classId || i.classId === "neutral")
       : [];
-    const equipPool = classEquip.length > 0 && Math.random() < 0.78 ? classEquip : basePool;
-    const chosen = equipPool[Math.floor(Math.random() * equipPool.length)];
-    const inst = rollEquipmentInstance(chosen, chosen.rarity);
+    const sourcePool = classEquip.length > 0 && Math.random() < 0.78 ? classEquip : allNonBasic;
+
+    // 같은 부위·이름·재질의 중복 템플릿이 과도하게 쏠리지 않도록 고유 슬롯 그룹에서 우선 선택
+    const slotsPresent = [...new Set(sourcePool.map((i) => i.slot))];
+    const pickedSlot = slotsPresent[Math.floor(Math.random() * slotsPresent.length)];
+    const slotItems = sourcePool.filter((i) => i.slot === pickedSlot);
+    const exactTierMatch = slotItems.filter((i) => i.rarity === rolledRarity);
+    const pickFrom = exactTierMatch.length > 0 && Math.random() < 0.45 ? exactTierMatch : slotItems;
+    const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)] || sourcePool[0];
+    const inst = rollEquipmentInstance(chosen, rolledRarity);
 
     return {
       kind: "equipment",
@@ -178,6 +198,10 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
       slot: chosen.slot,
       twoHanded: Boolean(chosen.twoHanded),
       visualArchetype: chosen.visualArchetype || null,
+      modularMaterial: chosen.modularMaterial || null,
+      modularCape: chosen.modularCape || null,
+      modularWeapon: chosen.modularWeapon || null,
+      modularIcon: chosen.modularIcon || null,
       armorPen: chosen.armorPen || 0,
       rarity: inst.rarity,
       affixes: inst.affixes,
@@ -186,7 +210,7 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
       w: chosen.w,
       h: chosen.h,
       weight: chosen.weight,
-      value: chosen.value,
+      value: getScaledItemValue(chosen, inst.rarity),
       safeAllowed: false,
       desc: chosen.desc
     };

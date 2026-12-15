@@ -52,7 +52,7 @@ export const MODULAR_POSE_LABELS = {
   unarmed: "빈손",
   sword_kite: "한손검 + 카이트방패",
   sword_buckler: "한손검 + 둥근방패",
-  greatsword: "양손 대검",
+  greatsword: "양손 장검",
   battleaxe: "양손 배틀액스",
   halberd: "양손 할버드",
   bow: "활 (양손)",
@@ -64,7 +64,11 @@ export const MODULAR_POSE_LABELS = {
   hand_crossbow_dagger: "한손 석궁 + 보조 단검",
   morningstar_right: "모닝스타",
   morningstar_kite: "모닝스타 + 카이트방패",
-  morningstar_buckler: "모닝스타 + 둥근방패"
+  morningstar_buckler: "모닝스타 + 둥근방패",
+  rapier_right: "레이피어",
+  rapier_buckler: "레이피어 + 둥근방패",
+  rapier_orb: "레이피어 + 수정구",
+  orb_right: "수정구"
 };
 
 const VALID_MATERIALS = new Set(["cloth", "leather", "chainmail", "plate"]);
@@ -73,7 +77,7 @@ const VALID_CAPES = new Set(["burgundy", "green", "blue", "red"]);
 const FALLBACK_WEAPON_MAP = {
   sword_arming: "arming_sword",
   sword_falchion: "arming_sword",
-  sword_rapier: "arming_sword",
+  sword_rapier: "rapier",
   sword_short: "dagger",
   dagger_rondel: "dagger",
   dagger_stiletto: "dagger",
@@ -86,7 +90,7 @@ const FALLBACK_WEAPON_MAP = {
   axe_battle: "battleaxe",
   polearm_halberd: "halberd",
   magic_staff: "mage_staff",
-  magic_crystal_ball: "round_buckler",
+  magic_crystal_ball: "crystal_orb",
   shield_heater: "kite_shield",
   shield_light: "round_buckler"
 };
@@ -150,7 +154,7 @@ function inferWeaponId(eq, isMainHand = true) {
   } else {
     if (id.includes("shield_basic")) return "round_buckler";
     if (id.includes("tower_shield") || id.includes("aegis")) return "kite_shield";
-    if (id.includes("grimoire") || id.includes("prism")) return "none";
+    if (id.includes("grimoire")) return "none";
   }
 
   return FALLBACK_WEAPON_MAP[arch] || "none";

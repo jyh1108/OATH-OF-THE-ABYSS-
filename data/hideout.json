@@ -363,7 +363,7 @@
     },
     {
       "id": "craft_twin_dagger",
-      "name": "스틸레토 제작",
+      "name": "단검 제작",
       "icon": "🗡️",
       "resultKind": "equipment",
       "resultId": "off_dagger_twin",
@@ -490,7 +490,7 @@
     },
     {
       "id": "craft_sovereign_greatsword",
-      "name": "전설 대검 단조",
+      "name": "전설 장검 단조",
       "icon": "🔶",
       "resultKind": "equipment",
       "resultId": "wpn_sovereign_greatsword",

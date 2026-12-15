@@ -254,7 +254,25 @@ export function normalizeEquipInstance(entry, data) {
   return null;
 }
 
-export function getBaseFixedStats(itemDef) {
+const RARITY_STAT_MULT = {
+  poor: 0.65,
+  common: 1.0,
+  uncommon: 1.25,
+  rare: 1.55,
+  epic: 1.95,
+  legendary: 2.45
+};
+
+const RARITY_VALUE_MULT = {
+  poor: 0,
+  common: 1.0,
+  uncommon: 1.4,
+  rare: 2.0,
+  epic: 3.1,
+  legendary: 5.0
+};
+
+export function getBaseFixedStats(itemDef, rarityOverride = null) {
   const s = {
     might: 0,
     vigor: 0,
@@ -265,12 +283,35 @@ export function getBaseFixedStats(itemDef) {
     bonusWeight: 0,
     goldBonus: 0
   };
-  if (itemDef && itemDef.baseStats && typeof itemDef.baseStats === "object") {
-    Object.entries(itemDef.baseStats).forEach(([k, v]) => {
-      if (k in s) s[k] += Number(v) || 0;
-    });
+  if (!itemDef || !itemDef.baseStats || typeof itemDef.baseStats !== "object") {
+    return s;
   }
+
+  const baseRar = normalizeRarity(itemDef.rarity || "common");
+  const targetRar = rarityOverride ? normalizeRarity(rarityOverride) : baseRar;
+  const shouldScale = !itemDef.freeBasic && targetRar !== baseRar;
+  const ratio = shouldScale
+    ? (RARITY_STAT_MULT[targetRar] || 1) / (RARITY_STAT_MULT[baseRar] || 1)
+    : 1;
+
+  Object.entries(itemDef.baseStats).forEach(([k, v]) => {
+    const raw = Number(v) || 0;
+    if (k in s && raw > 0) {
+      s[k] += shouldScale ? Math.max(1, Math.round(raw * ratio)) : raw;
+    }
+  });
   return s;
+}
+
+export function getScaledItemValue(itemDef, rarityOverride = null) {
+  if (!itemDef || itemDef.freeBasic) return 0;
+  const baseVal = Number(itemDef.value) || 0;
+  if (baseVal <= 0) return 0;
+  const baseRar = normalizeRarity(itemDef.rarity || "common");
+  const targetRar = rarityOverride ? normalizeRarity(rarityOverride) : baseRar;
+  if (targetRar === baseRar) return baseVal;
+  const ratio = (RARITY_VALUE_MULT[targetRar] || 1) / (RARITY_VALUE_MULT[baseRar] || 1);
+  return Math.max(10, Math.round((baseVal * ratio) / 5) * 5);
 }
 
 export function getInstanceGearScore(entry, data) {
@@ -351,7 +392,7 @@ export function calcProfileEquipmentStats(profile, data) {
 
     if (!activeStatSlots.has(slotKey)) return;
 
-    const fixed = getBaseFixedStats(def);
+    const fixed = getBaseFixedStats(def, rarId);
     Object.keys(STAT_LABELS).forEach((k) => {
       totals[k] += fixed[k] || 0;
     });

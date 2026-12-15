@@ -29,6 +29,7 @@ import {
   getSlotSetNum,
   canEquipItemToSlot,
   getInstanceGearScore,
+  getScaledItemValue,
   rollEquipmentInstance,
   getSlotIcon
 } from "../engine/equipmentStats.js";
@@ -127,7 +128,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
             </div>
           </div>
           <p class="muted" style="margin-top:3px;font-size:0.7rem;">${eq.desc}</p>
-          ${renderEquipStatBlockHtml(eq, eq.affixes)}
+          ${renderEquipStatBlockHtml(eq, eq.affixes, eq.rarity)}
         </div>
       `;
     }
@@ -148,7 +149,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
           <strong class="rarity-${rarInfo.id}">${isEq ? getSlotIcon(item.slot) : item.icon || "📦"} ${item.name}</strong>
           <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
           ${gs > 0 ? `<span class="badge">${gs} GS</span>` : ""}
-          <span class="badge">${item.w}×${item.h} · ${item.value * (item.qty || 1)}G</span>
+          <span class="badge">${item.w}×${item.h} · ${(def ? getScaledItemValue(def, item.rarity) : item.value) * (item.qty || 1)}G</span>
           <div style="margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;">
             ${
               isWeaponOrOff
@@ -164,7 +165,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
           </div>
         </div>
         <p class="muted" style="margin-top:3px;font-size:0.7rem;">${item.desc}</p>
-        ${def ? renderEquipStatBlockHtml(def, item.affixes) : ""}
+        ${def ? renderEquipStatBlockHtml(def, item.affixes, item.rarity) : ""}
       </div>
     `;
   };

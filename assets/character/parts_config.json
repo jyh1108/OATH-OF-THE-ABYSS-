@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0",
+  "version": "4.0.0",
   "canvas": {
     "width": 768,
     "height": 1024,
@@ -7,7 +7,7 @@
       "x": 384,
       "y": 970
     },
-    "description": "All character layer PNGs share identical 768x1024 dimensions and bottom-center ground pivot (384, 970) for zero-jitter real-time class/gender, armor, headgear, cape, and weapon swapping."
+    "description": "All character layer PNGs share identical 768x1024 dimensions and bottom-center ground pivot (384, 970) for zero-jitter real-time class/gender, armor, headgear, cape, and 20-pose weapon swapping."
   },
   "classes": [
     {
@@ -98,7 +98,11 @@
     "hand_crossbow_dagger",
     "morningstar_right",
     "morningstar_kite",
-    "morningstar_buckler"
+    "morningstar_buckler",
+    "rapier_right",
+    "rapier_buckler",
+    "rapier_orb",
+    "orb_right"
   ],
   "renderOrder": [
     {
@@ -126,7 +130,7 @@
       "zIndex": 3,
       "optional": false,
       "animated": false,
-      "note": "Armless torso layer shared across all 6 classes, both genders, and all 16 weapon poses."
+      "note": "Armless torso layer shared across all 6 classes, both genders, and all 20 weapon poses."
     },
     {
       "slot": "face",
@@ -185,6 +189,31 @@
       "mainHand": "morningstar",
       "offHand": "round_buckler",
       "pose": "morningstar_buckler"
+    },
+    {
+      "mainHand": "rapier",
+      "offHand": "none",
+      "pose": "rapier_right"
+    },
+    {
+      "mainHand": "rapier",
+      "offHand": "round_buckler",
+      "pose": "rapier_buckler"
+    },
+    {
+      "mainHand": "rapier",
+      "offHand": "crystal_orb",
+      "pose": "rapier_orb"
+    },
+    {
+      "mainHand": "crystal_orb",
+      "offHand": "none",
+      "pose": "orb_right"
+    },
+    {
+      "mainHand": "none",
+      "offHand": "crystal_orb",
+      "pose": "orb_right"
     },
     {
       "mainHand": "dagger",
@@ -438,6 +467,30 @@
         "leather": "parts/poses/morningstar_buckler/morningstar_buckler_leather.png",
         "chainmail": "parts/poses/morningstar_buckler/morningstar_buckler_chainmail.png",
         "plate": "parts/poses/morningstar_buckler/morningstar_buckler_plate.png"
+      },
+      "rapier_right": {
+        "cloth": "parts/poses/rapier_right/rapier_right_cloth.png",
+        "leather": "parts/poses/rapier_right/rapier_right_leather.png",
+        "chainmail": "parts/poses/rapier_right/rapier_right_chainmail.png",
+        "plate": "parts/poses/rapier_right/rapier_right_plate.png"
+      },
+      "rapier_buckler": {
+        "cloth": "parts/poses/rapier_buckler/rapier_buckler_cloth.png",
+        "leather": "parts/poses/rapier_buckler/rapier_buckler_leather.png",
+        "chainmail": "parts/poses/rapier_buckler/rapier_buckler_chainmail.png",
+        "plate": "parts/poses/rapier_buckler/rapier_buckler_plate.png"
+      },
+      "rapier_orb": {
+        "cloth": "parts/poses/rapier_orb/rapier_orb_cloth.png",
+        "leather": "parts/poses/rapier_orb/rapier_orb_leather.png",
+        "chainmail": "parts/poses/rapier_orb/rapier_orb_chainmail.png",
+        "plate": "parts/poses/rapier_orb/rapier_orb_plate.png"
+      },
+      "orb_right": {
+        "cloth": "parts/poses/orb_right/orb_right_cloth.png",
+        "leather": "parts/poses/orb_right/orb_right_leather.png",
+        "chainmail": "parts/poses/orb_right/orb_right_chainmail.png",
+        "plate": "parts/poses/orb_right/orb_right_plate.png"
       }
     },
     "weaponIcons": {
@@ -454,7 +507,9 @@
       "mage_staff": "weapons/icons/mage_staff.png",
       "dagger": "weapons/icons/dagger.png",
       "hand_crossbow": "weapons/icons/hand_crossbow.png",
-      "morningstar": "weapons/icons/morningstar.png"
+      "morningstar": "weapons/icons/morningstar.png",
+      "rapier": "weapons/icons/rapier.png",
+      "crystal_orb": "weapons/icons/crystal_orb.png"
     }
   }
 }

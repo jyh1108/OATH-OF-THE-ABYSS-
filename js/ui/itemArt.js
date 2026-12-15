@@ -13,7 +13,9 @@ const VALID_MODULAR_WEAPON_ICONS = new Set([
   "hand_crossbow",
   "kite_shield",
   "mage_staff",
+  "crystal_orb",
   "morningstar",
+  "rapier",
   "round_buckler"
 ]);
 
@@ -21,6 +23,7 @@ const VALID_MODULAR_WEAPON_ICONS = new Set([
 const ITEM_ID_TO_MODULAR_ICON = {
   wpn_longsword_basic: "arming_sword",
   wpn_arming_common: "arming_sword",
+  wpn_rapier_common: "rapier",
   wpn_bow_survival_basic: "bow",
   wpn_battleaxe_basic: "battleaxe",
   wpn_warhammer_uncommon: "morningstar",
@@ -39,7 +42,7 @@ const ITEM_ID_TO_MODULAR_ICON = {
   wpn_crimson_scythe_basic: "arming_sword",
   wpn_soulreaver_blade: "greatsword",
   wpn_abyssal_claymore: "greatsword",
-  wpn_phantom_stiletto: "dagger",
+  wpn_phantom_stiletto: "rapier",
   wpn_seraphic_mace: "morningstar",
   wpn_singularity_staff: "mage_staff",
   wpn_starfall_arbalest: "crossbow",
@@ -54,18 +57,17 @@ const ITEM_ID_TO_MODULAR_ICON = {
   off_censer_basic: "round_buckler",
   off_sanctum_aegis: "kite_shield",
   off_grimoire_basic: "mage_staff",
-  off_void_prism: "mage_staff",
-  off_bear_trap_kit: "dagger",
+  off_void_prism: "crystal_orb",
   off_blood_talisman_basic: "round_buckler",
-  off_blood_chalice: "round_buckler",
-  off_eye_of_abyss: "kite_shield",
+  off_blood_chalice: "crystal_orb",
+  off_eye_of_abyss: "crystal_orb",
   off_sword_short: "arming_sword"
 };
 
 const ARCHETYPE_TO_MODULAR_ICON = {
   sword_arming: "arming_sword",
   sword_falchion: "arming_sword",
-  sword_rapier: "arming_sword",
+  sword_rapier: "rapier",
   sword_short: "arming_sword",
   dagger_rondel: "dagger",
   dagger_stiletto: "dagger",
@@ -78,6 +80,7 @@ const ARCHETYPE_TO_MODULAR_ICON = {
   axe_battle: "battleaxe",
   polearm_halberd: "halberd",
   magic_staff: "mage_staff",
+  magic_crystal_ball: "crystal_orb",
   shield_heater: "kite_shield",
   shield_light: "round_buckler"
 };

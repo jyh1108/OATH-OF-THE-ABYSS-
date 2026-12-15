@@ -75,7 +75,7 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
           </div>
         </div>
         <p class="muted" style="margin-top:3px;font-size:0.7rem;">${eq.desc}</p>
-        ${renderEquipStatBlockHtml(eq, eq.affixes)}
+        ${renderEquipStatBlockHtml(eq, eq.affixes, eq.rarity)}
       </div>
     `;
   }
@@ -102,7 +102,7 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
         <button class="btn-inv-tool" style="margin-left:auto;" data-inv-action="clear-sel">✕</button>
       </div>
       <p class="muted" style="margin-top:3px;font-size:0.7rem;">${selectedItem.desc}</p>
-      ${eqDef ? renderEquipStatBlockHtml(eqDef, selectedItem.affixes) : ""}
+      ${eqDef ? renderEquipStatBlockHtml(eqDef, selectedItem.affixes, selectedItem.rarity) : ""}
       ${
         !readOnly
           ? `

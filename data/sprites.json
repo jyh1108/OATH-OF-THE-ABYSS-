@@ -152,7 +152,7 @@
     "capeFrameMs": 180,
     "capeFrames": 4,
     "weaponIconsRoot": "./assets/character/weapons/icons",
-    "version": "3.0.0",
+    "version": "4.0.0",
     "classes": [
       "fighter",
       "rogue",
