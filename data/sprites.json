@@ -134,5 +134,7 @@
     "head",
     "offhand",
     "weapon"
-  ]
+  ],
+  "classBaseLayersRoot": "./assets/layers/classes",
+  "classBasePattern": "./assets/layers/classes/{classId}_{gender}.png"
 }

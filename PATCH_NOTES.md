@@ -1,6 +1,17 @@
 # OATH OF THE ABYSS — 공식 패치노트
 
-> 현재 최신 버전: **v0.31**
+> 현재 최신 버전: **v0.32**
+
+## v0.32 — 6직업 × 남/여 전용 base 캐릭터 12종 적용 (assets/layers/classes/) (2026-12-15)
+6개 직업 각각의 고유한 외모·헤어스타일·분위기를 담은 남/여 base 캐릭터 12장을 통합하고, 선택한 직업과 성별의 base 위에 기존 장비·옷·무기 레이어가 그대로 얹히도록 연결했습니다.
+
+### 🧑‍🎨 6직업 × 남/여 전용 base 캐릭터 12장 통합 (assets/layers/classes/)
+- iron_mercenary · shadow_raider · sanctum_inquisitor · abyss_runecaster · abyss_hunter · blood_oathbound 6직업의 _male / _female base 12장을 assets/layers/classes/에 원본 파일명 그대로 배치 (1024×1024 투명 PNG, 발바닥 y=960 정렬)
+- 캐릭터 생성·선택 화면에서 직업과 [♂ 남자 / ♀ 여자]를 고르면 해당 직업·성별 전용 base({classId}_{gender}.png)가 캐릭터 선택 · 은신처 로비 · 전투 화면에 즉시 반영
+- 기존 anime_male / anime_female 장비·옷·무기·망토 레이어를 고른 직업 base 위에 그대로 합성하며, 빈 슬롯은 해당 레이어만 생략해 선택한 직업 base가 그대로 보이도록 유지
+- 레이어 순서(망토 → 등 뒤 무기 → base → 바지 → 신발 → 갑옷 → 장갑 → 머리 → 보조무기 → 주무기), 기존 iron_mercenary 레이어, 게임 로직(js/engine/*)은 100% 그대로 유지
+
+---
 
 ## v0.31 — 남자/여자 애니 캐릭터 122장 레이어 팩 적용 & 캐릭터 성별 선택 추가 (2026-12-15)
 oath-anime-pack.zip의 남자(anime_male)·여자(anime_female) 애니 캐릭터 장비 레이어 122장을 통합하고, 캐릭터 생성·선택 화면에서 성별을 고를 수 있도록 개편했습니다.
