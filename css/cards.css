@@ -1733,3 +1733,50 @@
     max-width: clamp(110px, 22vw, 200px);
   }
 }
+
+/* =========================================================
+   v0.33 ModularCharacterRenderer 768×1024 (3:4) 실시간 캔버스 스타일
+   ========================================================= */
+.modular-char-host {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.modular-char-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.modular-char-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.unit-figure-wrap.modular-stage-unit .modular-char-host {
+  max-width: clamp(118px, 23vw, 290px);
+}
+
+@media (max-height: 520px) {
+  .unit-figure-wrap.modular-stage-unit .modular-char-host {
+    max-width: clamp(94px, 19vw, 172px);
+  }
+}

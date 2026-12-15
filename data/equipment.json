@@ -25,7 +25,9 @@
       },
       "twoHanded": false,
       "visualArchetype": "sword_arming",
-      "hand": "left"
+      "hand": "left",
+      "modularWeapon": "arming_sword",
+      "modularIcon": "arming_sword"
     },
     {
       "id": "wpn_dirk_basic",
@@ -53,7 +55,9 @@
       "twoHanded": false,
       "visualArchetype": "dagger_rondel",
       "hand": "left",
-      "armorPen": 12
+      "armorPen": 12,
+      "modularWeapon": "dagger",
+      "modularIcon": "dagger"
     },
     {
       "id": "wpn_greataxe_iron",
@@ -80,7 +84,9 @@
       },
       "twoHanded": true,
       "visualArchetype": "axe_battle",
-      "hand": "both"
+      "hand": "both",
+      "modularWeapon": "battleaxe",
+      "modularIcon": "battleaxe"
     },
     {
       "id": "wpn_nightfang_blade",
@@ -109,7 +115,9 @@
       "twoHanded": false,
       "visualArchetype": "dagger_rondel",
       "hand": "left",
-      "armorPen": 12
+      "armorPen": 12,
+      "modularWeapon": "dagger",
+      "modularIcon": "dagger"
     },
     {
       "id": "wpn_halberd_steel",
@@ -136,7 +144,9 @@
       },
       "twoHanded": true,
       "visualArchetype": "polearm_halberd",
-      "hand": "both"
+      "hand": "both",
+      "modularWeapon": "halberd",
+      "modularIcon": "halberd"
     },
     {
       "id": "off_shield_basic",
@@ -163,7 +173,9 @@
         "vigor": 2
       },
       "visualArchetype": "shield_heater",
-      "hand": "right"
+      "hand": "right",
+      "modularWeapon": "round_buckler",
+      "modularIcon": "round_buckler"
     },
     {
       "id": "off_parry_dagger_basic",
@@ -191,7 +203,9 @@
       },
       "visualArchetype": "dagger_stiletto",
       "hand": "right",
-      "armorPen": 3
+      "armorPen": 3,
+      "modularWeapon": "dagger",
+      "modularIcon": "dagger"
     },
     {
       "id": "off_dagger_twin",
@@ -218,7 +232,9 @@
       },
       "visualArchetype": "dagger_stiletto",
       "hand": "right",
-      "armorPen": 3
+      "armorPen": 3,
+      "modularWeapon": "dagger",
+      "modularIcon": "dagger"
     },
     {
       "id": "off_tower_shield",
@@ -245,7 +261,9 @@
         "wardRating": 30
       },
       "visualArchetype": "shield_heater",
-      "hand": "right"
+      "hand": "right",
+      "modularWeapon": "kite_shield",
+      "modularIcon": "kite_shield"
     },
     {
       "id": "arm_chain_basic",
@@ -270,7 +288,8 @@
         "armorRating": 30,
         "vigor": 4
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "chainmail"
     },
     {
       "id": "arm_cloak_basic",
@@ -296,7 +315,8 @@
         "wardRating": 25,
         "vigor": 2
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "cloth"
     },
     {
       "id": "arm_leather_scout",
@@ -322,7 +342,8 @@
         "wardRating": 20,
         "vigor": 6
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "leather"
     },
     {
       "id": "arm_plate_knight",
@@ -347,7 +368,8 @@
         "wardRating": 40,
         "vigor": 10
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "plate"
     },
     {
       "id": "wpn_ash_hammer_basic",
@@ -375,7 +397,9 @@
       "twoHanded": false,
       "visualArchetype": "mace_hammer",
       "hand": "left",
-      "armorPen": 10
+      "armorPen": 10,
+      "modularWeapon": "arming_sword",
+      "modularIcon": "arming_sword"
     },
     {
       "id": "off_censer_basic",
@@ -402,7 +426,9 @@
         "wardRating": 15
       },
       "visualArchetype": "magic_crystal_ball",
-      "hand": "right"
+      "hand": "right",
+      "modularWeapon": "round_buckler",
+      "modularIcon": "round_buckler"
     },
     {
       "id": "arm_inquisitor_mail_basic",
@@ -427,7 +453,8 @@
         "armorRating": 30,
         "vigor": 4
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "chainmail"
     },
     {
       "id": "wpn_sunforged_flail",
@@ -455,7 +482,9 @@
       "twoHanded": false,
       "visualArchetype": "mace_morning",
       "hand": "left",
-      "armorPen": 20
+      "armorPen": 20,
+      "modularWeapon": "arming_sword",
+      "modularIcon": "arming_sword"
     },
     {
       "id": "off_sanctum_aegis",
@@ -482,7 +511,9 @@
         "wardRating": 30
       },
       "visualArchetype": "shield_light",
-      "hand": "right"
+      "hand": "right",
+      "modularWeapon": "kite_shield",
+      "modularIcon": "kite_shield"
     },
     {
       "id": "arm_templar_vestment",
@@ -508,7 +539,8 @@
         "vigor": 6,
         "spirit": 4
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "cloth"
     },
     {
       "id": "wpn_rune_staff_basic",
@@ -535,7 +567,9 @@
       },
       "twoHanded": false,
       "visualArchetype": "magic_staff",
-      "hand": "left"
+      "hand": "left",
+      "modularWeapon": "mage_staff",
+      "modularIcon": "mage_staff"
     },
     {
       "id": "off_grimoire_basic",
@@ -562,7 +596,9 @@
         "wardRating": 15
       },
       "visualArchetype": "magic_crystal_ball",
-      "hand": "right"
+      "hand": "right",
+      "modularWeapon": "none",
+      "modularIcon": "mage_staff"
     },
     {
       "id": "arm_runic_robe_basic",
@@ -588,7 +624,8 @@
         "wardRating": 25,
         "vigor": 2
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "cloth"
     },
     {
       "id": "off_void_prism",
@@ -614,7 +651,9 @@
         "wardRating": 25
       },
       "visualArchetype": "magic_crystal_ball",
-      "hand": "right"
+      "hand": "right",
+      "modularWeapon": "none",
+      "modularIcon": "mage_staff"
     },
     {
       "id": "wpn_astral_scepter",
@@ -642,7 +681,9 @@
       },
       "twoHanded": true,
       "visualArchetype": "magic_staff",
-      "hand": "both"
+      "hand": "both",
+      "modularWeapon": "mage_staff",
+      "modularIcon": "mage_staff"
     },
     {
       "id": "arm_voidweaver_mantle",
@@ -669,7 +710,8 @@
         "vigor": 6,
         "spirit": 4
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "cloth"
     },
     {
       "id": "wpn_hunting_crossbow_basic",
@@ -697,7 +739,9 @@
       "twoHanded": false,
       "visualArchetype": "crossbow",
       "hand": "left",
-      "armorPen": 12
+      "armorPen": 12,
+      "modularWeapon": "hand_crossbow",
+      "modularIcon": "hand_crossbow"
     },
     {
       "id": "off_quiver_basic",
@@ -723,7 +767,9 @@
         "swift": 2,
         "might": 1
       },
-      "hand": "right"
+      "hand": "right",
+      "modularWeapon": "none",
+      "modularIcon": "arrow"
     },
     {
       "id": "arm_ranger_coat_basic",
@@ -748,7 +794,8 @@
         "armorRating": 30,
         "vigor": 4
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "leather"
     },
     {
       "id": "wpn_repeating_crossbow",
@@ -776,7 +823,9 @@
       "twoHanded": false,
       "visualArchetype": "crossbow",
       "hand": "left",
-      "armorPen": 12
+      "armorPen": 12,
+      "modularWeapon": "hand_crossbow",
+      "modularIcon": "hand_crossbow"
     },
     {
       "id": "wpn_obsidian_longbow",
@@ -804,7 +853,9 @@
       "twoHanded": true,
       "visualArchetype": "bow_long",
       "hand": "both",
-      "armorPen": 4
+      "armorPen": 4,
+      "modularWeapon": "bow",
+      "modularIcon": "bow_and_arrow"
     },
     {
       "id": "off_bear_trap_kit",
@@ -829,7 +880,9 @@
         "swift": 5,
         "might": 4
       },
-      "hand": "right"
+      "hand": "right",
+      "modularWeapon": "dagger",
+      "modularIcon": "dagger"
     },
     {
       "id": "wpn_crimson_scythe_basic",
@@ -856,7 +909,9 @@
       },
       "twoHanded": false,
       "visualArchetype": "sword_falchion",
-      "hand": "left"
+      "hand": "left",
+      "modularWeapon": "arming_sword",
+      "modularIcon": "arming_sword"
     },
     {
       "id": "off_blood_talisman_basic",
@@ -883,7 +938,9 @@
         "wardRating": 15
       },
       "visualArchetype": "magic_crystal_ball",
-      "hand": "right"
+      "hand": "right",
+      "modularWeapon": "round_buckler",
+      "modularIcon": "round_buckler"
     },
     {
       "id": "arm_oath_shroud_basic",
@@ -909,7 +966,8 @@
         "wardRating": 25,
         "vigor": 2
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "cloth"
     },
     {
       "id": "off_blood_chalice",
@@ -935,7 +993,9 @@
         "wardRating": 25
       },
       "visualArchetype": "magic_crystal_ball",
-      "hand": "right"
+      "hand": "right",
+      "modularWeapon": "round_buckler",
+      "modularIcon": "round_buckler"
     },
     {
       "id": "wpn_soulreaver_blade",
@@ -963,7 +1023,9 @@
       },
       "twoHanded": true,
       "visualArchetype": "sword_falchion",
-      "hand": "both"
+      "hand": "both",
+      "modularWeapon": "greatsword",
+      "modularIcon": "greatsword"
     },
     {
       "id": "arm_crimson_cuirass",
@@ -988,7 +1050,8 @@
         "wardRating": 40,
         "vigor": 10
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "plate"
     },
     {
       "id": "wpn_abyssal_claymore",
@@ -1015,7 +1078,9 @@
       },
       "twoHanded": true,
       "visualArchetype": "sword_arming",
-      "hand": "both"
+      "hand": "both",
+      "modularWeapon": "greatsword",
+      "modularIcon": "greatsword"
     },
     {
       "id": "wpn_phantom_stiletto",
@@ -1043,7 +1108,9 @@
       },
       "twoHanded": false,
       "visualArchetype": "sword_rapier",
-      "hand": "left"
+      "hand": "left",
+      "modularWeapon": "dagger",
+      "modularIcon": "dagger"
     },
     {
       "id": "wpn_seraphic_mace",
@@ -1071,7 +1138,9 @@
       "twoHanded": false,
       "visualArchetype": "mace_morning",
       "hand": "left",
-      "armorPen": 20
+      "armorPen": 20,
+      "modularWeapon": "arming_sword",
+      "modularIcon": "arming_sword"
     },
     {
       "id": "wpn_singularity_staff",
@@ -1099,7 +1168,9 @@
       },
       "twoHanded": true,
       "visualArchetype": "magic_staff",
-      "hand": "both"
+      "hand": "both",
+      "modularWeapon": "mage_staff",
+      "modularIcon": "mage_staff"
     },
     {
       "id": "wpn_starfall_arbalest",
@@ -1127,7 +1198,9 @@
       "twoHanded": true,
       "visualArchetype": "crossbow",
       "hand": "both",
-      "armorPen": 12
+      "armorPen": 12,
+      "modularWeapon": "crossbow",
+      "modularIcon": "crossbow"
     },
     {
       "id": "wpn_hemorrhage_reaper",
@@ -1155,7 +1228,9 @@
       },
       "twoHanded": true,
       "visualArchetype": "polearm_halberd",
-      "hand": "both"
+      "hand": "both",
+      "modularWeapon": "halberd",
+      "modularIcon": "halberd"
     },
     {
       "id": "wpn_sovereign_greatsword",
@@ -1182,7 +1257,9 @@
       },
       "twoHanded": true,
       "visualArchetype": "sword_arming",
-      "hand": "both"
+      "hand": "both",
+      "modularWeapon": "greatsword",
+      "modularIcon": "greatsword"
     },
     {
       "id": "off_eye_of_abyss",
@@ -1209,7 +1286,9 @@
         "vigor": 8
       },
       "visualArchetype": "magic_crystal_ball",
-      "hand": "right"
+      "hand": "right",
+      "modularWeapon": "kite_shield",
+      "modularIcon": "kite_shield"
     },
     {
       "id": "arm_dragonscale_aegis",
@@ -1235,7 +1314,8 @@
         "wardRating": 80,
         "vigor": 18
       },
-      "visualArchetype": "chest_armor"
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "plate"
     },
     {
       "id": "head_leather_cap",
@@ -1256,7 +1336,8 @@
       "cards": [],
       "desc": "가볍고 실용적인 가죽 투구. 기본 체력과 시작 방어를 높여줍니다.",
       "classId": "neutral",
-      "visualArchetype": "head_helmet"
+      "visualArchetype": "head_helmet",
+      "modularMaterial": "leather"
     },
     {
       "id": "head_steel_barbute",
@@ -1277,7 +1358,8 @@
       "cards": [],
       "desc": "희귀 등급 강철 투구. 높은 체력과 방어 숙련을 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "head_helmet"
+      "visualArchetype": "head_helmet",
+      "modularMaterial": "plate"
     },
     {
       "id": "head_crypt_crown_helm",
@@ -1299,7 +1381,8 @@
       "cards": [],
       "desc": "영웅 등급 투구. 단단한 방어력과 랜덤 추가 옵션 3개가 부여됩니다.",
       "classId": "neutral",
-      "visualArchetype": "head_helmet"
+      "visualArchetype": "head_helmet",
+      "modularMaterial": "plate"
     },
     {
       "id": "head_abyss_diadem",
@@ -1321,7 +1404,8 @@
       "cards": [],
       "desc": "전설 등급 머리 방어구. 1턴 추가 드로우와 압도적 방어 스탯을 부여합니다.",
       "classId": "neutral",
-      "visualArchetype": "head_helmet"
+      "visualArchetype": "head_helmet",
+      "modularMaterial": "plate"
     },
     {
       "id": "legs_padded_trousers",
@@ -1342,7 +1426,8 @@
       "cards": [],
       "desc": "움직임이 편한 일반 등급 각반. 체력과 가방 무게 한도를 소폭 늘려줍니다.",
       "classId": "neutral",
-      "visualArchetype": "legs_greaves"
+      "visualArchetype": "legs_greaves",
+      "modularMaterial": "leather"
     },
     {
       "id": "legs_chain_greaves",
@@ -1363,7 +1448,8 @@
       "cards": [],
       "desc": "희귀 등급 하의 방어구. 체력과 적재 능력을 동시에 챙깁니다.",
       "classId": "neutral",
-      "visualArchetype": "legs_greaves"
+      "visualArchetype": "legs_greaves",
+      "modularMaterial": "chainmail"
     },
     {
       "id": "legs_shadow_cuisses",
@@ -1385,7 +1471,8 @@
       "cards": [],
       "desc": "영웅 등급 다리 방어구. 무거운 전리품을 들고도 안정적으로 싸울 수 있습니다.",
       "classId": "neutral",
-      "visualArchetype": "legs_greaves"
+      "visualArchetype": "legs_greaves",
+      "modularMaterial": "leather"
     },
     {
       "id": "legs_titan_greaves",
@@ -1407,7 +1494,8 @@
       "cards": [],
       "desc": "전설 등급 각반. 막대한 체력, 방어 숙련, 가방 허용 무게를 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "legs_greaves"
+      "visualArchetype": "legs_greaves",
+      "modularMaterial": "plate"
     },
     {
       "id": "hands_raider_gloves",
@@ -1428,7 +1516,8 @@
       "cards": [],
       "desc": "무기 파지력을 높여 모든 공격 카드 위력을 +1 올려주는 일반 장갑.",
       "classId": "neutral",
-      "visualArchetype": "hands_gauntlets"
+      "visualArchetype": "hands_gauntlets",
+      "modularMaterial": "leather"
     },
     {
       "id": "hands_steel_gauntlets",
@@ -1449,7 +1538,8 @@
       "cards": [],
       "desc": "희귀 등급 건틀릿. 공격 위력과 방어 숙련을 고루 강화합니다.",
       "classId": "neutral",
-      "visualArchetype": "hands_gauntlets"
+      "visualArchetype": "hands_gauntlets",
+      "modularMaterial": "plate"
     },
     {
       "id": "hands_crimson_grips",
@@ -1470,7 +1560,8 @@
       "cards": [],
       "desc": "영웅 등급 전투 장갑. 매 공격마다 뚜렷한 화력 차이를 만들어냅니다.",
       "classId": "neutral",
-      "visualArchetype": "hands_gauntlets"
+      "visualArchetype": "hands_gauntlets",
+      "modularMaterial": "chainmail"
     },
     {
       "id": "hands_void_claws",
@@ -1491,7 +1582,8 @@
       "cards": [],
       "desc": "전설 등급 건틀릿. 폭발적인 공격 위력과 1턴 추가 드로우를 부여합니다.",
       "classId": "neutral",
-      "visualArchetype": "hands_gauntlets"
+      "visualArchetype": "hands_gauntlets",
+      "modularMaterial": "plate"
     },
     {
       "id": "feet_worn_boots",
@@ -1512,7 +1604,8 @@
       "cards": [],
       "desc": "던전 이동 시 횃불 소모를 줄여주는 일반 등급 장화.",
       "classId": "neutral",
-      "visualArchetype": "feet_boots"
+      "visualArchetype": "feet_boots",
+      "modularMaterial": "leather"
     },
     {
       "id": "feet_iron_sabatons",
@@ -1533,7 +1626,8 @@
       "cards": [],
       "desc": "희귀 등급 군화. 먼 심층까지 횃불과 적재 여유를 지켜줍니다.",
       "classId": "neutral",
-      "visualArchetype": "feet_boots"
+      "visualArchetype": "feet_boots",
+      "modularMaterial": "plate"
     },
     {
       "id": "feet_phantom_treads",
@@ -1554,7 +1648,8 @@
       "cards": [],
       "desc": "영웅 등급 경량 장화. 1턴 추가 드로우와 뛰어난 탐험 기동성을 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "feet_boots"
+      "visualArchetype": "feet_boots",
+      "modularMaterial": "leather"
     },
     {
       "id": "feet_abysswalker_boots",
@@ -1575,7 +1670,8 @@
       "cards": [],
       "desc": "전설 등급 장화. 어둠 속 횃불 소모를 대폭 낮추고 전투 템포를 끌어올립니다.",
       "classId": "neutral",
-      "visualArchetype": "feet_boots"
+      "visualArchetype": "feet_boots",
+      "modularMaterial": "plate"
     },
     {
       "id": "neck_bronze_pendant",
@@ -1764,7 +1860,8 @@
       "cards": [],
       "desc": "일반 등급 망토. 던전의 한기와 어둠을 막아줍니다.",
       "classId": "neutral",
-      "visualArchetype": "cloak"
+      "visualArchetype": "cloak",
+      "modularCape": "burgundy"
     },
     {
       "id": "cloak_vigilant_mantle",
@@ -1785,7 +1882,8 @@
       "cards": [],
       "desc": "희귀 등급 망토. 전투 시작 방어와 횃불 유지력을 높여줍니다.",
       "classId": "neutral",
-      "visualArchetype": "cloak"
+      "visualArchetype": "cloak",
+      "modularCape": "blue"
     },
     {
       "id": "cloak_abyss_shroud",
@@ -1807,7 +1905,8 @@
       "cards": [],
       "desc": "영웅 등급 망토. 어둠 속에서 공수 양면의 잠재력을 끌어냅니다.",
       "classId": "neutral",
-      "visualArchetype": "cloak"
+      "visualArchetype": "cloak",
+      "modularCape": "burgundy"
     },
     {
       "id": "cloak_sovereign_wings",
@@ -1829,7 +1928,8 @@
       "cards": [],
       "desc": "전설 등급 망토. 전투 시작 방어도 +10과 전천후 스탯을 부여합니다.",
       "classId": "neutral",
-      "visualArchetype": "cloak"
+      "visualArchetype": "cloak",
+      "modularCape": "red"
     },
     {
       "id": "head_cloth_hood",
@@ -1851,7 +1951,8 @@
       "cards": [],
       "desc": "천 재질 투구. 물리 방어는 낮지만 높은 항마와 영력·신속을 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "head_cloth"
+      "visualArchetype": "head_cloth",
+      "modularMaterial": "cloth"
     },
     {
       "id": "chest_cloth_robe",
@@ -1878,7 +1979,8 @@
       ],
       "desc": "천 재질 상의. 가벼운 움직임과 마법 방벽·후퇴 카드를 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "chest_cloth"
+      "visualArchetype": "chest_cloth",
+      "modularMaterial": "cloth"
     },
     {
       "id": "hands_cloth_gloves",
@@ -1900,7 +2002,8 @@
       "cards": [],
       "desc": "천 재질 장갑. 주문 시전력을 높여 영력과 신속을 보강합니다.",
       "classId": "neutral",
-      "visualArchetype": "hands_cloth"
+      "visualArchetype": "hands_cloth",
+      "modularMaterial": "cloth"
     },
     {
       "id": "legs_cloth_trousers",
@@ -1923,7 +2026,8 @@
       "cards": [],
       "desc": "천 재질 하의. 가볍게 움직이며 마법 저항력을 높여줍니다.",
       "classId": "neutral",
-      "visualArchetype": "legs_cloth"
+      "visualArchetype": "legs_cloth",
+      "modularMaterial": "cloth"
     },
     {
       "id": "feet_cloth_shoes",
@@ -1945,7 +2049,8 @@
       "cards": [],
       "desc": "천 재질 신발. 빠른 선공 속도와 높은 항마력을 챙깁니다.",
       "classId": "neutral",
-      "visualArchetype": "feet_cloth"
+      "visualArchetype": "feet_cloth",
+      "modularMaterial": "cloth"
     },
     {
       "id": "head_leather_helm",
@@ -1967,7 +2072,8 @@
       "cards": [],
       "desc": "가죽 재질 투구. 균형 잡힌 방어와 뛰어난 신속을 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "head_leather"
+      "visualArchetype": "head_leather",
+      "modularMaterial": "leather"
     },
     {
       "id": "chest_leather_jerkin",
@@ -1994,7 +2100,8 @@
       ],
       "desc": "가죽 재질 상의. 중간 방어력과 기민한 회피·이동 카드를 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "chest_leather"
+      "visualArchetype": "chest_leather",
+      "modularMaterial": "leather"
     },
     {
       "id": "hands_leather_gloves",
@@ -2015,7 +2122,8 @@
       "cards": [],
       "desc": "가죽 재질 장갑. 빠른 손놀림으로 신속과 완력을 함께 높여줍니다.",
       "classId": "neutral",
-      "visualArchetype": "hands_leather"
+      "visualArchetype": "hands_leather",
+      "modularMaterial": "leather"
     },
     {
       "id": "legs_leather_pants",
@@ -2037,7 +2145,8 @@
       "cards": [],
       "desc": "가죽 재질 하의. 적당한 방호력과 높은 행동 속도를 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "legs_leather"
+      "visualArchetype": "legs_leather",
+      "modularMaterial": "leather"
     },
     {
       "id": "feet_leather_boots",
@@ -2058,7 +2167,8 @@
       "cards": [],
       "desc": "가죽 재질 신발. 압도적인 신속 보너스로 전투 선공을 노립니다.",
       "classId": "neutral",
-      "visualArchetype": "feet_leather"
+      "visualArchetype": "feet_leather",
+      "modularMaterial": "leather"
     },
     {
       "id": "head_chain_coif",
@@ -2079,7 +2189,8 @@
       "cards": [],
       "desc": "사슬 재질 투구. 판금보다 가볍고 튼튼한 물리 방어와 강인을 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "head_chain"
+      "visualArchetype": "head_chain",
+      "modularMaterial": "chainmail"
     },
     {
       "id": "chest_chain_hauberk",
@@ -2104,7 +2215,8 @@
       ],
       "desc": "사슬 재질 상의. 판금에 버금가는 방호력과 안정적인 방어 카드를 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "chest_chain"
+      "visualArchetype": "chest_chain",
+      "modularMaterial": "chainmail"
     },
     {
       "id": "hands_chain_gauntlets",
@@ -2126,7 +2238,8 @@
       "cards": [],
       "desc": "사슬 재질 장갑. 견고한 손 보호와 완력·강인을 고르게 챙깁니다.",
       "classId": "neutral",
-      "visualArchetype": "hands_chain"
+      "visualArchetype": "hands_chain",
+      "modularMaterial": "chainmail"
     },
     {
       "id": "legs_chain_chausses",
@@ -2148,7 +2261,8 @@
       "cards": [],
       "desc": "사슬 재질 하의. 판금보다 부담이 덜하면서 탄탄한 방어를 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "legs_chain"
+      "visualArchetype": "legs_chain",
+      "modularMaterial": "chainmail"
     },
     {
       "id": "feet_chain_boots",
@@ -2169,7 +2283,8 @@
       "cards": [],
       "desc": "사슬 재질 신발. 발목을 단단히 보호하며 균형 잡힌 신속·강인을 부여합니다.",
       "classId": "neutral",
-      "visualArchetype": "feet_chain"
+      "visualArchetype": "feet_chain",
+      "modularMaterial": "chainmail"
     },
     {
       "id": "cloak_cloth_black",
@@ -2191,7 +2306,8 @@
       "cards": [],
       "desc": "어두운 칠흑빛으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
       "classId": "neutral",
-      "visualArchetype": "cloak_black"
+      "visualArchetype": "cloak_black",
+      "modularCape": "burgundy"
     },
     {
       "id": "cloak_cloth_blue",
@@ -2213,7 +2329,8 @@
       "cards": [],
       "desc": "깊은 푸른빛으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
       "classId": "neutral",
-      "visualArchetype": "cloak_blue"
+      "visualArchetype": "cloak_blue",
+      "modularCape": "blue"
     },
     {
       "id": "cloak_cloth_burgundy",
@@ -2235,7 +2352,8 @@
       "cards": [],
       "desc": "짙은 버건디빛으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
       "classId": "neutral",
-      "visualArchetype": "cloak_burgundy"
+      "visualArchetype": "cloak_burgundy",
+      "modularCape": "burgundy"
     },
     {
       "id": "cloak_cloth_green",
@@ -2257,7 +2375,8 @@
       "cards": [],
       "desc": "짙은 녹색으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
       "classId": "neutral",
-      "visualArchetype": "cloak_green"
+      "visualArchetype": "cloak_green",
+      "modularCape": "green"
     },
     {
       "id": "wpn_bow_survival",
@@ -2284,7 +2403,9 @@
       ],
       "desc": "[양손무기] 가볍고 빠른 연사에 특화된 사냥꾼용 생존활 (가방 1×3).",
       "classId": "abyss_hunter",
-      "visualArchetype": "bow_survival"
+      "visualArchetype": "bow_survival",
+      "modularWeapon": "bow",
+      "modularIcon": "bow"
     },
     {
       "id": "wpn_bow_recurve",
@@ -2312,7 +2433,9 @@
       ],
       "desc": "[양손무기] 탄력 있는 활대로 갑옷 틈을 파고드는 사냥꾼용 곡궁 (방관 2%, 가방 1×3).",
       "classId": "abyss_hunter",
-      "visualArchetype": "bow_recurve"
+      "visualArchetype": "bow_recurve",
+      "modularWeapon": "bow",
+      "modularIcon": "bow_and_arrow"
     },
     {
       "id": "off_sword_short",
@@ -2339,7 +2462,32 @@
       ],
       "desc": "오른손 보조무기 한손검. 주무기와 함께 매끄러운 쌍수 연계를 펼칩니다 (가방 1×2).",
       "classId": "neutral",
-      "visualArchetype": "sword_short"
+      "visualArchetype": "sword_short",
+      "modularWeapon": "dagger",
+      "modularIcon": "arming_sword"
+    },
+    {
+      "id": "cloak_cloth_red",
+      "name": "진홍 천 망토",
+      "slot": "cloak",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 45,
+        "armorRating": 28,
+        "swift": 3,
+        "spirit": 1
+      },
+      "cards": [],
+      "desc": "선명한 진홍빛으로 염색된 고급 천 망토. 4프레임 펄럭임 애니메이션이 적용됩니다.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_burgundy",
+      "modularCape": "red"
     }
   ],
   "treasures": [

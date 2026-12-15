@@ -1,6 +1,22 @@
 # OATH OF THE ABYSS — 공식 패치노트
 
-> 현재 최신 버전: **v0.32**
+> 현재 최신 버전: **v0.33**
+
+## v0.33 — 모듈형 캐릭터 렌더러(ModularCharacterRenderer) 통합 · 180ms 망토 애니메이션 · 무기 포즈 자동 매핑 (2026-12-15)
+768×1024 동일 캔버스·발 중앙 피벗(384, 970) 기반 ModularCharacterRenderer와 8슬롯 실시간 장비 교체, cape_anim 4프레임(180ms) 루프 재생, resolveWeaponPose() 자동 포즈 매핑, weapons/icons/ PNG 아이콘을 전면 연결했습니다.
+
+### 🧍 ModularCharacterRenderer 실시간 외형 교체 & 180ms 망토 루프 (js/characterRenderer.js, modularCharacterBridge.js)
+- assets/character/에 모듈형 PNG 파츠(head/armor/pants/boots/cape/cape_anim/poses 13종×4재질)와 parts_config.json, js/characterRenderer.js를 통합 배치
+- 장비 8슬롯(head · armor · pants · boots · hands · cape · mainHand · offHand) 변경 시 전투 화면·은신처 중앙 무대·캐릭터 선택·인벤토리에서 실시간으로 외형이 즉시 교체되도록 연동
+- 망토 착용 시 cape_anim 4프레임(f0~f3)을 180ms 간격으로 끊김 없이 루프 재생(오프스크린 더블버퍼링으로 0ms 깜빡임) — 버건디·초록·파랑·빨강 4색 지원(진홍 천 망토 아이템 추가)
+- mainHand + offHand 조합을 resolveWeaponPose()로 자동 매핑해 13종 무기 포즈(빈손 · 한손검+카이트/둥근방패 · 양손 대검/배틀액스/할버드/활/석궁/지팡이 · 단검/쌍단검 · 한손석궁/한손석궁+단검) 즉시 전환
+
+### ⚔️ weapons/icons/ PNG 아이콘 적용 & 인벤토리 [🧍 외형] 실시간 탭 (itemArt.js, paperdollView.js)
+- 인벤토리·장비창·드래그 고스트·대장간의 무기/방패 아이콘을 assets/character/weapons/icons/ PNG 13종으로 전면 연결 (방어구·장신구는 기존 assets/icons/ 및 SVG 폴백 유지)
+- 인벤토리 좌측 패널에 [🧍 외형] 탭 추가 — 실시간 ModularCharacterRenderer 캔버스, 좌우 반전, 1↔2번 무기 세트 스왑, 8슬롯 재질 요약 및 장비를 캐릭터 위로 직접 드래그해 즉시 착용하는 기능 지원
+- 기존 게임 로직(js/engine/*)·전투 수치·카드·5칸 거리 시스템은 전혀 변경하지 않고 그대로 유지
+
+---
 
 ## v0.32 — 6직업 × 남/여 전용 base 캐릭터 12종 적용 (assets/layers/classes/) (2026-12-15)
 6개 직업 각각의 고유한 외모·헤어스타일·분위기를 담은 남/여 base 캐릭터 12장을 통합하고, 선택한 직업과 성별의 base 위에 기존 장비·옷·무기 레이어가 그대로 얹히도록 연결했습니다.

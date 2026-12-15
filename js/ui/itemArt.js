@@ -1,7 +1,84 @@
 import { normalizeRarity } from "../engine/rarity.js";
 
+const VALID_MODULAR_WEAPON_ICONS = new Set([
+  "arming_sword",
+  "arrow",
+  "battleaxe",
+  "bow",
+  "bow_and_arrow",
+  "crossbow",
+  "dagger",
+  "greatsword",
+  "halberd",
+  "hand_crossbow",
+  "kite_shield",
+  "mage_staff",
+  "round_buckler"
+]);
+
+// 장비 ID / visualArchetype -> assets/character/weapons/icons/*.png 매핑
+const ITEM_ID_TO_MODULAR_ICON = {
+  wpn_longsword_basic: "arming_sword",
+  wpn_dirk_basic: "dagger",
+  wpn_greataxe_iron: "battleaxe",
+  wpn_nightfang_blade: "dagger",
+  wpn_halberd_steel: "halberd",
+  wpn_ash_hammer_basic: "arming_sword",
+  wpn_sunforged_flail: "arming_sword",
+  wpn_rune_staff_basic: "mage_staff",
+  wpn_astral_scepter: "mage_staff",
+  wpn_hunting_crossbow_basic: "hand_crossbow",
+  wpn_repeating_crossbow: "hand_crossbow",
+  wpn_obsidian_longbow: "bow_and_arrow",
+  wpn_crimson_scythe_basic: "arming_sword",
+  wpn_soulreaver_blade: "greatsword",
+  wpn_abyssal_claymore: "greatsword",
+  wpn_phantom_stiletto: "dagger",
+  wpn_seraphic_mace: "arming_sword",
+  wpn_singularity_staff: "mage_staff",
+  wpn_starfall_arbalest: "crossbow",
+  wpn_hemorrhage_reaper: "halberd",
+  wpn_sovereign_greatsword: "greatsword",
+  wpn_bow_survival: "bow",
+  wpn_bow_recurve: "bow_and_arrow",
+  off_shield_basic: "round_buckler",
+  off_parry_dagger_basic: "dagger",
+  off_dagger_twin: "dagger",
+  off_tower_shield: "kite_shield",
+  off_censer_basic: "round_buckler",
+  off_sanctum_aegis: "kite_shield",
+  off_grimoire_basic: "mage_staff",
+  off_void_prism: "mage_staff",
+  off_quiver_basic: "arrow",
+  off_bear_trap_kit: "dagger",
+  off_blood_talisman_basic: "round_buckler",
+  off_blood_chalice: "round_buckler",
+  off_eye_of_abyss: "kite_shield",
+  off_sword_short: "arming_sword"
+};
+
+const ARCHETYPE_TO_MODULAR_ICON = {
+  sword_arming: "arming_sword",
+  sword_falchion: "arming_sword",
+  sword_rapier: "arming_sword",
+  sword_short: "arming_sword",
+  dagger_rondel: "dagger",
+  dagger_stiletto: "dagger",
+  mace_morning: "arming_sword",
+  mace_hammer: "arming_sword",
+  bow_survival: "bow",
+  bow_recurve: "bow_and_arrow",
+  bow_long: "bow_and_arrow",
+  crossbow: "crossbow",
+  axe_battle: "battleaxe",
+  polearm_halberd: "halberd",
+  magic_staff: "mage_staff",
+  shield_heater: "kite_shield",
+  shield_light: "round_buckler"
+};
+
 const VALID_ICON_ARCHETYPES = new Set([
-  // 무기·방패 18종
+  // 무기·방패 18종 (폴백용)
   "sword_arming", "sword_falchion", "sword_rapier", "sword_short",
   "dagger_rondel", "dagger_stiletto",
   "mace_morning", "mace_hammer",
@@ -44,21 +121,37 @@ function escapeIconAttr(val) {
 }
 
 /**
- * 장비의 visualArchetype 우선 매핑으로 투명 PNG 아이콘 경로 반환 (없으면 슬롯 기본값 또는 null)
+ * 장비 아이콘 경로 반환:
+ * - 무기/방패(weapon, offhand): assets/character/weapons/icons/*.png 최우선 사용
+ * - 방어구/장신구: assets/icons/*.png (visualArchetype / 슬롯 기준)
  */
 export function resolveEquipmentIconSrc(item) {
   if (!item) return null;
   const isEquip = item.kind === "equipment" || Boolean(item.slot);
   if (!isEquip) return null;
 
+  const slot = item.slot === "armor" ? "chest" : item.slot;
   const arch = item.visualArchetype;
-  if (arch && VALID_ICON_ARCHETYPES.has(arch)) {
-    return `./assets/icons/${arch}.png`;
+
+  if (slot === "weapon" || slot === "offhand") {
+    const modIcon =
+      (item.modularIcon && VALID_MODULAR_WEAPON_ICONS.has(item.modularIcon) && item.modularIcon) ||
+      ITEM_ID_TO_MODULAR_ICON[item.id] ||
+      (item.twoHanded && (arch === "sword_arming" || arch === "sword_falchion") ? "greatsword" : null) ||
+      (!item.twoHanded && arch === "crossbow" ? "hand_crossbow" : null) ||
+      (arch && ARCHETYPE_TO_MODULAR_ICON[arch]);
+
+    if (modIcon && VALID_MODULAR_WEAPON_ICONS.has(modIcon)) {
+      return `./assets/character/weapons/icons/${modIcon}.png`;
+    }
+    if (arch && VALID_ICON_ARCHETYPES.has(arch)) {
+      return `./assets/icons/${arch}.png`;
+    }
+    return null;
   }
 
-  const slot = item.slot === "armor" ? "chest" : item.slot;
-  if (slot === "weapon" || slot === "offhand") {
-    return null;
+  if (arch && VALID_ICON_ARCHETYPES.has(arch)) {
+    return `./assets/icons/${arch}.png`;
   }
 
   const slotIcon = SLOT_ICON_FILE_MAP[slot];

@@ -11,6 +11,7 @@ import {
 } from "../engine/hideout.js";
 import { renderHeroAltarArt } from "./heroArt.js";
 import { renderHeroPreviewLayers, bindHeroLayerLoaders } from "./heroLayerRenderer.js";
+import { renderModularCharacterCanvasHtml, mountModularCanvases } from "./modularCharacterBridge.js";
 import { soundFx } from "../soundFx.js";
 import { renderLobbyInventory } from "./lobbyInventoryView.js";
 import { renderLobbyMerchants } from "./lobbyMerchantsView.js";
@@ -277,12 +278,20 @@ export function renderLobby({
             <span class="altar-brazier left"></span>
             <span class="altar-brazier right"></span>
             <div class="sprite-ground-shadow lobby-altar-shadow" aria-hidden="true"></div>
-            ${renderHeroPreviewLayers({
-              classId: curClass.id,
+            ${renderModularCharacterCanvasHtml({
               profile,
               data,
+              flipX: false,
+              flutter: true,
+              className: "modular-char-canvas sprite-idle-breathe",
               alt: profile.name,
-              fallbackHtml: renderHeroAltarArt(curClass.id)
+              fallbackHtml: renderHeroPreviewLayers({
+                classId: curClass.id,
+                profile,
+                data,
+                alt: profile.name,
+                fallbackHtml: renderHeroAltarArt(curClass.id)
+              })
             })}
           </div>
           <div class="hero-name-title">${profile.name}</div>
@@ -342,6 +351,7 @@ export function renderLobby({
     });
   }
 
+  mountModularCanvases(root);
   bindHeroLayerLoaders(root);
 
   const heroWrap = root.querySelector("#hero-svg-wrap");

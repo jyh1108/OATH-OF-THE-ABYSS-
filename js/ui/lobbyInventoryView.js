@@ -38,11 +38,13 @@ import {
 } from "./paperdollView.js";
 import { renderItemArtSvg } from "./itemArt.js";
 import { bindTetrisInventoryDrag, detachInventoryDrag } from "./gridDragController.js";
+import { mountModularCanvases } from "./modularCharacterBridge.js";
 import { showModal } from "./modalView.js";
 
 let lobbyInvSelection = null; // { zone: "stash"|"bag", uid } | { zone: "equip", slotKey }
 let activeStorageTab = "stash"; // "bag" | "stash"
-let activeLeftTab = "equip";    // "equip" | "detail"
+let activeLeftTab = "equip";    // "equip" | "preview" | "detail"
+let lobbyPreviewFlip = false;
 
 export function renderLobbyInventory({ root, profile, data, animateEnter = false, onBack, onProfileChange }) {
   detachInventoryDrag();
@@ -180,6 +182,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
           deckCount: deckIds.length,
           selected: lobbyInvSelection,
           activeLeftTab,
+          previewFlip: lobbyPreviewFlip,
           readOnly: false,
           allowStarterDrag: false,
           onShowDeckBtn: true
@@ -489,7 +492,17 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
     onBack();
   });
 
-  // 좌측 착용 장비 ↔ 상세보기 탭 전환
+  mountModularCanvases(root);
+
+  root.querySelectorAll("[data-toggle-preview-flip]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      lobbyPreviewFlip = !lobbyPreviewFlip;
+      soundFx.playClick();
+      onProfileChange();
+    });
+  });
+
+  // 좌측 착용 장비 ↔ 외형 ↔ 상세보기 탭 전환
   root.querySelectorAll("[data-switch-left]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const next = btn.dataset.switchLeft;

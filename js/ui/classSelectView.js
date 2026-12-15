@@ -9,6 +9,7 @@ import { getTotalHideoutLevel } from "../engine/hideout.js";
 import { getClassRewardPool } from "../engine/cardRewards.js";
 import { renderClassSelectStageArt, renderClassPortraitSvg } from "./heroArt.js";
 import { renderHeroPreviewLayers, bindHeroLayerLoaders } from "./heroLayerRenderer.js";
+import { renderModularCharacterCanvasHtml, mountModularCanvases } from "./modularCharacterBridge.js";
 
 let activeKeyHandler = null;
 
@@ -49,12 +50,20 @@ function renderStageWithAnimeLayers({ cls, profile, data, isLocked = false }) {
   const fallbackArt = renderClassSelectStageArt(cls, isLocked);
   if (isLocked || !profile) return fallbackArt;
   const accent = cls.themeColor || "#e3963e";
-  const layerHtml = renderHeroPreviewLayers({
-    classId: cls.id,
+  const layerHtml = renderModularCharacterCanvasHtml({
     profile,
     data,
+    flipX: false,
+    flutter: true,
+    className: "modular-char-canvas sprite-idle-breathe",
     alt: cls.name,
-    fallbackHtml: fallbackArt
+    fallbackHtml: renderHeroPreviewLayers({
+      classId: cls.id,
+      profile,
+      data,
+      alt: cls.name,
+      fallbackHtml: fallbackArt
+    })
   });
   return `
     <div class="cs-art-stage cs-anime-stage" id="cs-hero-stage" title="터치하면 전투 자세를 취합니다">
@@ -284,6 +293,7 @@ function renderRosterMode({
     onBack();
   });
 
+  mountModularCanvases(root);
   bindHeroLayerLoaders(root);
 
   root.querySelectorAll("[data-select-gender]").forEach((btn) => {
@@ -559,6 +569,7 @@ function renderCreateMode({
     </div>
   `;
 
+  mountModularCanvases(root);
   bindHeroLayerLoaders(root);
 
   root.querySelectorAll("[data-select-gender]").forEach((btn) => {

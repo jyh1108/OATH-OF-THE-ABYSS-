@@ -1,0 +1,307 @@
+{
+  "version": "2.0.0",
+  "canvas": {
+    "width": 768,
+    "height": 1024,
+    "pivot": {
+      "x": 384,
+      "y": 970
+    },
+    "description": "All character layer PNGs share identical 768x1024 dimensions and bottom-center ground pivot (384, 970) for zero-jitter real-time armor, cape, and weapon swapping."
+  },
+  "renderOrder": [
+    {
+      "slot": "cape",
+      "zIndex": 0,
+      "optional": true,
+      "animated": true,
+      "frameCount": 4,
+      "frameDurationMs": 180
+    },
+    {
+      "slot": "pants",
+      "zIndex": 1,
+      "optional": false,
+      "animated": false
+    },
+    {
+      "slot": "boots",
+      "zIndex": 2,
+      "optional": false,
+      "animated": false
+    },
+    {
+      "slot": "armor",
+      "zIndex": 3,
+      "optional": false,
+      "animated": false,
+      "note": "Armless torso layer; arms are rendered in the top pose layer."
+    },
+    {
+      "slot": "head",
+      "zIndex": 4,
+      "optional": false,
+      "animated": false
+    },
+    {
+      "slot": "pose",
+      "zIndex": 5,
+      "optional": false,
+      "animated": false,
+      "note": "Arms + hands/gauntlets + held weapon/shield, selected by (resolvedPose, handsMaterial)."
+    }
+  ],
+  "materials": [
+    "cloth",
+    "leather",
+    "chainmail",
+    "plate"
+  ],
+  "capeColors": [
+    "burgundy",
+    "green",
+    "blue",
+    "red"
+  ],
+  "poses": [
+    "unarmed",
+    "sword_kite",
+    "sword_buckler",
+    "greatsword",
+    "battleaxe",
+    "halberd",
+    "bow",
+    "crossbow",
+    "mage_staff",
+    "dual_daggers",
+    "dagger_right",
+    "hand_crossbow_right",
+    "hand_crossbow_dagger"
+  ],
+  "weaponEquipmentRules": [
+    {
+      "mainHand": "none",
+      "offHand": "none",
+      "pose": "unarmed"
+    },
+    {
+      "mainHand": "arming_sword",
+      "offHand": "kite_shield",
+      "pose": "sword_kite"
+    },
+    {
+      "mainHand": "arming_sword",
+      "offHand": "round_buckler",
+      "pose": "sword_buckler"
+    },
+    {
+      "mainHand": "arming_sword",
+      "offHand": "none",
+      "pose": "sword_buckler",
+      "note": "Fallback or pair with shield"
+    },
+    {
+      "mainHand": "dagger",
+      "offHand": "none",
+      "pose": "dagger_right"
+    },
+    {
+      "mainHand": "dagger",
+      "offHand": "dagger",
+      "pose": "dual_daggers"
+    },
+    {
+      "mainHand": "hand_crossbow",
+      "offHand": "none",
+      "pose": "hand_crossbow_right"
+    },
+    {
+      "mainHand": "hand_crossbow",
+      "offHand": "dagger",
+      "pose": "hand_crossbow_dagger"
+    },
+    {
+      "mainHand": "greatsword",
+      "offHand": "two_handed",
+      "pose": "greatsword"
+    },
+    {
+      "mainHand": "battleaxe",
+      "offHand": "two_handed",
+      "pose": "battleaxe"
+    },
+    {
+      "mainHand": "halberd",
+      "offHand": "two_handed",
+      "pose": "halberd"
+    },
+    {
+      "mainHand": "bow",
+      "offHand": "two_handed",
+      "pose": "bow"
+    },
+    {
+      "mainHand": "crossbow",
+      "offHand": "two_handed",
+      "pose": "crossbow"
+    },
+    {
+      "mainHand": "mage_staff",
+      "offHand": "two_handed",
+      "pose": "mage_staff"
+    }
+  ],
+  "assets": {
+    "head": {
+      "cloth": "parts/head/head_cloth.png",
+      "leather": "parts/head/head_leather.png",
+      "chainmail": "parts/head/head_chainmail.png",
+      "plate": "parts/head/head_plate.png"
+    },
+    "armor": {
+      "cloth": "parts/armor/armor_cloth.png",
+      "leather": "parts/armor/armor_leather.png",
+      "chainmail": "parts/armor/armor_chainmail.png",
+      "plate": "parts/armor/armor_plate.png"
+    },
+    "pants": {
+      "cloth": "parts/pants/pants_cloth.png",
+      "leather": "parts/pants/pants_leather.png",
+      "chainmail": "parts/pants/pants_chainmail.png",
+      "plate": "parts/pants/pants_plate.png"
+    },
+    "boots": {
+      "cloth": "parts/boots/boots_cloth.png",
+      "leather": "parts/boots/boots_leather.png",
+      "chainmail": "parts/boots/boots_chainmail.png",
+      "plate": "parts/boots/boots_plate.png"
+    },
+    "cape": {
+      "burgundy": "parts/cape/cape_burgundy.png",
+      "green": "parts/cape/cape_green.png",
+      "blue": "parts/cape/cape_blue.png",
+      "red": "parts/cape/cape_red.png"
+    },
+    "capeAnim": {
+      "burgundy": [
+        "parts/cape_anim/cape_burgundy_f0.png",
+        "parts/cape_anim/cape_burgundy_f1.png",
+        "parts/cape_anim/cape_burgundy_f2.png",
+        "parts/cape_anim/cape_burgundy_f3.png"
+      ],
+      "green": [
+        "parts/cape_anim/cape_green_f0.png",
+        "parts/cape_anim/cape_green_f1.png",
+        "parts/cape_anim/cape_green_f2.png",
+        "parts/cape_anim/cape_green_f3.png"
+      ],
+      "blue": [
+        "parts/cape_anim/cape_blue_f0.png",
+        "parts/cape_anim/cape_blue_f1.png",
+        "parts/cape_anim/cape_blue_f2.png",
+        "parts/cape_anim/cape_blue_f3.png"
+      ],
+      "red": [
+        "parts/cape_anim/cape_red_f0.png",
+        "parts/cape_anim/cape_red_f1.png",
+        "parts/cape_anim/cape_red_f2.png",
+        "parts/cape_anim/cape_red_f3.png"
+      ]
+    },
+    "poses": {
+      "unarmed": {
+        "cloth": "parts/poses/unarmed/unarmed_cloth.png",
+        "leather": "parts/poses/unarmed/unarmed_leather.png",
+        "chainmail": "parts/poses/unarmed/unarmed_chainmail.png",
+        "plate": "parts/poses/unarmed/unarmed_plate.png"
+      },
+      "sword_kite": {
+        "cloth": "parts/poses/sword_kite/sword_kite_cloth.png",
+        "leather": "parts/poses/sword_kite/sword_kite_leather.png",
+        "chainmail": "parts/poses/sword_kite/sword_kite_chainmail.png",
+        "plate": "parts/poses/sword_kite/sword_kite_plate.png"
+      },
+      "sword_buckler": {
+        "cloth": "parts/poses/sword_buckler/sword_buckler_cloth.png",
+        "leather": "parts/poses/sword_buckler/sword_buckler_leather.png",
+        "chainmail": "parts/poses/sword_buckler/sword_buckler_chainmail.png",
+        "plate": "parts/poses/sword_buckler/sword_buckler_plate.png"
+      },
+      "greatsword": {
+        "cloth": "parts/poses/greatsword/greatsword_cloth.png",
+        "leather": "parts/poses/greatsword/greatsword_leather.png",
+        "chainmail": "parts/poses/greatsword/greatsword_chainmail.png",
+        "plate": "parts/poses/greatsword/greatsword_plate.png"
+      },
+      "battleaxe": {
+        "cloth": "parts/poses/battleaxe/battleaxe_cloth.png",
+        "leather": "parts/poses/battleaxe/battleaxe_leather.png",
+        "chainmail": "parts/poses/battleaxe/battleaxe_chainmail.png",
+        "plate": "parts/poses/battleaxe/battleaxe_plate.png"
+      },
+      "halberd": {
+        "cloth": "parts/poses/halberd/halberd_cloth.png",
+        "leather": "parts/poses/halberd/halberd_leather.png",
+        "chainmail": "parts/poses/halberd/halberd_chainmail.png",
+        "plate": "parts/poses/halberd/halberd_plate.png"
+      },
+      "bow": {
+        "cloth": "parts/poses/bow/bow_cloth.png",
+        "leather": "parts/poses/bow/bow_leather.png",
+        "chainmail": "parts/poses/bow/bow_chainmail.png",
+        "plate": "parts/poses/bow/bow_plate.png"
+      },
+      "crossbow": {
+        "cloth": "parts/poses/crossbow/crossbow_cloth.png",
+        "leather": "parts/poses/crossbow/crossbow_leather.png",
+        "chainmail": "parts/poses/crossbow/crossbow_chainmail.png",
+        "plate": "parts/poses/crossbow/crossbow_plate.png"
+      },
+      "mage_staff": {
+        "cloth": "parts/poses/mage_staff/mage_staff_cloth.png",
+        "leather": "parts/poses/mage_staff/mage_staff_leather.png",
+        "chainmail": "parts/poses/mage_staff/mage_staff_chainmail.png",
+        "plate": "parts/poses/mage_staff/mage_staff_plate.png"
+      },
+      "dual_daggers": {
+        "cloth": "parts/poses/dual_daggers/dual_daggers_cloth.png",
+        "leather": "parts/poses/dual_daggers/dual_daggers_leather.png",
+        "chainmail": "parts/poses/dual_daggers/dual_daggers_chainmail.png",
+        "plate": "parts/poses/dual_daggers/dual_daggers_plate.png"
+      },
+      "dagger_right": {
+        "cloth": "parts/poses/dagger_right/dagger_right_cloth.png",
+        "leather": "parts/poses/dagger_right/dagger_right_leather.png",
+        "chainmail": "parts/poses/dagger_right/dagger_right_chainmail.png",
+        "plate": "parts/poses/dagger_right/dagger_right_plate.png"
+      },
+      "hand_crossbow_right": {
+        "cloth": "parts/poses/hand_crossbow_right/hand_crossbow_right_cloth.png",
+        "leather": "parts/poses/hand_crossbow_right/hand_crossbow_right_leather.png",
+        "chainmail": "parts/poses/hand_crossbow_right/hand_crossbow_right_chainmail.png",
+        "plate": "parts/poses/hand_crossbow_right/hand_crossbow_right_plate.png"
+      },
+      "hand_crossbow_dagger": {
+        "cloth": "parts/poses/hand_crossbow_dagger/hand_crossbow_dagger_cloth.png",
+        "leather": "parts/poses/hand_crossbow_dagger/hand_crossbow_dagger_leather.png",
+        "chainmail": "parts/poses/hand_crossbow_dagger/hand_crossbow_dagger_chainmail.png",
+        "plate": "parts/poses/hand_crossbow_dagger/hand_crossbow_dagger_plate.png"
+      }
+    },
+    "weaponIcons": {
+      "arming_sword": "weapons/icons/arming_sword.png",
+      "kite_shield": "weapons/icons/kite_shield.png",
+      "round_buckler": "weapons/icons/round_buckler.png",
+      "greatsword": "weapons/icons/greatsword.png",
+      "battleaxe": "weapons/icons/battleaxe.png",
+      "halberd": "weapons/icons/halberd.png",
+      "bow": "weapons/icons/bow.png",
+      "arrow": "weapons/icons/arrow.png",
+      "bow_and_arrow": "weapons/icons/bow_and_arrow.png",
+      "crossbow": "weapons/icons/crossbow.png",
+      "mage_staff": "weapons/icons/mage_staff.png",
+      "dagger": "weapons/icons/dagger.png",
+      "hand_crossbow": "weapons/icons/hand_crossbow.png"
+    }
+  }
+}

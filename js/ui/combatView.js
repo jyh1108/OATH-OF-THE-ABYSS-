@@ -12,6 +12,7 @@ import {
   detachCardInteraction
 } from "./cardInteraction.js";
 import { bindHeroLayerLoaders } from "./heroLayerRenderer.js";
+import { mountModularCanvases } from "./modularCharacterBridge.js";
 import { soundFx } from "../soundFx.js";
 
 let lastRenderedCombat = null;
@@ -391,6 +392,7 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
   };
 
   // 장비 레이어 PNG 일괄 로드 검증 및 폴백 바인딩
+  mountModularCanvases(root);
   bindHeroLayerLoaders(root);
 
   // 슬더슬 스타일 롱프레스 확대 + 드래그 화살표 바인딩

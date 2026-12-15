@@ -820,3 +820,14 @@
     height: clamp(136px, 44vh, 210px);
   }
 }
+
+/* v0.33 캐릭터 선택 무대 ModularCharacterRenderer 3:4 캔버스 정렬 */
+.cs-anime-figure .modular-char-host {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 3 / 4;
+}
+
+.cs-art-stage.flourish .modular-char-canvas {
+  animation: heroFlourish 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}

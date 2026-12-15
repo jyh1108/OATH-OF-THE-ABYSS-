@@ -41,7 +41,7 @@ export function bindTetrisInventoryDrag({
 
   const clearPreviewCells = () => {
     container.querySelectorAll(".tetris-preview-box").forEach((el) => el.remove());
-    container.querySelectorAll("[data-equip-slot], [data-drop-tab]").forEach((el) => {
+    container.querySelectorAll("[data-equip-slot], [data-drop-tab], [data-equip-live-preview]").forEach((el) => {
       el.classList.remove("equip-drop-valid", "equip-drop-invalid");
     });
   };
@@ -143,6 +143,22 @@ export function bindTetrisInventoryDrag({
           valid: canEquip,
           slotKey: targetSlotKey,
           label
+        };
+      }
+    }
+
+    // 1-A) 실시간 외형 프리뷰 영역 위 드롭 확인 (장비 자동 슬롯 장착 → 즉시 외형 교체!)
+    const livePreviewEl = container.querySelector("[data-equip-live-preview]");
+    if (livePreviewEl && sourceType === "grid") {
+      const pr = livePreviewEl.getBoundingClientRect();
+      if (clientX >= pr.left && clientX <= pr.right && clientY >= pr.top && clientY <= pr.bottom) {
+        const canEquipLive = item.kind === "equipment";
+        livePreviewEl.classList.add(canEquipLive ? "equip-drop-valid" : "equip-drop-invalid");
+        return {
+          type: "equip",
+          valid: canEquipLive,
+          slotKey: null,
+          label: canEquipLive ? "⚔️ 즉시 착용" : "✖ 장비만 착용"
         };
       }
     }

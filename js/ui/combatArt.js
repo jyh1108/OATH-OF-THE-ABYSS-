@@ -1,5 +1,6 @@
 import { renderHeroCombatSvg } from "./heroArt.js";
 import { renderLayeredHeroMarkup } from "./heroLayerRenderer.js";
+import { renderModularCharacterCanvasHtml } from "./modularCharacterBridge.js";
 
 /**
  * 시네마틱 다크 판타지 전투 아레나 배경 · 적 6종 풀바디 애니메이션 SVG · 카드 일러스트 모듈
@@ -628,16 +629,42 @@ export function renderHeroCombatArt(classId, { faceLeft = false, data = null, pr
   const heightPct = Math.max(50, Math.min(80, Number(def.heightPct) || 68));
   const offsetY = Number(def.offsetY) || 0;
 
-  const bodyMarkup = profile
-    ? renderLayeredHeroMarkup({
-        classId,
-        profile,
-        data,
-        fallbackSrc: def.src,
-        fallbackAlt: def.alt || "영웅",
-        svgFallbackHtml: renderHeroCombatSvg(classId)
-      })
-    : `
+  // profile + data가 있으면 ModularCharacterRenderer (768x1024, 피벗 384,970, 180ms 망토 루프)로 실시간 렌더링
+  if (profile && data) {
+    const fallbackHtml = renderLayeredHeroMarkup({
+      classId,
+      profile,
+      data,
+      fallbackSrc: def.src,
+      fallbackAlt: def.alt || "영웅",
+      svgFallbackHtml: renderHeroCombatSvg(classId)
+    });
+    const modularHtml = renderModularCharacterCanvasHtml({
+      profile,
+      data,
+      flipX: needsFlip,
+      flutter: true,
+      className: "modular-char-canvas sprite-idle-breathe",
+      alt: def.alt || "영웅",
+      fallbackHtml
+    });
+    return `
+      <div
+        class="unit-figure-wrap sprite-stage-unit modular-stage-unit"
+        style="--sprite-height:${heightPct}%; --sprite-offset-y:${offsetY}px;"
+      >
+        <div class="sprite-ground-shadow" aria-hidden="true"></div>
+        ${modularHtml}
+      </div>
+    `;
+  }
+
+  return `
+    <div
+      class="unit-figure-wrap sprite-stage-unit ${needsFlip ? "flip-x" : ""}"
+      style="--sprite-height:${heightPct}%; --sprite-offset-y:${offsetY}px;"
+    >
+      <div class="sprite-ground-shadow" aria-hidden="true"></div>
       <img
         class="combat-sprite-img sprite-idle-breathe"
         src="${escapeHtmlAttr(def.src)}"
@@ -648,15 +675,6 @@ export function renderHeroCombatArt(classId, { faceLeft = false, data = null, pr
       <div class="sprite-svg-fallback hidden" aria-hidden="true">
         ${renderHeroCombatSvg(classId)}
       </div>
-    `;
-
-  return `
-    <div
-      class="unit-figure-wrap sprite-stage-unit ${needsFlip ? "flip-x" : ""}"
-      style="--sprite-height:${heightPct}%; --sprite-offset-y:${offsetY}px;"
-    >
-      <div class="sprite-ground-shadow" aria-hidden="true"></div>
-      ${bodyMarkup}
     </div>
   `;
 }

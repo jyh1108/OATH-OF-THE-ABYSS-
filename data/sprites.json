@@ -136,5 +136,21 @@
     "weapon"
   ],
   "classBaseLayersRoot": "./assets/layers/classes",
-  "classBasePattern": "./assets/layers/classes/{classId}_{gender}.png"
+  "classBasePattern": "./assets/layers/classes/{classId}_{gender}.png",
+  "modularCharacter": {
+    "basePath": "./assets/character/",
+    "config": "./assets/character/parts_config.json",
+    "rendererModule": "./js/characterRenderer.js",
+    "canvas": {
+      "width": 768,
+      "height": 1024,
+      "pivot": {
+        "x": 384,
+        "y": 970
+      }
+    },
+    "capeFrameMs": 180,
+    "capeFrames": 4,
+    "weaponIconsRoot": "./assets/character/weapons/icons"
+  }
 }

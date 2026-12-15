@@ -1,10 +1,11 @@
-# OATH OF THE ABYSS (v0.32)
+# OATH OF THE ABYSS (v0.33)
 
 다크 판타지 익스트랙션 로그라이크 덱빌딩 웹 프로토타입입니다.
 전체 버전별 변경 이력은 **`PATCH_NOTES.md`** 및 인게임 상단 바의 **`📜 패치노트`** 버튼에서 확인할 수 있습니다.
 
-## v0.32 주요 업데이트 (6직업 × 남/여 전용 base 캐릭터 12종 적용)
-- **6직업 × 남/여 전용 base 캐릭터 (`assets/layers/classes/{classId}_{gender}.png` 12장):**
-  - 6직업(`iron_mercenary`, `shadow_raider`, `sanctum_inquisitor`, `abyss_runecaster`, `abyss_hunter`, `blood_oathbound`) 각각의 `_male` / `_female` 1024×1024 투명 PNG(발바닥 `y=960`)를 적용했습니다.
-  - 캐릭터 선택에서 직업과 성별을 고르면 해당 base 위에 `anime_male` / `anime_female` 장비·옷·무기 레이어가 기존 순서(`망토 → 등 무기 → base → 바지 → 신발 → 갑옷 → 장갑 → 머리 → 보조무기 → 주무기`) 그대로 얹혀집니다.
-  - 빈 슬롯은 해당 레이어만 생략해 선택한 직업 base가 그대로 보이며, 기존 `iron_mercenary` 레이어와 게임 로직은 그대로 유지합니다.
+## v0.33 주요 업데이트 (ModularCharacterRenderer 768×1024 통합 · 180ms 망토 애니메이션 · weapons/icons/)
+- **모듈형 캐릭터 렌더러 (`js/characterRenderer.js`, `js/ui/modularCharacterBridge.js`, `assets/character/`):**
+  - 768×1024 동일 캔버스·발 중앙 피벗 `(384, 970)` 기준 8슬롯(`head`, `armor`, `pants`, `boots`, `hands`, `cape`, `mainHand`, `offHand`) 실시간 장비 외형 교체를 전투·은신처·캐릭터 선택·인벤토리(`[🧍 외형]` 탭)에 연결했습니다.
+  - 망토 `cape_anim` 4프레임을 `180ms` 간격으로 루프 재생하며, `mainHand` + `offHand` 조합은 `resolveWeaponPose()`로 13종 무기 포즈에 자동 매핑됩니다.
+- **무기/방패 아이콘 (`assets/character/weapons/icons/`, `js/ui/itemArt.js`):**
+  - 인벤토리·장비창·드래그 고스트·상점의 무기/방패 아이콘을 `weapons/icons/*.png`로 전면 연결했습니다.

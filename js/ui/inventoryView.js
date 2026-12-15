@@ -10,7 +10,10 @@ import { renderItemArtSvg } from "./itemArt.js";
 import { bindTetrisInventoryDrag, detachInventoryDrag } from "./gridDragController.js";
 import { soundFx } from "../soundFx.js";
 
-let activeRunLeftTab = "equip"; // "equip" | "detail"
+import { mountModularCanvases } from "./modularCharacterBridge.js";
+
+let activeRunLeftTab = "equip"; // "equip" | "preview" | "detail"
+let runPreviewFlip = false;
 
 function renderGridItems(grid, zone, selected) {
   return grid.items
@@ -163,6 +166,7 @@ export function renderInventoryOverlay({
             deckCount: run.deckIds.length,
             selected: run.selectedInv,
             activeLeftTab: activeRunLeftTab,
+            previewFlip: runPreviewFlip,
             readOnly,
             allowStarterDrag: true,
             onShowDeckBtn: false
@@ -245,6 +249,31 @@ export function renderInventoryOverlay({
   root.querySelector("#btn-close-inv").addEventListener("click", () => {
     detachInventoryDrag();
     onClose();
+  });
+
+  mountModularCanvases(root);
+
+  root.querySelectorAll("[data-toggle-preview-flip]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      runPreviewFlip = !runPreviewFlip;
+      soundFx.playClick();
+      renderInventoryOverlay({
+        root,
+        profile,
+        run,
+        data,
+        isOpen,
+        readOnly,
+        onClose,
+        onSelectInv,
+        onInvAction,
+        onDragMove,
+        onDragMerge,
+        onDragEquip,
+        onDragUnequip,
+        onSwitchWeaponSet
+      });
+    });
   });
 
   root.querySelectorAll("[data-switch-left]").forEach((btn) => {
