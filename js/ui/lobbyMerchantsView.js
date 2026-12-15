@@ -66,30 +66,60 @@ export function renderLobbyMerchants({
       </div>
     `;
   } else if (npc.id === "npc_blacksmith") {
-    // 대장간에서는 일반·희귀·영웅 장비 거래 가능 (전설은 하이롤러 드롭 또는 Lv.3 대장간 제작 전용!)
+    // 대장간에서는 초라한~영웅 등급 장비 거래 가능 (전설은 던전 드롭 또는 Lv.3 대장간 제작 전용!)
     const allBuyable = data.items.filter((i) => !i.freeBasic && i.rarity !== "legendary");
-    const gearSlots8 = new Set(["head", "chest", "legs", "hands", "feet", "neck", "ring", "cloak"]);
+    const byRarity = allBuyable.filter((i) => i.rarity === blacksmithRarity);
+    const armorSlots5 = new Set(["head", "chest", "legs", "hands", "feet"]);
+    const accSlots3 = new Set(["cloak", "neck", "ring"]);
+    const isClassWeapon = (i) =>
+      (i.slot === "weapon" || i.slot === "offhand") &&
+      (i.classId === profile.classId || i.classId === "neutral");
+
     const filtered =
       blacksmithFilter === "class"
-        ? allBuyable.filter((i) => i.classId === profile.classId || (i.slot === "offhand" && i.classId === "neutral"))
+        ? byRarity.filter(isClassWeapon)
         : blacksmithFilter === "armor"
-        ? allBuyable.filter((i) => gearSlots8.has(i.slot) && (i.classId === "neutral" || i.classId === profile.classId))
-        : allBuyable;
+        ? byRarity.filter((i) => armorSlots5.has(i.slot))
+        : blacksmithFilter === "acc"
+        ? byRarity.filter((i) => accSlots3.has(i.slot))
+        : byRarity;
+
+    const shopGrades = [
+      { id: "poor", label: "초라한" },
+      { id: "common", label: "일반" },
+      { id: "uncommon", label: "고급" },
+      { id: "rare", label: "희귀" },
+      { id: "epic", label: "영웅" }
+    ];
 
     rightContentHtml = `
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        <p class="muted">보유 골드: <strong style="color:var(--accent-torch);">${profile.gold}G</strong> · 구매 시 등급별 랜덤 추가 옵션 부여!</p>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button class="ho-tab-btn ${blacksmithFilter === "class" ? "selected" : ""}" data-bs-filter="class">
-            ${curClass.icon} 직업 무구 (${allBuyable.filter((i) => i.classId === profile.classId || (i.slot === "offhand" && i.classId === "neutral")).length})
-          </button>
-          <button class="ho-tab-btn ${blacksmithFilter === "armor" ? "selected" : ""}" data-bs-filter="armor">
-            🪖 방어구·장신구 (${allBuyable.filter((i) => gearSlots8.has(i.slot) && (i.classId === "neutral" || i.classId === profile.classId)).length})
-          </button>
-          <button class="ho-tab-btn ${blacksmithFilter === "all" ? "selected" : ""}" data-bs-filter="all">
-            전체 (${allBuyable.length})
-          </button>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+        <p class="muted">보유 골드: <strong style="color:var(--accent-torch);">${profile.gold}G</strong> · 등급을 선택해 원하는 장비를 구매하세요 (전설은 던전 드롭·제작 전용)</p>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          ${shopGrades
+            .map(
+              (g) => `
+            <button class="ho-tab-btn ${blacksmithRarity === g.id ? "selected" : ""}" data-bs-rarity="${g.id}">
+              <span class="rarity-${g.id}">${g.label}</span>
+            </button>
+          `
+            )
+            .join("")}
         </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="ho-tab-btn ${blacksmithFilter === "class" ? "selected" : ""}" data-bs-filter="class">
+          ${curClass.icon} 직업 무구 (${byRarity.filter(isClassWeapon).length})
+        </button>
+        <button class="ho-tab-btn ${blacksmithFilter === "armor" ? "selected" : ""}" data-bs-filter="armor">
+          🛡️ 방어구 (${byRarity.filter((i) => armorSlots5.has(i.slot)).length})
+        </button>
+        <button class="ho-tab-btn ${blacksmithFilter === "acc" ? "selected" : ""}" data-bs-filter="acc">
+          💍 망토·장신구 (${byRarity.filter((i) => accSlots3.has(i.slot)).length})
+        </button>
+        <button class="ho-tab-btn ${blacksmithFilter === "all" ? "selected" : ""}" data-bs-filter="all">
+          전체 (${byRarity.length})
+        </button>
       </div>
       <div class="stash-grid">
         ${filtered
@@ -206,6 +236,14 @@ export function renderLobbyMerchants({
     btn.addEventListener("click", () => {
       soundFx.playClick();
       blacksmithFilter = btn.dataset.bsFilter;
+      onProfileChange();
+    });
+  });
+
+  root.querySelectorAll("[data-bs-rarity]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      soundFx.playClick();
+      blacksmithRarity = btn.dataset.bsRarity;
       onProfileChange();
     });
   });

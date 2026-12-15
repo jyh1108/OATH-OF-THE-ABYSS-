@@ -160,7 +160,7 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
         : [["rare", 44], ["epic", 38], ["legendary", 18]]
       : isElite
       ? [["rare", 48], ["epic", 39], ["legendary", 13]]
-      : [["common", 44], ["uncommon", 32], ["rare", 18], ["epic", 5], ["legendary", 1]];
+      : [["poor", 10], ["common", 38], ["uncommon", 28], ["rare", 18], ["epic", 5], ["legendary", 1]];
 
     const totalW = rarityTable.reduce((s, [, w]) => s + w, 0);
     let roll = Math.random() * totalW;
@@ -173,20 +173,19 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
       }
     }
 
-    // 2) 모든 부위(무기·보조·머리·가슴·다리·장갑·신발·망토·목걸이·반지) 균등 풀에서 추첨
+    // 2) 전 57종 장비 모두 6등급(poor~legendary) 완비 -> 추첨된 등급 풀에서 부위 균등 추첨
     const allNonBasic = data.items.filter((i) => !i.freeBasic);
+    const tierPool = allNonBasic.filter((i) => i.rarity === rolledRarity);
+    const baseTierPool = tierPool.length > 0 ? tierPool : allNonBasic;
     const classEquip = classId
-      ? allNonBasic.filter((i) => i.classId === classId || i.classId === "neutral")
+      ? baseTierPool.filter((i) => i.classId === classId || i.classId === "neutral")
       : [];
-    const sourcePool = classEquip.length > 0 && Math.random() < 0.78 ? classEquip : allNonBasic;
+    const sourcePool = classEquip.length > 0 && Math.random() < 0.78 ? classEquip : baseTierPool;
 
-    // 같은 부위·이름·재질의 중복 템플릿이 과도하게 쏠리지 않도록 고유 슬롯 그룹에서 우선 선택
     const slotsPresent = [...new Set(sourcePool.map((i) => i.slot))];
     const pickedSlot = slotsPresent[Math.floor(Math.random() * slotsPresent.length)];
     const slotItems = sourcePool.filter((i) => i.slot === pickedSlot);
-    const exactTierMatch = slotItems.filter((i) => i.rarity === rolledRarity);
-    const pickFrom = exactTierMatch.length > 0 && Math.random() < 0.45 ? exactTierMatch : slotItems;
-    const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)] || sourcePool[0];
+    const chosen = slotItems[Math.floor(Math.random() * slotItems.length)] || sourcePool[0];
     const inst = rollEquipmentInstance(chosen, rolledRarity);
 
     return {
