@@ -485,6 +485,7 @@ function render() {
     renderCombat({
       root: rootEl,
       combat: app.combat,
+      profile: app.profile,
       onPlayCard: (uid) => {
         app.combat.playCard(uid);
         handleCombatUpdate();
@@ -570,6 +571,8 @@ function makeBagEquipPayload(inst) {
     icon: getSlotIcon(inst.slot),
     slot: inst.slot,
     twoHanded: Boolean(inst.twoHanded),
+    visualArchetype: inst.visualArchetype || null,
+    armorPen: inst.armorPen || 0,
     rarity: inst.rarity,
     affixes: Array.isArray(inst.affixes) ? inst.affixes : [],
     freeBasic: Boolean(inst.freeBasic),
@@ -788,6 +791,8 @@ function unequipSlotToBagInRun(slotKey, targetSpot = null) {
     icon: getSlotIcon(eqInst.slot),
     slot: eqInst.slot,
     twoHanded: Boolean(eqInst.twoHanded),
+    visualArchetype: eqInst.visualArchetype || null,
+    armorPen: eqInst.armorPen || 0,
     rarity: eqInst.rarity,
     affixes: Array.isArray(eqInst.affixes) ? eqInst.affixes : [],
     freeBasic: Boolean(eqInst.freeBasic),

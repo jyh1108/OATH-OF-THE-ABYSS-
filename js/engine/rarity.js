@@ -1,16 +1,17 @@
 /**
- * 다크 판타지 5단계 등급 체계 (초라한 · 일반 · 희귀 · 영웅 · 전설)
- * - poor:      초라한 (검정) · GS 0  · 추가 옵션 0개
- * - common:    일반   (흰색) · GS 12 · 추가 옵션 0개 (고정 스탯만)
- * - rare:      희귀   (파랑) · GS 28 · 랜덤 추가 옵션 1개
- * - epic:      영웅   (보라) · GS 52 · 랜덤 추가 옵션 2개
- * - legendary: 전설   (주황) · GS 90 · 랜덤 추가 옵션 3개
+ * 다크 판타지 6단계 등급 체계 (초라한 · 일반 · 고급 · 희귀 · 영웅 · 전설)
+ * - poor:      초라한 (회색/검정) · GS 0  · 추가 옵션 0개
+ * - common:    일반   (흰색)      · GS 12 · 추가 옵션 0개 (고정 스탯만)
+ * - uncommon:  고급   (초록)      · GS 20 · 랜덤 추가 옵션 1개
+ * - rare:      희귀   (파랑)      · GS 28 · 랜덤 추가 옵션 1개
+ * - epic:      영웅   (보라)      · GS 52 · 랜덤 추가 옵션 2개
+ * - legendary: 전설   (주황/금색) · GS 90 · 랜덤 추가 옵션 3개
  */
 export const RARITY_TIERS = {
   poor: {
     id: "poor",
     label: "초라한",
-    colorName: "검정",
+    colorName: "회색",
     rank: 1,
     gearScore: 0,
     affixCount: 0,
@@ -26,6 +27,16 @@ export const RARITY_TIERS = {
     affixCount: 0,
     color: "#f8fafc",
     border: "#e2e8f0"
+  },
+  uncommon: {
+    id: "uncommon",
+    label: "고급",
+    colorName: "초록",
+    rank: 2.5,
+    gearScore: 20,
+    affixCount: 1,
+    color: "#4ade80",
+    border: "#22c55e"
   },
   rare: {
     id: "rare",
@@ -50,7 +61,7 @@ export const RARITY_TIERS = {
   legendary: {
     id: "legendary",
     label: "전설",
-    colorName: "주황",
+    colorName: "금색",
     rank: 5,
     gearScore: 90,
     affixCount: 3,
@@ -61,7 +72,6 @@ export const RARITY_TIERS = {
 
 export function normalizeRarity(raw) {
   if (!raw) return "common";
-  if (raw === "uncommon") return "common";
   return RARITY_TIERS[raw] ? raw : "common";
 }
 

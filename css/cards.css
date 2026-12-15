@@ -1686,3 +1686,50 @@
     max-width: clamp(86px, 18vw, 150px);
   }
 }
+
+/* =========================================================
+   v0.29 전투 영웅 10-레이어 장비 합성 스택 (1024x1024 동일 캔버스 · 위치 오프셋 없음)
+   ========================================================= */
+.hero-layer-stack {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: clamp(132px, 26vw, 340px);
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.hero-layer-stack.is-pending {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-layer-stack.is-ready {
+  opacity: 1;
+}
+
+.hero-layer-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  display: block;
+}
+
+@media (max-height: 520px) {
+  .hero-layer-stack {
+    max-width: clamp(110px, 22vw, 200px);
+  }
+}

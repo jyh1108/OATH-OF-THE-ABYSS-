@@ -177,6 +177,8 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
       icon: getSlotIcon(chosen.slot),
       slot: chosen.slot,
       twoHanded: Boolean(chosen.twoHanded),
+      visualArchetype: chosen.visualArchetype || null,
+      armorPen: chosen.armorPen || 0,
       rarity: inst.rarity,
       affixes: inst.affixes,
       maxStack: 1,

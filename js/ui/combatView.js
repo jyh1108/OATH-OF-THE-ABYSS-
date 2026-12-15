@@ -11,6 +11,7 @@ import {
   bindCombatCardInteractions,
   detachCardInteraction
 } from "./cardInteraction.js";
+import { bindHeroLayerLoaders } from "./heroLayerRenderer.js";
 import { soundFx } from "../soundFx.js";
 
 let lastRenderedCombat = null;
@@ -88,7 +89,7 @@ function renderStatusIcons(unit, isPlayer) {
   return chips.length ? `<div class="unit-status-strip">${chips.join("")}</div>` : "";
 }
 
-export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, onSmokeEscape }) {
+export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSkill, onEndTurn, onSmokeEscape }) {
   detachCardInteraction();
   root.classList.add("hub-fit");
 
@@ -219,7 +220,8 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
                     }
                     ${renderHeroCombatArt(run.classId, {
                       faceLeft: playerFacesLeft,
-                      data
+                      data,
+                      profile
                     })}
                     <div class="unit-foot-hud">
                       <div class="unit-hp-row">
@@ -387,6 +389,9 @@ export function renderCombat({ root, combat, onPlayCard, onUseSkill, onEndTurn, 
       if (el) el.classList.add("preview-move");
     }
   };
+
+  // 장비 레이어 PNG 일괄 로드 검증 및 폴백 바인딩
+  bindHeroLayerLoaders(root);
 
   // 슬더슬 스타일 롱프레스 확대 + 드래그 화살표 바인딩
   bindCombatCardInteractions({

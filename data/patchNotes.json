@@ -1,10 +1,37 @@
 {
-  "currentVersion": "v0.28",
+  "currentVersion": "v0.29",
   "releases": [
+    {
+      "version": "v0.29",
+      "date": "2026-12-15",
+      "tag": "LATEST",
+      "title": "장비 착용 연동 10-레이어 캐릭터 합성 · 6단계 등급 재질 필터 · 투명 PNG 아이콘 27종",
+      "summary": "전투 캐릭터가 착용 장비와 활성/비활성 무기 세트에 따라 10개 투명 PNG 레이어를 실시간 합성해 외형이 바뀌도록 구현하고, 6단계 등급 재질 필터와 투명 PNG 장비 아이콘 27종을 전면 적용했습니다.",
+      "sections": [
+        {
+          "category": "🛡️ 장비 연동 10-레이어 전투 캐릭터 합성 (heroLayerRenderer.js, combatArt.js)",
+          "items": [
+            "10개 투명 PNG 레이어(1024×1024 · 발바닥 기준선 y=960)를 z-index 1→10 순서(cloak → back_weapon → base → legs → feet → chest → hands → head → offhand → weapon)로 정확히 겹쳐 렌더링",
+            "활성 무기 세트는 손에 들고 비활성 무기 세트는 등 뒤(back_weapon)에 메며, 무기 세트 교체 시 즉시 반영 — 양손무기 착용 시 방패/보조 레이어 자동 숨김, 빈 슬롯 생략",
+            "철갑 용병(iron_mercenary) 테스트 레이어 10장을 assets/layers/iron_mercenary/에 archetype 표준 파일명(weapon_sword_arming.png, offhand_shield_heater.png, back_weapon_sword_arming.png)으로 통합",
+            "필요한 레이어 PNG가 하나라도 없으면 부분 합성하지 않고 기존 assets/heroes/{classId}.png 한 장으로 통째 폴백 — 추후 다른 직업 레이어 PNG를 추가하면 자동 적용"
+          ]
+        },
+        {
+          "category": "✨ 6단계 등급 재질·광택 필터 & 투명 PNG 장비 아이콘 27종 (itemArt.js, rarity.js, theme.css)",
+          "items": [
+            "equipment.json 전체 74종 장비에 visualArchetype(대표 무기·방패 18종 + 방어구/장신구 슬롯 8종)과 손 구분 메타데이터 연결, 7종 무기군 기본 방어력 관통력(방관) 표기 추가(론델 12% · 스틸레토 3% · 모닝스타 20% · 워해머 10% · 곡궁 2% · 장궁 4% · 석궁 12%)",
+            "assets/icons/*.png 투명 PNG 아이콘 27종을 장비칸·가방/창고·드래그 고스트·대장간에 전면 적용 (없는 장비나 로드 실패 시 기존 SVG로 자동 폴백)",
+            "6단계 등급(초라한 poor · 일반 common · 고급 uncommon · 희귀 rare · 영웅 epic · 전설 legendary) CSS 재질·광택 필터(.item-grade-*)를 전투 레이어와 아이콘에 공통 적용 (일반도 살짝 낡게, 번쩍임 1단계 하향)",
+            "기존 게임 로직·전투 수치·카드·5칸 거리 시스템 무변경"
+          ]
+        }
+      ]
+    },
     {
       "version": "v0.28",
       "date": "2026-12-15",
-      "tag": "LATEST",
+      "tag": "UI",
       "title": "전투 캐릭터 크기 최적화 · HP 바 잘림 & 상단 UI 겹침 완전 해소",
       "summary": "전투 화면의 투명 PNG 일러스트 크기를 살짝 줄이고 상·하단 안전 여백을 확보해 발밑 체력 바·방어도·상태이상과 적 행동 의도가 UI와 겹치거나 잘리지 않도록 개선했습니다.",
       "sections": [

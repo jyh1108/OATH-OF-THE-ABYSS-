@@ -23,7 +23,9 @@
       "baseStats": {
         "might": 2
       },
-      "twoHanded": false
+      "twoHanded": false,
+      "visualArchetype": "sword_arming",
+      "hand": "left"
     },
     {
       "id": "wpn_dirk_basic",
@@ -48,7 +50,10 @@
       "baseStats": {
         "might": 2
       },
-      "twoHanded": false
+      "twoHanded": false,
+      "visualArchetype": "dagger_rondel",
+      "hand": "left",
+      "armorPen": 12
     },
     {
       "id": "wpn_greataxe_iron",
@@ -73,7 +78,9 @@
         "might": 5,
         "vigor": 2
       },
-      "twoHanded": true
+      "twoHanded": true,
+      "visualArchetype": "axe_battle",
+      "hand": "both"
     },
     {
       "id": "wpn_nightfang_blade",
@@ -99,7 +106,10 @@
         "swift": 4,
         "spirit": 2
       },
-      "twoHanded": false
+      "twoHanded": false,
+      "visualArchetype": "dagger_rondel",
+      "hand": "left",
+      "armorPen": 12
     },
     {
       "id": "wpn_halberd_steel",
@@ -124,7 +134,9 @@
         "might": 8,
         "vigor": 4
       },
-      "twoHanded": true
+      "twoHanded": true,
+      "visualArchetype": "polearm_halberd",
+      "hand": "both"
     },
     {
       "id": "off_shield_basic",
@@ -149,7 +161,9 @@
       "baseStats": {
         "armorRating": 20,
         "vigor": 2
-      }
+      },
+      "visualArchetype": "shield_heater",
+      "hand": "right"
     },
     {
       "id": "off_parry_dagger_basic",
@@ -174,7 +188,10 @@
       "baseStats": {
         "swift": 2,
         "might": 1
-      }
+      },
+      "visualArchetype": "dagger_stiletto",
+      "hand": "right",
+      "armorPen": 3
     },
     {
       "id": "off_dagger_twin",
@@ -198,7 +215,10 @@
       "baseStats": {
         "swift": 3,
         "might": 2
-      }
+      },
+      "visualArchetype": "dagger_stiletto",
+      "hand": "right",
+      "armorPen": 3
     },
     {
       "id": "off_tower_shield",
@@ -223,7 +243,9 @@
         "armorRating": 70,
         "vigor": 6,
         "wardRating": 30
-      }
+      },
+      "visualArchetype": "shield_heater",
+      "hand": "right"
     },
     {
       "id": "arm_chain_basic",
@@ -247,7 +269,8 @@
       "baseStats": {
         "armorRating": 30,
         "vigor": 4
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "arm_cloak_basic",
@@ -272,7 +295,8 @@
         "armorRating": 15,
         "wardRating": 25,
         "vigor": 2
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "arm_leather_scout",
@@ -297,7 +321,8 @@
         "armorRating": 50,
         "wardRating": 20,
         "vigor": 6
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "arm_plate_knight",
@@ -321,7 +346,8 @@
         "armorRating": 100,
         "wardRating": 40,
         "vigor": 10
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "wpn_ash_hammer_basic",
@@ -346,7 +372,10 @@
       "baseStats": {
         "spirit": 2
       },
-      "twoHanded": false
+      "twoHanded": false,
+      "visualArchetype": "mace_hammer",
+      "hand": "left",
+      "armorPen": 10
     },
     {
       "id": "off_censer_basic",
@@ -371,7 +400,9 @@
       "baseStats": {
         "spirit": 2,
         "wardRating": 15
-      }
+      },
+      "visualArchetype": "magic_crystal_ball",
+      "hand": "right"
     },
     {
       "id": "arm_inquisitor_mail_basic",
@@ -395,7 +426,8 @@
       "baseStats": {
         "armorRating": 30,
         "vigor": 4
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "wpn_sunforged_flail",
@@ -420,7 +452,10 @@
         "spirit": 3,
         "might": 1
       },
-      "twoHanded": false
+      "twoHanded": false,
+      "visualArchetype": "mace_morning",
+      "hand": "left",
+      "armorPen": 20
     },
     {
       "id": "off_sanctum_aegis",
@@ -445,7 +480,9 @@
         "armorRating": 70,
         "vigor": 6,
         "wardRating": 30
-      }
+      },
+      "visualArchetype": "shield_light",
+      "hand": "right"
     },
     {
       "id": "arm_templar_vestment",
@@ -470,7 +507,8 @@
         "wardRating": 90,
         "vigor": 6,
         "spirit": 4
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "wpn_rune_staff_basic",
@@ -495,7 +533,9 @@
       "baseStats": {
         "spirit": 2
       },
-      "twoHanded": false
+      "twoHanded": false,
+      "visualArchetype": "magic_staff",
+      "hand": "left"
     },
     {
       "id": "off_grimoire_basic",
@@ -520,7 +560,9 @@
       "baseStats": {
         "spirit": 2,
         "wardRating": 15
-      }
+      },
+      "visualArchetype": "magic_crystal_ball",
+      "hand": "right"
     },
     {
       "id": "arm_runic_robe_basic",
@@ -545,7 +587,8 @@
         "armorRating": 15,
         "wardRating": 25,
         "vigor": 2
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "off_void_prism",
@@ -569,7 +612,9 @@
       "baseStats": {
         "spirit": 3,
         "wardRating": 25
-      }
+      },
+      "visualArchetype": "magic_crystal_ball",
+      "hand": "right"
     },
     {
       "id": "wpn_astral_scepter",
@@ -595,7 +640,9 @@
         "might": 2,
         "vigor": 4
       },
-      "twoHanded": true
+      "twoHanded": true,
+      "visualArchetype": "magic_staff",
+      "hand": "both"
     },
     {
       "id": "arm_voidweaver_mantle",
@@ -621,7 +668,8 @@
         "wardRating": 90,
         "vigor": 6,
         "spirit": 4
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "wpn_hunting_crossbow_basic",
@@ -646,7 +694,10 @@
       "baseStats": {
         "might": 2
       },
-      "twoHanded": false
+      "twoHanded": false,
+      "visualArchetype": "crossbow",
+      "hand": "left",
+      "armorPen": 12
     },
     {
       "id": "off_quiver_basic",
@@ -671,7 +722,8 @@
       "baseStats": {
         "swift": 2,
         "might": 1
-      }
+      },
+      "hand": "right"
     },
     {
       "id": "arm_ranger_coat_basic",
@@ -695,7 +747,8 @@
       "baseStats": {
         "armorRating": 30,
         "vigor": 4
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "wpn_repeating_crossbow",
@@ -720,7 +773,10 @@
         "might": 2,
         "swift": 2
       },
-      "twoHanded": false
+      "twoHanded": false,
+      "visualArchetype": "crossbow",
+      "hand": "left",
+      "armorPen": 12
     },
     {
       "id": "wpn_obsidian_longbow",
@@ -745,7 +801,10 @@
         "might": 6,
         "swift": 4
       },
-      "twoHanded": true
+      "twoHanded": true,
+      "visualArchetype": "bow_long",
+      "hand": "both",
+      "armorPen": 4
     },
     {
       "id": "off_bear_trap_kit",
@@ -769,7 +828,8 @@
       "baseStats": {
         "swift": 5,
         "might": 4
-      }
+      },
+      "hand": "right"
     },
     {
       "id": "wpn_crimson_scythe_basic",
@@ -794,7 +854,9 @@
       "baseStats": {
         "might": 2
       },
-      "twoHanded": false
+      "twoHanded": false,
+      "visualArchetype": "sword_falchion",
+      "hand": "left"
     },
     {
       "id": "off_blood_talisman_basic",
@@ -819,7 +881,9 @@
       "baseStats": {
         "spirit": 2,
         "wardRating": 15
-      }
+      },
+      "visualArchetype": "magic_crystal_ball",
+      "hand": "right"
     },
     {
       "id": "arm_oath_shroud_basic",
@@ -844,7 +908,8 @@
         "armorRating": 15,
         "wardRating": 25,
         "vigor": 2
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "off_blood_chalice",
@@ -868,7 +933,9 @@
       "baseStats": {
         "spirit": 3,
         "wardRating": 25
-      }
+      },
+      "visualArchetype": "magic_crystal_ball",
+      "hand": "right"
     },
     {
       "id": "wpn_soulreaver_blade",
@@ -894,7 +961,9 @@
         "vigor": 4,
         "spirit": 2
       },
-      "twoHanded": true
+      "twoHanded": true,
+      "visualArchetype": "sword_falchion",
+      "hand": "both"
     },
     {
       "id": "arm_crimson_cuirass",
@@ -918,7 +987,8 @@
         "armorRating": 100,
         "wardRating": 40,
         "vigor": 10
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "wpn_abyssal_claymore",
@@ -943,7 +1013,9 @@
         "might": 11,
         "vigor": 6
       },
-      "twoHanded": true
+      "twoHanded": true,
+      "visualArchetype": "sword_arming",
+      "hand": "both"
     },
     {
       "id": "wpn_phantom_stiletto",
@@ -969,7 +1041,9 @@
         "swift": 6,
         "spirit": 3
       },
-      "twoHanded": false
+      "twoHanded": false,
+      "visualArchetype": "sword_rapier",
+      "hand": "left"
     },
     {
       "id": "wpn_seraphic_mace",
@@ -994,7 +1068,10 @@
         "spirit": 9,
         "might": 3
       },
-      "twoHanded": false
+      "twoHanded": false,
+      "visualArchetype": "mace_morning",
+      "hand": "left",
+      "armorPen": 20
     },
     {
       "id": "wpn_singularity_staff",
@@ -1020,7 +1097,9 @@
         "might": 3,
         "vigor": 6
       },
-      "twoHanded": true
+      "twoHanded": true,
+      "visualArchetype": "magic_staff",
+      "hand": "both"
     },
     {
       "id": "wpn_starfall_arbalest",
@@ -1045,7 +1124,10 @@
         "might": 8,
         "swift": 6
       },
-      "twoHanded": true
+      "twoHanded": true,
+      "visualArchetype": "crossbow",
+      "hand": "both",
+      "armorPen": 12
     },
     {
       "id": "wpn_hemorrhage_reaper",
@@ -1071,7 +1153,9 @@
         "vigor": 6,
         "spirit": 3
       },
-      "twoHanded": true
+      "twoHanded": true,
+      "visualArchetype": "polearm_halberd",
+      "hand": "both"
     },
     {
       "id": "wpn_sovereign_greatsword",
@@ -1096,7 +1180,9 @@
         "might": 14,
         "vigor": 8
       },
-      "twoHanded": true
+      "twoHanded": true,
+      "visualArchetype": "sword_arming",
+      "hand": "both"
     },
     {
       "id": "off_eye_of_abyss",
@@ -1121,7 +1207,9 @@
         "spirit": 12,
         "wardRating": 100,
         "vigor": 8
-      }
+      },
+      "visualArchetype": "magic_crystal_ball",
+      "hand": "right"
     },
     {
       "id": "arm_dragonscale_aegis",
@@ -1146,7 +1234,8 @@
         "armorRating": 200,
         "wardRating": 80,
         "vigor": 18
-      }
+      },
+      "visualArchetype": "chest_armor"
     },
     {
       "id": "head_leather_cap",
@@ -1166,7 +1255,8 @@
       },
       "cards": [],
       "desc": "가볍고 실용적인 가죽 투구. 기본 체력과 시작 방어를 높여줍니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "head_helmet"
     },
     {
       "id": "head_steel_barbute",
@@ -1186,7 +1276,8 @@
       },
       "cards": [],
       "desc": "희귀 등급 강철 투구. 높은 체력과 방어 숙련을 제공합니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "head_helmet"
     },
     {
       "id": "head_crypt_crown_helm",
@@ -1207,7 +1298,8 @@
       },
       "cards": [],
       "desc": "영웅 등급 투구. 단단한 방어력과 랜덤 추가 옵션 3개가 부여됩니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "head_helmet"
     },
     {
       "id": "head_abyss_diadem",
@@ -1228,7 +1320,8 @@
       },
       "cards": [],
       "desc": "전설 등급 머리 방어구. 1턴 추가 드로우와 압도적 방어 스탯을 부여합니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "head_helmet"
     },
     {
       "id": "legs_padded_trousers",
@@ -1248,7 +1341,8 @@
       },
       "cards": [],
       "desc": "움직임이 편한 일반 등급 각반. 체력과 가방 무게 한도를 소폭 늘려줍니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "legs_greaves"
     },
     {
       "id": "legs_chain_greaves",
@@ -1268,7 +1362,8 @@
       },
       "cards": [],
       "desc": "희귀 등급 하의 방어구. 체력과 적재 능력을 동시에 챙깁니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "legs_greaves"
     },
     {
       "id": "legs_shadow_cuisses",
@@ -1289,7 +1384,8 @@
       },
       "cards": [],
       "desc": "영웅 등급 다리 방어구. 무거운 전리품을 들고도 안정적으로 싸울 수 있습니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "legs_greaves"
     },
     {
       "id": "legs_titan_greaves",
@@ -1310,7 +1406,8 @@
       },
       "cards": [],
       "desc": "전설 등급 각반. 막대한 체력, 방어 숙련, 가방 허용 무게를 제공합니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "legs_greaves"
     },
     {
       "id": "hands_raider_gloves",
@@ -1330,7 +1427,8 @@
       },
       "cards": [],
       "desc": "무기 파지력을 높여 모든 공격 카드 위력을 +1 올려주는 일반 장갑.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "hands_gauntlets"
     },
     {
       "id": "hands_steel_gauntlets",
@@ -1350,7 +1448,8 @@
       },
       "cards": [],
       "desc": "희귀 등급 건틀릿. 공격 위력과 방어 숙련을 고루 강화합니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "hands_gauntlets"
     },
     {
       "id": "hands_crimson_grips",
@@ -1370,7 +1469,8 @@
       },
       "cards": [],
       "desc": "영웅 등급 전투 장갑. 매 공격마다 뚜렷한 화력 차이를 만들어냅니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "hands_gauntlets"
     },
     {
       "id": "hands_void_claws",
@@ -1390,7 +1490,8 @@
       },
       "cards": [],
       "desc": "전설 등급 건틀릿. 폭발적인 공격 위력과 1턴 추가 드로우를 부여합니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "hands_gauntlets"
     },
     {
       "id": "feet_worn_boots",
@@ -1410,7 +1511,8 @@
       },
       "cards": [],
       "desc": "던전 이동 시 횃불 소모를 줄여주는 일반 등급 장화.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "feet_boots"
     },
     {
       "id": "feet_iron_sabatons",
@@ -1430,7 +1532,8 @@
       },
       "cards": [],
       "desc": "희귀 등급 군화. 먼 심층까지 횃불과 적재 여유를 지켜줍니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "feet_boots"
     },
     {
       "id": "feet_phantom_treads",
@@ -1450,7 +1553,8 @@
       },
       "cards": [],
       "desc": "영웅 등급 경량 장화. 1턴 추가 드로우와 뛰어난 탐험 기동성을 제공합니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "feet_boots"
     },
     {
       "id": "feet_abysswalker_boots",
@@ -1470,7 +1574,8 @@
       },
       "cards": [],
       "desc": "전설 등급 장화. 어둠 속 횃불 소모를 대폭 낮추고 전투 템포를 끌어올립니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "feet_boots"
     },
     {
       "id": "neck_bronze_pendant",
@@ -1490,7 +1595,8 @@
       },
       "cards": [],
       "desc": "1×1 장신구. 체력과 탈출 정산 골드 보너스를 제공합니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "necklace"
     },
     {
       "id": "neck_amber_amulet",
@@ -1510,7 +1616,8 @@
       },
       "cards": [],
       "desc": "희귀 목걸이(1×1). 공격 위력, 횃불 절약, 골드 수익을 균형 있게 높입니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "necklace"
     },
     {
       "id": "neck_soul_locket",
@@ -1530,7 +1637,8 @@
       },
       "cards": [],
       "desc": "영웅 등급 목걸이(1×1). 공수 능력치와 파밍 수익을 크게 강화합니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "necklace"
     },
     {
       "id": "neck_heart_of_oath",
@@ -1550,7 +1658,8 @@
       },
       "cards": [],
       "desc": "전설 등급 목걸이(1×1). 모든 핵심 능력치를 한 번에 끌어올리는 비보.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "necklace"
     },
     {
       "id": "ring_iron_band",
@@ -1570,7 +1679,8 @@
       },
       "cards": [],
       "desc": "1×1 장신구. 부담 없이 공격 위력을 +1 보태주는 일반 반지.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "ring"
     },
     {
       "id": "ring_sapphire_signet",
@@ -1590,7 +1700,8 @@
       },
       "cards": [],
       "desc": "희귀 반지(1×1). 공격과 방어 숙련을 함께 올려줍니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "ring"
     },
     {
       "id": "ring_amethyst_oath",
@@ -1610,7 +1721,8 @@
       },
       "cards": [],
       "desc": "영웅 등급 반지(1×1). 랜덤 추가 옵션 3개와 강력한 공수 보너스 제공.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "ring"
     },
     {
       "id": "ring_solaris_band",
@@ -1630,7 +1742,8 @@
       },
       "cards": [],
       "desc": "전설 등급 반지(1×1). 1턴 드로우와 최상급 화력·방어를 응축한 성유물.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "ring"
     },
     {
       "id": "cloak_traveler_cape",
@@ -1650,7 +1763,8 @@
       },
       "cards": [],
       "desc": "일반 등급 망토. 던전의 한기와 어둠을 막아줍니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "cloak"
     },
     {
       "id": "cloak_vigilant_mantle",
@@ -1670,7 +1784,8 @@
       },
       "cards": [],
       "desc": "희귀 등급 망토. 전투 시작 방어와 횃불 유지력을 높여줍니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "cloak"
     },
     {
       "id": "cloak_abyss_shroud",
@@ -1691,7 +1806,8 @@
       },
       "cards": [],
       "desc": "영웅 등급 망토. 어둠 속에서 공수 양면의 잠재력을 끌어냅니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "cloak"
     },
     {
       "id": "cloak_sovereign_wings",
@@ -1712,7 +1828,8 @@
       },
       "cards": [],
       "desc": "전설 등급 망토. 전투 시작 방어도 +10과 전천후 스탯을 부여합니다.",
-      "classId": "neutral"
+      "classId": "neutral",
+      "visualArchetype": "cloak"
     }
   ],
   "treasures": [

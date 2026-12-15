@@ -1,3 +1,72 @@
+import { normalizeRarity } from "../engine/rarity.js";
+
+const VALID_WEAPON_ICON_KEYS = new Set([
+  "sword_arming",
+  "sword_falchion",
+  "sword_rapier",
+  "sword_short",
+  "dagger_rondel",
+  "dagger_stiletto",
+  "mace_morning",
+  "mace_hammer",
+  "bow_survival",
+  "bow_recurve",
+  "bow_long",
+  "crossbow",
+  "axe_battle",
+  "polearm_halberd",
+  "magic_staff",
+  "magic_crystal_ball",
+  "shield_heater",
+  "shield_light"
+]);
+
+const SLOT_ICON_FILE_MAP = {
+  head:  "head_helmet",
+  chest: "chest_armor",
+  armor: "chest_armor",
+  legs:  "legs_greaves",
+  hands: "hands_gauntlets",
+  feet:  "feet_boots",
+  cloak: "cloak",
+  neck:  "necklace",
+  ring:  "ring",
+  ring2: "ring"
+};
+
+function escapeIconAttr(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+export function resolveEquipmentIconSrc(item) {
+  if (!item) return null;
+  const isEquip = item.kind === "equipment" || Boolean(item.slot);
+  if (!isEquip) return null;
+
+  const slot = item.slot === "armor" ? "chest" : item.slot;
+  const arch = item.visualArchetype;
+
+  if (slot === "weapon" || slot === "offhand") {
+    if (arch && VALID_WEAPON_ICON_KEYS.has(arch)) {
+      return `./assets/icons/${arch}.png`;
+    }
+    return null;
+  }
+
+  const slotIcon = SLOT_ICON_FILE_MAP[slot];
+  if (slotIcon) {
+    return `./assets/icons/${slotIcon}.png`;
+  }
+  if (arch && VALID_WEAPON_ICON_KEYS.has(arch)) {
+    return `./assets/icons/${arch}.png`;
+  }
+  return null;
+}
+
 /**
  * OATH OF THE ABYSS 오리지널 다크 판타지 입체 음영 SVG 아이템 아이콘 렌더러
  * - 금속/가죽/천 그라데이션과 하이라이트를 적용한 자체 제작 벡터 에셋
@@ -68,7 +137,7 @@ export function renderEmptySlotSilhouetteSvg(slotKey) {
   }
 }
 
-export function renderItemArtSvg(item) {
+function renderFallbackItemSvg(item) {
   if (!item) return "";
   const id = String(item.id || "");
   const rar = item.rarity || "common";
@@ -361,4 +430,25 @@ export function renderItemArtSvg(item) {
     <rect x="29.5" y="44" width="5" height="11" rx="1.5" fill="#451a03"/>
     <circle cx="32" cy="57" r="3.4" fill="${trim}"/>
   </svg>`;
+}
+
+export function renderItemArtSvg(item) {
+  if (!item) return "";
+  const svgFallback = renderFallbackItemSvg(item);
+  const pngSrc = resolveEquipmentIconSrc(item);
+  if (!pngSrc) return svgFallback;
+
+  const rar = normalizeRarity(item.rarity);
+  return `
+    <span class="item-icon-wrap">
+      <img
+        class="item-icon-png item-grade-${rar}"
+        src="${escapeIconAttr(pngSrc)}"
+        alt="${escapeIconAttr(item.name || "")}"
+        draggable="false"
+        onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb)fb.classList.remove('hidden');"
+      />
+      <span class="item-icon-svg-fallback hidden" aria-hidden="true">${svgFallback}</span>
+    </span>
+  `;
 }

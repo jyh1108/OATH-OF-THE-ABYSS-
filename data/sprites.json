@@ -101,5 +101,19 @@
       "src": "./assets/backgrounds/arena_floor3.svg",
       "alt": "3층 혈월의 제단 전투 배경"
     }
-  }
+  },
+  "layersRoot": "./assets/layers",
+  "iconsRoot": "./assets/icons",
+  "layerOrder": [
+    "cloak",
+    "back_weapon",
+    "base",
+    "legs",
+    "feet",
+    "chest",
+    "hands",
+    "head",
+    "offhand",
+    "weapon"
+  ]
 }

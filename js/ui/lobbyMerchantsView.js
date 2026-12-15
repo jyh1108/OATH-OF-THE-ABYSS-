@@ -1,4 +1,5 @@
 import { soundFx } from "../soundFx.js";
+import { renderItemArtSvg } from "./itemArt.js";
 import { saveProfile, buildLobbyStashGrid } from "../state.js";
 import { getRarityInfo } from "../engine/rarity.js";
 import { rollEquipmentInstance, getSlotIcon, getSlotLabel, getBaseFixedStats, formatStatEntries } from "../engine/equipmentStats.js";
@@ -103,7 +104,13 @@ export function renderLobbyMerchants({
                   <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
                   <span class="badge">${rarInfo.gearScore}GS</span>
                 </div>
-                <strong class="rarity-${rarInfo.id}">${item.name}</strong>
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <div class="shop-item-icon">${renderItemArtSvg({ kind: "equipment", ...item })}</div>
+                  <div style="min-width:0;flex:1 1 auto;">
+                    <strong class="rarity-${rarInfo.id}" style="display:block;">${item.name}</strong>
+                    ${item.armorPen > 0 ? `<span style="font-size:0.64rem;color:#fca5a5;">방관 ${item.armorPen}%</span>` : ""}
+                  </div>
+                </div>
                 <span class="muted" style="font-size:0.7rem;">${fixedSummary || item.desc}</span>
                 ${rarInfo.affixCount > 0 ? `<span style="font-size:0.68rem;color:#93c5fd;">✦ 랜덤 옵션 +${rarInfo.affixCount}개</span>` : `<span class="muted" style="font-size:0.66rem;">고정 스탯 전용</span>`}
                 <span style="color:var(--accent-torch);font-size:0.78rem;font-weight:700;">

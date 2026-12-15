@@ -8,8 +8,8 @@ import {
   renderCombatArenaBg
 } from "./combatArt.js";
 
-export function renderHeroCombatSprite({ classId, data, faceLeft = false }) {
-  return renderHeroCombatArt(classId, { faceLeft, data });
+export function renderHeroCombatSprite({ classId, data, profile = null, faceLeft = false }) {
+  return renderHeroCombatArt(classId, { faceLeft, data, profile });
 }
 
 export function renderEnemyCombatSprite({ enemyId, data, faceRight = false, isBoss = false }) {

@@ -298,6 +298,8 @@ export function renderLeftEquipmentSheet({
       affixes: eq.affixes || [],
       slot: eq.slot,
       twoHanded: Boolean(eq.twoHanded),
+      visualArchetype: eq.visualArchetype || null,
+      armorPen: eq.armorPen || 0,
       freeBasic: Boolean(eq.freeBasic),
       w: eq.w,
       h: eq.h,
@@ -512,6 +514,10 @@ export function renderLeftEquipmentSheet({
 export function renderEquipStatBlockHtml(itemDef, affixes = []) {
   const fixedList = formatStatEntries(getBaseFixedStats(itemDef));
   const affixList = formatAffixList(affixes);
+  const penBadge =
+    itemDef && itemDef.armorPen > 0
+      ? `<span class="badge" style="margin-bottom:4px;margin-left:4px;color:#fca5a5;border-color:rgba(248,113,113,0.5);">🗡️ 방어력 관통 ${itemDef.armorPen}%</span>`
+      : "";
   const handBadge =
     itemDef && itemDef.slot === "weapon"
       ? `<span class="badge" style="margin-bottom:4px;color:${itemDef.twoHanded ? "#fb923c" : "#93c5fd"};">${
@@ -519,7 +525,7 @@ export function renderEquipStatBlockHtml(itemDef, affixes = []) {
         }</span>`
       : "";
   return `
-    ${handBadge}
+    ${handBadge}${penBadge}
     ${
       fixedList.length
         ? `<div class="insp-stat-block fixed">

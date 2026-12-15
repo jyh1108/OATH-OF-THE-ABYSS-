@@ -1,4 +1,5 @@
 import { renderHeroCombatSvg } from "./heroArt.js";
+import { renderLayeredHeroMarkup } from "./heroLayerRenderer.js";
 
 /**
  * 시네마틱 다크 판타지 전투 아레나 배경 · 적 6종 풀바디 애니메이션 SVG · 카드 일러스트 모듈
@@ -621,18 +622,22 @@ function getEnemyArtDef(enemyId, data, isBoss = false) {
  * 영웅 투명 PNG 일러스트 렌더링 (기본 우측 방향, 배후 침투 등 방향 전환 시에만 scaleX(-1))
  * 이미지 로드 실패 시에만 기존 SVG(renderHeroCombatSvg)로 폴백
  */
-export function renderHeroCombatArt(classId, { faceLeft = false, data = null } = {}) {
+export function renderHeroCombatArt(classId, { faceLeft = false, data = null, profile = null } = {}) {
   const def = getHeroArtDef(classId, data);
   const needsFlip = (def.facing === "left" && !faceLeft) || (def.facing !== "left" && faceLeft);
   const heightPct = Math.max(50, Math.min(80, Number(def.heightPct) || 68));
   const offsetY = Number(def.offsetY) || 0;
 
-  return `
-    <div
-      class="unit-figure-wrap sprite-stage-unit ${needsFlip ? "flip-x" : ""}"
-      style="--sprite-height:${heightPct}%; --sprite-offset-y:${offsetY}px;"
-    >
-      <div class="sprite-ground-shadow" aria-hidden="true"></div>
+  const bodyMarkup = profile
+    ? renderLayeredHeroMarkup({
+        classId,
+        profile,
+        data,
+        fallbackSrc: def.src,
+        fallbackAlt: def.alt || "영웅",
+        svgFallbackHtml: renderHeroCombatSvg(classId)
+      })
+    : `
       <img
         class="combat-sprite-img sprite-idle-breathe"
         src="${escapeHtmlAttr(def.src)}"
@@ -643,6 +648,15 @@ export function renderHeroCombatArt(classId, { faceLeft = false, data = null } =
       <div class="sprite-svg-fallback hidden" aria-hidden="true">
         ${renderHeroCombatSvg(classId)}
       </div>
+    `;
+
+  return `
+    <div
+      class="unit-figure-wrap sprite-stage-unit ${needsFlip ? "flip-x" : ""}"
+      style="--sprite-height:${heightPct}%; --sprite-offset-y:${offsetY}px;"
+    >
+      <div class="sprite-ground-shadow" aria-hidden="true"></div>
+      ${bodyMarkup}
     </div>
   `;
 }
