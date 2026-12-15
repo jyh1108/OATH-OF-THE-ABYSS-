@@ -706,3 +706,26 @@
   color: #c7d2fe;
   text-align: center;
 }
+
+/* v0.31 은신처 중앙 무대 애니 레이어 캐릭터 표시 */
+.hero-svg-wrap.lobby-anime-altar {
+  width: clamp(148px, 36vh, 250px);
+  height: clamp(148px, 36vh, 250px);
+}
+
+.lobby-altar-shadow {
+  bottom: 4px;
+  width: 56%;
+  height: 15px;
+}
+
+.hero-svg-wrap.lobby-anime-altar.flourish .hero-preview-layer-stack {
+  animation: heroFlourish 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@media (max-height: 520px) {
+  .hero-svg-wrap.lobby-anime-altar {
+    width: clamp(118px, 38vh, 175px);
+    height: clamp(118px, 38vh, 175px);
+  }
+}

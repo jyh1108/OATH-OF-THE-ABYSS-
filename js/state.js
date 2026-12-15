@@ -63,7 +63,7 @@ export function createEmptyEquippedMap() {
   };
 }
 
-export function createCharacterFromClass(classId, rawName, data) {
+export function createCharacterFromClass(classId, rawName, data, gender = "male") {
   const cls = (data && data.classMap && data.classMap[classId]) || (data && data.classes && data.classes[0]) || {
     id: "iron_mercenary",
     name: "철갑 용병",
@@ -103,6 +103,7 @@ export function createCharacterFromClass(classId, rawName, data) {
     id: makeCharId(),
     name: trimmed || fallbackName,
     classId: cls.id,
+    gender: gender === "female" ? "female" : "male",
     createdAt: Date.now(),
     gold: cls.startingGold ?? 90,
     stash: stashInstances,
@@ -139,7 +140,8 @@ export function createCharacterFromClass(classId, rawName, data) {
 }
 
 function hydrateCharacter(rawChar, data) {
-  const base = createCharacterFromClass(rawChar.classId || "iron_mercenary", rawChar.name, data);
+  const resolvedGender = rawChar.gender === "female" ? "female" : "male";
+  const base = createCharacterFromClass(rawChar.classId || "iron_mercenary", rawChar.name, data, resolvedGender);
 
   // 10슬롯 장비 마이그레이션 (구 armor -> chest, 문자열 ID -> 인스턴스 객체)
   const rawEq = rawChar.equipped || {};
@@ -178,6 +180,7 @@ function hydrateCharacter(rawChar, data) {
     ...rawChar,
     id: rawChar.id || makeCharId(),
     name: rawChar.name || base.name,
+    gender: resolvedGender,
     stash,
     stashLayout: Array.isArray(rawChar.stashLayout) ? rawChar.stashLayout : [],
     stashUnlockedTabs: Math.max(1, Number(rawChar.stashUnlockedTabs) || 1),
@@ -471,9 +474,9 @@ export function saveAccount(account = cachedAccount) {
   }
 }
 
-export function addCharacterToAccount(account, classId, name, data) {
+export function addCharacterToAccount(account, classId, name, data, gender = "male") {
   if (account.characters.length >= MAX_CHARACTER_SLOTS) return null;
-  const char = createCharacterFromClass(classId, name, data);
+  const char = createCharacterFromClass(classId, name, data, gender);
   account.characters.push(char);
   account.activeCharacterId = char.id;
   saveAccount(account);
@@ -512,7 +515,7 @@ export function saveProfile(profile) {
 }
 
 export function resetCharacterProfile(profile, data) {
-  const fresh = createCharacterFromClass(profile.classId, profile.name, data);
+  const fresh = createCharacterFromClass(profile.classId, profile.name, data, profile.gender || "male");
   fresh.id = profile.id;
   Object.keys(profile).forEach((k) => delete profile[k]);
   Object.assign(profile, fresh);

@@ -117,5 +117,22 @@
     "head",
     "offhand",
     "weapon"
+  ],
+  "animeLayerFolders": {
+    "male": "./assets/layers/anime_male",
+    "female": "./assets/layers/anime_female"
+  },
+  "animeLayerOrder": [
+    "cloak",
+    "back_weapon",
+    "back_offhand",
+    "base",
+    "legs",
+    "feet",
+    "chest",
+    "hands",
+    "head",
+    "offhand",
+    "weapon"
   ]
 }

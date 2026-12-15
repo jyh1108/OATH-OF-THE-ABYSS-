@@ -1,22 +1,23 @@
 /**
- * 장비 착용에 따라 외형이 바뀌는 전투 캐릭터 다중 레이어 PNG 렌더러 (v0.30)
+ * 장비 착용 및 성별(남자/여자)에 따라 외형이 바뀌는 다중 레이어 PNG 렌더러 (v0.31)
  *
- * [레이어 순서 (뒤 → 앞, z-index 1 → 12)]
- *  1. cloak        (./assets/layers/{classId}/cloak.png 또는 cloak_<색>.png — 몸 뒤 망토)
- *  2. back_weapon  (./assets/layers/{classId}/back_weapon_<archetype>.png — 비활성 주무기)
- *  3. back_offhand (./assets/layers/{classId}/back_offhand_<archetype>.png 또는 back_weapon_<archetype>.png — 비활성 보조무기)
- *  4. base         (./assets/layers/{classId}/base.png — 항상 표시, 등급 필터 없음)
- *  5. legs         (./assets/layers/{classId}/legs.png 또는 legs_<재질>.png)
- *  6. feet         (./assets/layers/{classId}/feet.png 또는 feet_<재질>.png)
- *  7. chest        (./assets/layers/{classId}/chest.png 또는 chest_<재질>.png)
- *  8. cloak_front  (./assets/layers/{classId}/cloak_front.png 또는 cloak_front_<색>.png — 어깨 드레이프, 반드시 chest 앞)
- *  9. hands        (./assets/layers/{classId}/hands.png 또는 hands_<재질>.png)
- * 10. head         (./assets/layers/{classId}/head.png 또는 head_<재질>.png)
- * 11. offhand      (./assets/layers/{classId}/offhand_<archetype>.png — 양손무기 착용 시 숨김)
- * 12. weapon       (./assets/layers/{classId}/weapon_<archetype>.png — 활성 무기)
+ * [레이어 순서 (뒤 → 앞)]
+ *  1. cloak        (./assets/layers/{folder}/cloak.png 또는 cloak_<색>.png — 뒤 한 장)
+ *  2. back_weapon  (./assets/layers/{folder}/back_weapon_<archetype>.png — 등 뒤 비활성 주무기)
+ *  3. back_offhand (./assets/layers/{folder}/back_offhand_<archetype>.png 또는 back_weapon_<archetype>.png)
+ *  4. base         (./assets/layers/{folder}/base.png — 항상 표시, 등급 필터 없음, 기본 갑옷 강제 입히지 않음)
+ *  5. legs         (./assets/layers/{folder}/legs.png 또는 legs_<재질>.png)
+ *  6. feet         (./assets/layers/{folder}/feet.png 또는 feet_<재질>.png)
+ *  7. chest        (./assets/layers/{folder}/chest.png 또는 chest_<재질>.png)
+ *  (iron_mercenary 전용: 8. cloak_front — anime_male / anime_female에는 앞 드레이프 없음)
+ *  9. hands        (./assets/layers/{folder}/hands.png 또는 hands_<재질>.png)
+ * 10. head         (./assets/layers/{folder}/head.png 또는 head_<재질>.png)
+ * 11. offhand      (./assets/layers/{folder}/offhand_<archetype>.png — 양손무기 시 숨김)
+ * 12. weapon       (./assets/layers/{folder}/weapon_<archetype>.png — 활성 주무기)
  *
- * - 반지(ring/ring2), 목걸이(neck)는 외형 레이어 없이 아이콘만 사용합니다.
- * - 필수 레이어 PNG가 실제로 없을 때만 ./assets/heroes/{classId}.png 한 장으로 통째 폴백합니다.
+ * - 모든 레이어 PNG는 1024x1024, 발바닥 y=960 정렬이며 코드에서 위치를 따로 바꾸지 않습니다.
+ * - 빈 슬롯은 그 레이어만 안 그려 base가 보이게 합니다.
+ * - 필수 레이어 파일이 실제로 없을 때만 기존 폴백 이미지 한 장으로 통째 폴백합니다.
  */
 import { normalizeRarity } from "../engine/rarity.js";
 import { getWeaponSetKeys } from "../engine/equipmentStats.js";
@@ -25,14 +26,13 @@ import { getEquippedSlotInstance } from "../state.js";
 // URL별 로드 성공/실패 캐시 ("ok" | "fail")
 const layerUrlStatus = new Map();
 
-// 기존 판금(기본) visualArchetype -> 레이어 파일명 매핑
+// 판금(기본) + 천/가죽/사슬 visualArchetype -> 레이어 파일명 매핑
 const ARMOR_LAYER_FILE_MAP = {
   chest_armor:     "chest.png",
   head_helmet:     "head.png",
   hands_gauntlets: "hands.png",
   legs_greaves:    "legs.png",
   feet_boots:      "feet.png",
-  // 천 / 가죽 / 사슬 15종 (visualArchetype 그대로)
   chest_cloth:     "chest_cloth.png",
   chest_leather:   "chest_leather.png",
   chest_chain:     "chest_chain.png",
@@ -55,12 +55,37 @@ const BACK_WEAPON_PREFIX_OFFHANDS = new Set(["dagger_stiletto", "sword_short"]);
 // 보조무기 중 등 뒤 레이어가 back_offhand_<archetype>.png로 제공되는 방패군
 const BACK_OFFHAND_REQUIRED_ARCHETYPES = new Set(["shield_heater"]);
 
+// 앞 드레이프(cloak_front*.png)를 사용하는 레거시 레이어 폴더
+const FOLDERS_WITH_CLOAK_FRONT = new Set(["iron_mercenary"]);
+
 function escapeAttr(val) {
   return String(val ?? "")
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+/**
+ * 성별 선택에 따른 레이어 폴더 결정
+ * - profile.layerSet === "iron_mercenary" 지정 시 기존 iron_mercenary 유지
+ * - gender === "female" -> "anime_female"
+ * - gender === "male" (기본) -> "anime_male"
+ */
+export function resolveLayerFolder({ classId, profile } = {}) {
+  if (profile && profile.layerSet === "iron_mercenary") {
+    return "iron_mercenary";
+  }
+  if (profile && profile.gender === "female") {
+    return "anime_female";
+  }
+  if (profile && profile.gender === "male") {
+    return "anime_male";
+  }
+  if (profile) {
+    return "anime_male";
+  }
+  return classId || "anime_male";
 }
 
 function resolveArmorLayerFile(slotKey, eq) {
@@ -71,16 +96,25 @@ function resolveArmorLayerFile(slotKey, eq) {
   return `${slotKey}.png`;
 }
 
-function resolveCloakLayerFiles(eq) {
+function resolveCloakLayerFiles(eq, hasCloakFront = false) {
   const arch = (eq && eq.visualArchetype) || "cloak";
   if (arch === "cloak") {
-    return { back: "cloak.png", front: "cloak_front.png" };
+    return {
+      back: "cloak.png",
+      front: hasCloakFront ? "cloak_front.png" : null
+    };
   }
   if (arch.startsWith("cloak_")) {
     const color = arch.slice("cloak_".length);
-    return { back: `cloak_${color}.png`, front: `cloak_front_${color}.png` };
+    return {
+      back: `cloak_${color}.png`,
+      front: hasCloakFront ? `cloak_front_${color}.png` : null
+    };
   }
-  return { back: "cloak.png", front: "cloak_front.png" };
+  return {
+    back: "cloak.png",
+    front: hasCloakFront ? "cloak_front.png" : null
+  };
 }
 
 function resolveBackOffhandLayer(baseDir, offhandEq) {
@@ -99,7 +133,7 @@ function resolveBackOffhandLayer(baseDir, offhandEq) {
     };
   }
   // shield_light, magic_crystal_ball 등 별도 등 뒤 PNG가 없는 보조장비는
-  // 파일이 추후 추가되면 자동 표시되고, 없을 때는 전체 폴백을 일으키지 않고 해당 레이어만 생략
+  // 파일이 없을 때 전체 폴백을 일으키지 않고 해당 등 뒤 레이어만 생략
   return {
     src: `${baseDir}/back_offhand_${arch}.png`,
     optional: true
@@ -107,12 +141,14 @@ function resolveBackOffhandLayer(baseDir, offhandEq) {
 }
 
 export function buildHeroLayerPlan({ classId, profile, data }) {
-  const safeClass = classId || (profile && profile.classId) || "iron_mercenary";
   if (!profile || !profile.equipped || !data || !data.itemMap) {
     return { canLayer: false, layers: [] };
   }
 
-  const baseDir = `./assets/layers/${safeClass}`;
+  const folder = resolveLayerFolder({ classId, profile });
+  const hasCloakFront = FOLDERS_WITH_CLOAK_FRONT.has(folder);
+  const baseDir = `./assets/layers/${folder}`;
+
   const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
   const inactiveSet = activeSet === 1 ? 2 : 1;
   const activeKeys = getWeaponSetKeys(activeSet);
@@ -138,17 +174,12 @@ export function buildHeroLayerPlan({ classId, profile, data }) {
     ? null
     : getEquippedSlotInstance(profile, inactiveKeys.offKey, data);
 
-  // 장착 중인 활성 무기/보조무기나 비활성 주무기에 visualArchetype이 없으면 통째 폴백
-  if (activeWeapon && !activeWeapon.visualArchetype) return { canLayer: false, layers: [] };
-  if (activeOffhand && !activeOffhand.visualArchetype) return { canLayer: false, layers: [] };
-  if (backWeapon && !backWeapon.visualArchetype) return { canLayer: false, layers: [] };
-
   const layers = [];
-  const cloakFiles = cloakEq ? resolveCloakLayerFiles(cloakEq) : null;
+  const cloakFiles = cloakEq ? resolveCloakLayerFiles(cloakEq, hasCloakFront) : null;
   const cloakGrade = cloakEq ? normalizeRarity(cloakEq.rarity) : null;
 
-  // 1. 망토 몸 뒤 실루엣 (cloak 계열 — 제일 뒤, base보다 뒤)
-  if (cloakFiles) {
+  // 1. 망토 (cloak — 뒤 한 장, 제일 뒤)
+  if (cloakFiles && cloakFiles.back) {
     layers.push({
       key: "cloak",
       z: 1,
@@ -183,7 +214,7 @@ export function buildHeroLayerPlan({ classId, profile, data }) {
     }
   }
 
-  // 4. 기본 몸통 (base — 항상 표시, 등급 필터 없음)
+  // 4. 기본 몸통 (base — 항상 표시, 갑옷을 기본으로 입히지 않음, 등급 필터 없음)
   layers.push({
     key: "base",
     z: 4,
@@ -192,7 +223,7 @@ export function buildHeroLayerPlan({ classId, profile, data }) {
     optional: false
   });
 
-  // 5. 바지 (legs 계열)
+  // 5. 바지 (legs)
   if (legsEq) {
     layers.push({
       key: "legs",
@@ -203,7 +234,7 @@ export function buildHeroLayerPlan({ classId, profile, data }) {
     });
   }
 
-  // 6. 신발 (feet 계열)
+  // 6. 신발 (feet)
   if (feetEq) {
     layers.push({
       key: "feet",
@@ -214,7 +245,7 @@ export function buildHeroLayerPlan({ classId, profile, data }) {
     });
   }
 
-  // 7. 갑옷 (chest 계열)
+  // 7. 갑옷 (chest — 빈 슬롯이면 안 그림)
   if (chestEq) {
     layers.push({
       key: "chest",
@@ -225,8 +256,8 @@ export function buildHeroLayerPlan({ classId, profile, data }) {
     });
   }
 
-  // 8. 망토 어깨 드레이프 (cloak_front 계열 — 반드시 chest 앞, hands/head 뒤)
-  if (cloakFiles) {
+  // 8. (iron_mercenary 전용) 망토 어깨 드레이프 (anime_* 에는 앞 드레이프 없음)
+  if (cloakFiles && cloakFiles.front) {
     layers.push({
       key: "cloak_front",
       z: 8,
@@ -236,7 +267,7 @@ export function buildHeroLayerPlan({ classId, profile, data }) {
     });
   }
 
-  // 9. 장갑 (hands 계열)
+  // 9. 장갑 (hands)
   if (handsEq) {
     layers.push({
       key: "hands",
@@ -247,7 +278,7 @@ export function buildHeroLayerPlan({ classId, profile, data }) {
     });
   }
 
-  // 10. 머리 (head 계열)
+  // 10. 머리 (head)
   if (headEq) {
     layers.push({
       key: "head",
@@ -258,7 +289,7 @@ export function buildHeroLayerPlan({ classId, profile, data }) {
     });
   }
 
-  // 11. 활성 방패/보조장비 (offhand_* — 양손무기 시 숨김)
+  // 11. 활성 보조무기/방패 (offhand_* — 양손무기 시 숨김, visualArchetype 없는 유틸 보조구는 생략)
   if (activeOffhand && activeOffhand.visualArchetype) {
     layers.push({
       key: "offhand",
@@ -269,7 +300,7 @@ export function buildHeroLayerPlan({ classId, profile, data }) {
     });
   }
 
-  // 12. 활성 무기 (weapon_*)
+  // 12. 활성 주무기 (weapon_*)
   if (activeWeapon && activeWeapon.visualArchetype) {
     layers.push({
       key: "weapon",
@@ -280,15 +311,18 @@ export function buildHeroLayerPlan({ classId, profile, data }) {
     });
   }
 
-  // 필수 레이어 중 이미 실패로 캐시된 것이 하나라도 있으면 바로 통째 폴백
+  // 필수 레이어 중 이미 실패로 캐시된 것이 하나라도 있으면 통째 폴백
   if (layers.some((l) => !l.optional && layerUrlStatus.get(l.src) === "fail")) {
     return { canLayer: false, layers: [] };
   }
 
   const allCachedOk = layers.every((l) => layerUrlStatus.get(l.src) === "ok");
-  return { canLayer: true, allCachedOk, layers };
+  return { canLayer: true, allCachedOk, folder, layers };
 }
 
+/**
+ * 전투 화면용 레이어 스택 + 한 장 폴백 HTML 생성
+ */
 export function renderLayeredHeroMarkup({ classId, profile, data, fallbackSrc, fallbackAlt, svgFallbackHtml }) {
   const plan = buildHeroLayerPlan({ classId, profile, data });
 
@@ -345,6 +379,47 @@ export function renderLayeredHeroMarkup({ classId, profile, data, fallbackSrc, f
   `;
 }
 
+/**
+ * 캐릭터 선택 / 로비 무대용 실시간 애니 레이어 미리보기 HTML 생성
+ * (로드 실패 시 기존 SVG 아트워크로 자동 폴백)
+ */
+export function renderHeroPreviewLayers({ classId, profile, data, alt = "캐릭터", fallbackHtml = "" }) {
+  const plan = buildHeroLayerPlan({ classId, profile, data });
+  if (!plan.canLayer) {
+    return fallbackHtml;
+  }
+
+  const layersHtml = plan.layers
+    .map((layer) => {
+      const gradeCls = layer.grade ? `item-grade-${layer.grade}` : "";
+      const optAttr = layer.optional ? ' data-layer-optional="1"' : "";
+      return `<img
+        class="hero-layer-img layer-${layer.key} ${gradeCls}"
+        style="z-index:${layer.z};"
+        src="${escapeAttr(layer.src)}"
+        data-layer-src="${escapeAttr(layer.src)}"${optAttr}
+        alt=""
+        draggable="false"
+      />`;
+    })
+    .join("");
+
+  const readyNow = plan.allCachedOk;
+
+  return `
+    <div
+      class="hero-preview-layer-stack sprite-idle-breathe ${readyNow ? "is-ready" : "is-pending"}"
+      data-hero-layer-stack="1"
+      aria-label="${escapeAttr(alt)}"
+    >
+      ${layersHtml}
+    </div>
+    <div class="hero-whole-fallback hero-preview-fallback ${readyNow ? "hidden" : ""}">
+      ${fallbackHtml}
+    </div>
+  `;
+}
+
 export function bindHeroLayerLoaders(root) {
   if (!root) return;
   const stacks = root.querySelectorAll("[data-hero-layer-stack]");
@@ -383,7 +458,6 @@ export function bindHeroLayerLoaders(root) {
     const onOneError = (img) => {
       layerUrlStatus.set(img.dataset.layerSrc, "fail");
       if (img.dataset.layerOptional === "1") {
-        // 선택적 등 뒤 보조장비 레이어 부재 시 해당 img만 제거하고 레이어 합성 유지
         img.remove();
         settledCount += 1;
         if (settledCount >= imgs.length) markAllReady();

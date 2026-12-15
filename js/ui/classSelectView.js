@@ -4,10 +4,11 @@
  * - 캐릭터마다 골드·장비·창고·재료·하이드아웃·퀘스트 데이터가 완전히 분리됩니다.
  */
 import { soundFx } from "../soundFx.js";
-import { MAX_CHARACTER_SLOTS, buildEquipmentDeckIds, calcBaseMaxHp, getEquippedSlotInstance } from "../state.js";
+import { MAX_CHARACTER_SLOTS, buildEquipmentDeckIds, calcBaseMaxHp, getEquippedSlotInstance, createEmptyEquippedMap } from "../state.js";
 import { getTotalHideoutLevel } from "../engine/hideout.js";
 import { getClassRewardPool } from "../engine/cardRewards.js";
 import { renderClassSelectStageArt, renderClassPortraitSvg } from "./heroArt.js";
+import { renderHeroPreviewLayers, bindHeroLayerLoaders } from "./heroLayerRenderer.js";
 
 let activeKeyHandler = null;
 
@@ -20,6 +21,74 @@ export function detachClassSelectListeners() {
 
 function escapeAttr(str) {
   return String(str || "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+
+function buildCreatePreviewProfile(cls, gender, data) {
+  const equipped = createEmptyEquippedMap();
+  const starterChestId = cls.starter && (cls.starter.chest || cls.starter.armor);
+  const pack = (id) => {
+    if (!id || !data || !data.itemMap || !data.itemMap[id]) return null;
+    const def = data.itemMap[id];
+    return { instId: `prev_${id}`, id: def.id, rarity: def.rarity, affixes: [] };
+  };
+  if (cls.starter) {
+    equipped.weapon = pack(cls.starter.weapon);
+    equipped.offhand = pack(cls.starter.offhand);
+    equipped.chest = pack(starterChestId);
+  }
+  return {
+    classId: cls.id,
+    gender: gender === "female" ? "female" : "male",
+    activeWeaponSet: 1,
+    equipped
+  };
+}
+
+function renderStageWithAnimeLayers({ cls, profile, data, isLocked = false }) {
+  const fallbackArt = renderClassSelectStageArt(cls, isLocked);
+  if (isLocked || !profile) return fallbackArt;
+  const accent = cls.themeColor || "#e3963e";
+  const layerHtml = renderHeroPreviewLayers({
+    classId: cls.id,
+    profile,
+    data,
+    alt: cls.name,
+    fallbackHtml: fallbackArt
+  });
+  return `
+    <div class="cs-art-stage cs-anime-stage" id="cs-hero-stage" title="터치하면 전투 자세를 취합니다">
+      <div class="cs-spotlight" style="--cs-accent:${accent};"></div>
+      <div class="cs-hero-figure cs-anime-figure">
+        <div class="sprite-ground-shadow cs-stage-shadow" aria-hidden="true"></div>
+        ${layerHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderGenderSelectorHtml(activeGender, modeTag = "create") {
+  const g = activeGender === "female" ? "female" : "male";
+  return `
+    <div class="cs-gender-toggle" role="radiogroup" aria-label="캐릭터 성별 선택" data-gender-mode="${modeTag}">
+      <button
+        type="button"
+        class="cs-gender-btn ${g === "male" ? "selected" : ""}"
+        data-select-gender="male"
+        aria-checked="${g === "male" ? "true" : "false"}"
+      >
+        ♂ 남자
+      </button>
+      <button
+        type="button"
+        class="cs-gender-btn ${g === "female" ? "selected" : ""}"
+        data-select-gender="female"
+        aria-checked="${g === "female" ? "true" : "false"}"
+      >
+        ♀ 여자
+      </button>
+    </div>
+  `;
 }
 
 function getCreatePreviewStats(cls, data) {
@@ -45,6 +114,7 @@ function renderRosterMode({
   from,
   onStateChange,
   onEnterLobby,
+  onChangeGender,
   onDeleteCharacter,
   animateEnter = false,
   onBack
@@ -89,7 +159,10 @@ function renderRosterMode({
         <section class="cs-info-col">
           <div class="cs-title-row">
             <span class="cs-epithet">${cls.icon} ${cls.name} · ${cls.title || cls.role}</span>
-            <span class="cs-current-pill">🏰 하이드아웃 Lv.${hideoutLv}</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              ${renderGenderSelectorHtml(activeChar.gender || "male", "roster")}
+              <span class="cs-current-pill">🏰 하이드아웃 Lv.${hideoutLv}</span>
+            </div>
           </div>
           <h2 class="cs-class-name">${escapeAttr(activeChar.name)}</h2>
           <div class="cs-class-role">
@@ -145,7 +218,7 @@ function renderRosterMode({
         </section>
 
         <section class="cs-hero-col">
-          ${renderClassSelectStageArt(cls, false)}
+          ${renderStageWithAnimeLayers({ cls, profile: activeChar, data, isLocked: false })}
           <div class="cs-oath-quote">"${cls.oathQuote || cls.desc}"</div>
         </section>
       </div>
@@ -211,11 +284,25 @@ function renderRosterMode({
     onBack();
   });
 
+  bindHeroLayerLoaders(root);
+
+  root.querySelectorAll("[data-select-gender]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextGender = btn.dataset.selectGender === "female" ? "female" : "male";
+      if ((activeChar.gender || "male") === nextGender) return;
+      soundFx.playClick();
+      if (onChangeGender) {
+        onChangeGender(activeChar.id, nextGender);
+      }
+    });
+  });
+
   const openCreateMode = () => {
     soundFx.playClick();
     const defaultCls = data.classes[0];
     uiState.mode = "create";
     uiState.selectedClassId = defaultCls.id;
+    uiState.draftGender = uiState.draftGender || "male";
     uiState.draftName =
       (defaultCls.suggestedNames && defaultCls.suggestedNames[chars.length % defaultCls.suggestedNames.length]) || "";
     onStateChange();
@@ -308,6 +395,8 @@ function renderCreateMode({
 
   const suggestedList = activeCls.suggestedNames || [activeCls.name];
   const defaultDraft = uiState.draftName ?? suggestedList[0] ?? "";
+  const draftGender = uiState.draftGender === "female" ? "female" : "male";
+  const previewProfile = isLocked ? null : buildCreatePreviewProfile(activeCls, draftGender, data);
 
   let detailHtml = "";
   if (!isLocked) {
@@ -358,7 +447,7 @@ function renderCreateMode({
       </div>
 
       <div class="cs-name-bar">
-        <label for="cs-char-name" class="cs-name-label">캐릭터 이름</label>
+        ${renderGenderSelectorHtml(draftGender, "create")}
         <input
           id="cs-char-name"
           type="text"
@@ -425,7 +514,7 @@ function renderCreateMode({
         </section>
 
         <section class="cs-hero-col">
-          ${renderClassSelectStageArt(activeCls, isLocked)}
+          ${renderStageWithAnimeLayers({ cls: activeCls, profile: previewProfile, data, isLocked })}
           <div class="cs-oath-quote">"${activeCls.oathQuote || activeCls.desc}"</div>
         </section>
       </div>
@@ -469,6 +558,18 @@ function renderCreateMode({
       </footer>
     </div>
   `;
+
+  bindHeroLayerLoaders(root);
+
+  root.querySelectorAll("[data-select-gender]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextGender = btn.dataset.selectGender === "female" ? "female" : "male";
+      if (uiState.draftGender === nextGender) return;
+      soundFx.playClick();
+      uiState.draftGender = nextGender;
+      onStateChange();
+    });
+  });
 
   const nameInput = root.querySelector("#cs-char-name");
   if (nameInput) {
@@ -519,7 +620,7 @@ function renderCreateMode({
     soundFx.playConfirmOath();
     detachClassSelectListeners();
     const finalName = nameInput ? nameInput.value.trim() : uiState.draftName;
-    onCreateCharacter(activeCls.id, finalName);
+    onCreateCharacter(activeCls.id, finalName, uiState.draftGender === "female" ? "female" : "male");
   };
 
   const confirmBtn = root.querySelector("#btn-cs-confirm");

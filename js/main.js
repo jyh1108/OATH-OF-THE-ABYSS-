@@ -321,6 +321,7 @@ function openCharacterScreen(from = "login") {
     mode: chars.length > 0 ? "roster" : "create",
     selectedCharId: active ? active.id : null,
     selectedClassId: defaultCls.id,
+    draftGender: (active && active.gender) || "male",
     draftName: (defaultCls.suggestedNames && defaultCls.suggestedNames[0]) || "",
     from
   };
@@ -389,8 +390,18 @@ function render() {
         app.screen = "lobby";
         render();
       },
-      onCreateCharacter: (classId, name) => {
-        const created = addCharacterToAccount(app.account, classId, name, app.data);
+      onChangeGender: (charId, gender) => {
+        const target = (app.account.characters || []).find((c) => c.id === charId);
+        if (!target) return;
+        target.gender = gender === "female" ? "female" : "male";
+        saveAccount(app.account);
+        if (app.profile && app.profile.id === charId) {
+          app.profile.gender = target.gender;
+        }
+        render();
+      },
+      onCreateCharacter: (classId, name, gender = "male") => {
+        const created = addCharacterToAccount(app.account, classId, name, app.data, gender);
         if (!created) return;
         app.profile = created;
         app.lobbyState.tab = "hub";

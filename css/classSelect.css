@@ -726,3 +726,97 @@
     max-width: 56px;
   }
 }
+
+/* =========================================================
+   v0.31 남자 / 여자 성별 선택 토글 & 실시간 애니 레이어 스테이지
+   ========================================================= */
+.cs-gender-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(14, 12, 22, 0.9);
+  border: 1px solid rgba(110, 96, 138, 0.72);
+  flex-shrink: 0;
+}
+
+.cs-gender-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: clamp(0.66rem, 1vw, 0.76rem);
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.cs-gender-btn:hover {
+  color: var(--text-main);
+  transform: none;
+}
+
+.cs-gender-btn.selected {
+  background: linear-gradient(135deg, rgba(164, 92, 28, 0.72), rgba(96, 36, 24, 0.85));
+  border-color: var(--accent-torch);
+  color: #fff6e6;
+  box-shadow: 0 0 10px rgba(227, 150, 62, 0.32);
+}
+
+.cs-anime-figure {
+  width: clamp(160px, 42vh, 300px);
+  height: clamp(160px, 42vh, 300px);
+}
+
+.cs-stage-shadow {
+  bottom: 4px;
+  width: 58%;
+  height: 16px;
+}
+
+.hero-preview-layer-stack {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.hero-preview-layer-stack.is-pending {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.hero-preview-layer-stack.is-ready {
+  opacity: 1;
+}
+
+.hero-preview-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs-art-stage.flourish .hero-preview-layer-stack {
+  animation: heroFlourish 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@media (max-height: 520px) {
+  .cs-gender-btn {
+    padding: 3px 8px;
+    font-size: 0.64rem;
+  }
+  .cs-anime-figure {
+    width: clamp(136px, 44vh, 210px);
+    height: clamp(136px, 44vh, 210px);
+  }
+}

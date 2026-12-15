@@ -10,6 +10,7 @@ import {
   getTotalHideoutLevel
 } from "../engine/hideout.js";
 import { renderHeroAltarArt } from "./heroArt.js";
+import { renderHeroPreviewLayers, bindHeroLayerLoaders } from "./heroLayerRenderer.js";
 import { soundFx } from "../soundFx.js";
 import { renderLobbyInventory } from "./lobbyInventoryView.js";
 import { renderLobbyMerchants } from "./lobbyMerchantsView.js";
@@ -153,7 +154,10 @@ export function renderLobby({
   const eqStats = calcProfileEquipmentStats(profile, data);
 
   const existingHub = root.querySelector(".sanctuary-hub");
-  const hubKey = `${profile.id}|${profile.classId}|s${activeSet}|${eqStats.gearScore}|${eqStats.equippedCount}|${eqWeapon ? eqWeapon.instId : ""}|${eqOff ? eqOff.instId : ""}|${eqArmor ? eqArmor.instId : ""}|${hideoutLv}|${claimableCount}|${upgradeableCount}|${profile.stash.length}`;
+  const eqSig = Object.entries(profile.equipped || {})
+    .map(([k, v]) => `${k}:${v ? `${v.id || v}:${v.rarity || ""}` : ""}`)
+    .join(",");
+  const hubKey = `${profile.id}|${profile.classId}|g:${profile.gender || "male"}|s${activeSet}|${eqSig}|${hideoutLv}|${claimableCount}|${upgradeableCount}|${profile.stash.length}`;
 
   if (existingHub && existingHub.dataset.hubKey === hubKey) {
     existingHub.querySelectorAll(".hub-nav-btn[data-select-menu]").forEach((btn) => {
@@ -269,9 +273,20 @@ export function renderLobby({
         </div>
 
         <div class="hero-altar">
-          ${renderHeroAltarArt(curClass.id)}
+          <div class="hero-svg-wrap lobby-anime-altar" id="hero-svg-wrap" title="터치하면 전투 자세를 취합니다">
+            <span class="altar-brazier left"></span>
+            <span class="altar-brazier right"></span>
+            <div class="sprite-ground-shadow lobby-altar-shadow" aria-hidden="true"></div>
+            ${renderHeroPreviewLayers({
+              classId: curClass.id,
+              profile,
+              data,
+              alt: profile.name,
+              fallbackHtml: renderHeroAltarArt(curClass.id)
+            })}
+          </div>
           <div class="hero-name-title">${profile.name}</div>
-          <div class="hero-role-sub">${curClass.icon} ${curClass.name} · ${curClass.role}</div>
+          <div class="hero-role-sub">${profile.gender === "female" ? "♀" : "♂"} ${curClass.icon} ${curClass.name} · ${curClass.role}</div>
         </div>
 
         <div class="hero-loadout-strip">
@@ -326,6 +341,8 @@ export function renderLobby({
       onOpenClassSelect();
     });
   }
+
+  bindHeroLayerLoaders(root);
 
   const heroWrap = root.querySelector("#hero-svg-wrap");
   if (heroWrap) {
