@@ -157,7 +157,7 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
     if (isHR) {
       allowedRarities = isElite ? ["epic", "legendary"] : ["rare", "epic", "legendary"];
     } else {
-      allowedRarities = isElite ? ["rare", "epic"] : ["common", "rare"];
+      allowedRarities = isElite ? ["rare", "epic"] : ["common", "uncommon", "rare"];
     }
 
     const tierFiltered = allNonBasic.filter((i) => allowedRarities.includes(i.rarity));

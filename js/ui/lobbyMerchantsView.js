@@ -68,12 +68,12 @@ export function renderLobbyMerchants({
   } else if (npc.id === "npc_blacksmith") {
     // 대장간에서는 일반·희귀·영웅 장비 거래 가능 (전설은 하이롤러 드롭 또는 Lv.3 대장간 제작 전용!)
     const allBuyable = data.items.filter((i) => !i.freeBasic && i.rarity !== "legendary");
-    const gearSlots7 = new Set(["head", "legs", "hands", "feet", "neck", "ring", "cloak"]);
+    const gearSlots8 = new Set(["head", "chest", "legs", "hands", "feet", "neck", "ring", "cloak"]);
     const filtered =
       blacksmithFilter === "class"
-        ? allBuyable.filter((i) => i.classId === profile.classId)
+        ? allBuyable.filter((i) => i.classId === profile.classId || (i.slot === "offhand" && i.classId === "neutral"))
         : blacksmithFilter === "armor"
-        ? allBuyable.filter((i) => gearSlots7.has(i.slot))
+        ? allBuyable.filter((i) => gearSlots8.has(i.slot) && (i.classId === "neutral" || i.classId === profile.classId))
         : allBuyable;
 
     rightContentHtml = `
@@ -81,10 +81,10 @@ export function renderLobbyMerchants({
         <p class="muted">보유 골드: <strong style="color:var(--accent-torch);">${profile.gold}G</strong> · 구매 시 등급별 랜덤 추가 옵션 부여!</p>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button class="ho-tab-btn ${blacksmithFilter === "class" ? "selected" : ""}" data-bs-filter="class">
-            ${curClass.icon} 직업 무구 (${allBuyable.filter((i) => i.classId === profile.classId).length})
+            ${curClass.icon} 직업 무구 (${allBuyable.filter((i) => i.classId === profile.classId || (i.slot === "offhand" && i.classId === "neutral")).length})
           </button>
           <button class="ho-tab-btn ${blacksmithFilter === "armor" ? "selected" : ""}" data-bs-filter="armor">
-            🪖 방어구·장신구 (${allBuyable.filter((i) => gearSlots7.has(i.slot)).length})
+            🪖 방어구·장신구 (${allBuyable.filter((i) => gearSlots8.has(i.slot) && (i.classId === "neutral" || i.classId === profile.classId)).length})
           </button>
           <button class="ho-tab-btn ${blacksmithFilter === "all" ? "selected" : ""}" data-bs-filter="all">
             전체 (${allBuyable.length})

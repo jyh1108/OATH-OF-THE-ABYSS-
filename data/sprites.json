@@ -107,10 +107,12 @@
   "layerOrder": [
     "cloak",
     "back_weapon",
+    "back_offhand",
     "base",
     "legs",
     "feet",
     "chest",
+    "cloak_front",
     "hands",
     "head",
     "offhand",

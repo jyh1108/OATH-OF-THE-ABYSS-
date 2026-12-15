@@ -1830,6 +1830,516 @@
       "desc": "전설 등급 망토. 전투 시작 방어도 +10과 전천후 스탯을 부여합니다.",
       "classId": "neutral",
       "visualArchetype": "cloak"
+    },
+    {
+      "id": "head_cloth_hood",
+      "name": "비전 직조 두건",
+      "slot": "head",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 15,
+        "wardRating": 35,
+        "spirit": 3,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "천 재질 투구. 물리 방어는 낮지만 높은 항마와 영력·신속을 제공합니다.",
+      "classId": "neutral",
+      "visualArchetype": "head_cloth"
+    },
+    {
+      "id": "chest_cloth_robe",
+      "name": "심연 직조 천로브",
+      "slot": "chest",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 80,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 25,
+        "wardRating": 65,
+        "spirit": 4,
+        "swift": 2,
+        "vigor": 4
+      },
+      "cards": [
+        "mana_barrier",
+        "phase_retreat",
+        "step_back"
+      ],
+      "desc": "천 재질 상의. 가벼운 움직임과 마법 방벽·후퇴 카드를 제공합니다.",
+      "classId": "neutral",
+      "visualArchetype": "chest_cloth"
+    },
+    {
+      "id": "hands_cloth_gloves",
+      "name": "룬 자수 천장갑",
+      "slot": "hands",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 1,
+      "value": 60,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 8,
+        "wardRating": 25,
+        "spirit": 3,
+        "swift": 2
+      },
+      "cards": [],
+      "desc": "천 재질 장갑. 주문 시전력을 높여 영력과 신속을 보강합니다.",
+      "classId": "neutral",
+      "visualArchetype": "hands_cloth"
+    },
+    {
+      "id": "legs_cloth_trousers",
+      "name": "성직자 천바지",
+      "slot": "legs",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 16,
+        "wardRating": 38,
+        "spirit": 2,
+        "swift": 2,
+        "vigor": 2
+      },
+      "cards": [],
+      "desc": "천 재질 하의. 가볍게 움직이며 마법 저항력을 높여줍니다.",
+      "classId": "neutral",
+      "visualArchetype": "legs_cloth"
+    },
+    {
+      "id": "feet_cloth_shoes",
+      "name": "고요한 천장화",
+      "slot": "feet",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 60,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 10,
+        "wardRating": 25,
+        "spirit": 2,
+        "swift": 5
+      },
+      "cards": [],
+      "desc": "천 재질 신발. 빠른 선공 속도와 높은 항마력을 챙깁니다.",
+      "classId": "neutral",
+      "visualArchetype": "feet_cloth"
+    },
+    {
+      "id": "head_leather_helm",
+      "name": "경량 가죽 투구",
+      "slot": "head",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 70,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 30,
+        "wardRating": 20,
+        "swift": 3,
+        "vigor": 4
+      },
+      "cards": [],
+      "desc": "가죽 재질 투구. 균형 잡힌 방어와 뛰어난 신속을 제공합니다.",
+      "classId": "neutral",
+      "visualArchetype": "head_leather"
+    },
+    {
+      "id": "chest_leather_jerkin",
+      "name": "경화 가죽 흉갑",
+      "slot": "chest",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 85,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 58,
+        "wardRating": 30,
+        "swift": 4,
+        "might": 2,
+        "vigor": 6
+      },
+      "cards": [
+        "evasive_roll",
+        "step_forward",
+        "step_back"
+      ],
+      "desc": "가죽 재질 상의. 중간 방어력과 기민한 회피·이동 카드를 제공합니다.",
+      "classId": "neutral",
+      "visualArchetype": "chest_leather"
+    },
+    {
+      "id": "hands_leather_gloves",
+      "name": "민첩한 가죽 장갑",
+      "slot": "hands",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 1,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 18,
+        "might": 3,
+        "swift": 4
+      },
+      "cards": [],
+      "desc": "가죽 재질 장갑. 빠른 손놀림으로 신속과 완력을 함께 높여줍니다.",
+      "classId": "neutral",
+      "visualArchetype": "hands_leather"
+    },
+    {
+      "id": "legs_leather_pants",
+      "name": "추적자 가죽 바지",
+      "slot": "legs",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 70,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 36,
+        "wardRating": 15,
+        "swift": 4,
+        "vigor": 4
+      },
+      "cards": [],
+      "desc": "가죽 재질 하의. 적당한 방호력과 높은 행동 속도를 제공합니다.",
+      "classId": "neutral",
+      "visualArchetype": "legs_leather"
+    },
+    {
+      "id": "feet_leather_boots",
+      "name": "질주 가죽 부츠",
+      "slot": "feet",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 22,
+        "swift": 6,
+        "vigor": 2
+      },
+      "cards": [],
+      "desc": "가죽 재질 신발. 압도적인 신속 보너스로 전투 선공을 노립니다.",
+      "classId": "neutral",
+      "visualArchetype": "feet_leather"
+    },
+    {
+      "id": "head_chain_coif",
+      "name": "사슬 코이프 투구",
+      "slot": "head",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 42,
+        "wardRating": 22,
+        "vigor": 5
+      },
+      "cards": [],
+      "desc": "사슬 재질 투구. 판금보다 가볍고 튼튼한 물리 방어와 강인을 제공합니다.",
+      "classId": "neutral",
+      "visualArchetype": "head_chain"
+    },
+    {
+      "id": "chest_chain_hauberk",
+      "name": "강화 사슬 갑옷",
+      "slot": "chest",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 3,
+      "value": 95,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 82,
+        "wardRating": 32,
+        "vigor": 8
+      },
+      "cards": [
+        "iron_guard",
+        "iron_guard",
+        "step_forward"
+      ],
+      "desc": "사슬 재질 상의. 판금에 버금가는 방호력과 안정적인 방어 카드를 제공합니다.",
+      "classId": "neutral",
+      "visualArchetype": "chest_chain"
+    },
+    {
+      "id": "hands_chain_gauntlets",
+      "name": "사슬 고리 장갑",
+      "slot": "hands",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 2,
+      "value": 70,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 25,
+        "might": 4,
+        "swift": 2,
+        "vigor": 2
+      },
+      "cards": [],
+      "desc": "사슬 재질 장갑. 견고한 손 보호와 완력·강인을 고르게 챙깁니다.",
+      "classId": "neutral",
+      "visualArchetype": "hands_chain"
+    },
+    {
+      "id": "legs_chain_chausses",
+      "name": "사슬 엮음 각반",
+      "slot": "legs",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 48,
+        "wardRating": 18,
+        "vigor": 5,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "사슬 재질 하의. 판금보다 부담이 덜하면서 탄탄한 방어를 제공합니다.",
+      "classId": "neutral",
+      "visualArchetype": "legs_chain"
+    },
+    {
+      "id": "feet_chain_boots",
+      "name": "사슬 보강 군화",
+      "slot": "feet",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 70,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 30,
+        "swift": 4,
+        "vigor": 3
+      },
+      "cards": [],
+      "desc": "사슬 재질 신발. 발목을 단단히 보호하며 균형 잡힌 신속·강인을 부여합니다.",
+      "classId": "neutral",
+      "visualArchetype": "feet_chain"
+    },
+    {
+      "id": "cloak_cloth_black",
+      "name": "칠흑 천 망토",
+      "slot": "cloak",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 45,
+        "armorRating": 28,
+        "swift": 3,
+        "spirit": 1
+      },
+      "cards": [],
+      "desc": "어두운 칠흑빛으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_black"
+    },
+    {
+      "id": "cloak_cloth_blue",
+      "name": "심해빛 천 망토",
+      "slot": "cloak",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 45,
+        "armorRating": 28,
+        "swift": 3,
+        "spirit": 1
+      },
+      "cards": [],
+      "desc": "깊은 푸른빛으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_blue"
+    },
+    {
+      "id": "cloak_cloth_burgundy",
+      "name": "버건디 천 망토",
+      "slot": "cloak",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 45,
+        "armorRating": 28,
+        "swift": 3,
+        "spirit": 1
+      },
+      "cards": [],
+      "desc": "짙은 버건디빛으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_burgundy"
+    },
+    {
+      "id": "cloak_cloth_green",
+      "name": "숲그늘 천 망토",
+      "slot": "cloak",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 45,
+        "armorRating": 28,
+        "swift": 3,
+        "spirit": 1
+      },
+      "cards": [],
+      "desc": "짙은 녹색으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_green"
+    },
+    {
+      "id": "wpn_bow_survival",
+      "name": "생존활",
+      "slot": "weapon",
+      "rarity": "common",
+      "freeBasic": false,
+      "twoHanded": true,
+      "hand": "both",
+      "w": 1,
+      "h": 3,
+      "weight": 2,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 4,
+        "swift": 3
+      },
+      "cards": [
+        "bolt_shot",
+        "rapid_bolts",
+        "snare_shot",
+        "ranger_roll"
+      ],
+      "desc": "[양손무기] 가볍고 빠른 연사에 특화된 사냥꾼용 생존활 (가방 1×3).",
+      "classId": "abyss_hunter",
+      "visualArchetype": "bow_survival"
+    },
+    {
+      "id": "wpn_bow_recurve",
+      "name": "곡궁",
+      "slot": "weapon",
+      "rarity": "rare",
+      "freeBasic": false,
+      "twoHanded": true,
+      "hand": "both",
+      "armorPen": 2,
+      "w": 1,
+      "h": 3,
+      "weight": 2,
+      "value": 115,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 6,
+        "swift": 5
+      },
+      "cards": [
+        "bolt_shot",
+        "rapid_bolts",
+        "trackers_mark",
+        "piercing_snipe"
+      ],
+      "desc": "[양손무기] 탄력 있는 활대로 갑옷 틈을 파고드는 사냥꾼용 곡궁 (방관 2%, 가방 1×3).",
+      "classId": "abyss_hunter",
+      "visualArchetype": "bow_recurve"
+    },
+    {
+      "id": "off_sword_short",
+      "name": "한손검",
+      "slot": "offhand",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "twoHanded": false,
+      "isShield": false,
+      "hand": "right",
+      "w": 1,
+      "h": 2,
+      "weight": 2,
+      "value": 85,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 3,
+        "swift": 3
+      },
+      "cards": [
+        "strike_slash",
+        "quick_dagger",
+        "feint_parry"
+      ],
+      "desc": "오른손 보조무기 한손검. 주무기와 함께 매끄러운 쌍수 연계를 펼칩니다 (가방 1×2).",
+      "classId": "neutral",
+      "visualArchetype": "sword_short"
     }
   ],
   "treasures": [

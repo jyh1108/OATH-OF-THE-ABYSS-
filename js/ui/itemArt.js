@@ -1,24 +1,25 @@
 import { normalizeRarity } from "../engine/rarity.js";
 
-const VALID_WEAPON_ICON_KEYS = new Set([
-  "sword_arming",
-  "sword_falchion",
-  "sword_rapier",
-  "sword_short",
-  "dagger_rondel",
-  "dagger_stiletto",
-  "mace_morning",
-  "mace_hammer",
-  "bow_survival",
-  "bow_recurve",
-  "bow_long",
-  "crossbow",
-  "axe_battle",
-  "polearm_halberd",
-  "magic_staff",
-  "magic_crystal_ball",
-  "shield_heater",
-  "shield_light"
+const VALID_ICON_ARCHETYPES = new Set([
+  // 무기·방패 18종
+  "sword_arming", "sword_falchion", "sword_rapier", "sword_short",
+  "dagger_rondel", "dagger_stiletto",
+  "mace_morning", "mace_hammer",
+  "bow_survival", "bow_recurve", "bow_long",
+  "crossbow", "axe_battle", "polearm_halberd",
+  "magic_staff", "magic_crystal_ball",
+  "shield_heater", "shield_light",
+  // 천 / 가죽 / 사슬 15종
+  "head_cloth", "head_leather", "head_chain",
+  "chest_cloth", "chest_leather", "chest_chain",
+  "hands_cloth", "hands_leather", "hands_chain",
+  "legs_cloth", "legs_leather", "legs_chain",
+  "feet_cloth", "feet_leather", "feet_chain",
+  // 망토 4색 + 기본 망토
+  "cloak", "cloak_black", "cloak_blue", "cloak_burgundy", "cloak_green",
+  // 판금 / 악세서리 8종 (+ belt)
+  "head_helmet", "chest_armor", "legs_greaves", "hands_gauntlets",
+  "feet_boots", "necklace", "ring", "belt"
 ]);
 
 const SLOT_ICON_FILE_MAP = {
@@ -42,27 +43,27 @@ function escapeIconAttr(val) {
     .replace(/>/g, "&gt;");
 }
 
+/**
+ * 장비의 visualArchetype 우선 매핑으로 투명 PNG 아이콘 경로 반환 (없으면 슬롯 기본값 또는 null)
+ */
 export function resolveEquipmentIconSrc(item) {
   if (!item) return null;
   const isEquip = item.kind === "equipment" || Boolean(item.slot);
   if (!isEquip) return null;
 
-  const slot = item.slot === "armor" ? "chest" : item.slot;
   const arch = item.visualArchetype;
+  if (arch && VALID_ICON_ARCHETYPES.has(arch)) {
+    return `./assets/icons/${arch}.png`;
+  }
 
+  const slot = item.slot === "armor" ? "chest" : item.slot;
   if (slot === "weapon" || slot === "offhand") {
-    if (arch && VALID_WEAPON_ICON_KEYS.has(arch)) {
-      return `./assets/icons/${arch}.png`;
-    }
     return null;
   }
 
   const slotIcon = SLOT_ICON_FILE_MAP[slot];
   if (slotIcon) {
     return `./assets/icons/${slotIcon}.png`;
-  }
-  if (arch && VALID_WEAPON_ICON_KEYS.has(arch)) {
-    return `./assets/icons/${arch}.png`;
   }
   return null;
 }
