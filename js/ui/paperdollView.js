@@ -14,7 +14,6 @@ import { getHideoutBonuses } from "../engine/hideout.js";
 import { getEquippedSlotInstance, BASE_MAX_WEIGHT } from "../state.js";
 import { renderClassPortraitSvg } from "./heroArt.js";
 import { renderEmptySlotSilhouetteSvg, renderItemArtSvg } from "./itemArt.js";
-import { renderModularCharacterCanvasHtml, buildModularEquipmentState, MODULAR_MAT_LABELS, MODULAR_CAPE_LABELS, MODULAR_POSE_LABELS } from "./modularCharacterBridge.js";
 
 function renderPaperdollRuneBackdrop() {
   return `
@@ -25,78 +24,6 @@ function renderPaperdollRuneBackdrop() {
       <polygon points="180,26 312,256 48,256" fill="none" stroke="rgba(196, 146, 72, 0.08)" stroke-width="1" />
       <polygon points="180,334 312,104 48,104" fill="none" stroke="rgba(196, 146, 72, 0.08)" stroke-width="1" />
     </svg>
-  `;
-}
-
-
-function renderCharacterAppearanceTab({ profile, data, flipPreview = false, readOnly = false }) {
-  const eq = buildModularEquipmentState(profile, data);
-  const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
-  const poseLabel = MODULAR_POSE_LABELS[eq.pose] || eq.pose;
-  const capeLabel = MODULAR_CAPE_LABELS[eq.cape] || "없음";
-
-  const slotChips = [
-    { ico: "🪖", label: "머리", val: MODULAR_MAT_LABELS[eq.head] || eq.head },
-    { ico: "🥋", label: "갑옷", val: MODULAR_MAT_LABELS[eq.armor] || eq.armor },
-    { ico: "🦵", label: "바지", val: MODULAR_MAT_LABELS[eq.pants] || eq.pants },
-    { ico: "👢", label: "신발", val: MODULAR_MAT_LABELS[eq.boots] || eq.boots },
-    { ico: "🧤", label: "장갑", val: MODULAR_MAT_LABELS[eq.hands] || eq.hands },
-    { ico: "🧥", label: "망토", val: eq.cape !== "none" ? `${capeLabel} (4F)` : "없음" }
-  ];
-
-  return `
-    <div class="oath-appearance-stage" data-equip-live-preview="1">
-      <div class="appearance-top-pills">
-        <span class="badge appearance-pose-pill" title="resolveWeaponPose(${eq.mainHand}, ${eq.offHand})">
-          ⚔️ ${poseLabel}
-        </span>
-        <div class="appearance-ctrl-group">
-          <button
-            type="button"
-            class="btn-inv-tool"
-            data-switch-wset="${activeSet === 1 ? 2 : 1}"
-            ${readOnly ? "disabled" : ""}
-            title="1번 ↔ 2번 무기 세트 전환"
-          >
-            🔄 ${activeSet}번
-          </button>
-          <button type="button" class="btn-inv-tool" data-toggle-preview-flip="1" title="캐릭터 좌우 반전">
-            ↔ 반전
-          </button>
-        </div>
-      </div>
-
-      <div class="appearance-canvas-frame">
-        ${renderPaperdollRuneBackdrop()}
-        <div class="sprite-ground-shadow appearance-shadow" aria-hidden="true"></div>
-        ${renderModularCharacterCanvasHtml({
-          profile,
-          data,
-          flipX: flipPreview,
-          flutter: true,
-          className: "modular-char-canvas appearance-live-canvas sprite-idle-breathe",
-          alt: profile.name || "캐릭터 외형"
-        })}
-        ${
-          !readOnly
-            ? `<div class="appearance-drop-hint">우측 장비를 이곳에 드래그해 즉시 착용</div>`
-            : ""
-        }
-      </div>
-
-      <div class="appearance-slot-chips">
-        ${slotChips
-          .map(
-            (c) => `
-            <span class="appearance-chip">
-              <span>${c.ico} ${c.label}</span>
-              <strong>${c.val}</strong>
-            </span>
-          `
-          )
-          .join("")}
-      </div>
-    </div>
   `;
 }
 
@@ -347,8 +274,7 @@ export function renderLeftEquipmentSheet({
   currentHp = null,
   deckCount = 0,
   selected = null,
-  activeLeftTab = "equip", // "equip" | "preview" | "detail"
-  previewFlip = false,
+  activeLeftTab = "equip", // "equip" | "detail"
   readOnly = false,
   allowStarterDrag = false,
   onShowDeckBtn = true
@@ -358,7 +284,6 @@ export function renderLeftEquipmentSheet({
   const supPot = (profile.supplies && profile.supplies.loot_potion) || 0;
   const supOil = (profile.supplies && profile.supplies.loot_torch_oil) || 0;
   const isDetailView = activeLeftTab === "detail";
-  const isPreviewView = activeLeftTab === "preview";
 
   const buildDragAttrs = (slotKey, eq) => {
     const canDrag = !readOnly && (allowStarterDrag || !eq.freeBasic);
@@ -486,24 +411,16 @@ export function renderLeftEquipmentSheet({
 
   return `
     <div class="oath-left-sheet tabbed-sheet">
-      <!-- 좌측 상단 탭 바: [🛡️ 장비] ↔ [🧍 외형] ↔ [📊 상세] -->
+      <!-- 좌측 상단 탭 바: [🛡️ 착용 장비] ↔ [📊 상세보기] -->
       <div class="oath-left-header">
-        <div class="stash-tab-strip" role="tablist" aria-label="장비 · 외형 · 상세보기 전환">
+        <div class="stash-tab-strip" role="tablist" aria-label="장비 및 상세보기 전환">
           <button
             type="button"
-            class="stash-tab-btn ${!isDetailView && !isPreviewView ? "active" : ""}"
+            class="stash-tab-btn ${!isDetailView ? "active" : ""}"
             data-switch-left="equip"
             title="13슬롯 착용 장비 화면"
           >
-            🛡️ 장비
-          </button>
-          <button
-            type="button"
-            class="stash-tab-btn ${isPreviewView ? "active" : ""}"
-            data-switch-left="preview"
-            title="실시간 768×1024 모듈형 캐릭터 외형 미리보기 (장비 드래그 장착 가능)"
-          >
-            🧍 외형
+            🛡️ 착용 장비
           </button>
           <button
             type="button"
@@ -511,21 +428,14 @@ export function renderLeftEquipmentSheet({
             data-switch-left="detail"
             title="6대 능력치 · 스킬 · 퍽 · 상세 정보 보기"
           >
-            📊 상세
+            📊 상세보기
           </button>
         </div>
         <span class="badge left-gs-pill" title="현재 총 장비 점수">⚖️ ${totalStats.gearScore} GS</span>
       </div>
 
       ${
-        isPreviewView
-          ? renderCharacterAppearanceTab({
-              profile,
-              data,
-              flipPreview: previewFlip,
-              readOnly
-            })
-          : isDetailView
+        isDetailView
           ? renderCharacterDetailTab({
               profile,
               data,

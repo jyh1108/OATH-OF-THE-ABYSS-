@@ -1,6 +1,15 @@
 # OATH OF THE ABYSS — 공식 패치노트
 
-> 현재 최신 버전: **v0.33**
+> 현재 최신 버전: **v0.34**
+
+## v0.34 — 인벤토리 [외형] 탭 제거 · 기존 [착용 장비 / 상세보기] 2탭 구조 복원 (2026-12-15)
+인벤토리 좌측 패널에 추가되었던 [외형] 탭을 제거해 기존 [착용 장비 / 상세보기] 2탭 구조를 유지하면서, 전투·은신처·캐릭터 선택의 ModularCharacterRenderer 실시간 외형 교체와 weapons/icons/ 아이콘은 그대로 유지했습니다.
+
+### 🎒 인벤토리 UI 원복 (paperdollView.js, lobbyInventoryView.js, inventoryView.js, gridDragController.js, css/inventory.css)
+- 로비 및 던전 인벤토리 좌측 패널에서 [🧍 외형] 탭 및 프리뷰 드롭존을 제거하고 기존 [🛡️ 착용 장비] ↔ [📊 상세보기] 2탭 구조로 복원
+- 전투 화면 · 은신처 중앙 무대 · 캐릭터 선택 화면의 ModularCharacterRenderer(768×1024 · 피벗 384,970 · 180ms cape_anim 4프레임 루프 · resolveWeaponPose) 및 인벤토리/장비창 weapons/icons/ PNG 아이콘은 그대로 유지
+
+---
 
 ## v0.33 — 모듈형 캐릭터 렌더러(ModularCharacterRenderer) 통합 · 180ms 망토 애니메이션 · 무기 포즈 자동 매핑 (2026-12-15)
 768×1024 동일 캔버스·발 중앙 피벗(384, 970) 기반 ModularCharacterRenderer와 8슬롯 실시간 장비 교체, cape_anim 4프레임(180ms) 루프 재생, resolveWeaponPose() 자동 포즈 매핑, weapons/icons/ PNG 아이콘을 전면 연결했습니다.
