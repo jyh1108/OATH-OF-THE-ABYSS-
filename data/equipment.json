@@ -288,7 +288,7 @@
         "armorRating": 30,
         "vigor": 4
       },
-      "visualArchetype": "chest_armor",
+      "visualArchetype": "chest_chain",
       "modularMaterial": "chainmail"
     },
     {
@@ -315,7 +315,7 @@
         "wardRating": 25,
         "vigor": 2
       },
-      "visualArchetype": "chest_armor",
+      "visualArchetype": "chest_cloth",
       "modularMaterial": "cloth"
     },
     {
@@ -342,7 +342,7 @@
         "wardRating": 20,
         "vigor": 6
       },
-      "visualArchetype": "chest_armor",
+      "visualArchetype": "chest_leather",
       "modularMaterial": "leather"
     },
     {
@@ -453,7 +453,7 @@
         "armorRating": 30,
         "vigor": 4
       },
-      "visualArchetype": "chest_armor",
+      "visualArchetype": "chest_chain",
       "modularMaterial": "chainmail"
     },
     {
@@ -539,7 +539,7 @@
         "vigor": 6,
         "spirit": 4
       },
-      "visualArchetype": "chest_armor",
+      "visualArchetype": "chest_cloth",
       "modularMaterial": "cloth"
     },
     {
@@ -624,7 +624,7 @@
         "wardRating": 25,
         "vigor": 2
       },
-      "visualArchetype": "chest_armor",
+      "visualArchetype": "chest_cloth",
       "modularMaterial": "cloth"
     },
     {
@@ -710,7 +710,7 @@
         "vigor": 6,
         "spirit": 4
       },
-      "visualArchetype": "chest_armor",
+      "visualArchetype": "chest_cloth",
       "modularMaterial": "cloth"
     },
     {
@@ -794,7 +794,7 @@
         "armorRating": 30,
         "vigor": 4
       },
-      "visualArchetype": "chest_armor",
+      "visualArchetype": "chest_leather",
       "modularMaterial": "leather"
     },
     {
@@ -966,7 +966,7 @@
         "wardRating": 25,
         "vigor": 2
       },
-      "visualArchetype": "chest_armor",
+      "visualArchetype": "chest_cloth",
       "modularMaterial": "cloth"
     },
     {
@@ -1336,7 +1336,7 @@
       "cards": [],
       "desc": "가볍고 실용적인 가죽 투구. 기본 체력과 시작 방어를 높여줍니다.",
       "classId": "neutral",
-      "visualArchetype": "head_helmet",
+      "visualArchetype": "head_leather",
       "modularMaterial": "leather"
     },
     {
@@ -1426,7 +1426,7 @@
       "cards": [],
       "desc": "움직임이 편한 일반 등급 각반. 체력과 가방 무게 한도를 소폭 늘려줍니다.",
       "classId": "neutral",
-      "visualArchetype": "legs_greaves",
+      "visualArchetype": "legs_leather",
       "modularMaterial": "leather"
     },
     {
@@ -1448,7 +1448,7 @@
       "cards": [],
       "desc": "희귀 등급 하의 방어구. 체력과 적재 능력을 동시에 챙깁니다.",
       "classId": "neutral",
-      "visualArchetype": "legs_greaves",
+      "visualArchetype": "legs_chain",
       "modularMaterial": "chainmail"
     },
     {
@@ -1471,7 +1471,7 @@
       "cards": [],
       "desc": "영웅 등급 다리 방어구. 무거운 전리품을 들고도 안정적으로 싸울 수 있습니다.",
       "classId": "neutral",
-      "visualArchetype": "legs_greaves",
+      "visualArchetype": "legs_leather",
       "modularMaterial": "leather"
     },
     {
@@ -1516,7 +1516,7 @@
       "cards": [],
       "desc": "무기 파지력을 높여 모든 공격 카드 위력을 +1 올려주는 일반 장갑.",
       "classId": "neutral",
-      "visualArchetype": "hands_gauntlets",
+      "visualArchetype": "hands_leather",
       "modularMaterial": "leather"
     },
     {
@@ -1560,7 +1560,7 @@
       "cards": [],
       "desc": "영웅 등급 전투 장갑. 매 공격마다 뚜렷한 화력 차이를 만들어냅니다.",
       "classId": "neutral",
-      "visualArchetype": "hands_gauntlets",
+      "visualArchetype": "hands_chain",
       "modularMaterial": "chainmail"
     },
     {
@@ -1604,7 +1604,7 @@
       "cards": [],
       "desc": "던전 이동 시 횃불 소모를 줄여주는 일반 등급 장화.",
       "classId": "neutral",
-      "visualArchetype": "feet_boots",
+      "visualArchetype": "feet_leather",
       "modularMaterial": "leather"
     },
     {
@@ -1648,7 +1648,7 @@
       "cards": [],
       "desc": "영웅 등급 경량 장화. 1턴 추가 드로우와 뛰어난 탐험 기동성을 제공합니다.",
       "classId": "neutral",
-      "visualArchetype": "feet_boots",
+      "visualArchetype": "feet_leather",
       "modularMaterial": "leather"
     },
     {

@@ -155,6 +155,21 @@ export function resolveEquipmentIconSrc(item) {
     return `./assets/icons/${arch}.png`;
   }
 
+  if (item.modularMaterial && ["head", "chest", "legs", "hands", "feet"].includes(slot)) {
+    const matSuffix =
+      item.modularMaterial === "chainmail"
+        ? "chain"
+        : item.modularMaterial === "cloth" || item.modularMaterial === "leather"
+        ? item.modularMaterial
+        : null;
+    if (matSuffix) {
+      const matIcon = `${slot}_${matSuffix}`;
+      if (VALID_ICON_ARCHETYPES.has(matIcon)) {
+        return `./assets/icons/${matIcon}.png`;
+      }
+    }
+  }
+
   const slotIcon = SLOT_ICON_FILE_MAP[slot];
   if (slotIcon) {
     return `./assets/icons/${slotIcon}.png`;

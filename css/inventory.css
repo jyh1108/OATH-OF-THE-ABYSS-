@@ -701,21 +701,31 @@
 }
 
 .tetris-item-name {
+  width: 100%;
+  padding: 0 2px;
   font-size: 0.58rem;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .tetris-item-size {
   position: absolute;
-  bottom: 1px;
-  left: 3px;
+  top: 2px;
+  right: 3px;
   font-size: 0.5rem;
-  color: rgba(255, 255, 255, 0.45);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.55);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  line-height: 1;
+}
+
+.tetris-item.safe-ok .tetris-item-size {
+  right: auto;
+  left: 3px;
 }
 
 .tetris-stack-qty {
