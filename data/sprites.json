@@ -4,42 +4,42 @@
     "iron_mercenary": {
       "src": "./assets/heroes/iron_mercenary.png",
       "facing": "right",
-      "heightPct": 78,
+      "heightPct": 68,
       "offsetY": 0,
       "alt": "철갑 용병"
     },
     "shadow_raider": {
       "src": "./assets/heroes/shadow_raider.png",
       "facing": "right",
-      "heightPct": 75,
-      "offsetY": 2,
+      "heightPct": 65,
+      "offsetY": 0,
       "alt": "그림자 약탈자"
     },
     "sanctum_inquisitor": {
       "src": "./assets/heroes/sanctum_inquisitor.png",
       "facing": "right",
-      "heightPct": 80,
+      "heightPct": 70,
       "offsetY": 0,
       "alt": "성역의 심판관"
     },
     "abyss_runecaster": {
       "src": "./assets/heroes/abyss_runecaster.png",
       "facing": "right",
-      "heightPct": 78,
+      "heightPct": 68,
       "offsetY": 0,
       "alt": "심연의 룬술사"
     },
     "abyss_hunter": {
       "src": "./assets/heroes/abyss_hunter.png",
       "facing": "right",
-      "heightPct": 77,
+      "heightPct": 67,
       "offsetY": 0,
       "alt": "심연 추적자"
     },
     "blood_oathbound": {
       "src": "./assets/heroes/blood_oathbound.png",
       "facing": "right",
-      "heightPct": 80,
+      "heightPct": 70,
       "offsetY": 0,
       "alt": "핏빛 서약자"
     }
@@ -48,42 +48,42 @@
     "skeleton_swordsman": {
       "src": "./assets/enemies/skeleton_swordsman.png",
       "facing": "left",
-      "heightPct": 76,
+      "heightPct": 65,
       "offsetY": 0,
       "alt": "해골 검사"
     },
     "crypt_archer": {
       "src": "./assets/enemies/crypt_archer.png",
       "facing": "left",
-      "heightPct": 76,
+      "heightPct": 65,
       "offsetY": 0,
       "alt": "묘지 해골 궁수"
     },
     "ghoul_stalker": {
       "src": "./assets/enemies/ghoul_stalker.png",
       "facing": "left",
-      "heightPct": 72,
-      "offsetY": 2,
+      "heightPct": 60,
+      "offsetY": 0,
       "alt": "어둠 구울"
     },
     "bone_warden": {
       "src": "./assets/enemies/bone_warden.png",
       "facing": "left",
-      "heightPct": 83,
+      "heightPct": 72,
       "offsetY": 0,
       "alt": "납골당 파수꾼"
     },
     "rival_rogue": {
       "src": "./assets/enemies/rival_rogue.png",
       "facing": "left",
-      "heightPct": 76,
-      "offsetY": 2,
+      "heightPct": 65,
+      "offsetY": 0,
       "alt": "라이벌 그림자 약탈자"
     },
     "blood_moon_knight": {
       "src": "./assets/enemies/blood_moon_knight.png",
       "facing": "left",
-      "heightPct": 85,
+      "heightPct": 75,
       "offsetY": 0,
       "alt": "혈월의 기사단장"
     }

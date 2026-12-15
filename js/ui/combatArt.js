@@ -624,7 +624,7 @@ function getEnemyArtDef(enemyId, data, isBoss = false) {
 export function renderHeroCombatArt(classId, { faceLeft = false, data = null } = {}) {
   const def = getHeroArtDef(classId, data);
   const needsFlip = (def.facing === "left" && !faceLeft) || (def.facing !== "left" && faceLeft);
-  const heightPct = Math.max(72, Math.min(85, Number(def.heightPct) || 78));
+  const heightPct = Math.max(50, Math.min(80, Number(def.heightPct) || 68));
   const offsetY = Number(def.offsetY) || 0;
 
   return `
@@ -654,7 +654,7 @@ export function renderHeroCombatArt(classId, { faceLeft = false, data = null } =
 export function renderEnemyCombatArt(enemyId, { faceRight = false, isBoss = false, data = null } = {}) {
   const def = getEnemyArtDef(enemyId, data, isBoss);
   const needsFlip = (def.facing === "right" && !faceRight) || (def.facing !== "right" && faceRight);
-  const heightPct = Math.max(72, Math.min(85, Number(def.heightPct) || (isBoss ? 85 : 76)));
+  const heightPct = Math.max(50, Math.min(80, Number(def.heightPct) || (isBoss ? 75 : 65)));
   const offsetY = Number(def.offsetY) || 0;
 
   return `

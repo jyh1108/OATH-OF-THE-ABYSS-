@@ -1375,7 +1375,7 @@
 }
 
 /* =========================================================
-   v0.27 투명 PNG 전신 일러스트 (전투 영역 높이 72~85%) & crypt_chapel 배경
+   v0.28 투명 PNG 전신 일러스트 비율 최적화 · UI/HP바 겹침 완전 해소
    ========================================================= */
 .combat-bg-stage {
   position: absolute;
@@ -1404,19 +1404,19 @@
   height: 100%;
 }
 
-/* 배경 위 거리 칸 표시 · HP · 의도 UI가 또렷하게 보이도록 어두운 그라데이션 오버레이 */
+/* 배경 위 거리 칸 표시 · HP · 의도 UI 가독성 그라데이션 오버레이 */
 .combat-readability-overlay {
   position: absolute;
   inset: 0;
   background:
     linear-gradient(
       180deg,
-      rgba(6, 5, 10, 0.54) 0%,
+      rgba(6, 5, 10, 0.56) 0%,
       rgba(6, 5, 10, 0.14) 24%,
-      rgba(6, 5, 10, 0.10) 64%,
-      rgba(5, 4, 9, 0.76) 100%
+      rgba(6, 5, 10, 0.10) 62%,
+      rgba(5, 4, 9, 0.80) 100%
     ),
-    radial-gradient(ellipse at 50% 52%, rgba(0, 0, 0, 0) 48%, rgba(4, 3, 8, 0.48) 100%);
+    radial-gradient(ellipse at 50% 52%, rgba(0, 0, 0, 0) 48%, rgba(4, 3, 8, 0.46) 100%);
   pointer-events: none;
 }
 
@@ -1452,66 +1452,78 @@
   transition: opacity 0.3s ease;
 }
 
-/* 5칸 무대: 캐릭터가 전투 영역 높이의 72~85%로 당당하게 서도록 세로 풀 높이 확보 */
+/* 5칸 무대: 상단 HUD 안전 영역(padding-top) + 1fr 고정 행으로 오버플로/겹침 원천 차단 */
 .battle-stage-5slots {
-  padding: 0 clamp(8px, 2.6vw, 40px) clamp(6px, 1.3vh, 14px);
+  grid-template-rows: minmax(0, 1fr);
+  padding: clamp(50px, 11vh, 66px) clamp(8px, 2.6vw, 40px) clamp(5px, 1.1vh, 12px);
 }
 
 .floor-slot {
   height: 100%;
+  min-height: 0;
   overflow: visible;
+  padding-bottom: 0;
 }
 
+/* 거리 룬 패드: 발밑 바로 아래, HP바 뒤쪽 바닥선에 정렬 */
 .floor-rune-pad {
-  bottom: clamp(18px, 3.8vh, 30px);
-  width: 84%;
-  height: clamp(20px, 4.2vh, 32px);
-  border-color: rgba(255, 240, 200, 0.12);
-  background: radial-gradient(ellipse at center, rgba(10, 8, 15, 0.32) 0%, transparent 74%);
+  bottom: clamp(22px, 4.4vh, 34px);
+  width: 82%;
+  height: clamp(18px, 3.6vh, 28px);
+  border-color: rgba(255, 240, 200, 0.14);
+  background: radial-gradient(ellipse at center, rgba(10, 8, 15, 0.34) 0%, transparent 74%);
 }
 
 .floor-pad-num {
-  color: rgba(226, 214, 198, 0.62);
+  color: rgba(226, 214, 198, 0.68);
+  transform: translateY(11px);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
 }
 
+/* 유닛 컨테이너: [의도 배지] → [전신 캐릭터] → [HP 바 · 방패 · 상태칩] 깔끔한 세로 플렉스 */
 .stage-unit {
   height: 100%;
+  min-height: 0;
   justify-content: flex-end;
+  gap: 2px;
   overflow: visible;
 }
 
-/* 적 행동 의도 배지: 대형 캐릭터(72~85%) 머리 위에 겹침·잘림 없이 또렷하게 배치 */
+/* 적 행동 의도 배지: 상단 HUD 아래, 적 머리 바로 위에 자연 배치 (겹침 0%) */
 .stage-unit .intent-overhead {
-  position: absolute;
-  top: clamp(38px, 11.5%, 56px);
-  left: 50%;
-  margin-bottom: 0;
-  z-index: 11;
-  background: rgba(12, 9, 18, 0.9);
-  border-color: rgba(239, 68, 68, 0.78);
-  animation: intentBobCentered 2.4s ease-in-out infinite alternate;
+  position: relative;
+  top: auto;
+  left: auto;
+  flex: 0 0 auto;
+  margin-bottom: 2px;
+  padding: 2px 8px;
+  z-index: 10;
+  background: rgba(12, 9, 18, 0.92);
+  border-color: rgba(239, 68, 68, 0.8);
+  animation: intentBob 2.4s ease-in-out infinite alternate;
 }
 
-@keyframes intentBobCentered {
-  from { transform: translate(-50%, 0); }
-  to   { transform: translate(-50%, -3px); }
-}
-
-/* 투명 PNG 전신 일러스트 컨테이너: 전투 영역 높이의 72~85% (--sprite-height) */
+/* 투명 PNG 전신 일러스트 컨테이너: 살짝 축소 + 안전 max-height로 HP바 100% 확보 */
 .unit-figure-wrap.sprite-stage-unit {
   position: relative;
-  height: var(--sprite-height, 78%);
+  flex: 0 1 auto;
+  min-height: 0;
+  height: var(--sprite-height, 68%);
+  max-height: calc(100% - 34px);
   width: auto;
-  min-width: 78%;
+  min-width: 68%;
   max-width: none;
-  margin-bottom: -4px;
+  margin-bottom: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   transform: translateY(var(--sprite-offset-y, 0px));
   transform-origin: bottom center;
   z-index: 4;
+}
+
+.enemy-unit .unit-figure-wrap.sprite-stage-unit {
+  max-height: calc(100% - 58px);
 }
 
 /* 배후 침투 등으로 방향이 바뀔 때만 scaleX(-1) 좌우 반전 */
@@ -1531,16 +1543,16 @@
 /* 발밑 타원형 접촉 그림자 */
 .sprite-ground-shadow {
   position: absolute;
-  bottom: 2px;
+  bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: clamp(92px, 76%, 220px);
-  height: clamp(14px, 3.2vh, 26px);
+  width: clamp(78px, 68%, 185px);
+  height: clamp(12px, 2.6vh, 22px);
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
     rgba(0, 0, 0, 0.84) 0%,
-    rgba(0, 0, 0, 0.46) 52%,
+    rgba(0, 0, 0, 0.45) 52%,
     rgba(0, 0, 0, 0) 100%
   );
   pointer-events: none;
@@ -1548,8 +1560,8 @@
 }
 
 .sprite-ground-shadow.boss-shadow {
-  width: clamp(114px, 88%, 260px);
-  height: clamp(18px, 3.8vh, 30px);
+  width: clamp(96px, 78%, 220px);
+  height: clamp(15px, 3vh, 25px);
   background: radial-gradient(
     ellipse at center,
     rgba(64, 6, 18, 0.85) 0%,
@@ -1558,13 +1570,13 @@
   );
 }
 
-/* 투명 PNG <img> — 바닥선 정렬, 비율 유지, 최대 폭 안전 제한 */
+/* 투명 PNG <img> — 바닥선 정렬, 비율 유지 */
 .combat-sprite-img {
   position: relative;
   z-index: 2;
   height: 100%;
   width: auto;
-  max-width: clamp(138px, 26vw, 360px);
+  max-width: clamp(112px, 22vw, 300px);
   object-fit: contain;
   object-position: bottom center;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
@@ -1591,10 +1603,20 @@
   height: 100%;
 }
 
+/* 발밑 HP 바 · 방패 · 상태이상 칩 — 절대 잘리지 않는 고정 높이 영역 */
 .unit-foot-hud {
   position: relative;
-  margin-top: -2px;
-  z-index: 8;
+  flex: 0 0 auto;
+  width: min(172px, 98%);
+  margin-top: 2px;
+  z-index: 9;
+}
+
+.metallic-hp-bar {
+  height: clamp(17px, 2.8vh, 22px);
+  border-color: #94723c;
+  background: linear-gradient(180deg, #1f151b, #0c080e);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.9), inset 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
 .sprite-idle-breathe {
@@ -1608,32 +1630,59 @@
 
 @keyframes spriteCombatBreathe {
   0%, 100% { transform: translateY(0) scaleY(1); }
-  50%      { transform: translateY(-2px) scaleY(1.015); }
+  50%      { transform: translateY(-2px) scaleY(1.014); }
 }
 
 @media (max-height: 520px) {
+  .battle-stage-5slots {
+    padding: 40px clamp(6px, 2vw, 24px) 4px;
+  }
+  .floor-rune-pad {
+    bottom: 20px;
+    height: 16px;
+  }
+  .stage-unit {
+    gap: 1px;
+  }
   .stage-unit .intent-overhead {
-    top: clamp(32px, 12%, 44px);
+    padding: 1px 7px;
+    margin-bottom: 1px;
   }
   .unit-figure-wrap.sprite-stage-unit {
-    height: var(--sprite-height, 76%);
-    margin-bottom: -4px;
+    height: var(--sprite-height, 66%);
+    max-height: calc(100% - 26px);
+  }
+  .enemy-unit .unit-figure-wrap.sprite-stage-unit {
+    max-height: calc(100% - 48px);
   }
   .combat-sprite-img {
-    max-width: clamp(118px, 24vw, 210px);
+    max-width: clamp(96px, 20vw, 180px);
   }
   .sprite-ground-shadow {
-    width: clamp(78px, 72%, 148px);
-    height: 13px;
+    width: clamp(68px, 64%, 132px);
+    height: 11px;
+  }
+  .metallic-hp-bar {
+    height: 16px;
+  }
+  .unit-foot-hud {
+    margin-top: 1px;
   }
 }
 
 @media (max-height: 400px) {
+  .battle-stage-5slots {
+    padding: 36px 6px 3px;
+  }
   .unit-figure-wrap.sprite-stage-unit {
     width: auto;
-    height: var(--sprite-height, 74%);
+    height: var(--sprite-height, 64%);
+    max-height: calc(100% - 24px);
+  }
+  .enemy-unit .unit-figure-wrap.sprite-stage-unit {
+    max-height: calc(100% - 44px);
   }
   .combat-sprite-img {
-    max-width: clamp(104px, 22vw, 175px);
+    max-width: clamp(86px, 18vw, 150px);
   }
 }
