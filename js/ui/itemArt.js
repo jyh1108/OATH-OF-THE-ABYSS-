@@ -20,6 +20,11 @@ const VALID_MODULAR_WEAPON_ICONS = new Set([
 // 장비 ID / visualArchetype -> assets/character/weapons/icons/*.png 매핑
 const ITEM_ID_TO_MODULAR_ICON = {
   wpn_longsword_basic: "arming_sword",
+  wpn_arming_common: "arming_sword",
+  wpn_bow_survival_basic: "bow",
+  wpn_battleaxe_basic: "battleaxe",
+  wpn_warhammer_uncommon: "morningstar",
+  off_cleric_shield_basic: "round_buckler",
   wpn_dirk_basic: "dagger",
   wpn_greataxe_iron: "battleaxe",
   wpn_nightfang_blade: "dagger",
@@ -50,7 +55,6 @@ const ITEM_ID_TO_MODULAR_ICON = {
   off_sanctum_aegis: "kite_shield",
   off_grimoire_basic: "mage_staff",
   off_void_prism: "mage_staff",
-  off_quiver_basic: "arrow",
   off_bear_trap_kit: "dagger",
   off_blood_talisman_basic: "round_buckler",
   off_blood_chalice: "round_buckler",

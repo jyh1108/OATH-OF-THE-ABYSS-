@@ -348,7 +348,7 @@
     },
     {
       "id": "craft_greataxe",
-      "name": "철제 전투도끼 주조",
+      "name": "배틀액스 제작",
       "icon": "🪓",
       "resultKind": "equipment",
       "resultId": "wpn_greataxe_iron",
@@ -363,7 +363,7 @@
     },
     {
       "id": "craft_twin_dagger",
-      "name": "쌍수용 보조 단검 제작",
+      "name": "스틸레토 제작",
       "icon": "🗡️",
       "resultKind": "equipment",
       "resultId": "off_dagger_twin",
@@ -378,7 +378,7 @@
     },
     {
       "id": "craft_nightfang",
-      "name": "밤송곳니 독단검 연성",
+      "name": "론델 단검 제작",
       "icon": "☠️",
       "resultKind": "equipment",
       "resultId": "wpn_nightfang_blade",
@@ -394,7 +394,7 @@
     },
     {
       "id": "craft_halberd",
-      "name": "강철 미늘창 단조",
+      "name": "할버드 제작",
       "icon": "🔱",
       "resultKind": "equipment",
       "resultId": "wpn_halberd_steel",
@@ -410,7 +410,7 @@
     },
     {
       "id": "craft_plate_knight",
-      "name": "흑철 판금 갑옷 단조",
+      "name": "판금갑옷 제작",
       "icon": "🛡️",
       "resultKind": "equipment",
       "resultId": "arm_plate_knight",
@@ -426,7 +426,7 @@
     },
     {
       "id": "craft_sanctum_aegis",
-      "name": "성역의 성서 방패 주조",
+      "name": "가벼운 방패 제작",
       "icon": "⚜️",
       "resultKind": "equipment",
       "resultId": "off_sanctum_aegis",
@@ -442,7 +442,7 @@
     },
     {
       "id": "craft_astral_scepter",
-      "name": "성좌의 심연 홀 세공",
+      "name": "지팡이 제작",
       "icon": "🔮",
       "resultKind": "equipment",
       "resultId": "wpn_astral_scepter",
@@ -458,7 +458,7 @@
     },
     {
       "id": "craft_obsidian_longbow",
-      "name": "흑요석 장궁 제작",
+      "name": "장궁 제작",
       "icon": "🏹",
       "resultKind": "equipment",
       "resultId": "wpn_obsidian_longbow",
@@ -474,7 +474,7 @@
     },
     {
       "id": "craft_soulreaver_blade",
-      "name": "영혼포식 혈검 연성",
+      "name": "펄션 제작",
       "icon": "🩸",
       "resultKind": "equipment",
       "resultId": "wpn_soulreaver_blade",
@@ -490,7 +490,7 @@
     },
     {
       "id": "craft_sovereign_greatsword",
-      "name": "심연군주의 불멸대검 단조",
+      "name": "전설 대검 단조",
       "icon": "🔶",
       "resultKind": "equipment",
       "resultId": "wpn_sovereign_greatsword",
@@ -506,7 +506,7 @@
     },
     {
       "id": "craft_dragonscale_aegis",
-      "name": "고룡비늘 심연판금갑 단조",
+      "name": "전설 판금갑옷 단조",
       "icon": "🛡️",
       "resultKind": "equipment",
       "resultId": "arm_dragonscale_aegis",

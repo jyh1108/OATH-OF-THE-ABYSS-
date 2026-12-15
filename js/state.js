@@ -73,7 +73,7 @@ export function createCharacterFromClass(classId, rawName, data, gender = "male"
     starter: {
       weapon: "wpn_longsword_basic",
       offhand: "off_shield_basic",
-      chest: "arm_chain_basic"
+      chest: null
     },
     defaultSkills: ["skill_tactical_charge", "skill_hone_blade"],
     defaultPerks: ["perk_iron_counter", "perk_weapon_master"]
@@ -83,16 +83,18 @@ export function createCharacterFromClass(classId, rawName, data, gender = "male"
   const fallbackName =
     (cls.suggestedNames && cls.suggestedNames[0]) || cls.name || "심연의 서약자";
 
-  const starterChestId = cls.starter.chest || cls.starter.armor;
+  const starterWeaponId = cls.starter && cls.starter.weapon;
+  const starterOffhandId = cls.starter && cls.starter.offhand;
+  const starterChestId = cls.starter && (cls.starter.chest || cls.starter.armor);
   const equipped = createEmptyEquippedMap();
   if (data && data.itemMap) {
-    equipped.weapon = rollEquipmentInstance(data.itemMap[cls.starter.weapon]);
-    equipped.offhand = rollEquipmentInstance(data.itemMap[cls.starter.offhand]);
-    equipped.chest = rollEquipmentInstance(data.itemMap[starterChestId]);
+    equipped.weapon = starterWeaponId && data.itemMap[starterWeaponId] ? rollEquipmentInstance(data.itemMap[starterWeaponId]) : null;
+    equipped.offhand = starterOffhandId && data.itemMap[starterOffhandId] ? rollEquipmentInstance(data.itemMap[starterOffhandId]) : null;
+    equipped.chest = starterChestId && data.itemMap[starterChestId] ? rollEquipmentInstance(data.itemMap[starterChestId]) : null;
   } else {
-    equipped.weapon = { instId: "init_w", id: cls.starter.weapon, rarity: "poor", affixes: [] };
-    equipped.offhand = { instId: "init_o", id: cls.starter.offhand, rarity: "poor", affixes: [] };
-    equipped.chest = { instId: "init_c", id: starterChestId, rarity: "poor", affixes: [] };
+    equipped.weapon = starterWeaponId ? { instId: "init_w", id: starterWeaponId, rarity: "poor", affixes: [] } : null;
+    equipped.offhand = starterOffhandId ? { instId: "init_o", id: starterOffhandId, rarity: "poor", affixes: [] } : null;
+    equipped.chest = starterChestId ? { instId: "init_c", id: starterChestId, rarity: "poor", affixes: [] } : null;
   }
 
   const stashInstances = (cls.startingStash || [])
@@ -157,11 +159,19 @@ function hydrateCharacter(rawChar, data) {
     if (rawVal === null) {
       equipped[slotKey] = null;
     } else if (rawVal !== undefined) {
-      equipped[slotKey] = normalizeEquipInstance(rawVal, data);
+      const norm = normalizeEquipInstance(rawVal, data);
+      equipped[slotKey] = norm;
     } else {
       equipped[slotKey] = base.equipped[slotKey] || null;
     }
   });
+  // 구 세이브에서 삭제된 기본 무기였던 경우 현재 직업의 기본 무기 자동 복구
+  if (!equipped.weapon && !equipped.weapon2 && base.equipped.weapon) {
+    equipped.weapon = base.equipped.weapon;
+    if (!equipped.offhand && base.equipped.offhand) {
+      equipped.offhand = base.equipped.offhand;
+    }
+  }
 
   // 창고 아이템 정규화 (장비 + 소모품/재료/보물 공용)
   const rawStash = Array.isArray(rawChar.stash) ? rawChar.stash : base.stash;
@@ -546,7 +556,7 @@ export function getEquippedItems(profile, data) {
 }
 
 export function buildEquipmentDeckIds(profile, data) {
-  const deck = [];
+  const deck = ["step_forward", "step_back"];
   getActiveEquippedItems(profile, data).forEach((item) => {
     if (Array.isArray(item.cards)) {
       item.cards.forEach((cid) => deck.push(cid));

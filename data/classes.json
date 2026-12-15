@@ -36,11 +36,11 @@
         "카시우스",
         "알드릭"
       ],
-      "starterSummary": "90G · 철제 전투도끼 · 고철 2 · 고목재 1",
+      "starterSummary": "무장용 검 · 가벼운 방패",
       "starter": {
         "weapon": "wpn_longsword_basic",
         "offhand": "off_shield_basic",
-        "chest": "arm_chain_basic"
+        "chest": null
       },
       "skills": [
         "skill_second_wind",
@@ -101,11 +101,11 @@
         "코르빈",
         "셀레네"
       ],
-      "starterSummary": "115G · 쌍수 보조 단검 · 약초 2 · 잉걸불 핵 1",
+      "starterSummary": "한손석궁 · 스틸레토",
       "starter": {
-        "weapon": "wpn_dirk_basic",
+        "weapon": "wpn_hunting_crossbow_basic",
         "offhand": "off_parry_dagger_basic",
-        "chest": "arm_cloak_basic"
+        "chest": null
       },
       "skills": [
         "skill_shadow_veil",
@@ -167,11 +167,11 @@
         "이그니스",
         "클라라"
       ],
-      "starterSummary": "85G · 태양벼림 철퇴 · 잉걸불 핵 2 · 고철 1",
+      "starterSummary": "모닝스타 · 가벼운 방패",
       "starter": {
         "weapon": "wpn_ash_hammer_basic",
-        "offhand": "off_censer_basic",
-        "chest": "arm_inquisitor_mail_basic"
+        "offhand": "off_cleric_shield_basic",
+        "chest": null
       },
       "skills": [
         "skill_sanctuary_vow",
@@ -232,11 +232,11 @@
         "미르나",
         "솔라리스"
       ],
-      "starterSummary": "100G · 공허의 프리즘 · 공허 파편 1 · 잉걸불 핵 1",
+      "starterSummary": "지팡이 (양손)",
       "starter": {
         "weapon": "wpn_rune_staff_basic",
-        "offhand": "off_grimoire_basic",
-        "chest": "arm_runic_robe_basic"
+        "offhand": null,
+        "chest": null
       },
       "skills": [
         "skill_rune_surge",
@@ -297,11 +297,11 @@
         "로완",
         "아스트리드"
       ],
-      "starterSummary": "105G · 연발 사냥 석궁 · 고목재 2 · 고철 1",
+      "starterSummary": "생존활 (양손)",
       "starter": {
-        "weapon": "wpn_hunting_crossbow_basic",
-        "offhand": "off_quiver_basic",
-        "chest": "arm_ranger_coat_basic"
+        "weapon": "wpn_bow_survival_basic",
+        "offhand": null,
+        "chest": null
       },
       "skills": [
         "skill_hunters_mark",
@@ -362,11 +362,11 @@
         "모르가나",
         "루시안"
       ],
-      "starterSummary": "80G · 선혈의 성배 · 약초 2 · 잉걸불 핵 1",
+      "starterSummary": "배틀액스 (양손)",
       "starter": {
-        "weapon": "wpn_crimson_scythe_basic",
-        "offhand": "off_blood_talisman_basic",
-        "chest": "arm_oath_shroud_basic"
+        "weapon": "wpn_battleaxe_basic",
+        "offhand": null,
+        "chest": null
       },
       "skills": [
         "skill_blood_pact",

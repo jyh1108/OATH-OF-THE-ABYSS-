@@ -150,7 +150,7 @@ function inferWeaponId(eq, isMainHand = true) {
   } else {
     if (id.includes("shield_basic")) return "round_buckler";
     if (id.includes("tower_shield") || id.includes("aegis")) return "kite_shield";
-    if (id.includes("quiver") || id.includes("grimoire") || id.includes("prism")) return "none";
+    if (id.includes("grimoire") || id.includes("prism")) return "none";
   }
 
   return FALLBACK_WEAPON_MAP[arch] || "none";

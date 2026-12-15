@@ -86,14 +86,14 @@ const LEGACY_STAT_MAP = {
 
 // 희귀(1개) · 영웅(2개) · 전설(3개) 랜덤 추가 옵션 풀 (일반/초라한에는 절대 붙지 않음)
 const AFFIX_POOL = [
-  { stat: "might",       min: 2,  max: 3,  stepPerRank: 2 },
-  { stat: "vigor",       min: 2,  max: 4,  stepPerRank: 2 },
-  { stat: "swift",       min: 1,  max: 2,  stepPerRank: 1 },
-  { stat: "spirit",      min: 2,  max: 3,  stepPerRank: 2 },
-  { stat: "armorRating", min: 15, max: 30, stepPerRank: 18 },
-  { stat: "wardRating",  min: 15, max: 30, stepPerRank: 18 },
-  { stat: "bonusWeight", min: 1,  max: 2,  stepPerRank: 1 },
-  { stat: "goldBonus",   min: 5,  max: 10, stepPerRank: 5 }
+  { stat: "might",       min: 1, max: 1, stepPerRank: 1 },
+  { stat: "vigor",       min: 1, max: 1, stepPerRank: 1 },
+  { stat: "swift",       min: 1, max: 1, stepPerRank: 1 },
+  { stat: "spirit",      min: 1, max: 1, stepPerRank: 1 },
+  { stat: "armorRating", min: 5, max: 10, stepPerRank: 6 },
+  { stat: "wardRating",  min: 5, max: 10, stepPerRank: 6 },
+  { stat: "bonusWeight", min: 1, max: 1, stepPerRank: 1 },
+  { stat: "goldBonus",   min: 3, max: 5, stepPerRank: 3 }
 ];
 
 export const DUNGEON_MODES = {

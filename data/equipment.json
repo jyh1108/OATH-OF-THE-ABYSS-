@@ -2,2381 +2,438 @@
   "items": [
     {
       "id": "wpn_longsword_basic",
-      "name": "녹슨 장검 (전사 기본)",
+      "name": "무장용 검",
       "slot": "weapon",
       "rarity": "poor",
       "freeBasic": true,
-      "starterFor": "iron_mercenary",
+      "twoHanded": false,
+      "hand": "left",
       "w": 1,
       "h": 2,
       "weight": 2,
       "value": 0,
       "bonusHp": 0,
+      "baseStats": {
+        "might": 1
+      },
       "cards": [
         "strike_slash",
         "strike_slash",
         "pommel_bash",
         "lunging_thrust"
       ],
-      "desc": "[한손무기] 균형 잡힌 1~2칸 검술 덱. 파산 시 무료 지급.",
+      "desc": "기본 한손 검. 방패나 보조무기와 함께 들 수 있습니다.",
       "classId": "iron_mercenary",
-      "baseStats": {
-        "might": 2
-      },
-      "twoHanded": false,
       "visualArchetype": "sword_arming",
-      "hand": "left",
       "modularWeapon": "arming_sword",
       "modularIcon": "arming_sword"
     },
     {
-      "id": "wpn_dirk_basic",
-      "name": "무딘 암살 단도 (도적 기본)",
+      "id": "wpn_hunting_crossbow_basic",
+      "name": "한손석궁",
       "slot": "weapon",
       "rarity": "poor",
       "freeBasic": true,
-      "starterFor": "shadow_raider",
+      "twoHanded": false,
+      "hand": "left",
+      "armorPen": 12,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 0,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 1
+      },
+      "cards": [
+        "bolt_shot",
+        "venom_stab",
+        "flank_step",
+        "shadow_ambush"
+      ],
+      "desc": "한 손으로 쏘는 소형 석궁. 보조 단검과 함께 사용할 수 있습니다.",
+      "classId": "shadow_raider",
+      "visualArchetype": "crossbow",
+      "modularWeapon": "hand_crossbow",
+      "modularIcon": "hand_crossbow"
+    },
+    {
+      "id": "wpn_bow_survival_basic",
+      "name": "생존활",
+      "slot": "weapon",
+      "rarity": "poor",
+      "freeBasic": true,
+      "twoHanded": true,
+      "hand": "both",
+      "w": 1,
+      "h": 3,
+      "weight": 2,
+      "value": 0,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 1,
+        "swift": 1
+      },
+      "cards": [
+        "bolt_shot",
+        "bolt_shot",
+        "snare_shot",
+        "trackers_mark",
+        "quick_reload",
+        "ranger_roll"
+      ],
+      "desc": "가벼운 양손 활. 빠른 사격과 거리 조절에 유리합니다.",
+      "classId": "abyss_hunter",
+      "visualArchetype": "bow_survival",
+      "modularWeapon": "bow",
+      "modularIcon": "bow"
+    },
+    {
+      "id": "wpn_battleaxe_basic",
+      "name": "배틀액스",
+      "slot": "weapon",
+      "rarity": "poor",
+      "freeBasic": true,
+      "twoHanded": true,
+      "hand": "both",
+      "w": 2,
+      "h": 2,
+      "weight": 3,
+      "value": 0,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 2
+      },
+      "cards": [
+        "blood_slash",
+        "blood_slash",
+        "crimson_reap",
+        "sanguine_offering",
+        "clot_armor",
+        "crimson_lunge"
+      ],
+      "desc": "묵직한 양손 도끼. 강한 근접 타격을 가합니다.",
+      "classId": "blood_oathbound",
+      "visualArchetype": "axe_battle",
+      "modularWeapon": "battleaxe",
+      "modularIcon": "battleaxe"
+    },
+    {
+      "id": "wpn_ash_hammer_basic",
+      "name": "모닝스타",
+      "slot": "weapon",
+      "rarity": "poor",
+      "freeBasic": true,
+      "twoHanded": false,
+      "hand": "left",
+      "armorPen": 20,
+      "w": 1,
+      "h": 2,
+      "weight": 2,
+      "value": 0,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 1
+      },
+      "cards": [
+        "holy_smite",
+        "holy_smite",
+        "cinder_wave",
+        "radiant_verdict"
+      ],
+      "desc": "가시 철구가 달린 한손 둔기. 높은 방어력 관통력을 지닙니다.",
+      "classId": "sanctum_inquisitor",
+      "visualArchetype": "mace_morning",
+      "modularWeapon": "morningstar",
+      "modularIcon": "morningstar"
+    },
+    {
+      "id": "wpn_rune_staff_basic",
+      "name": "지팡이",
+      "slot": "weapon",
+      "rarity": "poor",
+      "freeBasic": true,
+      "twoHanded": true,
+      "hand": "both",
+      "w": 1,
+      "h": 3,
+      "weight": 2,
+      "value": 0,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 2
+      },
+      "cards": [
+        "arcane_bolt",
+        "arcane_bolt",
+        "force_pulse",
+        "void_lance",
+        "rune_channel",
+        "mana_barrier"
+      ],
+      "desc": "주문 시전용 양손 지팡이.",
+      "classId": "abyss_runecaster",
+      "visualArchetype": "magic_staff",
+      "modularWeapon": "mage_staff",
+      "modularIcon": "mage_staff"
+    },
+    {
+      "id": "off_shield_basic",
+      "name": "가벼운 방패",
+      "slot": "offhand",
+      "rarity": "poor",
+      "freeBasic": true,
+      "isShield": true,
+      "hand": "right",
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 0,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 8,
+        "vigor": 1
+      },
+      "cards": [
+        "iron_guard",
+        "iron_guard",
+        "shield_slam"
+      ],
+      "desc": "기동성이 좋은 소형 방패.",
+      "classId": "iron_mercenary",
+      "visualArchetype": "shield_light",
+      "modularWeapon": "round_buckler",
+      "modularIcon": "round_buckler"
+    },
+    {
+      "id": "off_parry_dagger_basic",
+      "name": "스틸레토",
+      "slot": "offhand",
+      "rarity": "poor",
+      "freeBasic": true,
+      "isShield": false,
+      "hand": "right",
+      "armorPen": 3,
       "w": 1,
       "h": 2,
       "weight": 1,
       "value": 0,
       "bonusHp": 0,
+      "baseStats": {
+        "swift": 1
+      },
+      "cards": [
+        "quick_dagger",
+        "feint_parry",
+        "throwing_knife"
+      ],
+      "desc": "오른손에 쥐는 얇은 보조 단검.",
+      "classId": "shadow_raider",
+      "visualArchetype": "dagger_stiletto",
+      "modularWeapon": "dagger",
+      "modularIcon": "dagger"
+    },
+    {
+      "id": "off_cleric_shield_basic",
+      "name": "가벼운 방패",
+      "slot": "offhand",
+      "rarity": "poor",
+      "freeBasic": true,
+      "isShield": true,
+      "hand": "right",
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 0,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 8,
+        "wardRating": 6
+      },
+      "cards": [
+        "sanctified_ward",
+        "sanctified_ward",
+        "shield_slam"
+      ],
+      "desc": "기동성이 좋은 소형 방패.",
+      "classId": "sanctum_inquisitor",
+      "visualArchetype": "shield_light",
+      "modularWeapon": "round_buckler",
+      "modularIcon": "round_buckler"
+    },
+    {
+      "id": "wpn_arming_common",
+      "name": "무장용 검",
+      "slot": "weapon",
+      "rarity": "common",
+      "freeBasic": false,
+      "twoHanded": false,
+      "hand": "left",
+      "w": 1,
+      "h": 2,
+      "weight": 2,
+      "value": 60,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 2
+      },
+      "cards": [
+        "strike_slash",
+        "strike_slash",
+        "pommel_bash",
+        "lunging_thrust"
+      ],
+      "desc": "균형 잡힌 표준 한손 검.",
+      "classId": "iron_mercenary",
+      "visualArchetype": "sword_arming",
+      "modularWeapon": "arming_sword",
+      "modularIcon": "arming_sword"
+    },
+    {
+      "id": "wpn_dirk_basic",
+      "name": "론델 단검",
+      "slot": "weapon",
+      "rarity": "common",
+      "freeBasic": false,
+      "twoHanded": false,
+      "hand": "left",
+      "armorPen": 12,
+      "w": 1,
+      "h": 2,
+      "weight": 1,
+      "value": 60,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 1,
+        "swift": 1
+      },
       "cards": [
         "quick_dagger",
         "venom_stab",
         "flank_step",
         "shadow_ambush"
       ],
-      "desc": "[한손무기] 배후 침투와 중독, 은신 연계를 지원하는 도적 기본 무기.",
+      "desc": "갑옷 틈을 찌르는 주무기 단검.",
       "classId": "shadow_raider",
-      "baseStats": {
-        "might": 2
-      },
-      "twoHanded": false,
       "visualArchetype": "dagger_rondel",
-      "hand": "left",
-      "armorPen": 12,
       "modularWeapon": "dagger",
       "modularIcon": "dagger"
     },
     {
-      "id": "wpn_greataxe_iron",
-      "name": "철제 전투도끼",
+      "id": "wpn_crimson_scythe_basic",
+      "name": "펄션",
       "slot": "weapon",
       "rarity": "common",
       "freeBasic": false,
-      "w": 2,
+      "twoHanded": false,
+      "hand": "left",
+      "w": 1,
       "h": 2,
-      "weight": 4,
+      "weight": 2,
       "value": 65,
       "bonusHp": 0,
+      "baseStats": {
+        "might": 2
+      },
+      "cards": [
+        "blood_slash",
+        "blood_slash",
+        "crimson_reap",
+        "abyss_execution"
+      ],
+      "desc": "넓은 외날을 가진 베기용 한손 검.",
+      "classId": "blood_oathbound",
+      "visualArchetype": "sword_falchion",
+      "modularWeapon": "arming_sword",
+      "modularIcon": "arming_sword"
+    },
+    {
+      "id": "wpn_greataxe_iron",
+      "name": "배틀액스",
+      "slot": "weapon",
+      "rarity": "common",
+      "freeBasic": false,
+      "twoHanded": true,
+      "hand": "both",
+      "w": 2,
+      "h": 2,
+      "weight": 3,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 3,
+        "vigor": 1
+      },
       "cards": [
         "heavy_cleave",
         "heavy_cleave",
         "strike_slash",
         "throwing_axe"
       ],
-      "desc": "[양손무기] 근접 폭딜과 넉백 벽충돌 특화 도끼 (가방 2×2).",
+      "desc": "묵직한 양손 전투 도끼.",
       "classId": "iron_mercenary",
-      "baseStats": {
-        "might": 5,
-        "vigor": 2
-      },
-      "twoHanded": true,
       "visualArchetype": "axe_battle",
-      "hand": "both",
       "modularWeapon": "battleaxe",
       "modularIcon": "battleaxe"
     },
     {
-      "id": "wpn_nightfang_blade",
-      "name": "밤송곳니 독단검",
-      "slot": "weapon",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 2,
-      "value": 115,
-      "bonusHp": 0,
-      "cards": [
-        "venom_stab",
-        "venom_stab",
-        "shadow_ambush",
-        "throwing_knife"
-      ],
-      "desc": "[한손무기] 강력한 중독 누적과 은신 급습에 특화된 희귀 단검 (가방 1×2).",
-      "classId": "shadow_raider",
-      "baseStats": {
-        "might": 4,
-        "swift": 4,
-        "spirit": 2
-      },
-      "twoHanded": false,
-      "visualArchetype": "dagger_rondel",
-      "hand": "left",
-      "armorPen": 12,
-      "modularWeapon": "dagger",
-      "modularIcon": "dagger"
-    },
-    {
-      "id": "wpn_halberd_steel",
-      "name": "강철 미늘창",
-      "slot": "weapon",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 4,
-      "value": 120,
-      "bonusHp": 0,
-      "cards": [
-        "halberd_sweep",
-        "halberd_sweep",
-        "halberd_hook",
-        "lunging_thrust"
-      ],
-      "desc": "[양손무기] 2~3칸 거리 조절에 특화된 장병기 (가방 1×3).",
-      "classId": "iron_mercenary",
-      "baseStats": {
-        "might": 8,
-        "vigor": 4
-      },
-      "twoHanded": true,
-      "visualArchetype": "polearm_halberd",
-      "hand": "both",
-      "modularWeapon": "halberd",
-      "modularIcon": "halberd"
-    },
-    {
-      "id": "off_shield_basic",
-      "name": "낡은 원형 방패 (전사 기본)",
-      "slot": "offhand",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "iron_mercenary",
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 0,
-      "bonusHp": 0,
-      "isShield": true,
-      "cards": [
-        "iron_guard",
-        "iron_guard",
-        "shield_slam"
-      ],
-      "desc": "안정적인 방어와 밀쳐내기 제공.",
-      "classId": "iron_mercenary",
-      "baseStats": {
-        "armorRating": 20,
-        "vigor": 2
-      },
-      "visualArchetype": "shield_heater",
-      "hand": "right",
-      "modularWeapon": "round_buckler",
-      "modularIcon": "round_buckler"
-    },
-    {
-      "id": "off_parry_dagger_basic",
-      "name": "패링 단검 (도적 기본)",
-      "slot": "offhand",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "shadow_raider",
-      "w": 1,
-      "h": 2,
-      "weight": 1,
-      "value": 0,
-      "bonusHp": 0,
-      "isShield": false,
-      "cards": [
-        "quick_dagger",
-        "feint_parry",
-        "throwing_knife"
-      ],
-      "desc": "노방패 판정! 드로우와 원거리 중독 견제 제공.",
-      "classId": "shadow_raider",
-      "baseStats": {
-        "swift": 2,
-        "might": 1
-      },
-      "visualArchetype": "dagger_stiletto",
-      "hand": "right",
-      "armorPen": 3,
-      "modularWeapon": "dagger",
-      "modularIcon": "dagger"
-    },
-    {
-      "id": "off_dagger_twin",
-      "name": "쌍수용 보조 단검",
-      "slot": "offhand",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 1,
-      "value": 70,
-      "bonusHp": 0,
-      "isShield": false,
-      "cards": [
-        "quick_dagger",
-        "quick_dagger",
-        "flank_step"
-      ],
-      "desc": "노방패 판정! '쌍수 광기' 및 '배후 습격'과 시너지 (가방 1×2).",
-      "classId": "shadow_raider",
-      "baseStats": {
-        "swift": 3,
-        "might": 2
-      },
-      "visualArchetype": "dagger_stiletto",
-      "hand": "right",
-      "armorPen": 3,
-      "modularWeapon": "dagger",
-      "modularIcon": "dagger"
-    },
-    {
-      "id": "off_tower_shield",
-      "name": "성채의 대형 방패",
-      "slot": "offhand",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 4,
-      "value": 115,
-      "bonusHp": 0,
-      "isShield": true,
-      "cards": [
-        "iron_guard",
-        "brace_stance",
-        "shield_slam"
-      ],
-      "desc": "높은 방어도로 '철벽 반격' 빌드에 최적화 (가방 2×2).",
-      "classId": "iron_mercenary",
-      "baseStats": {
-        "armorRating": 70,
-        "vigor": 6,
-        "wardRating": 30
-      },
-      "visualArchetype": "shield_heater",
-      "hand": "right",
-      "modularWeapon": "kite_shield",
-      "modularIcon": "kite_shield"
-    },
-    {
-      "id": "arm_chain_basic",
-      "name": "헤진 사슬 갑옷 (전사 기본)",
-      "slot": "chest",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "iron_mercenary",
-      "w": 2,
-      "h": 2,
-      "weight": 3,
-      "value": 0,
-      "bonusHp": 0,
-      "cards": [
-        "iron_guard",
-        "step_forward",
-        "step_back"
-      ],
-      "desc": "기본 체력과 이동 카드를 제공하는 표준 갑옷.",
-      "classId": "iron_mercenary",
-      "baseStats": {
-        "armorRating": 30,
-        "vigor": 4
-      },
-      "visualArchetype": "chest_chain",
-      "modularMaterial": "chainmail"
-    },
-    {
-      "id": "arm_cloak_basic",
-      "name": "어둠 망토 (도적 기본)",
-      "slot": "chest",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "shadow_raider",
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 0,
-      "bonusHp": 0,
-      "cards": [
-        "evasive_roll",
-        "step_forward",
-        "step_back"
-      ],
-      "desc": "가볍고 회피 구르기를 제공하는 도적 기본 의복.",
-      "classId": "shadow_raider",
-      "baseStats": {
-        "armorRating": 15,
-        "wardRating": 25,
-        "vigor": 2
-      },
-      "visualArchetype": "chest_cloth",
-      "modularMaterial": "cloth"
-    },
-    {
-      "id": "arm_leather_scout",
-      "name": "추적자 가죽 외투",
-      "slot": "chest",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 60,
-      "bonusHp": 0,
-      "cards": [
-        "evasive_roll",
-        "step_forward",
-        "step_back",
-        "war_cry"
-      ],
-      "desc": "가볍고 기동성 중심의 전투 카드 제공 (가방 2×2).",
-      "classId": "shadow_raider",
-      "baseStats": {
-        "armorRating": 50,
-        "wardRating": 20,
-        "vigor": 6
-      },
-      "visualArchetype": "chest_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "arm_plate_knight",
-      "name": "흑철 판금 갑옷",
-      "slot": "chest",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 3,
-      "weight": 5,
-      "value": 130,
-      "bonusHp": 0,
-      "cards": [
-        "brace_stance",
-        "iron_guard",
-        "step_forward"
-      ],
-      "desc": "크고 무겁지만(2×3) 압도적인 최대 체력과 방어 카드 제공.",
-      "classId": "iron_mercenary",
-      "baseStats": {
-        "armorRating": 100,
-        "wardRating": 40,
-        "vigor": 10
-      },
-      "visualArchetype": "chest_armor",
-      "modularMaterial": "plate"
-    },
-    {
-      "id": "wpn_ash_hammer_basic",
-      "name": "잿빛 성전 망치 (성기사 기본)",
-      "slot": "weapon",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "sanctum_inquisitor",
-      "w": 2,
-      "h": 2,
-      "weight": 3,
-      "value": 0,
-      "bonusHp": 0,
-      "cards": [
-        "holy_smite",
-        "holy_smite",
-        "cinder_wave",
-        "radiant_verdict"
-      ],
-      "desc": "[한손무기] 신성 화상과 방어 비례 강타를 제공하는 성기사 기본 무기.",
-      "classId": "sanctum_inquisitor",
-      "baseStats": {
-        "spirit": 2
-      },
-      "twoHanded": false,
-      "visualArchetype": "mace_hammer",
-      "hand": "left",
-      "armorPen": 10,
-      "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
-    },
-    {
-      "id": "off_censer_basic",
-      "name": "성화 향로 (성기사 기본)",
-      "slot": "offhand",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "sanctum_inquisitor",
-      "w": 1,
-      "h": 2,
-      "weight": 1,
-      "value": 0,
-      "bonusHp": 0,
-      "isShield": false,
-      "cards": [
-        "censer_swing",
-        "sanctified_ward",
-        "cinder_wave"
-      ],
-      "desc": "화상과 회복, 횃불 유지에 특화된 성기사 보조 성구.",
-      "classId": "sanctum_inquisitor",
-      "baseStats": {
-        "spirit": 2,
-        "wardRating": 15
-      },
-      "visualArchetype": "magic_crystal_ball",
-      "hand": "right",
-      "modularWeapon": "round_buckler",
-      "modularIcon": "round_buckler"
-    },
-    {
-      "id": "arm_inquisitor_mail_basic",
-      "name": "심판관 서약 갑옷 (성기사 기본)",
-      "slot": "chest",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "sanctum_inquisitor",
-      "w": 2,
-      "h": 2,
-      "weight": 3,
-      "value": 0,
-      "bonusHp": 0,
-      "cards": [
-        "sanctified_ward",
-        "pilgrim_march",
-        "step_back"
-      ],
-      "desc": "성역 결계와 전진 방어를 제공하는 성기사 기본 갑옷.",
-      "classId": "sanctum_inquisitor",
-      "baseStats": {
-        "armorRating": 30,
-        "vigor": 4
-      },
-      "visualArchetype": "chest_chain",
-      "modularMaterial": "chainmail"
-    },
-    {
       "id": "wpn_sunforged_flail",
-      "name": "태양벼림 철퇴",
+      "name": "모닝스타",
       "slot": "weapon",
       "rarity": "common",
       "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 3,
-      "value": 75,
-      "bonusHp": 0,
-      "cards": [
-        "holy_smite",
-        "cinder_wave",
-        "cinder_wave",
-        "radiant_verdict"
-      ],
-      "desc": "[한손무기] 화상 누적과 횃불 회복을 동시에 챙기는 성화 철퇴 (가방 1×2).",
-      "classId": "sanctum_inquisitor",
-      "baseStats": {
-        "spirit": 3,
-        "might": 1
-      },
       "twoHanded": false,
-      "visualArchetype": "mace_morning",
       "hand": "left",
       "armorPen": 20,
-      "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
-    },
-    {
-      "id": "off_sanctum_aegis",
-      "name": "성역의 성서 방패",
-      "slot": "offhand",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 3,
-      "value": 125,
-      "bonusHp": 0,
-      "isShield": true,
-      "cards": [
-        "sanctified_ward",
-        "sanctified_ward",
-        "shield_slam"
-      ],
-      "desc": "방패 판정! 높은 방어와 자가 치유, 넉백을 겸비한 희귀 성구 (가방 2×2).",
-      "classId": "sanctum_inquisitor",
-      "baseStats": {
-        "armorRating": 70,
-        "vigor": 6,
-        "wardRating": 30
-      },
-      "visualArchetype": "shield_light",
-      "hand": "right",
-      "modularWeapon": "kite_shield",
-      "modularIcon": "kite_shield"
-    },
-    {
-      "id": "arm_templar_vestment",
-      "name": "잿빛 성전사의 법의",
-      "slot": "chest",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 120,
-      "bonusHp": 0,
-      "cards": [
-        "sanctified_ward",
-        "pilgrim_march",
-        "pilgrim_march"
-      ],
-      "desc": "가벼우면서도 탄탄한 회복·방어 사이클을 제공하는 희귀 법의 (가방 2×2).",
-      "classId": "sanctum_inquisitor",
-      "baseStats": {
-        "armorRating": 50,
-        "wardRating": 90,
-        "vigor": 6,
-        "spirit": 4
-      },
-      "visualArchetype": "chest_cloth",
-      "modularMaterial": "cloth"
-    },
-    {
-      "id": "wpn_rune_staff_basic",
-      "name": "균열의 룬 지팡이 (마도사 기본)",
-      "slot": "weapon",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "abyss_runecaster",
       "w": 1,
-      "h": 3,
+      "h": 2,
       "weight": 2,
-      "value": 0,
+      "value": 70,
       "bonusHp": 0,
-      "cards": [
-        "arcane_bolt",
-        "arcane_bolt",
-        "force_pulse",
-        "void_lance"
-      ],
-      "desc": "[한손무기] 2~4칸 원거리 포격과 룬 폭발을 담당하는 마도사 기본 지팡이.",
-      "classId": "abyss_runecaster",
       "baseStats": {
         "spirit": 2
       },
-      "twoHanded": false,
-      "visualArchetype": "magic_staff",
-      "hand": "left",
-      "modularWeapon": "mage_staff",
-      "modularIcon": "mage_staff"
-    },
-    {
-      "id": "off_grimoire_basic",
-      "name": "봉인된 마도서 (마도사 기본)",
-      "slot": "offhand",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "abyss_runecaster",
-      "w": 1,
-      "h": 2,
-      "weight": 1,
-      "value": 0,
-      "bonusHp": 0,
-      "isShield": false,
       "cards": [
-        "rune_channel",
-        "mana_barrier",
-        "arcane_bolt"
+        "holy_smite",
+        "cinder_wave",
+        "cinder_wave",
+        "radiant_verdict"
       ],
-      "desc": "0코스트 룬 충전과 비전 방벽을 제공하는 마도사 기본 마도서.",
-      "classId": "abyss_runecaster",
-      "baseStats": {
-        "spirit": 2,
-        "wardRating": 15
-      },
-      "visualArchetype": "magic_crystal_ball",
-      "hand": "right",
-      "modularWeapon": "none",
-      "modularIcon": "mage_staff"
-    },
-    {
-      "id": "arm_runic_robe_basic",
-      "name": "룬 직조 로브 (마도사 기본)",
-      "slot": "chest",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "abyss_runecaster",
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 0,
-      "bonusHp": 0,
-      "cards": [
-        "mana_barrier",
-        "phase_retreat",
-        "step_forward"
-      ],
-      "desc": "가볍고 후퇴하면서 룬을 충전하는 마도사 기본 로브.",
-      "classId": "abyss_runecaster",
-      "baseStats": {
-        "armorRating": 15,
-        "wardRating": 25,
-        "vigor": 2
-      },
-      "visualArchetype": "chest_cloth",
-      "modularMaterial": "cloth"
-    },
-    {
-      "id": "off_void_prism",
-      "name": "공허의 프리즘",
-      "slot": "offhand",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 75,
-      "bonusHp": 0,
-      "isShield": false,
-      "cards": [
-        "rune_channel",
-        "rune_channel",
-        "force_pulse"
-      ],
-      "desc": "초소형(1×1) 마법 촉매. 빠른 룬 누적과 2칸 밀쳐내기 제공.",
-      "classId": "abyss_runecaster",
-      "baseStats": {
-        "spirit": 3,
-        "wardRating": 25
-      },
-      "visualArchetype": "magic_crystal_ball",
-      "hand": "right",
-      "modularWeapon": "none",
-      "modularIcon": "mage_staff"
-    },
-    {
-      "id": "wpn_astral_scepter",
-      "name": "성좌의 심연 홀",
-      "slot": "weapon",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 130,
-      "bonusHp": 0,
-      "cards": [
-        "arcane_bolt",
-        "rune_channel",
-        "void_lance",
-        "void_lance"
-      ],
-      "desc": "[양손무기] 공허의 창 2장을 담아 압도적인 룬 폭딜을 뿜는 희귀 지팡이 (가방 1×3).",
-      "classId": "abyss_runecaster",
-      "baseStats": {
-        "spirit": 8,
-        "might": 2,
-        "vigor": 4
-      },
-      "twoHanded": true,
-      "visualArchetype": "magic_staff",
-      "hand": "both",
-      "modularWeapon": "mage_staff",
-      "modularIcon": "mage_staff"
-    },
-    {
-      "id": "arm_voidweaver_mantle",
-      "name": "공허직공의 외투",
-      "slot": "chest",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 115,
-      "bonusHp": 0,
-      "cards": [
-        "mana_barrier",
-        "phase_retreat",
-        "phase_retreat",
-        "war_cry"
-      ],
-      "desc": "폭발적인 드로우와 거리 유지를 보장하는 희귀 마도사 외투 (가방 2×2).",
-      "classId": "abyss_runecaster",
-      "baseStats": {
-        "armorRating": 50,
-        "wardRating": 90,
-        "vigor": 6,
-        "spirit": 4
-      },
-      "visualArchetype": "chest_cloth",
-      "modularMaterial": "cloth"
-    },
-    {
-      "id": "wpn_hunting_crossbow_basic",
-      "name": "낡은 사냥 석궁 (사냥꾼 기본)",
-      "slot": "weapon",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "abyss_hunter",
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 0,
-      "bonusHp": 0,
-      "cards": [
-        "bolt_shot",
-        "bolt_shot",
-        "snare_shot",
-        "piercing_snipe"
-      ],
-      "desc": "[한손무기] 2~4칸 원거리 사격과 표식 저격을 제공하는 사냥꾼 기본 석궁.",
-      "classId": "abyss_hunter",
-      "baseStats": {
-        "might": 2
-      },
-      "twoHanded": false,
-      "visualArchetype": "crossbow",
-      "hand": "left",
-      "armorPen": 12,
-      "modularWeapon": "hand_crossbow",
-      "modularIcon": "hand_crossbow"
-    },
-    {
-      "id": "off_quiver_basic",
-      "name": "가죽 화살통 (사냥꾼 기본)",
-      "slot": "offhand",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "abyss_hunter",
-      "w": 1,
-      "h": 2,
-      "weight": 1,
-      "value": 0,
-      "bonusHp": 0,
-      "isShield": false,
-      "cards": [
-        "trackers_mark",
-        "quick_reload",
-        "bolt_shot"
-      ],
-      "desc": "표식 부여와 0코스트 재장전으로 원거리 연사를 돕는 보조 장비.",
-      "classId": "abyss_hunter",
-      "baseStats": {
-        "swift": 2,
-        "might": 1
-      },
-      "hand": "right",
-      "modularWeapon": "none",
-      "modularIcon": "arrow"
-    },
-    {
-      "id": "arm_ranger_coat_basic",
-      "name": "추적자 야전 코트 (사냥꾼 기본)",
-      "slot": "chest",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "abyss_hunter",
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 0,
-      "bonusHp": 0,
-      "cards": [
-        "ranger_roll",
-        "step_back",
-        "step_forward"
-      ],
-      "desc": "회피 후퇴와 거리 조절에 최적화된 사냥꾼 기본 코트.",
-      "classId": "abyss_hunter",
-      "baseStats": {
-        "armorRating": 30,
-        "vigor": 4
-      },
-      "visualArchetype": "chest_leather",
-      "modularMaterial": "leather"
+      "desc": "높은 방어력 관통력을 지닌 한손 둔기.",
+      "classId": "sanctum_inquisitor",
+      "visualArchetype": "mace_morning",
+      "modularWeapon": "morningstar",
+      "modularIcon": "morningstar"
     },
     {
       "id": "wpn_repeating_crossbow",
-      "name": "연발 사냥 석궁",
+      "name": "한손석궁",
       "slot": "weapon",
       "rarity": "common",
       "freeBasic": false,
+      "twoHanded": false,
+      "hand": "left",
+      "armorPen": 12,
       "w": 2,
       "h": 2,
       "weight": 2,
-      "value": 75,
+      "value": 70,
       "bonusHp": 0,
+      "baseStats": {
+        "might": 1,
+        "swift": 1
+      },
       "cards": [
         "bolt_shot",
         "bolt_shot",
         "quick_reload",
         "snare_shot"
       ],
-      "desc": "[한손무기] 빠른 재장전과 연속 사격에 특화된 고급 연발 석궁 (가방 2×2).",
+      "desc": "한 손으로 운용하는 속사 석궁.",
       "classId": "abyss_hunter",
-      "baseStats": {
-        "might": 2,
-        "swift": 2
-      },
-      "twoHanded": false,
       "visualArchetype": "crossbow",
-      "hand": "left",
-      "armorPen": 12,
       "modularWeapon": "hand_crossbow",
       "modularIcon": "hand_crossbow"
-    },
-    {
-      "id": "wpn_obsidian_longbow",
-      "name": "흑요석 장궁",
-      "slot": "weapon",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 130,
-      "bonusHp": 0,
-      "cards": [
-        "trackers_mark",
-        "bolt_shot",
-        "piercing_snipe",
-        "piercing_snipe"
-      ],
-      "desc": "[양손무기] 표식+관통 저격 콤보로 원거리에서 적을 단숨에 꿰뚫는 희귀 장궁 (가방 1×3).",
-      "classId": "abyss_hunter",
-      "baseStats": {
-        "might": 6,
-        "swift": 4
-      },
-      "twoHanded": true,
-      "visualArchetype": "bow_long",
-      "hand": "both",
-      "armorPen": 4,
-      "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
-    },
-    {
-      "id": "off_bear_trap_kit",
-      "name": "강철 덫 꾸러미",
-      "slot": "offhand",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 1,
-      "weight": 2,
-      "value": 110,
-      "bonusHp": 0,
-      "isShield": false,
-      "cards": [
-        "snare_shot",
-        "snare_shot",
-        "trackers_mark"
-      ],
-      "desc": "적의 접근을 철저히 밀어내고 표식을 유지하는 희귀 사냥 도구 (가방 2×1).",
-      "classId": "abyss_hunter",
-      "baseStats": {
-        "swift": 5,
-        "might": 4
-      },
-      "hand": "right",
-      "modularWeapon": "dagger",
-      "modularIcon": "dagger"
-    },
-    {
-      "id": "wpn_crimson_scythe_basic",
-      "name": "이빨 빠진 혈낫 (혈기사 기본)",
-      "slot": "weapon",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "blood_oathbound",
-      "w": 2,
-      "h": 2,
-      "weight": 3,
-      "value": 0,
-      "bonusHp": 0,
-      "cards": [
-        "blood_slash",
-        "blood_slash",
-        "crimson_reap",
-        "abyss_execution"
-      ],
-      "desc": "[한손무기] 자해 폭딜과 생명 수확 흡혈을 오가는 혈기사 기본 무기.",
-      "classId": "blood_oathbound",
-      "baseStats": {
-        "might": 2
-      },
-      "twoHanded": false,
-      "visualArchetype": "sword_falchion",
-      "hand": "left",
-      "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
-    },
-    {
-      "id": "off_blood_talisman_basic",
-      "name": "핏빛 서약 부적 (혈기사 기본)",
-      "slot": "offhand",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "blood_oathbound",
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 0,
-      "bonusHp": 0,
-      "isShield": false,
-      "cards": [
-        "sanguine_offering",
-        "crimson_reap",
-        "clot_armor"
-      ],
-      "desc": "피의 공물로 덱을 고속 순환시키는 혈기사 기본 보조 성구.",
-      "classId": "blood_oathbound",
-      "baseStats": {
-        "spirit": 2,
-        "wardRating": 15
-      },
-      "visualArchetype": "magic_crystal_ball",
-      "hand": "right",
-      "modularWeapon": "round_buckler",
-      "modularIcon": "round_buckler"
-    },
-    {
-      "id": "arm_oath_shroud_basic",
-      "name": "피로 물든 수의 (혈기사 기본)",
-      "slot": "chest",
-      "rarity": "poor",
-      "freeBasic": true,
-      "starterFor": "blood_oathbound",
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 0,
-      "bonusHp": 0,
-      "cards": [
-        "clot_armor",
-        "crimson_lunge",
-        "step_back"
-      ],
-      "desc": "응고된 혈갑과 흡혈 돌진을 제공하는 혈기사 기본 의복.",
-      "classId": "blood_oathbound",
-      "baseStats": {
-        "armorRating": 15,
-        "wardRating": 25,
-        "vigor": 2
-      },
-      "visualArchetype": "chest_cloth",
-      "modularMaterial": "cloth"
-    },
-    {
-      "id": "off_blood_chalice",
-      "name": "선혈의 성배",
-      "slot": "offhand",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 1,
-      "value": 75,
-      "bonusHp": 0,
-      "isShield": false,
-      "cards": [
-        "sanguine_offering",
-        "crimson_reap",
-        "crimson_lunge"
-      ],
-      "desc": "높은 흡혈 유지력과 드로우 가속을 제공하는 고급 성배 (가방 1×2).",
-      "classId": "blood_oathbound",
-      "baseStats": {
-        "spirit": 3,
-        "wardRating": 25
-      },
-      "visualArchetype": "magic_crystal_ball",
-      "hand": "right",
-      "modularWeapon": "round_buckler",
-      "modularIcon": "round_buckler"
-    },
-    {
-      "id": "wpn_soulreaver_blade",
-      "name": "영혼포식 혈검",
-      "slot": "weapon",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 3,
-      "value": 135,
-      "bonusHp": 0,
-      "cards": [
-        "blood_slash",
-        "crimson_reap",
-        "abyss_execution",
-        "abyss_execution"
-      ],
-      "desc": "[양손무기] 심연의 처형 2장으로 극한의 폭딜과 흡혈을 동시에 터뜨리는 희귀 혈검 (가방 1×3).",
-      "classId": "blood_oathbound",
-      "baseStats": {
-        "might": 8,
-        "vigor": 4,
-        "spirit": 2
-      },
-      "twoHanded": true,
-      "visualArchetype": "sword_falchion",
-      "hand": "both",
-      "modularWeapon": "greatsword",
-      "modularIcon": "greatsword"
-    },
-    {
-      "id": "arm_crimson_cuirass",
-      "name": "선혈 판금 흉갑",
-      "slot": "chest",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 4,
-      "value": 125,
-      "bonusHp": 0,
-      "cards": [
-        "clot_armor",
-        "clot_armor",
-        "crimson_lunge"
-      ],
-      "desc": "막대한 최대 체력과 혈갑 방어를 제공하는 희귀 중갑 (가방 2×2).",
-      "classId": "blood_oathbound",
-      "baseStats": {
-        "armorRating": 100,
-        "wardRating": 40,
-        "vigor": 10
-      },
-      "visualArchetype": "chest_armor",
-      "modularMaterial": "plate"
-    },
-    {
-      "id": "wpn_abyssal_claymore",
-      "name": "심연파쇄 대검",
-      "slot": "weapon",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 2,
-      "h": 3,
-      "weight": 4,
-      "value": 185,
-      "bonusHp": 0,
-      "cards": [
-        "colossus_slam",
-        "heavy_cleave",
-        "lunging_thrust",
-        "battle_forged"
-      ],
-      "desc": "[양손무기] 영웅 등급 대검. 방어 비례 분쇄와 전투 힘 강화를 겸비 (가방 2×3).",
-      "classId": "iron_mercenary",
-      "baseStats": {
-        "might": 11,
-        "vigor": 6
-      },
-      "twoHanded": true,
-      "visualArchetype": "sword_arming",
-      "hand": "both",
-      "modularWeapon": "greatsword",
-      "modularIcon": "greatsword"
-    },
-    {
-      "id": "wpn_phantom_stiletto",
-      "name": "환영살의 암살검",
-      "slot": "weapon",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 1,
-      "value": 180,
-      "bonusHp": 0,
-      "cards": [
-        "phantom_execution",
-        "venom_catalyst",
-        "twin_fangs",
-        "smoke_step"
-      ],
-      "desc": "[한손무기] 영웅 등급 단검. 은신 암살과 중독 2배 폭발에 특화 (가방 1×2).",
-      "classId": "shadow_raider",
-      "baseStats": {
-        "might": 6,
-        "swift": 6,
-        "spirit": 3
-      },
-      "twoHanded": false,
-      "visualArchetype": "sword_rapier",
-      "hand": "left",
-      "modularWeapon": "dagger",
-      "modularIcon": "dagger"
-    },
-    {
-      "id": "wpn_seraphic_mace",
-      "name": "치천사의 심판철퇴",
-      "slot": "weapon",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 3,
-      "value": 185,
-      "bonusHp": 0,
-      "cards": [
-        "solar_flare",
-        "judgment_pillar",
-        "ash_consecration",
-        "holy_smite"
-      ],
-      "desc": "[한손무기] 영웅 등급 성전 무기. 화상 2배 증폭과 천벌 일격을 구사 (가방 1×2).",
-      "classId": "sanctum_inquisitor",
-      "baseStats": {
-        "spirit": 9,
-        "might": 3
-      },
-      "twoHanded": false,
-      "visualArchetype": "mace_morning",
-      "hand": "left",
-      "armorPen": 20,
-      "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
-    },
-    {
-      "id": "wpn_singularity_staff",
-      "name": "특이점의 공허지팡이",
-      "slot": "weapon",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 190,
-      "bonusHp": 0,
-      "cards": [
-        "astral_nova",
-        "singularity_orb",
-        "arcane_barrage",
-        "rune_spark"
-      ],
-      "desc": "[양손무기] 영웅 등급 지팡이. 룬 5중첩 초신성 폭파와 연타를 구사 (가방 1×3).",
-      "classId": "abyss_runecaster",
-      "baseStats": {
-        "spirit": 11,
-        "might": 3,
-        "vigor": 6
-      },
-      "twoHanded": true,
-      "visualArchetype": "magic_staff",
-      "hand": "both",
-      "modularWeapon": "mage_staff",
-      "modularIcon": "mage_staff"
-    },
-    {
-      "id": "wpn_starfall_arbalest",
-      "name": "별부수기 강철쇠뇌",
-      "slot": "weapon",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 185,
-      "bonusHp": 0,
-      "cards": [
-        "killshot_arrow",
-        "stalker_instinct",
-        "eagle_focus",
-        "rapid_bolts"
-      ],
-      "desc": "[양손무기] 영웅 등급 쇠뇌. 표식 치명타 저격과 포식자 본능을 겸비 (가방 2×2).",
-      "classId": "abyss_hunter",
-      "baseStats": {
-        "might": 8,
-        "swift": 6
-      },
-      "twoHanded": true,
-      "visualArchetype": "crossbow",
-      "hand": "both",
-      "armorPen": 12,
-      "modularWeapon": "crossbow",
-      "modularIcon": "crossbow"
-    },
-    {
-      "id": "wpn_hemorrhage_reaper",
-      "name": "혈월의 사신대낫",
-      "slot": "weapon",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 2,
-      "h": 3,
-      "weight": 3,
-      "value": 195,
-      "bonusHp": 0,
-      "cards": [
-        "sanguine_storm",
-        "immortal_oath",
-        "vampiric_sweep",
-        "crimson_fang"
-      ],
-      "desc": "[양손무기] 영웅 등급 대낫. 선혈 폭풍 3연타와 불멸 혈약을 품은 마병기 (가방 2×3).",
-      "classId": "blood_oathbound",
-      "baseStats": {
-        "might": 11,
-        "vigor": 6,
-        "spirit": 3
-      },
-      "twoHanded": true,
-      "visualArchetype": "polearm_halberd",
-      "hand": "both",
-      "modularWeapon": "halberd",
-      "modularIcon": "halberd"
-    },
-    {
-      "id": "wpn_sovereign_greatsword",
-      "name": "심연군주의 불멸대검",
-      "slot": "weapon",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 2,
-      "h": 3,
-      "weight": 4,
-      "value": 320,
-      "bonusHp": 0,
-      "cards": [
-        "colossus_slam",
-        "fortress_oath",
-        "solar_flare",
-        "war_cry"
-      ],
-      "desc": "[양손무기] 전설 등급 무기. 압도적 화력과 불락의 방어·행동력을 동시에 부여 (가방 2×3).",
-      "classId": "neutral",
-      "baseStats": {
-        "might": 14,
-        "vigor": 8
-      },
-      "twoHanded": true,
-      "visualArchetype": "sword_arming",
-      "hand": "both",
-      "modularWeapon": "greatsword",
-      "modularIcon": "greatsword"
-    },
-    {
-      "id": "off_eye_of_abyss",
-      "name": "심연의 눈 성배보주",
-      "slot": "offhand",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 1,
-      "value": 300,
-      "bonusHp": 0,
-      "isShield": false,
-      "cards": [
-        "singularity_orb",
-        "immortal_oath",
-        "phantom_execution"
-      ],
-      "desc": "전설 등급 보조유물. 모든 직업이 다루는 비전·혈약·암살의 정수 (가방 1×2).",
-      "classId": "neutral",
-      "baseStats": {
-        "spirit": 12,
-        "wardRating": 100,
-        "vigor": 8
-      },
-      "visualArchetype": "magic_crystal_ball",
-      "hand": "right",
-      "modularWeapon": "kite_shield",
-      "modularIcon": "kite_shield"
-    },
-    {
-      "id": "arm_dragonscale_aegis",
-      "name": "고룡비늘 심연판금갑",
-      "slot": "chest",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 2,
-      "h": 3,
-      "weight": 4,
-      "value": 340,
-      "bonusHp": 0,
-      "cards": [
-        "fortress_oath",
-        "immortal_oath",
-        "spiked_plate",
-        "step_forward"
-      ],
-      "desc": "전설 등급 갑옷. 최대 체력 +28과 반격 가시·불멸의 방벽 제공 (가방 2×3).",
-      "classId": "neutral",
-      "baseStats": {
-        "armorRating": 200,
-        "wardRating": 80,
-        "vigor": 18
-      },
-      "visualArchetype": "chest_armor",
-      "modularMaterial": "plate"
-    },
-    {
-      "id": "head_leather_cap",
-      "name": "가죽 정찰 두건",
-      "slot": "head",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 45,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 25,
-        "wardRating": 15,
-        "vigor": 4
-      },
-      "cards": [],
-      "desc": "가볍고 실용적인 가죽 투구. 기본 체력과 시작 방어를 높여줍니다.",
-      "classId": "neutral",
-      "visualArchetype": "head_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "head_steel_barbute",
-      "name": "강철 바르부트 투구",
-      "slot": "head",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 95,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 50,
-        "wardRating": 30,
-        "vigor": 6
-      },
-      "cards": [],
-      "desc": "희귀 등급 강철 투구. 높은 체력과 방어 숙련을 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "head_helmet",
-      "modularMaterial": "plate"
-    },
-    {
-      "id": "head_crypt_crown_helm",
-      "name": "납골당 군주의 왕관투구",
-      "slot": "head",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 165,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 75,
-        "wardRating": 45,
-        "vigor": 8,
-        "spirit": 3
-      },
-      "cards": [],
-      "desc": "영웅 등급 투구. 단단한 방어력과 랜덤 추가 옵션 3개가 부여됩니다.",
-      "classId": "neutral",
-      "visualArchetype": "head_helmet",
-      "modularMaterial": "plate"
-    },
-    {
-      "id": "head_abyss_diadem",
-      "name": "심연황제의 불멸관",
-      "slot": "head",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 280,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 100,
-        "wardRating": 60,
-        "vigor": 10,
-        "spirit": 4
-      },
-      "cards": [],
-      "desc": "전설 등급 머리 방어구. 1턴 추가 드로우와 압도적 방어 스탯을 부여합니다.",
-      "classId": "neutral",
-      "visualArchetype": "head_helmet",
-      "modularMaterial": "plate"
-    },
-    {
-      "id": "legs_padded_trousers",
-      "name": "누빔 가죽 각반",
-      "slot": "legs",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 45,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 30,
-        "vigor": 3,
-        "swift": 1
-      },
-      "cards": [],
-      "desc": "움직임이 편한 일반 등급 각반. 체력과 가방 무게 한도를 소폭 늘려줍니다.",
-      "classId": "neutral",
-      "visualArchetype": "legs_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "legs_chain_greaves",
-      "name": "사슬 판금 경갑",
-      "slot": "legs",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 90,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 60,
-        "vigor": 6,
-        "swift": 2
-      },
-      "cards": [],
-      "desc": "희귀 등급 하의 방어구. 체력과 적재 능력을 동시에 챙깁니다.",
-      "classId": "neutral",
-      "visualArchetype": "legs_chain",
-      "modularMaterial": "chainmail"
-    },
-    {
-      "id": "legs_shadow_cuisses",
-      "name": "어둠추적자 정강이갑",
-      "slot": "legs",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 160,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 90,
-        "vigor": 9,
-        "swift": 3,
-        "wardRating": 45
-      },
-      "cards": [],
-      "desc": "영웅 등급 다리 방어구. 무거운 전리품을 들고도 안정적으로 싸울 수 있습니다.",
-      "classId": "neutral",
-      "visualArchetype": "legs_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "legs_titan_greaves",
-      "name": "거신강철 다리갑옷",
-      "slot": "legs",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 3,
-      "value": 270,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 120,
-        "vigor": 12,
-        "swift": 4,
-        "wardRating": 60
-      },
-      "cards": [],
-      "desc": "전설 등급 각반. 막대한 체력, 방어 숙련, 가방 허용 무게를 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "legs_greaves",
-      "modularMaterial": "plate"
-    },
-    {
-      "id": "hands_raider_gloves",
-      "name": "약탈자 가죽 장갑",
-      "slot": "hands",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 2,
-      "h": 1,
-      "weight": 1,
-      "value": 45,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 3,
-        "swift": 2,
-        "armorRating": 15
-      },
-      "cards": [],
-      "desc": "무기 파지력을 높여 모든 공격 카드 위력을 +1 올려주는 일반 장갑.",
-      "classId": "neutral",
-      "visualArchetype": "hands_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "hands_steel_gauntlets",
-      "name": "강철 전투 건틀릿",
-      "slot": "hands",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 1,
-      "weight": 2,
-      "value": 95,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 5,
-        "swift": 3,
-        "armorRating": 30
-      },
-      "cards": [],
-      "desc": "희귀 등급 건틀릿. 공격 위력과 방어 숙련을 고루 강화합니다.",
-      "classId": "neutral",
-      "visualArchetype": "hands_gauntlets",
-      "modularMaterial": "plate"
-    },
-    {
-      "id": "hands_crimson_grips",
-      "name": "선혈기사 사슬장갑",
-      "slot": "hands",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 2,
-      "h": 1,
-      "weight": 2,
-      "value": 170,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 7,
-        "swift": 4,
-        "armorRating": 45
-      },
-      "cards": [],
-      "desc": "영웅 등급 전투 장갑. 매 공격마다 뚜렷한 화력 차이를 만들어냅니다.",
-      "classId": "neutral",
-      "visualArchetype": "hands_chain",
-      "modularMaterial": "chainmail"
-    },
-    {
-      "id": "hands_void_claws",
-      "name": "공허지배자의 마수갑",
-      "slot": "hands",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 2,
-      "h": 1,
-      "weight": 2,
-      "value": 285,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 9,
-        "swift": 5,
-        "armorRating": 60
-      },
-      "cards": [],
-      "desc": "전설 등급 건틀릿. 폭발적인 공격 위력과 1턴 추가 드로우를 부여합니다.",
-      "classId": "neutral",
-      "visualArchetype": "hands_gauntlets",
-      "modularMaterial": "plate"
-    },
-    {
-      "id": "feet_worn_boots",
-      "name": "길잡이 가죽 장화",
-      "slot": "feet",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 45,
-      "bonusHp": 0,
-      "baseStats": {
-        "swift": 4,
-        "armorRating": 18,
-        "vigor": 1
-      },
-      "cards": [],
-      "desc": "던전 이동 시 횃불 소모를 줄여주는 일반 등급 장화.",
-      "classId": "neutral",
-      "visualArchetype": "feet_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "feet_iron_sabatons",
-      "name": "강철 행군 군화",
-      "slot": "feet",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 90,
-      "bonusHp": 0,
-      "baseStats": {
-        "swift": 6,
-        "armorRating": 36,
-        "vigor": 2
-      },
-      "cards": [],
-      "desc": "희귀 등급 군화. 먼 심층까지 횃불과 적재 여유를 지켜줍니다.",
-      "classId": "neutral",
-      "visualArchetype": "feet_boots",
-      "modularMaterial": "plate"
-    },
-    {
-      "id": "feet_phantom_treads",
-      "name": "환영걸음 암살장화",
-      "slot": "feet",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 165,
-      "bonusHp": 0,
-      "baseStats": {
-        "swift": 8,
-        "armorRating": 54,
-        "vigor": 3
-      },
-      "cards": [],
-      "desc": "영웅 등급 경량 장화. 1턴 추가 드로우와 뛰어난 탐험 기동성을 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "feet_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "feet_abysswalker_boots",
-      "name": "심연보행자의 성유장화",
-      "slot": "feet",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 275,
-      "bonusHp": 0,
-      "baseStats": {
-        "swift": 10,
-        "armorRating": 72,
-        "vigor": 4
-      },
-      "cards": [],
-      "desc": "전설 등급 장화. 어둠 속 횃불 소모를 대폭 낮추고 전투 템포를 끌어올립니다.",
-      "classId": "neutral",
-      "visualArchetype": "feet_boots",
-      "modularMaterial": "plate"
-    },
-    {
-      "id": "neck_bronze_pendant",
-      "name": "청동 수호 목걸이",
-      "slot": "neck",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 55,
-      "bonusHp": 0,
-      "baseStats": {
-        "spirit": 3,
-        "wardRating": 25,
-        "vigor": 2
-      },
-      "cards": [],
-      "desc": "1×1 장신구. 체력과 탈출 정산 골드 보너스를 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "necklace"
-    },
-    {
-      "id": "neck_amber_amulet",
-      "name": "호박석 잉걸불 아뮬렛",
-      "slot": "neck",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 110,
-      "bonusHp": 0,
-      "baseStats": {
-        "spirit": 5,
-        "wardRating": 50,
-        "vigor": 4
-      },
-      "cards": [],
-      "desc": "희귀 목걸이(1×1). 공격 위력, 횃불 절약, 골드 수익을 균형 있게 높입니다.",
-      "classId": "neutral",
-      "visualArchetype": "necklace"
-    },
-    {
-      "id": "neck_soul_locket",
-      "name": "영혼결속 룬 펜던트",
-      "slot": "neck",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 180,
-      "bonusHp": 0,
-      "baseStats": {
-        "spirit": 7,
-        "wardRating": 75,
-        "vigor": 6
-      },
-      "cards": [],
-      "desc": "영웅 등급 목걸이(1×1). 공수 능력치와 파밍 수익을 크게 강화합니다.",
-      "classId": "neutral",
-      "visualArchetype": "necklace"
-    },
-    {
-      "id": "neck_heart_of_oath",
-      "name": "태초서약의 심장 목걸이",
-      "slot": "neck",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 310,
-      "bonusHp": 0,
-      "baseStats": {
-        "spirit": 9,
-        "wardRating": 100,
-        "vigor": 8
-      },
-      "cards": [],
-      "desc": "전설 등급 목걸이(1×1). 모든 핵심 능력치를 한 번에 끌어올리는 비보.",
-      "classId": "neutral",
-      "visualArchetype": "necklace"
-    },
-    {
-      "id": "ring_iron_band",
-      "name": "각인된 강철 반지",
-      "slot": "ring",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 50,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 2,
-        "swift": 2,
-        "vigor": 1
-      },
-      "cards": [],
-      "desc": "1×1 장신구. 부담 없이 공격 위력을 +1 보태주는 일반 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring"
-    },
-    {
-      "id": "ring_sapphire_signet",
-      "name": "청옥 서약 인장반지",
-      "slot": "ring",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 105,
-      "bonusHp": 0,
-      "baseStats": {
-        "spirit": 4,
-        "swift": 3,
-        "wardRating": 30
-      },
-      "cards": [],
-      "desc": "희귀 반지(1×1). 공격과 방어 숙련을 함께 올려줍니다.",
-      "classId": "neutral",
-      "visualArchetype": "ring"
-    },
-    {
-      "id": "ring_amethyst_oath",
-      "name": "자수정 심연 반지",
-      "slot": "ring",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 175,
-      "bonusHp": 0,
-      "baseStats": {
-        "spirit": 6,
-        "swift": 4,
-        "wardRating": 45
-      },
-      "cards": [],
-      "desc": "영웅 등급 반지(1×1). 랜덤 추가 옵션 3개와 강력한 공수 보너스 제공.",
-      "classId": "neutral",
-      "visualArchetype": "ring"
-    },
-    {
-      "id": "ring_solaris_band",
-      "name": "혈월군주의 전설 반지",
-      "slot": "ring",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 300,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 8,
-        "swift": 5,
-        "vigor": 4
-      },
-      "cards": [],
-      "desc": "전설 등급 반지(1×1). 1턴 드로우와 최상급 화력·방어를 응축한 성유물.",
-      "classId": "neutral",
-      "visualArchetype": "ring"
-    },
-    {
-      "id": "cloak_traveler_cape",
-      "name": "원정대 모직 망토",
-      "slot": "cloak",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 55,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 30,
-        "armorRating": 20,
-        "swift": 2
-      },
-      "cards": [],
-      "desc": "일반 등급 망토. 던전의 한기와 어둠을 막아줍니다.",
-      "classId": "neutral",
-      "visualArchetype": "cloak",
-      "modularCape": "burgundy"
-    },
-    {
-      "id": "cloak_vigilant_mantle",
-      "name": "파수꾼의 잿빛 망토",
-      "slot": "cloak",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 110,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 60,
-        "armorRating": 40,
-        "swift": 3
-      },
-      "cards": [],
-      "desc": "희귀 등급 망토. 전투 시작 방어와 횃불 유지력을 높여줍니다.",
-      "classId": "neutral",
-      "visualArchetype": "cloak",
-      "modularCape": "blue"
-    },
-    {
-      "id": "cloak_abyss_shroud",
-      "name": "심연장막의 영웅 망토",
-      "slot": "cloak",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 185,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 90,
-        "armorRating": 60,
-        "swift": 4,
-        "spirit": 3
-      },
-      "cards": [],
-      "desc": "영웅 등급 망토. 어둠 속에서 공수 양면의 잠재력을 끌어냅니다.",
-      "classId": "neutral",
-      "visualArchetype": "cloak",
-      "modularCape": "burgundy"
-    },
-    {
-      "id": "cloak_sovereign_wings",
-      "name": "불멸서약의 전설 망토",
-      "slot": "cloak",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 320,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 120,
-        "armorRating": 80,
-        "swift": 5,
-        "spirit": 4
-      },
-      "cards": [],
-      "desc": "전설 등급 망토. 전투 시작 방어도 +10과 전천후 스탯을 부여합니다.",
-      "classId": "neutral",
-      "visualArchetype": "cloak",
-      "modularCape": "red"
-    },
-    {
-      "id": "head_cloth_hood",
-      "name": "비전 직조 두건",
-      "slot": "head",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 65,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 15,
-        "wardRating": 35,
-        "spirit": 3,
-        "swift": 1
-      },
-      "cards": [],
-      "desc": "천 재질 투구. 물리 방어는 낮지만 높은 항마와 영력·신속을 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "head_cloth",
-      "modularMaterial": "cloth"
-    },
-    {
-      "id": "chest_cloth_robe",
-      "name": "심연 직조 천로브",
-      "slot": "chest",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 80,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 25,
-        "wardRating": 65,
-        "spirit": 4,
-        "swift": 2,
-        "vigor": 4
-      },
-      "cards": [
-        "mana_barrier",
-        "phase_retreat",
-        "step_back"
-      ],
-      "desc": "천 재질 상의. 가벼운 움직임과 마법 방벽·후퇴 카드를 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "chest_cloth",
-      "modularMaterial": "cloth"
-    },
-    {
-      "id": "hands_cloth_gloves",
-      "name": "룬 자수 천장갑",
-      "slot": "hands",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 1,
-      "weight": 1,
-      "value": 60,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 8,
-        "wardRating": 25,
-        "spirit": 3,
-        "swift": 2
-      },
-      "cards": [],
-      "desc": "천 재질 장갑. 주문 시전력을 높여 영력과 신속을 보강합니다.",
-      "classId": "neutral",
-      "visualArchetype": "hands_cloth",
-      "modularMaterial": "cloth"
-    },
-    {
-      "id": "legs_cloth_trousers",
-      "name": "성직자 천바지",
-      "slot": "legs",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 65,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 16,
-        "wardRating": 38,
-        "spirit": 2,
-        "swift": 2,
-        "vigor": 2
-      },
-      "cards": [],
-      "desc": "천 재질 하의. 가볍게 움직이며 마법 저항력을 높여줍니다.",
-      "classId": "neutral",
-      "visualArchetype": "legs_cloth",
-      "modularMaterial": "cloth"
-    },
-    {
-      "id": "feet_cloth_shoes",
-      "name": "고요한 천장화",
-      "slot": "feet",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 60,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 10,
-        "wardRating": 25,
-        "spirit": 2,
-        "swift": 5
-      },
-      "cards": [],
-      "desc": "천 재질 신발. 빠른 선공 속도와 높은 항마력을 챙깁니다.",
-      "classId": "neutral",
-      "visualArchetype": "feet_cloth",
-      "modularMaterial": "cloth"
-    },
-    {
-      "id": "head_leather_helm",
-      "name": "경량 가죽 투구",
-      "slot": "head",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 70,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 30,
-        "wardRating": 20,
-        "swift": 3,
-        "vigor": 4
-      },
-      "cards": [],
-      "desc": "가죽 재질 투구. 균형 잡힌 방어와 뛰어난 신속을 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "head_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "chest_leather_jerkin",
-      "name": "경화 가죽 흉갑",
-      "slot": "chest",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 85,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 58,
-        "wardRating": 30,
-        "swift": 4,
-        "might": 2,
-        "vigor": 6
-      },
-      "cards": [
-        "evasive_roll",
-        "step_forward",
-        "step_back"
-      ],
-      "desc": "가죽 재질 상의. 중간 방어력과 기민한 회피·이동 카드를 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "chest_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "hands_leather_gloves",
-      "name": "민첩한 가죽 장갑",
-      "slot": "hands",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 1,
-      "weight": 1,
-      "value": 65,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 18,
-        "might": 3,
-        "swift": 4
-      },
-      "cards": [],
-      "desc": "가죽 재질 장갑. 빠른 손놀림으로 신속과 완력을 함께 높여줍니다.",
-      "classId": "neutral",
-      "visualArchetype": "hands_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "legs_leather_pants",
-      "name": "추적자 가죽 바지",
-      "slot": "legs",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 70,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 36,
-        "wardRating": 15,
-        "swift": 4,
-        "vigor": 4
-      },
-      "cards": [],
-      "desc": "가죽 재질 하의. 적당한 방호력과 높은 행동 속도를 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "legs_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "feet_leather_boots",
-      "name": "질주 가죽 부츠",
-      "slot": "feet",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 65,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 22,
-        "swift": 6,
-        "vigor": 2
-      },
-      "cards": [],
-      "desc": "가죽 재질 신발. 압도적인 신속 보너스로 전투 선공을 노립니다.",
-      "classId": "neutral",
-      "visualArchetype": "feet_leather",
-      "modularMaterial": "leather"
-    },
-    {
-      "id": "head_chain_coif",
-      "name": "사슬 코이프 투구",
-      "slot": "head",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 75,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 42,
-        "wardRating": 22,
-        "vigor": 5
-      },
-      "cards": [],
-      "desc": "사슬 재질 투구. 판금보다 가볍고 튼튼한 물리 방어와 강인을 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "head_chain",
-      "modularMaterial": "chainmail"
-    },
-    {
-      "id": "chest_chain_hauberk",
-      "name": "강화 사슬 갑옷",
-      "slot": "chest",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 3,
-      "value": 95,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 82,
-        "wardRating": 32,
-        "vigor": 8
-      },
-      "cards": [
-        "iron_guard",
-        "iron_guard",
-        "step_forward"
-      ],
-      "desc": "사슬 재질 상의. 판금에 버금가는 방호력과 안정적인 방어 카드를 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "chest_chain",
-      "modularMaterial": "chainmail"
-    },
-    {
-      "id": "hands_chain_gauntlets",
-      "name": "사슬 고리 장갑",
-      "slot": "hands",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 1,
-      "weight": 2,
-      "value": 70,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 25,
-        "might": 4,
-        "swift": 2,
-        "vigor": 2
-      },
-      "cards": [],
-      "desc": "사슬 재질 장갑. 견고한 손 보호와 완력·강인을 고르게 챙깁니다.",
-      "classId": "neutral",
-      "visualArchetype": "hands_chain",
-      "modularMaterial": "chainmail"
-    },
-    {
-      "id": "legs_chain_chausses",
-      "name": "사슬 엮음 각반",
-      "slot": "legs",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 75,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 48,
-        "wardRating": 18,
-        "vigor": 5,
-        "swift": 1
-      },
-      "cards": [],
-      "desc": "사슬 재질 하의. 판금보다 부담이 덜하면서 탄탄한 방어를 제공합니다.",
-      "classId": "neutral",
-      "visualArchetype": "legs_chain",
-      "modularMaterial": "chainmail"
-    },
-    {
-      "id": "feet_chain_boots",
-      "name": "사슬 보강 군화",
-      "slot": "feet",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 2,
-      "value": 70,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 30,
-        "swift": 4,
-        "vigor": 3
-      },
-      "cards": [],
-      "desc": "사슬 재질 신발. 발목을 단단히 보호하며 균형 잡힌 신속·강인을 부여합니다.",
-      "classId": "neutral",
-      "visualArchetype": "feet_chain",
-      "modularMaterial": "chainmail"
-    },
-    {
-      "id": "cloak_cloth_black",
-      "name": "칠흑 천 망토",
-      "slot": "cloak",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 75,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 45,
-        "armorRating": 28,
-        "swift": 3,
-        "spirit": 1
-      },
-      "cards": [],
-      "desc": "어두운 칠흑빛으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
-      "classId": "neutral",
-      "visualArchetype": "cloak_black",
-      "modularCape": "burgundy"
-    },
-    {
-      "id": "cloak_cloth_blue",
-      "name": "심해빛 천 망토",
-      "slot": "cloak",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 75,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 45,
-        "armorRating": 28,
-        "swift": 3,
-        "spirit": 1
-      },
-      "cards": [],
-      "desc": "깊은 푸른빛으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
-      "classId": "neutral",
-      "visualArchetype": "cloak_blue",
-      "modularCape": "blue"
-    },
-    {
-      "id": "cloak_cloth_burgundy",
-      "name": "버건디 천 망토",
-      "slot": "cloak",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 75,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 45,
-        "armorRating": 28,
-        "swift": 3,
-        "spirit": 1
-      },
-      "cards": [],
-      "desc": "짙은 버건디빛으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
-      "classId": "neutral",
-      "visualArchetype": "cloak_burgundy",
-      "modularCape": "burgundy"
-    },
-    {
-      "id": "cloak_cloth_green",
-      "name": "숲그늘 천 망토",
-      "slot": "cloak",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 2,
-      "weight": 1,
-      "value": 75,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 45,
-        "armorRating": 28,
-        "swift": 3,
-        "spirit": 1
-      },
-      "cards": [],
-      "desc": "짙은 녹색으로 염색된 고급 천 망토. 어깨 드레이프와 긴 자락이 몸을 감쌉니다.",
-      "classId": "neutral",
-      "visualArchetype": "cloak_green",
-      "modularCape": "green"
     },
     {
       "id": "wpn_bow_survival",
@@ -2392,8 +449,8 @@
       "value": 65,
       "bonusHp": 0,
       "baseStats": {
-        "might": 4,
-        "swift": 3
+        "might": 2,
+        "swift": 2
       },
       "cards": [
         "bolt_shot",
@@ -2401,11 +458,129 @@
         "snare_shot",
         "ranger_roll"
       ],
-      "desc": "[양손무기] 가볍고 빠른 연사에 특화된 사냥꾼용 생존활 (가방 1×3).",
+      "desc": "빠른 연사에 특화된 양손 활.",
       "classId": "abyss_hunter",
       "visualArchetype": "bow_survival",
       "modularWeapon": "bow",
       "modularIcon": "bow"
+    },
+    {
+      "id": "wpn_warhammer_uncommon",
+      "name": "워해머",
+      "slot": "weapon",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "twoHanded": false,
+      "hand": "left",
+      "armorPen": 10,
+      "w": 1,
+      "h": 2,
+      "weight": 2,
+      "value": 85,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 2,
+        "vigor": 1
+      },
+      "cards": [
+        "strike_slash",
+        "pommel_bash",
+        "battering_charge",
+        "heavy_cleave"
+      ],
+      "desc": "판금을 부수는 한손 전투 망치.",
+      "classId": "iron_mercenary",
+      "visualArchetype": "mace_hammer",
+      "modularWeapon": "morningstar",
+      "modularIcon": "morningstar"
+    },
+    {
+      "id": "wpn_nightfang_blade",
+      "name": "론델 단검",
+      "slot": "weapon",
+      "rarity": "rare",
+      "freeBasic": false,
+      "twoHanded": false,
+      "hand": "left",
+      "armorPen": 12,
+      "w": 1,
+      "h": 2,
+      "weight": 1,
+      "value": 115,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 2,
+        "swift": 2
+      },
+      "cards": [
+        "venom_stab",
+        "venom_stab",
+        "shadow_ambush",
+        "throwing_knife"
+      ],
+      "desc": "갑옷 틈을 찌르는 주무기 단검.",
+      "classId": "shadow_raider",
+      "visualArchetype": "dagger_rondel",
+      "modularWeapon": "dagger",
+      "modularIcon": "dagger"
+    },
+    {
+      "id": "wpn_halberd_steel",
+      "name": "할버드",
+      "slot": "weapon",
+      "rarity": "rare",
+      "freeBasic": false,
+      "twoHanded": true,
+      "hand": "both",
+      "w": 1,
+      "h": 3,
+      "weight": 3,
+      "value": 120,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 4,
+        "vigor": 2
+      },
+      "cards": [
+        "halberd_sweep",
+        "halberd_sweep",
+        "halberd_hook",
+        "lunging_thrust"
+      ],
+      "desc": "긴 사거리를 지닌 양손 장병기.",
+      "classId": "iron_mercenary",
+      "visualArchetype": "polearm_halberd",
+      "modularWeapon": "halberd",
+      "modularIcon": "halberd"
+    },
+    {
+      "id": "wpn_astral_scepter",
+      "name": "지팡이",
+      "slot": "weapon",
+      "rarity": "rare",
+      "freeBasic": false,
+      "twoHanded": true,
+      "hand": "both",
+      "w": 1,
+      "h": 3,
+      "weight": 2,
+      "value": 125,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 4,
+        "vigor": 2
+      },
+      "cards": [
+        "arcane_bolt",
+        "rune_channel",
+        "void_lance",
+        "void_lance"
+      ],
+      "desc": "주문 시전용 양손 지팡이.",
+      "classId": "abyss_runecaster",
+      "visualArchetype": "magic_staff",
+      "modularWeapon": "mage_staff",
+      "modularIcon": "mage_staff"
     },
     {
       "id": "wpn_bow_recurve",
@@ -2422,8 +597,8 @@
       "value": 115,
       "bonusHp": 0,
       "baseStats": {
-        "might": 6,
-        "swift": 5
+        "might": 3,
+        "swift": 2
       },
       "cards": [
         "bolt_shot",
@@ -2431,11 +606,332 @@
         "trackers_mark",
         "piercing_snipe"
       ],
-      "desc": "[양손무기] 탄력 있는 활대로 갑옷 틈을 파고드는 사냥꾼용 곡궁 (방관 2%, 가방 1×3).",
+      "desc": "탄력 있는 양손 곡궁.",
       "classId": "abyss_hunter",
       "visualArchetype": "bow_recurve",
       "modularWeapon": "bow",
       "modularIcon": "bow_and_arrow"
+    },
+    {
+      "id": "wpn_obsidian_longbow",
+      "name": "장궁",
+      "slot": "weapon",
+      "rarity": "rare",
+      "freeBasic": false,
+      "twoHanded": true,
+      "hand": "both",
+      "armorPen": 4,
+      "w": 1,
+      "h": 3,
+      "weight": 2,
+      "value": 130,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 4,
+        "swift": 1
+      },
+      "cards": [
+        "trackers_mark",
+        "bolt_shot",
+        "piercing_snipe",
+        "piercing_snipe"
+      ],
+      "desc": "강한 관통력을 지닌 대형 양손 장궁.",
+      "classId": "abyss_hunter",
+      "visualArchetype": "bow_long",
+      "modularWeapon": "bow",
+      "modularIcon": "bow_and_arrow"
+    },
+    {
+      "id": "wpn_soulreaver_blade",
+      "name": "펄션",
+      "slot": "weapon",
+      "rarity": "rare",
+      "freeBasic": false,
+      "twoHanded": false,
+      "hand": "left",
+      "w": 1,
+      "h": 2,
+      "weight": 2,
+      "value": 125,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 3,
+        "vigor": 1
+      },
+      "cards": [
+        "blood_slash",
+        "crimson_reap",
+        "abyss_execution",
+        "abyss_execution"
+      ],
+      "desc": "넓은 외날을 가진 베기용 한손 검.",
+      "classId": "blood_oathbound",
+      "visualArchetype": "sword_falchion",
+      "modularWeapon": "arming_sword",
+      "modularIcon": "arming_sword"
+    },
+    {
+      "id": "wpn_abyssal_claymore",
+      "name": "대검",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "twoHanded": true,
+      "hand": "both",
+      "w": 2,
+      "h": 3,
+      "weight": 4,
+      "value": 185,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 5,
+        "vigor": 3
+      },
+      "cards": [
+        "colossus_slam",
+        "heavy_cleave",
+        "lunging_thrust",
+        "battle_forged"
+      ],
+      "desc": "양손으로 휘두르는 대형 양날 검.",
+      "classId": "iron_mercenary",
+      "visualArchetype": "sword_arming",
+      "modularWeapon": "greatsword",
+      "modularIcon": "greatsword"
+    },
+    {
+      "id": "wpn_phantom_stiletto",
+      "name": "레이피어",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "twoHanded": false,
+      "hand": "left",
+      "w": 1,
+      "h": 2,
+      "weight": 2,
+      "value": 180,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 3,
+        "swift": 3
+      },
+      "cards": [
+        "phantom_execution",
+        "venom_catalyst",
+        "twin_fangs",
+        "smoke_step"
+      ],
+      "desc": "빠른 찌르기에 특화된 한손 세검.",
+      "classId": "shadow_raider",
+      "visualArchetype": "sword_rapier",
+      "modularWeapon": "arming_sword",
+      "modularIcon": "arming_sword"
+    },
+    {
+      "id": "wpn_seraphic_mace",
+      "name": "모닝스타",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "twoHanded": false,
+      "hand": "left",
+      "armorPen": 20,
+      "w": 1,
+      "h": 2,
+      "weight": 2,
+      "value": 185,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 4,
+        "might": 1
+      },
+      "cards": [
+        "solar_flare",
+        "judgment_pillar",
+        "ash_consecration",
+        "holy_smite"
+      ],
+      "desc": "높은 방어력 관통력을 지닌 한손 둔기.",
+      "classId": "sanctum_inquisitor",
+      "visualArchetype": "mace_morning",
+      "modularWeapon": "morningstar",
+      "modularIcon": "morningstar"
+    },
+    {
+      "id": "wpn_singularity_staff",
+      "name": "지팡이",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "twoHanded": true,
+      "hand": "both",
+      "w": 1,
+      "h": 3,
+      "weight": 2,
+      "value": 190,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 5,
+        "vigor": 2
+      },
+      "cards": [
+        "astral_nova",
+        "singularity_orb",
+        "arcane_barrage",
+        "rune_spark"
+      ],
+      "desc": "주문 시전용 양손 지팡이.",
+      "classId": "abyss_runecaster",
+      "visualArchetype": "magic_staff",
+      "modularWeapon": "mage_staff",
+      "modularIcon": "mage_staff"
+    },
+    {
+      "id": "wpn_starfall_arbalest",
+      "name": "양손석궁",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "twoHanded": true,
+      "hand": "both",
+      "armorPen": 12,
+      "w": 2,
+      "h": 2,
+      "weight": 3,
+      "value": 185,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 4,
+        "swift": 3
+      },
+      "cards": [
+        "killshot_arrow",
+        "stalker_instinct",
+        "eagle_focus",
+        "rapid_bolts"
+      ],
+      "desc": "강력한 장력을 지닌 양손 석궁.",
+      "classId": "abyss_hunter",
+      "visualArchetype": "crossbow",
+      "modularWeapon": "crossbow",
+      "modularIcon": "crossbow"
+    },
+    {
+      "id": "wpn_hemorrhage_reaper",
+      "name": "할버드",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "twoHanded": true,
+      "hand": "both",
+      "w": 1,
+      "h": 3,
+      "weight": 3,
+      "value": 195,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 5,
+        "vigor": 3
+      },
+      "cards": [
+        "sanguine_storm",
+        "immortal_oath",
+        "vampiric_sweep",
+        "crimson_fang"
+      ],
+      "desc": "긴 사거리를 지닌 양손 장병기.",
+      "classId": "blood_oathbound",
+      "visualArchetype": "polearm_halberd",
+      "modularWeapon": "halberd",
+      "modularIcon": "halberd"
+    },
+    {
+      "id": "wpn_sovereign_greatsword",
+      "name": "대검",
+      "slot": "weapon",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "twoHanded": true,
+      "hand": "both",
+      "w": 2,
+      "h": 3,
+      "weight": 4,
+      "value": 320,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 7,
+        "vigor": 4
+      },
+      "cards": [
+        "colossus_slam",
+        "fortress_oath",
+        "solar_flare",
+        "war_cry"
+      ],
+      "desc": "양손으로 휘두르는 대형 양날 검.",
+      "classId": "neutral",
+      "visualArchetype": "sword_arming",
+      "modularWeapon": "greatsword",
+      "modularIcon": "greatsword"
+    },
+    {
+      "id": "off_dagger_twin",
+      "name": "스틸레토",
+      "slot": "offhand",
+      "rarity": "common",
+      "freeBasic": false,
+      "isShield": false,
+      "hand": "right",
+      "armorPen": 3,
+      "w": 1,
+      "h": 2,
+      "weight": 1,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "swift": 1,
+        "might": 1
+      },
+      "cards": [
+        "quick_dagger",
+        "quick_dagger",
+        "flank_step"
+      ],
+      "desc": "오른손에 쥐는 얇은 보조 단검.",
+      "classId": "shadow_raider",
+      "visualArchetype": "dagger_stiletto",
+      "modularWeapon": "dagger",
+      "modularIcon": "dagger"
+    },
+    {
+      "id": "off_void_prism",
+      "name": "수정구",
+      "slot": "offhand",
+      "rarity": "common",
+      "freeBasic": false,
+      "isShield": false,
+      "hand": "right",
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 70,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 1,
+        "wardRating": 10
+      },
+      "cards": [
+        "rune_channel",
+        "rune_channel",
+        "force_pulse"
+      ],
+      "desc": "마력을 증폭하는 오른손 보조 수정구.",
+      "classId": "abyss_runecaster",
+      "visualArchetype": "magic_crystal_ball",
+      "modularWeapon": "none",
+      "modularIcon": "mage_staff"
     },
     {
       "id": "off_sword_short",
@@ -2443,7 +939,6 @@
       "slot": "offhand",
       "rarity": "uncommon",
       "freeBasic": false,
-      "twoHanded": false,
       "isShield": false,
       "hand": "right",
       "w": 1,
@@ -2452,23 +947,1051 @@
       "value": 85,
       "bonusHp": 0,
       "baseStats": {
-        "might": 3,
-        "swift": 3
+        "might": 2,
+        "swift": 1
       },
       "cards": [
         "strike_slash",
         "quick_dagger",
         "feint_parry"
       ],
-      "desc": "오른손 보조무기 한손검. 주무기와 함께 매끄러운 쌍수 연계를 펼칩니다 (가방 1×2).",
+      "desc": "오른손 보조무기 한손검.",
       "classId": "neutral",
       "visualArchetype": "sword_short",
       "modularWeapon": "dagger",
       "modularIcon": "arming_sword"
     },
     {
-      "id": "cloak_cloth_red",
-      "name": "진홍 천 망토",
+      "id": "off_tower_shield",
+      "name": "히터 방패",
+      "slot": "offhand",
+      "rarity": "rare",
+      "freeBasic": false,
+      "isShield": true,
+      "hand": "right",
+      "w": 2,
+      "h": 2,
+      "weight": 3,
+      "value": 115,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 28,
+        "vigor": 2,
+        "wardRating": 10
+      },
+      "cards": [
+        "iron_guard",
+        "brace_stance",
+        "shield_slam"
+      ],
+      "desc": "견고한 중형 삼각 방패.",
+      "classId": "iron_mercenary",
+      "visualArchetype": "shield_heater",
+      "modularWeapon": "kite_shield",
+      "modularIcon": "kite_shield"
+    },
+    {
+      "id": "off_sanctum_aegis",
+      "name": "가벼운 방패",
+      "slot": "offhand",
+      "rarity": "rare",
+      "freeBasic": false,
+      "isShield": true,
+      "hand": "right",
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 115,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 20,
+        "wardRating": 18,
+        "vigor": 2
+      },
+      "cards": [
+        "sanctified_ward",
+        "sanctified_ward",
+        "shield_slam"
+      ],
+      "desc": "가볍고 다루기 쉬운 원형 방패.",
+      "classId": "sanctum_inquisitor",
+      "visualArchetype": "shield_light",
+      "modularWeapon": "round_buckler",
+      "modularIcon": "round_buckler"
+    },
+    {
+      "id": "off_bear_trap_kit",
+      "name": "스틸레토",
+      "slot": "offhand",
+      "rarity": "rare",
+      "freeBasic": false,
+      "isShield": false,
+      "hand": "right",
+      "armorPen": 3,
+      "w": 1,
+      "h": 2,
+      "weight": 1,
+      "value": 110,
+      "bonusHp": 0,
+      "baseStats": {
+        "swift": 2,
+        "might": 2
+      },
+      "cards": [
+        "quick_dagger",
+        "venom_stab",
+        "flank_step"
+      ],
+      "desc": "오른손에 쥐는 얇은 보조 단검.",
+      "classId": "shadow_raider",
+      "visualArchetype": "dagger_stiletto",
+      "modularWeapon": "dagger",
+      "modularIcon": "dagger"
+    },
+    {
+      "id": "off_blood_chalice",
+      "name": "수정구",
+      "slot": "offhand",
+      "rarity": "rare",
+      "freeBasic": false,
+      "isShield": false,
+      "hand": "right",
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 115,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 2,
+        "wardRating": 20,
+        "vigor": 1
+      },
+      "cards": [
+        "sanguine_offering",
+        "crimson_reap",
+        "crimson_lunge"
+      ],
+      "desc": "마력을 증폭하는 오른손 보조 수정구.",
+      "classId": "blood_oathbound",
+      "visualArchetype": "magic_crystal_ball",
+      "modularWeapon": "none",
+      "modularIcon": "mage_staff"
+    },
+    {
+      "id": "off_eye_of_abyss",
+      "name": "수정구",
+      "slot": "offhand",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "isShield": false,
+      "hand": "right",
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 300,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 5,
+        "wardRating": 40,
+        "vigor": 3
+      },
+      "cards": [
+        "singularity_orb",
+        "immortal_oath",
+        "phantom_execution"
+      ],
+      "desc": "마력을 증폭하는 오른손 보조 수정구.",
+      "classId": "neutral",
+      "visualArchetype": "magic_crystal_ball",
+      "modularWeapon": "none",
+      "modularIcon": "mage_staff"
+    },
+    {
+      "id": "head_leather_cap",
+      "name": "가죽투구",
+      "slot": "head",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 45,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 8,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "가죽 재질 머리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "head_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "head_cloth_hood",
+      "name": "천두건",
+      "slot": "head",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 5,
+        "wardRating": 14,
+        "spirit": 1
+      },
+      "cards": [],
+      "desc": "천 재질 머리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "head_cloth",
+      "modularMaterial": "cloth"
+    },
+    {
+      "id": "head_leather_helm",
+      "name": "가죽투구",
+      "slot": "head",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 70,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 11,
+        "wardRating": 6,
+        "swift": 1,
+        "vigor": 1
+      },
+      "cards": [],
+      "desc": "가죽 재질 머리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "head_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "head_chain_coif",
+      "name": "사슬코이프",
+      "slot": "head",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 16,
+        "wardRating": 6,
+        "vigor": 2
+      },
+      "cards": [],
+      "desc": "사슬 재질 머리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "head_chain",
+      "modularMaterial": "chainmail"
+    },
+    {
+      "id": "head_steel_barbute",
+      "name": "판금투구",
+      "slot": "head",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 95,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 24,
+        "wardRating": 10,
+        "vigor": 2
+      },
+      "cards": [],
+      "desc": "판금 재질 머리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "head_helmet",
+      "modularMaterial": "plate"
+    },
+    {
+      "id": "head_crypt_crown_helm",
+      "name": "판금투구",
+      "slot": "head",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 165,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 34,
+        "wardRating": 16,
+        "vigor": 3
+      },
+      "cards": [],
+      "desc": "판금 재질 머리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "head_helmet",
+      "modularMaterial": "plate"
+    },
+    {
+      "id": "head_abyss_diadem",
+      "name": "판금투구",
+      "slot": "head",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 280,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 44,
+        "wardRating": 22,
+        "vigor": 4,
+        "spirit": 1
+      },
+      "cards": [],
+      "desc": "판금 재질 머리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "head_helmet",
+      "modularMaterial": "plate"
+    },
+    {
+      "id": "arm_leather_scout",
+      "name": "가죽갑옷",
+      "slot": "chest",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 60,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 14,
+        "wardRating": 6,
+        "swift": 1,
+        "vigor": 1
+      },
+      "cards": [
+        "evasive_roll",
+        "step_forward",
+        "step_back"
+      ],
+      "desc": "가죽 재질 몸통 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "chest_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "chest_cloth_robe",
+      "name": "천로브",
+      "slot": "chest",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 80,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 8,
+        "wardRating": 22,
+        "spirit": 2,
+        "swift": 1
+      },
+      "cards": [
+        "mana_barrier",
+        "phase_retreat",
+        "step_back"
+      ],
+      "desc": "천 재질 몸통 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "chest_cloth",
+      "modularMaterial": "cloth"
+    },
+    {
+      "id": "chest_leather_jerkin",
+      "name": "가죽갑옷",
+      "slot": "chest",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 85,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 18,
+        "wardRating": 10,
+        "swift": 2,
+        "vigor": 2
+      },
+      "cards": [
+        "evasive_roll",
+        "step_forward",
+        "step_back"
+      ],
+      "desc": "가죽 재질 몸통 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "chest_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "chest_chain_hauberk",
+      "name": "사슬갑옷",
+      "slot": "chest",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 3,
+      "value": 95,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 28,
+        "wardRating": 10,
+        "vigor": 3
+      },
+      "cards": [
+        "iron_guard",
+        "iron_guard",
+        "step_forward"
+      ],
+      "desc": "사슬 재질 몸통 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "chest_chain",
+      "modularMaterial": "chainmail"
+    },
+    {
+      "id": "arm_plate_knight",
+      "name": "판금갑옷",
+      "slot": "chest",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 3,
+      "weight": 4,
+      "value": 130,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 40,
+        "wardRating": 14,
+        "vigor": 4
+      },
+      "cards": [
+        "iron_guard",
+        "brace_stance",
+        "iron_rampart"
+      ],
+      "desc": "판금 재질 몸통 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "plate"
+    },
+    {
+      "id": "arm_templar_vestment",
+      "name": "천로브",
+      "slot": "chest",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 120,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 14,
+        "wardRating": 34,
+        "spirit": 3,
+        "vigor": 2
+      },
+      "cards": [
+        "sanctified_ward",
+        "pilgrim_march",
+        "step_back"
+      ],
+      "desc": "천 재질 몸통 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "chest_cloth",
+      "modularMaterial": "cloth"
+    },
+    {
+      "id": "arm_voidweaver_mantle",
+      "name": "천로브",
+      "slot": "chest",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 175,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 20,
+        "wardRating": 48,
+        "spirit": 4,
+        "swift": 2
+      },
+      "cards": [
+        "mana_barrier",
+        "phase_retreat",
+        "rune_channel"
+      ],
+      "desc": "천 재질 몸통 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "chest_cloth",
+      "modularMaterial": "cloth"
+    },
+    {
+      "id": "arm_crimson_cuirass",
+      "name": "판금갑옷",
+      "slot": "chest",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 3,
+      "weight": 4,
+      "value": 190,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 56,
+        "wardRating": 20,
+        "vigor": 5
+      },
+      "cards": [
+        "clot_armor",
+        "crimson_lunge",
+        "iron_guard"
+      ],
+      "desc": "판금 재질 몸통 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "plate"
+    },
+    {
+      "id": "arm_dragonscale_aegis",
+      "name": "판금갑옷",
+      "slot": "chest",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 3,
+      "weight": 4,
+      "value": 340,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 72,
+        "wardRating": 28,
+        "vigor": 7
+      },
+      "cards": [
+        "fortress_oath",
+        "iron_rampart",
+        "spiked_plate"
+      ],
+      "desc": "판금 재질 몸통 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "chest_armor",
+      "modularMaterial": "plate"
+    },
+    {
+      "id": "legs_padded_trousers",
+      "name": "가죽바지",
+      "slot": "legs",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 45,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 10,
+        "vigor": 1,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "가죽 재질 다리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "legs_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "legs_cloth_trousers",
+      "name": "천바지",
+      "slot": "legs",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 6,
+        "wardRating": 14,
+        "spirit": 1,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "천 재질 다리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "legs_cloth",
+      "modularMaterial": "cloth"
+    },
+    {
+      "id": "legs_leather_pants",
+      "name": "가죽바지",
+      "slot": "legs",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 70,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 14,
+        "wardRating": 6,
+        "swift": 2,
+        "vigor": 1
+      },
+      "cards": [],
+      "desc": "가죽 재질 다리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "legs_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "legs_chain_chausses",
+      "name": "사슬바지",
+      "slot": "legs",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 18,
+        "wardRating": 6,
+        "vigor": 2
+      },
+      "cards": [],
+      "desc": "사슬 재질 다리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "legs_chain",
+      "modularMaterial": "chainmail"
+    },
+    {
+      "id": "legs_chain_greaves",
+      "name": "사슬바지",
+      "slot": "legs",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 90,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 24,
+        "wardRating": 8,
+        "vigor": 3
+      },
+      "cards": [],
+      "desc": "사슬 재질 다리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "legs_chain",
+      "modularMaterial": "chainmail"
+    },
+    {
+      "id": "legs_shadow_cuisses",
+      "name": "가죽바지",
+      "slot": "legs",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 160,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 28,
+        "wardRating": 14,
+        "swift": 3,
+        "vigor": 3
+      },
+      "cards": [],
+      "desc": "가죽 재질 다리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "legs_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "legs_titan_greaves",
+      "name": "판금바지",
+      "slot": "legs",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 3,
+      "value": 270,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 48,
+        "wardRating": 20,
+        "vigor": 5
+      },
+      "cards": [],
+      "desc": "판금 재질 다리 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "legs_greaves",
+      "modularMaterial": "plate"
+    },
+    {
+      "id": "hands_raider_gloves",
+      "name": "가죽장갑",
+      "slot": "hands",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 1,
+      "value": 45,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 6,
+        "might": 1,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "가죽 재질 손 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "hands_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "hands_cloth_gloves",
+      "name": "천장갑",
+      "slot": "hands",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 1,
+      "value": 60,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 4,
+        "wardRating": 10,
+        "spirit": 1,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "천 재질 손 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "hands_cloth",
+      "modularMaterial": "cloth"
+    },
+    {
+      "id": "hands_leather_gloves",
+      "name": "가죽장갑",
+      "slot": "hands",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 1,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 8,
+        "might": 1,
+        "swift": 2
+      },
+      "cards": [],
+      "desc": "가죽 재질 손 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "hands_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "hands_chain_gauntlets",
+      "name": "사슬장갑",
+      "slot": "hands",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 2,
+      "value": 70,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 12,
+        "might": 2,
+        "vigor": 1
+      },
+      "cards": [],
+      "desc": "사슬 재질 손 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "hands_chain",
+      "modularMaterial": "chainmail"
+    },
+    {
+      "id": "hands_steel_gauntlets",
+      "name": "판금장갑",
+      "slot": "hands",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 2,
+      "value": 95,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 16,
+        "might": 2,
+        "vigor": 1
+      },
+      "cards": [],
+      "desc": "판금 재질 손 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "hands_gauntlets",
+      "modularMaterial": "plate"
+    },
+    {
+      "id": "hands_crimson_grips",
+      "name": "사슬장갑",
+      "slot": "hands",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 2,
+      "value": 170,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 22,
+        "might": 3,
+        "swift": 2
+      },
+      "cards": [],
+      "desc": "사슬 재질 손 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "hands_chain",
+      "modularMaterial": "chainmail"
+    },
+    {
+      "id": "hands_void_claws",
+      "name": "판금장갑",
+      "slot": "hands",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 1,
+      "weight": 2,
+      "value": 285,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 30,
+        "might": 4,
+        "swift": 2,
+        "vigor": 2
+      },
+      "cards": [],
+      "desc": "판금 재질 손 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "hands_gauntlets",
+      "modularMaterial": "plate"
+    },
+    {
+      "id": "feet_worn_boots",
+      "name": "가죽신발",
+      "slot": "feet",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 45,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 6,
+        "swift": 2
+      },
+      "cards": [],
+      "desc": "가죽 재질 발 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "feet_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "feet_cloth_shoes",
+      "name": "천신발",
+      "slot": "feet",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 60,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 4,
+        "wardRating": 10,
+        "swift": 2,
+        "spirit": 1
+      },
+      "cards": [],
+      "desc": "천 재질 발 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "feet_cloth",
+      "modularMaterial": "cloth"
+    },
+    {
+      "id": "feet_leather_boots",
+      "name": "가죽신발",
+      "slot": "feet",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 9,
+        "swift": 3,
+        "vigor": 1
+      },
+      "cards": [],
+      "desc": "가죽 재질 발 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "feet_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "feet_chain_boots",
+      "name": "사슬신발",
+      "slot": "feet",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 70,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 13,
+        "swift": 2,
+        "vigor": 1
+      },
+      "cards": [],
+      "desc": "사슬 재질 발 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "feet_chain",
+      "modularMaterial": "chainmail"
+    },
+    {
+      "id": "feet_iron_sabatons",
+      "name": "판금신발",
+      "slot": "feet",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 90,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 18,
+        "swift": 2,
+        "vigor": 2
+      },
+      "cards": [],
+      "desc": "판금 재질 발 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "feet_boots",
+      "modularMaterial": "plate"
+    },
+    {
+      "id": "feet_phantom_treads",
+      "name": "가죽신발",
+      "slot": "feet",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 165,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 18,
+        "swift": 4,
+        "vigor": 2
+      },
+      "cards": [],
+      "desc": "가죽 재질 발 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "feet_leather",
+      "modularMaterial": "leather"
+    },
+    {
+      "id": "feet_abysswalker_boots",
+      "name": "판금신발",
+      "slot": "feet",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 2,
+      "value": 275,
+      "bonusHp": 0,
+      "baseStats": {
+        "armorRating": 30,
+        "swift": 4,
+        "vigor": 3
+      },
+      "cards": [],
+      "desc": "판금 재질 발 방어구.",
+      "classId": "neutral",
+      "visualArchetype": "feet_boots",
+      "modularMaterial": "plate"
+    },
+    {
+      "id": "cloak_traveler_cape",
+      "name": "버건디 망토",
+      "slot": "cloak",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 55,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 10,
+        "armorRating": 6,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "천 재질 망토.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_burgundy",
+      "modularCape": "burgundy"
+    },
+    {
+      "id": "cloak_cloth_black",
+      "name": "검정 망토",
       "slot": "cloak",
       "rarity": "uncommon",
       "freeBasic": false,
@@ -2478,16 +2001,337 @@
       "value": 75,
       "bonusHp": 0,
       "baseStats": {
-        "wardRating": 45,
-        "armorRating": 28,
-        "swift": 3,
-        "spirit": 1
+        "wardRating": 14,
+        "armorRating": 8,
+        "swift": 1
       },
       "cards": [],
-      "desc": "선명한 진홍빛으로 염색된 고급 천 망토. 4프레임 펄럭임 애니메이션이 적용됩니다.",
+      "desc": "천 재질 망토.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_black",
+      "modularCape": "burgundy"
+    },
+    {
+      "id": "cloak_cloth_blue",
+      "name": "파랑 망토",
+      "slot": "cloak",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 14,
+        "armorRating": 8,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "천 재질 망토.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_blue",
+      "modularCape": "blue"
+    },
+    {
+      "id": "cloak_cloth_burgundy",
+      "name": "버건디 망토",
+      "slot": "cloak",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 14,
+        "armorRating": 8,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "천 재질 망토.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_burgundy",
+      "modularCape": "burgundy"
+    },
+    {
+      "id": "cloak_cloth_green",
+      "name": "초록 망토",
+      "slot": "cloak",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 14,
+        "armorRating": 8,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "천 재질 망토.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_green",
+      "modularCape": "green"
+    },
+    {
+      "id": "cloak_cloth_red",
+      "name": "빨강 망토",
+      "slot": "cloak",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 75,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 14,
+        "armorRating": 8,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "천 재질 망토.",
       "classId": "neutral",
       "visualArchetype": "cloak_burgundy",
       "modularCape": "red"
+    },
+    {
+      "id": "cloak_vigilant_mantle",
+      "name": "파랑 망토",
+      "slot": "cloak",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 110,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 20,
+        "armorRating": 12,
+        "swift": 2
+      },
+      "cards": [],
+      "desc": "천 재질 망토.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_blue",
+      "modularCape": "blue"
+    },
+    {
+      "id": "cloak_abyss_shroud",
+      "name": "버건디 망토",
+      "slot": "cloak",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 185,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 28,
+        "armorRating": 18,
+        "swift": 2,
+        "spirit": 1
+      },
+      "cards": [],
+      "desc": "천 재질 망토.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_burgundy",
+      "modularCape": "burgundy"
+    },
+    {
+      "id": "cloak_sovereign_wings",
+      "name": "빨강 망토",
+      "slot": "cloak",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 2,
+      "weight": 1,
+      "value": 320,
+      "bonusHp": 0,
+      "baseStats": {
+        "wardRating": 38,
+        "armorRating": 24,
+        "swift": 3,
+        "spirit": 2
+      },
+      "cards": [],
+      "desc": "천 재질 망토.",
+      "classId": "neutral",
+      "visualArchetype": "cloak_burgundy",
+      "modularCape": "red"
+    },
+    {
+      "id": "neck_bronze_pendant",
+      "name": "청동 목걸이",
+      "slot": "neck",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 55,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 1,
+        "wardRating": 8
+      },
+      "cards": [],
+      "desc": "청동 재질 목걸이.",
+      "classId": "neutral",
+      "visualArchetype": "necklace"
+    },
+    {
+      "id": "neck_amber_amulet",
+      "name": "호박석 목걸이",
+      "slot": "neck",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 110,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 2,
+        "wardRating": 16,
+        "vigor": 1
+      },
+      "cards": [],
+      "desc": "호박석 장식 목걸이.",
+      "classId": "neutral",
+      "visualArchetype": "necklace"
+    },
+    {
+      "id": "neck_soul_locket",
+      "name": "룬 목걸이",
+      "slot": "neck",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 180,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 3,
+        "wardRating": 24,
+        "vigor": 2
+      },
+      "cards": [],
+      "desc": "룬이 새겨진 목걸이.",
+      "classId": "neutral",
+      "visualArchetype": "necklace"
+    },
+    {
+      "id": "neck_heart_of_oath",
+      "name": "황금 목걸이",
+      "slot": "neck",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 310,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 4,
+        "wardRating": 34,
+        "vigor": 3
+      },
+      "cards": [],
+      "desc": "황금 세공 목걸이.",
+      "classId": "neutral",
+      "visualArchetype": "necklace"
+    },
+    {
+      "id": "ring_iron_band",
+      "name": "강철 반지",
+      "slot": "ring",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 50,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 1,
+        "swift": 1
+      },
+      "cards": [],
+      "desc": "강철 재질 반지.",
+      "classId": "neutral",
+      "visualArchetype": "ring"
+    },
+    {
+      "id": "ring_sapphire_signet",
+      "name": "청옥 반지",
+      "slot": "ring",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 105,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 2,
+        "swift": 1,
+        "wardRating": 10
+      },
+      "cards": [],
+      "desc": "청옥 보석 반지.",
+      "classId": "neutral",
+      "visualArchetype": "ring"
+    },
+    {
+      "id": "ring_amethyst_oath",
+      "name": "자수정 반지",
+      "slot": "ring",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 175,
+      "bonusHp": 0,
+      "baseStats": {
+        "spirit": 2,
+        "swift": 2,
+        "wardRating": 16
+      },
+      "cards": [],
+      "desc": "자수정 보석 반지.",
+      "classId": "neutral",
+      "visualArchetype": "ring"
+    },
+    {
+      "id": "ring_solaris_band",
+      "name": "황금 반지",
+      "slot": "ring",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 1,
+      "h": 1,
+      "weight": 1,
+      "value": 300,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 3,
+        "swift": 2,
+        "vigor": 2
+      },
+      "cards": [],
+      "desc": "황금 세공 반지.",
+      "classId": "neutral",
+      "visualArchetype": "ring"
     }
   ],
   "treasures": [

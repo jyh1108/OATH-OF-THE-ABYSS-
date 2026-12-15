@@ -101,6 +101,7 @@ export function renderLobbyMerchants({
               <button class="stash-item-card rarity-box-${rarInfo.id}" data-buy-item="${item.id}" ${canBuy ? "" : "disabled"}>
                 <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
                   <span class="badge">${getSlotIcon(item.slot)} ${getSlotLabel(item.slot)}</span>
+                  ${item.modularMaterial ? `<span class="badge">${{cloth:"천",leather:"가죽",chainmail:"사슬",plate:"판금"}[item.modularMaterial] || item.modularMaterial}</span>` : item.slot === "cloak" ? `<span class="badge">천</span>` : ""}
                   <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
                   <span class="badge">${rarInfo.gearScore}GS</span>
                 </div>

@@ -512,21 +512,45 @@ export function renderLeftEquipmentSheet({
   `;
 }
 
+const MATERIAL_BADGE_MAP = {
+  cloth:     { ico: "🧵", label: "재질: 천",   color: "#93c5fd" },
+  leather:   { ico: "🥾", label: "재질: 가죽", color: "#fdba74" },
+  chainmail: { ico: "⛓️", label: "재질: 사슬", color: "#cbd5e1" },
+  plate:     { ico: "🛡️", label: "재질: 판금", color: "#e2e8f0" }
+};
+
+const CAPE_COLOR_KO = {
+  burgundy: "버건디",
+  green: "초록",
+  blue: "파랑",
+  red: "빨강"
+};
+
 export function renderEquipStatBlockHtml(itemDef, affixes = []) {
   const fixedList = formatStatEntries(getBaseFixedStats(itemDef));
   const affixList = formatAffixList(affixes);
+  const matInfo = itemDef && itemDef.modularMaterial ? MATERIAL_BADGE_MAP[itemDef.modularMaterial] : null;
+  const matBadge = matInfo
+    ? `<span class="badge" style="margin-bottom:4px;margin-right:4px;color:${matInfo.color};border-color:rgba(203,213,225,0.45);">${matInfo.ico} ${matInfo.label}</span>`
+    : itemDef && itemDef.slot === "cloak"
+    ? `<span class="badge" style="margin-bottom:4px;margin-right:4px;color:#93c5fd;border-color:rgba(147,197,253,0.45);">🧵 재질: 천 (${CAPE_COLOR_KO[itemDef.modularCape] || "기본"})</span>`
+    : "";
   const penBadge =
     itemDef && itemDef.armorPen > 0
-      ? `<span class="badge" style="margin-bottom:4px;margin-left:4px;color:#fca5a5;border-color:rgba(248,113,113,0.5);">🗡️ 방어력 관통 ${itemDef.armorPen}%</span>`
+      ? `<span class="badge" style="margin-bottom:4px;margin-right:4px;color:#fca5a5;border-color:rgba(248,113,113,0.5);">🗡️ 방어력 관통 ${itemDef.armorPen}%</span>`
       : "";
   const handBadge =
     itemDef && itemDef.slot === "weapon"
-      ? `<span class="badge" style="margin-bottom:4px;color:${itemDef.twoHanded ? "#fb923c" : "#93c5fd"};">${
-          itemDef.twoHanded ? "⚔️ 양손무기 (보조칸 동시 점유)" : "🗡️ 한손무기 (보조무기 착용 가능)"
+      ? `<span class="badge" style="margin-bottom:4px;margin-right:4px;color:${itemDef.twoHanded ? "#fb923c" : "#93c5fd"};">${
+          itemDef.twoHanded ? "⚔️ 양손무기 (보조칸 동시 점유)" : "🗡️ 한손 주무기 (보조무기 착용 가능)"
+        }</span>`
+      : itemDef && itemDef.slot === "offhand"
+      ? `<span class="badge" style="margin-bottom:4px;margin-right:4px;color:#93c5fd;">${
+          itemDef.isShield ? "🛡️ 오른손 방패" : "🗡️ 오른손 보조무기"
         }</span>`
       : "";
   return `
-    ${handBadge}${penBadge}
+    ${matBadge}${handBadge}${penBadge}
     ${
       fixedList.length
         ? `<div class="insp-stat-block fixed">

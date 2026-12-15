@@ -104,7 +104,7 @@ function getCreatePreviewStats(cls, data) {
   const eqIds = [cls.starter.weapon, cls.starter.offhand, cls.starter.chest || cls.starter.armor];
   const items = eqIds.map((id) => data.itemMap[id]).filter(Boolean);
   const bonusHp = items.reduce((sum, it) => sum + (it.bonusHp || 0), 0);
-  const deckCount = items.reduce((sum, it) => sum + (it.cards ? it.cards.length : 0), 0);
+  const deckCount = 2 + items.reduce((sum, it) => sum + (it.cards ? it.cards.length : 0), 0);
   const skills = (cls.skills || []).map((sid) => data.skillMap[sid]).filter(Boolean);
 
   return {
@@ -411,7 +411,7 @@ function renderCreateMode({
   let detailHtml = "";
   if (!isLocked) {
     const stats = getCreatePreviewStats(activeCls, data);
-    const slotLabels = ["무기", "보조", "갑옷"];
+    const slotLabelMap = { weapon: "주무기", offhand: "보조", chest: "갑옷" };
     detailHtml = `
       <div class="cs-stat-strip">
         <div class="cs-stat-box">
@@ -447,7 +447,7 @@ function renderCreateMode({
             .map(
               (it, idx) => `
               <div class="cs-relic-card" title="${it.desc}">
-                <div class="cs-relic-slot">${slotLabels[idx] || "장비"} · ${it.cards.length}장</div>
+                <div class="cs-relic-slot">${slotLabelMap[it.slot] || "장비"} · ${it.cards.length}장</div>
                 <div class="cs-relic-name rarity-${it.rarity}">${it.name}</div>
               </div>
             `
