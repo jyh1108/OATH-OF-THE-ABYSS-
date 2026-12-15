@@ -151,6 +151,20 @@
     },
     "capeFrameMs": 180,
     "capeFrames": 4,
-    "weaponIconsRoot": "./assets/character/weapons/icons"
+    "weaponIconsRoot": "./assets/character/weapons/icons",
+    "version": "3.0.0",
+    "classes": [
+      "fighter",
+      "rogue",
+      "ranger",
+      "wizard",
+      "barbarian",
+      "cleric"
+    ],
+    "genders": [
+      "male",
+      "female"
+    ],
+    "portraitsRoot": "./assets/character/portraits"
   }
 }

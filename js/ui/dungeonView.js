@@ -1,6 +1,7 @@
 import { ROOM_META, getDirectionChoices } from "../engine/mapGenerator.js";
 import { getGridStats } from "../engine/gridInventory.js";
 import { renderClassPortraitSvg } from "./heroArt.js";
+import { renderModularPortraitHtml } from "./modularCharacterBridge.js";
 import { renderDungeonSceneSvg } from "./dungeonSceneArt.js";
 import { soundFx } from "../soundFx.js";
 
@@ -17,6 +18,7 @@ export function detachDungeonListeners() {
 export function renderDungeon({
   root,
   run,
+  profile = null,
   data,
   onMoveRoom,
   onUseCurrentRoom,
@@ -142,7 +144,7 @@ export function renderDungeon({
           <div class="dng-hud-bottom">
             <div class="dng-hero-badge">
               <div class="dng-hero-portrait" style="border-color:${cls.themeColor || "var(--accent-torch)"};">
-                ${renderClassPortraitSvg(cls)}
+                ${renderModularPortraitHtml({ classId: cls.id, gender: (profile && profile.gender) || "male", locked: false, alt: run.characterName || cls.name, fallbackHtml: renderClassPortraitSvg(cls) })}
               </div>
               <div class="dng-hero-vitals">
                 <div class="dng-hero-name">${run.characterName || cls.name}</div>

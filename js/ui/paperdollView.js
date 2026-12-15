@@ -13,6 +13,7 @@ import {
 import { getHideoutBonuses } from "../engine/hideout.js";
 import { getEquippedSlotInstance, BASE_MAX_WEIGHT } from "../state.js";
 import { renderClassPortraitSvg } from "./heroArt.js";
+import { renderModularPortraitHtml } from "./modularCharacterBridge.js";
 import { renderEmptySlotSilhouetteSvg, renderItemArtSvg } from "./itemArt.js";
 
 function renderPaperdollRuneBackdrop() {
@@ -124,7 +125,7 @@ function renderCharacterDetailTab({
       <!-- 캐릭터 프로필 헤더 -->
       <div class="detail-hero-card">
         <div class="detail-hero-portrait" style="border-color:${curClass.themeColor || "var(--accent-torch)"};">
-          ${renderClassPortraitSvg(curClass)}
+          ${renderModularPortraitHtml({ classId: curClass.id, gender: profile.gender || "male", locked: false, alt: profile.name, fallbackHtml: renderClassPortraitSvg(curClass) })}
         </div>
         <div class="detail-hero-info">
           <div class="detail-hero-name-row">

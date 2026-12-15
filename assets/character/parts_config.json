@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "3.0.0",
   "canvas": {
     "width": 768,
     "height": 1024,
@@ -7,8 +7,99 @@
       "x": 384,
       "y": 970
     },
-    "description": "All character layer PNGs share identical 768x1024 dimensions and bottom-center ground pivot (384, 970) for zero-jitter real-time armor, cape, and weapon swapping."
+    "description": "All character layer PNGs share identical 768x1024 dimensions and bottom-center ground pivot (384, 970) for zero-jitter real-time class/gender, armor, headgear, cape, and weapon swapping."
   },
+  "classes": [
+    {
+      "id": "fighter",
+      "nameKo": "파이터",
+      "defaultWeapon": {
+        "mainHand": "arming_sword",
+        "offHand": "kite_shield"
+      }
+    },
+    {
+      "id": "rogue",
+      "nameKo": "도적",
+      "defaultWeapon": {
+        "mainHand": "dagger",
+        "offHand": "dagger"
+      }
+    },
+    {
+      "id": "ranger",
+      "nameKo": "레인저",
+      "defaultWeapon": {
+        "mainHand": "bow",
+        "offHand": "two_handed"
+      }
+    },
+    {
+      "id": "wizard",
+      "nameKo": "마법사",
+      "defaultWeapon": {
+        "mainHand": "mage_staff",
+        "offHand": "two_handed"
+      }
+    },
+    {
+      "id": "barbarian",
+      "nameKo": "바바리안",
+      "defaultWeapon": {
+        "mainHand": "battleaxe",
+        "offHand": "two_handed"
+      }
+    },
+    {
+      "id": "cleric",
+      "nameKo": "클레릭",
+      "defaultWeapon": {
+        "mainHand": "morningstar",
+        "offHand": "round_buckler"
+      }
+    }
+  ],
+  "genders": [
+    "male",
+    "female"
+  ],
+  "materials": [
+    "cloth",
+    "leather",
+    "chainmail",
+    "plate"
+  ],
+  "headgearOptions": [
+    "none",
+    "cloth",
+    "leather",
+    "chainmail",
+    "plate"
+  ],
+  "capeColors": [
+    "burgundy",
+    "green",
+    "blue",
+    "red"
+  ],
+  "poses": [
+    "unarmed",
+    "sword_kite",
+    "sword_buckler",
+    "greatsword",
+    "battleaxe",
+    "halberd",
+    "bow",
+    "crossbow",
+    "mage_staff",
+    "dual_daggers",
+    "dagger_right",
+    "hand_crossbow_right",
+    "hand_crossbow_dagger",
+    "morningstar_right",
+    "morningstar_kite",
+    "morningstar_buckler"
+  ],
   "renderOrder": [
     {
       "slot": "cape",
@@ -35,48 +126,29 @@
       "zIndex": 3,
       "optional": false,
       "animated": false,
-      "note": "Armless torso layer; arms are rendered in the top pose layer."
+      "note": "Armless torso layer shared across all 6 classes, both genders, and all 16 weapon poses."
     },
     {
-      "slot": "head",
+      "slot": "face",
       "zIndex": 4,
       "optional": false,
-      "animated": false
+      "animated": false,
+      "note": "Uses parts/faces/{class}_{gender}.png when headgear==='none', or parts/faces_helm/{class}_{gender}.png when wearing headgear."
+    },
+    {
+      "slot": "headgear",
+      "zIndex": 5,
+      "optional": true,
+      "animated": false,
+      "note": "Face-cutout helmet/hood overlay from parts/headgear/headgear_{material}.png."
     },
     {
       "slot": "pose",
-      "zIndex": 5,
+      "zIndex": 6,
       "optional": false,
       "animated": false,
-      "note": "Arms + hands/gauntlets + held weapon/shield, selected by (resolvedPose, handsMaterial)."
+      "note": "Arms + hands/gauntlets + held weapon/shield from parts/poses/{pose}/{pose}_{hands}.png."
     }
-  ],
-  "materials": [
-    "cloth",
-    "leather",
-    "chainmail",
-    "plate"
-  ],
-  "capeColors": [
-    "burgundy",
-    "green",
-    "blue",
-    "red"
-  ],
-  "poses": [
-    "unarmed",
-    "sword_kite",
-    "sword_buckler",
-    "greatsword",
-    "battleaxe",
-    "halberd",
-    "bow",
-    "crossbow",
-    "mage_staff",
-    "dual_daggers",
-    "dagger_right",
-    "hand_crossbow_right",
-    "hand_crossbow_dagger"
   ],
   "weaponEquipmentRules": [
     {
@@ -97,8 +169,22 @@
     {
       "mainHand": "arming_sword",
       "offHand": "none",
-      "pose": "sword_buckler",
-      "note": "Fallback or pair with shield"
+      "pose": "sword_buckler"
+    },
+    {
+      "mainHand": "morningstar",
+      "offHand": "none",
+      "pose": "morningstar_right"
+    },
+    {
+      "mainHand": "morningstar",
+      "offHand": "kite_shield",
+      "pose": "morningstar_kite"
+    },
+    {
+      "mainHand": "morningstar",
+      "offHand": "round_buckler",
+      "pose": "morningstar_buckler"
     },
     {
       "mainHand": "dagger",
@@ -152,7 +238,55 @@
     }
   ],
   "assets": {
-    "head": {
+    "faces": {
+      "fighter_male": "parts/faces/fighter_male.png",
+      "fighter_female": "parts/faces/fighter_female.png",
+      "rogue_male": "parts/faces/rogue_male.png",
+      "rogue_female": "parts/faces/rogue_female.png",
+      "ranger_male": "parts/faces/ranger_male.png",
+      "ranger_female": "parts/faces/ranger_female.png",
+      "wizard_male": "parts/faces/wizard_male.png",
+      "wizard_female": "parts/faces/wizard_female.png",
+      "barbarian_male": "parts/faces/barbarian_male.png",
+      "barbarian_female": "parts/faces/barbarian_female.png",
+      "cleric_male": "parts/faces/cleric_male.png",
+      "cleric_female": "parts/faces/cleric_female.png"
+    },
+    "facesHelm": {
+      "fighter_male": "parts/faces_helm/fighter_male.png",
+      "fighter_female": "parts/faces_helm/fighter_female.png",
+      "rogue_male": "parts/faces_helm/rogue_male.png",
+      "rogue_female": "parts/faces_helm/rogue_female.png",
+      "ranger_male": "parts/faces_helm/ranger_male.png",
+      "ranger_female": "parts/faces_helm/ranger_female.png",
+      "wizard_male": "parts/faces_helm/wizard_male.png",
+      "wizard_female": "parts/faces_helm/wizard_female.png",
+      "barbarian_male": "parts/faces_helm/barbarian_male.png",
+      "barbarian_female": "parts/faces_helm/barbarian_female.png",
+      "cleric_male": "parts/faces_helm/cleric_male.png",
+      "cleric_female": "parts/faces_helm/cleric_female.png"
+    },
+    "portraits": {
+      "fighter_male": "portraits/fighter_male.png",
+      "fighter_female": "portraits/fighter_female.png",
+      "rogue_male": "portraits/rogue_male.png",
+      "rogue_female": "portraits/rogue_female.png",
+      "ranger_male": "portraits/ranger_male.png",
+      "ranger_female": "portraits/ranger_female.png",
+      "wizard_male": "portraits/wizard_male.png",
+      "wizard_female": "portraits/wizard_female.png",
+      "barbarian_male": "portraits/barbarian_male.png",
+      "barbarian_female": "portraits/barbarian_female.png",
+      "cleric_male": "portraits/cleric_male.png",
+      "cleric_female": "portraits/cleric_female.png"
+    },
+    "headgear": {
+      "cloth": "parts/headgear/headgear_cloth.png",
+      "leather": "parts/headgear/headgear_leather.png",
+      "chainmail": "parts/headgear/headgear_chainmail.png",
+      "plate": "parts/headgear/headgear_plate.png"
+    },
+    "headLegacy": {
       "cloth": "parts/head/head_cloth.png",
       "leather": "parts/head/head_leather.png",
       "chainmail": "parts/head/head_chainmail.png",
@@ -286,6 +420,24 @@
         "leather": "parts/poses/hand_crossbow_dagger/hand_crossbow_dagger_leather.png",
         "chainmail": "parts/poses/hand_crossbow_dagger/hand_crossbow_dagger_chainmail.png",
         "plate": "parts/poses/hand_crossbow_dagger/hand_crossbow_dagger_plate.png"
+      },
+      "morningstar_right": {
+        "cloth": "parts/poses/morningstar_right/morningstar_right_cloth.png",
+        "leather": "parts/poses/morningstar_right/morningstar_right_leather.png",
+        "chainmail": "parts/poses/morningstar_right/morningstar_right_chainmail.png",
+        "plate": "parts/poses/morningstar_right/morningstar_right_plate.png"
+      },
+      "morningstar_kite": {
+        "cloth": "parts/poses/morningstar_kite/morningstar_kite_cloth.png",
+        "leather": "parts/poses/morningstar_kite/morningstar_kite_leather.png",
+        "chainmail": "parts/poses/morningstar_kite/morningstar_kite_chainmail.png",
+        "plate": "parts/poses/morningstar_kite/morningstar_kite_plate.png"
+      },
+      "morningstar_buckler": {
+        "cloth": "parts/poses/morningstar_buckler/morningstar_buckler_cloth.png",
+        "leather": "parts/poses/morningstar_buckler/morningstar_buckler_leather.png",
+        "chainmail": "parts/poses/morningstar_buckler/morningstar_buckler_chainmail.png",
+        "plate": "parts/poses/morningstar_buckler/morningstar_buckler_plate.png"
       }
     },
     "weaponIcons": {
@@ -301,7 +453,8 @@
       "crossbow": "weapons/icons/crossbow.png",
       "mage_staff": "weapons/icons/mage_staff.png",
       "dagger": "weapons/icons/dagger.png",
-      "hand_crossbow": "weapons/icons/hand_crossbow.png"
+      "hand_crossbow": "weapons/icons/hand_crossbow.png",
+      "morningstar": "weapons/icons/morningstar.png"
     }
   }
 }

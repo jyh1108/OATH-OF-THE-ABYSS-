@@ -1,10 +1,35 @@
 {
-  "currentVersion": "v0.34",
+  "currentVersion": "v0.35",
   "releases": [
+    {
+      "version": "v0.35",
+      "date": "2026-12-15",
+      "tag": "LATEST",
+      "title": "모듈형 6직업 × 남/여 캐릭터 팩 v3.0 적용 (12종 얼굴·초상화 · 투구 컷아웃 · 모닝스타 포즈)",
+      "summary": "modular_character_6classes_complete.zip(v3.0)을 통합해 6직업×남/여 12종 고유 얼굴과 초상화, 맨머리/투구 자동 전환, 신규 모닝스타 3포즈 및 아이콘을 전면 적용했습니다.",
+      "sections": [
+        {
+          "category": "🧑‍🎨 6직업 × 남/여 12종 모듈형 얼굴 · 투구 컷아웃 · 초상화 (assets/character/, characterRenderer.js)",
+          "items": [
+            "ModularCharacterRenderer v3.0 및 parts_config.json v3.0.0 통합 — 6직업(철갑 용병=fighter · 그림자 약탈자=rogue · 심연 추적자=ranger · 심연의 룬술사=wizard · 핏빛 서약자=barbarian · 성역의 심판관=cleric) × 남/여 12종 얼굴(parts/faces, parts/faces_helm) 적용",
+            "머리 슬롯이 비어 있으면 해당 직업·성별의 맨얼굴+헤어(parts/faces)를 표시하고, 투구/두건 착용 시 faces_helm + 얼굴 컷아웃 headgear 오버레이로 자연스럽게 전환",
+            "고해상도 6직업×남/여 초상화 12장(assets/character/portraits/)을 캐릭터 선택 독 · 탐험 HUD · 인벤토리 상세보기 탭에 전면 적용"
+          ]
+        },
+        {
+          "category": "🔨 모닝스타 무기 포즈 3종 & 아이콘 추가 (equipment.json, itemArt.js)",
+          "items": [
+            "신규 무기 포즈 3종(morningstar_right · morningstar_kite · morningstar_buckler × 4재질 = 12장) 및 weapons/icons/morningstar.png 통합",
+            "성역의 심판관(클레릭) 기본 무기(잿빛 성전 망치)와 태양벼림 철퇴·치천사의 심판철퇴를 모닝스타 포즈 및 아이콘으로 연결",
+            "기존 게임 로직(js/engine/*)과 인벤토리 2탭 구조는 변경 없이 그대로 유지"
+          ]
+        }
+      ]
+    },
     {
       "version": "v0.34",
       "date": "2026-12-15",
-      "tag": "LATEST",
+      "tag": "UI",
       "title": "인벤토리 [외형] 탭 제거 · 기존 [착용 장비 / 상세보기] 2탭 구조 복원",
       "summary": "인벤토리 좌측 패널에 추가되었던 [외형] 탭을 제거해 기존 [착용 장비 / 상세보기] 2탭 구조를 유지하면서, 전투·은신처·캐릭터 선택의 ModularCharacterRenderer 실시간 외형 교체와 weapons/icons/ 아이콘은 그대로 유지했습니다.",
       "sections": [

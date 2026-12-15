@@ -398,8 +398,8 @@
       "visualArchetype": "mace_hammer",
       "hand": "left",
       "armorPen": 10,
-      "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
+      "modularWeapon": "morningstar",
+      "modularIcon": "morningstar"
     },
     {
       "id": "off_censer_basic",
@@ -483,8 +483,8 @@
       "visualArchetype": "mace_morning",
       "hand": "left",
       "armorPen": 20,
-      "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
+      "modularWeapon": "morningstar",
+      "modularIcon": "morningstar"
     },
     {
       "id": "off_sanctum_aegis",
@@ -1139,8 +1139,8 @@
       "visualArchetype": "mace_morning",
       "hand": "left",
       "armorPen": 20,
-      "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
+      "modularWeapon": "morningstar",
+      "modularIcon": "morningstar"
     },
     {
       "id": "wpn_singularity_staff",

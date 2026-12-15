@@ -9,7 +9,31 @@ import { getEquippedSlotInstance } from "../state.js";
 const MODULAR_BASE_PATH = "./assets/character/";
 export const modularRenderer = new ModularCharacterRenderer(MODULAR_BASE_PATH);
 
+/**
+ * OATH OF THE ABYSS 6직업 ID -> ModularCharacterRenderer v3.0 6클래스 ID 매핑
+ */
+export const CLASS_TO_MODULAR_CLASS = {
+  iron_mercenary:     "fighter",
+  shadow_raider:      "rogue",
+  abyss_hunter:       "ranger",
+  abyss_runecaster:   "wizard",
+  blood_oathbound:    "barbarian",
+  sanctum_inquisitor: "cleric",
+  // 직접 전달 호환
+  fighter:   "fighter",
+  rogue:     "rogue",
+  ranger:    "ranger",
+  wizard:    "wizard",
+  barbarian: "barbarian",
+  cleric:    "cleric"
+};
+
+export function resolveModularClassId(classId) {
+  return CLASS_TO_MODULAR_CLASS[classId] || "fighter";
+}
+
 export const MODULAR_MAT_LABELS = {
+  none: "맨머리",
   cloth: "천",
   leather: "가죽",
   chainmail: "사슬",
@@ -37,7 +61,10 @@ export const MODULAR_POSE_LABELS = {
   dual_daggers: "쌍단검",
   dagger_right: "단검",
   hand_crossbow_right: "한손 석궁",
-  hand_crossbow_dagger: "한손 석궁 + 보조 단검"
+  hand_crossbow_dagger: "한손 석궁 + 보조 단검",
+  morningstar_right: "모닝스타",
+  morningstar_kite: "모닝스타 + 카이트방패",
+  morningstar_buckler: "모닝스타 + 둥근방패"
 };
 
 const VALID_MATERIALS = new Set(["cloth", "leather", "chainmail", "plate"]);
@@ -50,8 +77,8 @@ const FALLBACK_WEAPON_MAP = {
   sword_short: "dagger",
   dagger_rondel: "dagger",
   dagger_stiletto: "dagger",
-  mace_morning: "arming_sword",
-  mace_hammer: "arming_sword",
+  mace_morning: "morningstar",
+  mace_hammer: "morningstar",
   bow_survival: "bow",
   bow_recurve: "bow",
   bow_long: "bow",
@@ -130,14 +157,22 @@ function inferWeaponId(eq, isMainHand = true) {
 }
 
 /**
- * 게임 profile의 장착 장비를 ModularCharacterRenderer 8슬롯 장비 객체로 변환
- * - slots: head, armor, pants, boots, hands, cape, mainHand, offHand
- * - resolveWeaponPose(mainHand, offHand)로 포즈 자동 매핑
+ * 게임 profile의 직업·성별·착용 장비를 ModularCharacterRenderer v3.0 상태 객체로 변환
+ * - characterClass: 6직업 매핑 ('fighter'|'rogue'|'ranger'|'wizard'|'barbarian'|'cleric')
+ * - gender: 'male' | 'female'
+ * - headgear: 머리 슬롯이 비어 있으면 'none'(맨얼굴+헤어), 착용 시 재질('cloth'|'leather'|'chainmail'|'plate')
+ * - armor, pants, boots, hands, cape, mainHand, offHand, pose
  */
 export function buildModularEquipmentState(profile, data) {
+  const characterClass = resolveModularClassId(profile && profile.classId);
+  const gender = profile && profile.gender === "female" ? "female" : "male";
+
   if (!profile || !profile.equipped || !data || !data.itemMap) {
     return {
-      head: "cloth",
+      characterClass,
+      gender,
+      headgear: "none",
+      head: "none",
       armor: "cloth",
       pants: "cloth",
       boots: "cloth",
@@ -161,7 +196,8 @@ export function buildModularEquipmentState(profile, data) {
   const mainEq = getEquippedSlotInstance(profile, mainKey, data);
   const offEq = getEquippedSlotInstance(profile, offKey, data);
 
-  const head = inferMaterial(headEq, "cloth");
+  // 머리가 비어 있으면 'none' -> parts/faces/{cls}_{gender}.png 맨얼굴 표시!
+  const headgear = headEq ? inferMaterial(headEq, "leather") : "none";
   const armor = inferMaterial(chestEq, "cloth");
   const pants = inferMaterial(legsEq, "cloth");
   const boots = inferMaterial(feetEq, "cloth");
@@ -174,7 +210,6 @@ export function buildModularEquipmentState(profile, data) {
     offHand = "two_handed";
   } else {
     offHand = inferWeaponId(offEq, false);
-    // 주무기가 비어있고 보조무기만 단검/한손검인 경우 자연스럽게 단검 포즈로 처리
     if (mainHand === "none" && offHand === "dagger") {
       mainHand = "dagger";
       offHand = "none";
@@ -184,7 +219,10 @@ export function buildModularEquipmentState(profile, data) {
   const pose = resolveWeaponPose(mainHand, offHand);
 
   return {
-    head,
+    characterClass,
+    gender,
+    headgear,
+    head: headgear,
     armor,
     pants,
     boots,
@@ -197,8 +235,39 @@ export function buildModularEquipmentState(profile, data) {
 }
 
 /**
+ * 6직업 × 남/여 12종 고해상도 초상화 PNG (./assets/character/portraits/{cls}_{gender}.png) 렌더러
+ * - 잠금 직업이거나 로드 실패 시 기존 SVG 폴백 표시
+ */
+export function renderModularPortraitHtml({
+  classId,
+  gender = "male",
+  locked = false,
+  alt = "캐릭터",
+  fallbackHtml = ""
+}) {
+  if (locked || !CLASS_TO_MODULAR_CLASS[classId]) {
+    return fallbackHtml;
+  }
+  const modCls = resolveModularClassId(classId);
+  const g = gender === "female" ? "female" : "male";
+  const src = modularRenderer.getPortraitPath(modCls, g);
+
+  return `
+    <span class="modular-portrait-wrap">
+      <img
+        class="modular-portrait-img"
+        src="${escapeAttr(src)}"
+        alt="${escapeAttr(alt)}"
+        draggable="false"
+        onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb)fb.classList.remove('hidden');"
+      />
+      <span class="modular-portrait-fallback hidden" aria-hidden="true">${fallbackHtml}</span>
+    </span>
+  `;
+}
+
+/**
  * ModularCharacterRenderer용 <canvas width="768" height="1024"> 마크업 생성
- * - data-modular-eq 속성에 8슬롯 JSON 직렬화 저장 -> mountModularCanvases(root)에서 즉시 바인딩
  */
 export function renderModularCharacterCanvasHtml({
   profile,
@@ -232,7 +301,7 @@ export function renderModularCharacterCanvasHtml({
 // ==========================================================
 // 싱글턴 RAF 루프 매니저 (180ms cape_anim 4프레임 루프 · 오프스크린 더블버퍼 무깜빡임)
 // ==========================================================
-const mountedEntries = new Map(); // canvas -> entry
+const mountedEntries = new Map();
 let rafId = null;
 
 function createScratchBuffer() {
@@ -264,8 +333,7 @@ async function renderEntry(entry, timeMs) {
     ctx.drawImage(scratch.canvas, 0, 0);
     entry.hasDrawnOnce = true;
 
-    // 4프레임 망토 이미지 백그라운드 프리로드 (첫 프레임 이후 전환 끊김 방지)
-    if (flutter && eq.cape && eq.cape !== "none" && !entry.preloadedCape) {
+    if (flutter && eq.cape && eq.cape !== "none" && entry.preloadedCape !== eq.cape) {
       entry.preloadedCape = eq.cape;
       for (let f = 0; f < modularRenderer.capeFrames; f++) {
         modularRenderer.loadImage(`parts/cape_anim/cape_${eq.cape}_f${f}.png`);
@@ -311,13 +379,8 @@ function ensureModularLoopRunning() {
   rafId = requestAnimationFrame(tickModularLoop);
 }
 
-/**
- * DOM에 마운트된 모든 ModularCharacterRenderer <canvas>를 즉시 렌더링하고
- * 180ms cape_anim 루프에 등록합니다. (장비 변경 시 즉시 최신 외형 반영)
- */
 export function mountModularCanvases(root) {
   if (!root) return;
-  // 먼저 떨어져 나간 캔버스 정리
   for (const canvas of mountedEntries.keys()) {
     if (!canvas.isConnected) mountedEntries.delete(canvas);
   }

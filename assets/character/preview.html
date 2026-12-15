@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>실시간 장비·무기 통합 프리뷰 (768×1024 · 6레이어 · 13포즈)</title>
+<title>6직업 남·여 실시간 장비·무기 통합 프리뷰 (768×1024 · 16포즈)</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -12,46 +12,56 @@
     display: flex; flex-direction: column; align-items: center;
     min-height: 100vh; padding: 18px;
   }
-  h1 { font-size: 1.2rem; margin: 0 0 14px; color: #d9c8ff; }
+  h1 { font-size: 1.18rem; margin: 0 0 14px; color: #d9c8ff; text-align: center; }
   .layout {
     display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;
-    align-items: flex-start; max-width: 1120px; width: 100%;
+    align-items: flex-start; max-width: 1180px; width: 100%;
   }
   .stage {
     background: radial-gradient(circle at 50% 58%, #2b243b 0%, #161320 75%);
     border: 1px solid #38304d; border-radius: 14px; padding: 12px;
     display: flex; flex-direction: column; align-items: center; gap: 8px;
+    position: relative;
   }
+  .portrait-badge {
+    position: absolute; top: 14px; left: 14px;
+    width: 76px; height: 76px; border-radius: 10px;
+    background: radial-gradient(circle, #302845 0%, #171322 100%);
+    border: 2px solid #594b7d; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .portrait-badge img { width: 100%; height: 100%; object-fit: contain; }
   canvas { width: 420px; height: 560px; max-width: 100%; display: block; }
-  .status { font-size: 0.8rem; color: #a79bc2; }
+  .status { font-size: 0.78rem; color: #a79bc2; text-align: center; max-width: 420px; }
   .panel {
-    flex: 1; min-width: 310px; max-width: 560px;
+    flex: 1; min-width: 320px; max-width: 600px;
     background: #1c1827; border: 1px solid #312a44; border-radius: 14px;
-    padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    padding: 16px; display: flex; flex-direction: column; gap: 11px;
   }
   .section-title {
-    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+    font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em;
     color: #9386b5; border-bottom: 1px solid #2b243d; padding-bottom: 4px; margin-top: 2px;
   }
   .slot-row { display: flex; flex-direction: column; gap: 5px; }
-  .slot-label { font-size: 0.83rem; color: #c7bedb; font-weight: 600; }
-  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .slot-label { font-size: 0.82rem; color: #c7bedb; font-weight: 600; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 5px; }
   button {
     background: #282238; color: #e4def2; border: 1px solid #3f3757;
-    border-radius: 8px; padding: 6px 11px; font-size: 0.82rem;
+    border-radius: 8px; padding: 6px 10px; font-size: 0.8rem;
     cursor: pointer; transition: all 0.12s ease;
   }
   button:hover { background: #362e4d; border-color: #7060a8; }
   button.active { background: #6b4ce6; border-color: #a58eff; color: #fff; font-weight: 700; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid #2c263f; }
   .actions button { flex: 1; min-width: 110px; padding: 9px; }
-  .hint { font-size: 0.76rem; color: #8c82a3; line-height: 1.45; }
+  .hint { font-size: 0.75rem; color: #8c82a3; line-height: 1.45; }
 </style>
 </head>
 <body>
-  <h1>실시간 방어구·망토·무기 조합 프리뷰 (768×1024 · 피벗 384, 970)</h1>
+  <h1>6직업(남/여) · 방어구 6부위 · 무기 16포즈 실시간 조합 프리뷰</h1>
   <div class="layout">
     <div class="stage">
+      <div class="portrait-badge"><img id="portraitImg" alt="초상화" /></div>
       <canvas id="dollCanvas" width="768" height="1024"></canvas>
       <div class="status" id="statusText"></div>
     </div>
@@ -63,7 +73,7 @@
         <button id="btnExport">PNG 저장</button>
       </div>
       <div class="hint">
-        ※ 로컬 파일(file://)에서는 브라우저 보안 정책으로 ES Module/이미지가 차단될 수 있으니, VS Code Live Server나 <code>python -m http.server</code> 또는 GitHub Pages에서 열어주세요.
+        ※ 로컬 파일(file://)에서는 브라우저 보안 정책으로 ES Module이 차단될 수 있으니, VS Code Live Server 또는 <code>python -m http.server</code>, GitHub Pages에서 열어주세요.
       </div>
     </div>
   </div>
@@ -71,12 +81,21 @@
 <script type="module">
 import { ModularCharacterRenderer } from './js/characterRenderer.js';
 
+const CLASS_LABELS = {
+  fighter: '파이터', rogue: '도적', ranger: '레인저',
+  wizard: '마법사', barbarian: '바바리안', cleric: '클레릭',
+};
+const GENDER_LABELS = { male: '남성', female: '여성' };
+const HEADGEAR_LABELS = { none: '투구 벗기', cloth: '천 후드', leather: '가죽 모자', chainmail: '사슬 두건', plate: '판금 투구' };
 const MAT_LABELS = { cloth: '천', leather: '가죽', chainmail: '사슬', plate: '판금' };
 const CAPE_LABELS = { none: '없음', burgundy: '버건디', green: '초록', blue: '파랑', red: '빨강' };
 const POSE_LABELS = {
   unarmed: '빈손',
   sword_kite: '한손검+카이트방패',
   sword_buckler: '한손검+둥근방패',
+  morningstar_right: '모닝스타 (오른손)',
+  morningstar_kite: '모닝스타+카이트방패',
+  morningstar_buckler: '모닝스타+둥근방패',
   greatsword: '양손 장검',
   battleaxe: '양손 배틀액스',
   halberd: '양손 할버드',
@@ -90,23 +109,27 @@ const POSE_LABELS = {
 };
 
 const SLOTS = [
-  { group: '방어구 & 망토', key: 'head',  label: '머리 (Head)',   options: Object.keys(MAT_LABELS),  labels: MAT_LABELS },
-  { group: '방어구 & 망토', key: 'armor', label: '갑옷 (Armor)',  options: Object.keys(MAT_LABELS),  labels: MAT_LABELS },
-  { group: '방어구 & 망토', key: 'pants', label: '바지 (Pants)',  options: Object.keys(MAT_LABELS),  labels: MAT_LABELS },
-  { group: '방어구 & 망토', key: 'hands', label: '손/팔 (Hands)', options: Object.keys(MAT_LABELS),  labels: MAT_LABELS },
-  { group: '방어구 & 망토', key: 'boots', label: '신발 (Boots)',  options: Object.keys(MAT_LABELS),  labels: MAT_LABELS },
-  { group: '방어구 & 망토', key: 'cape',  label: '망토 (Cape)',   options: Object.keys(CAPE_LABELS), labels: CAPE_LABELS },
-  { group: '무기 & 방패 포즈 (13종)', key: 'pose', label: '장착 무기 조합', options: Object.keys(POSE_LABELS), labels: POSE_LABELS },
+  { group: '직업 & 성별 (12종 얼굴 + 초상화)', key: 'characterClass', label: '직업 (Class)', options: Object.keys(CLASS_LABELS), labels: CLASS_LABELS },
+  { group: '직업 & 성별 (12종 얼굴 + 초상화)', key: 'gender',         label: '성별 (Gender)', options: Object.keys(GENDER_LABELS), labels: GENDER_LABELS },
+  { group: '방어구 & 망토', key: 'headgear', label: '머리 방어구 (Headgear)', options: Object.keys(HEADGEAR_LABELS), labels: HEADGEAR_LABELS },
+  { group: '방어구 & 망토', key: 'armor',    label: '갑옷 (Armor)',           options: Object.keys(MAT_LABELS),      labels: MAT_LABELS },
+  { group: '방어구 & 망토', key: 'pants',    label: '바지 (Pants)',           options: Object.keys(MAT_LABELS),      labels: MAT_LABELS },
+  { group: '방어구 & 망토', key: 'hands',    label: '손/팔 (Hands)',          options: Object.keys(MAT_LABELS),      labels: MAT_LABELS },
+  { group: '방어구 & 망토', key: 'boots',    label: '신발 (Boots)',           options: Object.keys(MAT_LABELS),      labels: MAT_LABELS },
+  { group: '방어구 & 망토', key: 'cape',     label: '망토 (Cape)',            options: Object.keys(CAPE_LABELS),     labels: CAPE_LABELS },
+  { group: '무기 & 방패 포즈 (16종)', key: 'pose', label: '장착 무기 조합',   options: Object.keys(POSE_LABELS),     labels: POSE_LABELS },
 ];
 
 const state = {
-  head: 'cloth',
-  armor: 'leather',
+  characterClass: 'cleric',
+  gender: 'female',
+  headgear: 'none',
+  armor: 'chainmail',
   pants: 'chainmail',
-  hands: 'plate',
-  boots: 'leather',
-  cape: 'red',
-  pose: 'hand_crossbow_dagger',
+  hands: 'chainmail',
+  boots: 'plate',
+  cape: 'blue',
+  pose: 'morningstar_buckler',
   flutter: true,
   flipX: false,
 };
@@ -115,6 +138,7 @@ const renderer = new ModularCharacterRenderer('./');
 const canvas = document.getElementById('dollCanvas');
 const ctx = canvas.getContext('2d');
 const statusEl = document.getElementById('statusText');
+const portraitImg = document.getElementById('portraitImg');
 const panelEl = document.getElementById('panel');
 const actionsEl = panelEl.querySelector('.actions');
 const btnRefs = {};
@@ -159,8 +183,9 @@ function updateUI() {
       btnRefs[slot.key][opt].classList.toggle('active', state[slot.key] === opt);
     }
   }
+  portraitImg.src = renderer.getPortraitPath(state.characterClass, state.gender);
   statusEl.textContent =
-    `머리:${MAT_LABELS[state.head]} · 갑옷:${MAT_LABELS[state.armor]} · 바지:${MAT_LABELS[state.pants]} · 손:${MAT_LABELS[state.hands]} · 신발:${MAT_LABELS[state.boots]} · 망토:${CAPE_LABELS[state.cape]} · 무기:${POSE_LABELS[state.pose]}`;
+    `${CLASS_LABELS[state.characterClass]}(${GENDER_LABELS[state.gender]}) · 투구:${HEADGEAR_LABELS[state.headgear]} · 갑옷:${MAT_LABELS[state.armor]} · 바지:${MAT_LABELS[state.pants]} · 손:${MAT_LABELS[state.hands]} · 신발:${MAT_LABELS[state.boots]} · 망토:${CAPE_LABELS[state.cape]} · ${POSE_LABELS[state.pose]}`;
 }
 updateUI();
 
@@ -186,7 +211,7 @@ document.getElementById('btnRandom').addEventListener('click', () => {
 
 document.getElementById('btnExport').addEventListener('click', () => {
   const link = document.createElement('a');
-  link.download = `char_${state.head}_${state.armor}_${state.pants}_${state.hands}_${state.boots}_${state.cape}_${state.pose}.png`;
+  link.download = `${state.characterClass}_${state.gender}_${state.headgear}_${state.armor}_${state.pose}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 });

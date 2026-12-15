@@ -463,6 +463,7 @@ function render() {
     renderDungeon({
       root: rootEl,
       run: app.run,
+      profile: app.profile,
       data: app.data,
       onMoveRoom: handleMoveRoom,
       onUseCurrentRoom: () => {

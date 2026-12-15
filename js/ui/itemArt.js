@@ -13,6 +13,7 @@ const VALID_MODULAR_WEAPON_ICONS = new Set([
   "hand_crossbow",
   "kite_shield",
   "mage_staff",
+  "morningstar",
   "round_buckler"
 ]);
 
@@ -23,8 +24,8 @@ const ITEM_ID_TO_MODULAR_ICON = {
   wpn_greataxe_iron: "battleaxe",
   wpn_nightfang_blade: "dagger",
   wpn_halberd_steel: "halberd",
-  wpn_ash_hammer_basic: "arming_sword",
-  wpn_sunforged_flail: "arming_sword",
+  wpn_ash_hammer_basic: "morningstar",
+  wpn_sunforged_flail: "morningstar",
   wpn_rune_staff_basic: "mage_staff",
   wpn_astral_scepter: "mage_staff",
   wpn_hunting_crossbow_basic: "hand_crossbow",
@@ -34,7 +35,7 @@ const ITEM_ID_TO_MODULAR_ICON = {
   wpn_soulreaver_blade: "greatsword",
   wpn_abyssal_claymore: "greatsword",
   wpn_phantom_stiletto: "dagger",
-  wpn_seraphic_mace: "arming_sword",
+  wpn_seraphic_mace: "morningstar",
   wpn_singularity_staff: "mage_staff",
   wpn_starfall_arbalest: "crossbow",
   wpn_hemorrhage_reaper: "halberd",
@@ -64,8 +65,8 @@ const ARCHETYPE_TO_MODULAR_ICON = {
   sword_short: "arming_sword",
   dagger_rondel: "dagger",
   dagger_stiletto: "dagger",
-  mace_morning: "arming_sword",
-  mace_hammer: "arming_sword",
+  mace_morning: "morningstar",
+  mace_hammer: "morningstar",
   bow_survival: "bow",
   bow_recurve: "bow_and_arrow",
   bow_long: "bow_and_arrow",

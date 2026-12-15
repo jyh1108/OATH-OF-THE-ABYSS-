@@ -9,7 +9,7 @@ import { getTotalHideoutLevel } from "../engine/hideout.js";
 import { getClassRewardPool } from "../engine/cardRewards.js";
 import { renderClassSelectStageArt, renderClassPortraitSvg } from "./heroArt.js";
 import { renderHeroPreviewLayers, bindHeroLayerLoaders } from "./heroLayerRenderer.js";
-import { renderModularCharacterCanvasHtml, mountModularCanvases } from "./modularCharacterBridge.js";
+import { renderModularCharacterCanvasHtml, renderModularPortraitHtml, mountModularCanvases } from "./modularCharacterBridge.js";
 
 let activeKeyHandler = null;
 
@@ -252,7 +252,7 @@ function renderRosterMode({
                 >
                   ${isSel ? '<span class="cs-select-arrow" aria-hidden="true">▼</span>' : ""}
                   <div class="cs-portrait-frame">
-                    ${renderClassPortraitSvg(chCls, false)}
+                    ${renderModularPortraitHtml({ classId: chCls.id, gender: ch.gender || "male", locked: false, alt: ch.name, fallbackHtml: renderClassPortraitSvg(chCls, false) })}
                     <span class="cs-slot-lv-tag">${ch.gold}G</span>
                   </div>
                   <span class="cs-portrait-name">${escapeAttr(ch.name)}</span>
@@ -548,7 +548,7 @@ function renderCreateMode({
                 >
                   ${isSel ? '<span class="cs-select-arrow" aria-hidden="true">▼</span>' : ""}
                   <div class="cs-portrait-frame">
-                    ${renderClassPortraitSvg(c, c.locked)}
+                    ${renderModularPortraitHtml({ classId: c.id, gender: draftGender, locked: c.locked, alt: c.name, fallbackHtml: renderClassPortraitSvg(c, c.locked) })}
                     ${c.locked ? '<span class="cs-lock-tag">SOON</span>' : ""}
                   </div>
                   <span class="cs-portrait-name">${c.name}</span>
