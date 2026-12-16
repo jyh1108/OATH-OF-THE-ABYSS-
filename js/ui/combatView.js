@@ -1,6 +1,5 @@
 import { RARITY_META } from "../engine/cardRewards.js";
 import { getGridStats } from "../engine/gridInventory.js";
-import { calcReductionPct } from "../engine/equipmentStats.js";
 import {
   renderCardArtSvg,
   renderCombatArenaBg,
@@ -90,7 +89,17 @@ function renderStatusIcons(unit, isPlayer) {
   return chips.length ? `<div class="unit-status-strip">${chips.join("")}</div>` : "";
 }
 
-export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSkill, onEndTurn, onSmokeEscape }) {
+export function renderCombat({
+  root,
+  combat,
+  profile = null,
+  onPlayCard,
+  onUseSkill,
+  onSelectTarget,
+  onFlee,
+  onEndTurn,
+  onSmokeEscape
+}) {
   detachCardInteraction();
   root.classList.add("hub-fit");
 
@@ -101,11 +110,14 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
     logDrawerOpen = false;
   }
 
-  const { player, enemy, run, data } = combat;
+  const { player, run, data } = combat;
+  const livingEnemies = combat.getLivingEnemies();
+  const primaryTarget = combat.getTargetEnemy();
+  const isMultiEnemy = livingEnemies.length > 1;
   const floorDef = data.floors[run.floor - 1] || data.floors[0];
   const bagStats = getGridStats(run.bagGrid);
-  const dist = combat.distance();
-  const intent = combat.getCurrentEnemyIntent();
+  const dist = primaryTarget ? combat.distance(primaryTarget) : 1;
+  const maxEnemySwift = combat.getMaxEnemySwift();
   const intentVisible = combat.isIntentVisible();
   const darkWarn = run.torch <= 30;
   const currentUids = new Set(combat.deck.hand.map((c) => c.uid));
@@ -116,26 +128,27 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
     lastPlayedFxSeq = fx.seq;
   }
 
-  const playerFacesLeft = player.pos > enemy.pos;
-  const enemyFacesRight = enemy.pos < player.pos;
-
+  const playerFacesLeft = primaryTarget ? player.pos > primaryTarget.pos : false;
   const pHpPct = Math.max(0, Math.min(100, Math.round((player.hp / Math.max(1, player.maxHp)) * 100)));
-  const eHpPct = Math.max(0, Math.min(100, Math.round((enemy.hp / Math.max(1, enemy.maxHp)) * 100)));
+
+  const fleeChance = combat.getFleeChance();
+  const canTryFlee = combat.canFlee && !combat.fleeAttempted && combat.status === "ongoing";
 
   const hand = combat.deck.hand;
   const midIdx = (hand.length - 1) / 2;
-  const latestLog = combat.logs[0] || `전투 개시! 카드를 꾹 눌러 확대 · 위로 드래그하여 사용`;
+  const latestLog =
+    combat.logs[0] ||
+    (isMultiEnemy
+      ? `적 ${livingEnemies.length}마리 교전! 공격할 적을 클릭하거나 화살표로 직접 조준하세요`
+      : `전투 개시! 카드를 꾹 눌러 확대 · 위로 드래그하여 사용`);
 
   root.innerHTML = `
-    <div class="combat-viewport ${darkWarn ? "dark-mode" : ""}">
-      <!-- 풀블리드 다크 판타지 지하 아레나 배경 -->
+    <div class="combat-viewport ${darkWarn ? "dark-mode" : ""} ${livingEnemies.length >= 3 ? "multi-pack-3" : isMultiEnemy ? "multi-pack-2" : ""}">
       <div class="combat-arena-layer">
         ${renderCombatArenaBg(run.floor, run.torch, data)}
 
-        <!-- 비타겟 카드 드래그 시 점등되는 드롭 영역 테두리 -->
         <div id="cb-drop-zone" class="cb-drop-zone hidden" aria-hidden="true"></div>
 
-        <!-- 상단 시네마틱 전투 HUD 바 -->
         <header class="cb-top-hud">
           <div class="cb-torch-box ${darkWarn ? "danger" : ""}" title="횃불 30% 이하 시 적 행동 예고 은폐">
             <div class="cb-flame-orb"><span>🔥</span></div>
@@ -153,7 +166,9 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
           <div class="cb-floor-plaque">
             <div class="cb-plaque-title">
               <span>${floorDef.name}</span>
-              <span class="cb-turn-pill">${combat.turn}턴 · 거리 ${dist}칸 · ⚡${player.swift} vs ${enemy.swift}</span>
+              <span class="cb-turn-pill">
+                ${combat.turn}턴 · 적 ${livingEnemies.length}마리 · 표적 ${dist}칸 · ⚡${player.swift} vs ${maxEnemySwift}
+              </span>
             </div>
             <div class="cb-ticker-row">
               <span class="cb-ticker-text">${latestLog}</span>
@@ -181,6 +196,25 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
                   ? `<button id="btn-smoke-escape" class="btn-portal cb-skill-btn ready">💨 연막 도주</button>`
                   : ""
               }
+              ${
+                combat.canFlee
+                  ? `
+                  <button
+                    id="btn-flee-combat"
+                    class="cb-skill-btn btn-flee-combat ${canTryFlee ? "ready" : "used"}"
+                    ${canTryFlee ? "" : "disabled"}
+                    title="${
+                      canTryFlee
+                        ? `이전 방으로 후퇴 시도 (성공 확률 ${fleeChance}% · 전투당 1회 한정, 실패 시 적 턴 진행)`
+                        : "이번 전투에서 이미 도망을 시도했습니다 (1회 한정)"
+                    }"
+                  >
+                    <span class="cb-skill-ico">🏃</span>
+                    <span class="cb-skill-name">${canTryFlee ? `도망 ${fleeChance}%` : "도망 불가"}</span>
+                  </button>
+                `
+                  : ""
+              }
             </div>
             <div class="cb-loot-mini hide-narrow">
               <span>💰 ${run.goldEarned}G</span>
@@ -189,7 +223,6 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
           </div>
         </header>
 
-        <!-- 접이식 전투 기록 드로어 -->
         <div class="cb-log-drawer ${logDrawerOpen ? "" : "hidden"}" id="cb-log-drawer">
           <div class="cb-log-drawer-head">
             <strong>📜 전투 기록</strong>
@@ -200,12 +233,11 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
           </div>
         </div>
 
-        <!-- 5칸 횡스크롤 바닥 무대 -->
         <div class="battle-stage-5slots" id="arena-5tiles">
           ${[0, 1, 2, 3, 4]
             .map((tileIdx) => {
               const isPlayer = player.pos === tileIdx;
-              const isEnemy = enemy.pos === tileIdx;
+              const enemyAtTile = livingEnemies.find((e) => e.pos === tileIdx) || null;
               const isWall = tileIdx === 0 || tileIdx === 4;
 
               let unitHtml = "";
@@ -240,35 +272,52 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
                     </div>
                   </div>
                 `;
-              } else if (isEnemy) {
-                const lungeCls = fx && fx.enemyLunge ? (enemyFacesRight ? "fx-lunge-right" : "fx-lunge-left") : "";
-                const hitCls = fx && fx.enemyHit ? "fx-hit-shake" : "";
+              } else if (enemyAtTile) {
+                const e = enemyAtTile;
+                const eIntent = combat.getEnemyIntent(e);
+                const eFacesRight = e.pos < player.pos;
+                const eHpPct = Math.max(0, Math.min(100, Math.round((e.hp / Math.max(1, e.maxHp)) * 100)));
+                const eFx = (fx && fx.enemyFx && fx.enemyFx[e.uid]) || null;
+                const lungeCls = eFx && eFx.lunge ? (eFacesRight ? "fx-lunge-right" : "fx-lunge-left") : "";
+                const hitCls = eFx && eFx.hit ? "fx-hit-shake" : "";
+                const isSelectedTarget = primaryTarget && primaryTarget.uid === e.uid;
+
                 unitHtml = `
-                  <div class="stage-unit enemy-unit ${lungeCls} ${hitCls}">
-                    ${renderIntentOverhead(intent, enemy, intentVisible)}
+                  <div
+                    class="stage-unit enemy-unit ${lungeCls} ${hitCls} ${isSelectedTarget && isMultiEnemy ? "is-target-selected" : ""}"
+                    data-enemy-uid="${e.uid}"
+                    data-enemy-tile="${tileIdx}"
+                    title="${isMultiEnemy ? "클릭하여 주 표적 지정" : e.name}"
+                  >
                     ${
-                      fx && fx.enemyPopup
-                        ? `<div class="float-popup kind-dmg">${fx.enemyPopup}</div>`
+                      isSelectedTarget && isMultiEnemy
+                        ? `<span class="enemy-target-tag">🎯 표적</span>`
                         : ""
                     }
-                    ${renderEnemyCombatArt(enemy.id, {
-                      faceRight: enemyFacesRight,
-                      isBoss: Boolean(combat.enemyDef && combat.enemyDef.isBoss),
+                    ${renderIntentOverhead(eIntent, e, intentVisible)}
+                    ${
+                      eFx && eFx.popup
+                        ? `<div class="float-popup kind-dmg">${eFx.popup}</div>`
+                        : ""
+                    }
+                    ${renderEnemyCombatArt(e.id, {
+                      faceRight: eFacesRight,
+                      isBoss: Boolean(e.isBoss),
                       data
                     })}
                     <div class="unit-foot-hud">
                       <div class="unit-hp-row">
                         <div class="metallic-hp-bar enemy">
                           <div class="metallic-hp-fill" style="width:${eHpPct}%;"></div>
-                          <span class="metallic-hp-label">${enemy.name} · ${enemy.hp}/${enemy.maxHp}</span>
+                          <span class="metallic-hp-label">${e.name} · ${e.hp}/${e.maxHp}</span>
                         </div>
                         ${
-                          enemy.block > 0
-                            ? `<div class="armor-crest enemy-crest" title="적 방어도 ${enemy.block}"><span>🛡️</span><strong>${enemy.block}</strong></div>`
+                          e.block > 0
+                            ? `<div class="armor-crest enemy-crest" title="적 방어도 ${e.block}"><span>🛡️</span><strong>${e.block}</strong></div>`
                             : ""
                         }
                       </div>
-                      ${renderStatusIcons(enemy, false)}
+                      ${renderStatusIcons(e, false)}
                     </div>
                   </div>
                 `;
@@ -287,7 +336,6 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
         </div>
       </div>
 
-      <!-- 하단 고딕 카드 트레이 -->
       <footer class="combat-bottom-deck">
         <div class="deck-wing left-wing">
           <div class="pile-badge draw-pile" title="뽑을 카드 더미">
@@ -301,7 +349,6 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
           </div>
         </div>
 
-        <!-- 중앙: 부채꼴 다크 판타지 일러스트 손패 (꾹 눌러 확대 / 위로 드래그해 조준·사용) -->
         <div class="hand-fan-zone" id="hand-fan-zone">
           ${hand
             .map((card, i) => {
@@ -359,7 +406,6 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
         </div>
       </footer>
 
-      <!-- 슬더슬 스타일 타겟팅 화살표 · 조준 레티클 · 꾹 누르기 확대 카드 오버레이 -->
       <svg id="cb-target-arrow-svg" class="cb-target-arrow-svg" aria-hidden="true"></svg>
       <div id="cb-target-reticle" class="cb-target-reticle hidden" aria-hidden="true">
         <div class="reticle-ring outer"></div>
@@ -377,13 +423,14 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
     });
   };
 
-  const applyCardPreview = (card) => {
+  const applyCardPreview = (card, targetUid = null) => {
     clearHighlights();
     if (!card) return;
-    const prev = combat.getCardPreview(card);
+    const prev = combat.getCardPreview(card, targetUid);
+    const enemyPositions = new Set(combat.getLivingEnemies().map((e) => e.pos));
     prev.rangeTiles.forEach((t) => {
       const el = root.querySelector(`[data-tile="${t}"]`);
-      if (el) el.classList.add(t === enemy.pos ? "preview-hit" : "preview-range");
+      if (el) el.classList.add(enemyPositions.has(t) ? "preview-hit" : "preview-range");
     });
     if (prev.moveTile !== null) {
       const el = root.querySelector(`[data-tile="${prev.moveTile}"]`);
@@ -391,15 +438,14 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
     }
   };
 
-  // 장비 레이어 PNG 일괄 로드 검증 및 폴백 바인딩
   mountModularCanvases(root);
   bindHeroLayerLoaders(root);
 
-  // 슬더슬 스타일 롱프레스 확대 + 드래그 화살표 바인딩
   bindCombatCardInteractions({
     root,
     combat,
     onPlayCard,
+    onSelectTarget,
     applyCardPreview,
     clearHighlights
   });
@@ -409,7 +455,15 @@ export function renderCombat({ root, combat, profile = null, onPlayCard, onUseSk
   });
 
   const smokeBtn = root.querySelector("#btn-smoke-escape");
-  if (smokeBtn) smokeBtn.addEventListener("click", () => onSmokeEscape());
+  if (smokeBtn && onSmokeEscape) smokeBtn.addEventListener("click", () => onSmokeEscape());
+
+  const fleeBtn = root.querySelector("#btn-flee-combat");
+  if (fleeBtn && onFlee) {
+    fleeBtn.addEventListener("click", () => {
+      if (!canTryFlee) return;
+      onFlee();
+    });
+  }
 
   root.querySelector("#btn-end-turn").addEventListener("click", () => {
     soundFx.playClick();

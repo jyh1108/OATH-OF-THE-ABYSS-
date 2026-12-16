@@ -107,7 +107,7 @@ export function updateBurdenCards(run) {
 }
 
 export function consumeTorchOnMove(run, isClearedRoom = false) {
-  let cost = isClearedRoom ? 4 : 10;
+  let cost = isClearedRoom ? 2 : 6;
   const modeMult = (run.modeDef && run.modeDef.torchMult) || 1.0;
   cost = Math.round(cost * modeMult);
   if (run.perks.includes("perk_torch_bearer")) cost = Math.ceil(cost / 2);
@@ -327,4 +327,63 @@ export function pushRunLog(run, message) {
   if (!Array.isArray(run.eventLog)) run.eventLog = [];
   run.eventLog.unshift(message);
   if (run.eventLog.length > 12) run.eventLog.pop();
+}
+
+/**
+ * 등급별 전리품 수색(감정) 소요 시간 (ms)
+ */
+export const LOOT_REVEAL_DURATION_MS = {
+  poor: 360,
+  common: 620,
+  uncommon: 980,
+  rare: 1450,
+  epic: 1950,
+  legendary: 2650
+};
+
+export function getLootRevealDurationMs(rarity = "common") {
+  return LOOT_REVEAL_DURATION_MS[rarity] || 620;
+}
+
+let lootEntrySeq = 1;
+export function wrapLootEntry(rawItem) {
+  if (!rawItem) return null;
+  const rar = rawItem.rarity || "common";
+  return {
+    ...rawItem,
+    lootUid: rawItem.lootUid || `lt_${Date.now().toString(36)}_${lootEntrySeq++}`,
+    revealed: Boolean(rawItem.revealed),
+    revealMs: getLootRevealDurationMs(rar)
+  };
+}
+
+export function rollCombatLootBundle({ data, enemyDefs = [], floor = 1, classId = null, mode = "normal" }) {
+  const defs = Array.isArray(enemyDefs) && enemyDefs.length ? enemyDefs : [];
+  const hasElite = defs.some((d) => d && (d.isElite || d.isBoss));
+  const hasBoss = defs.some((d) => d && d.isBoss);
+  const packSize = Math.max(1, defs.length);
+
+  const rawItems = [];
+  const mainRolls = Math.min(4, packSize + (hasBoss ? 1 : 0));
+  for (let i = 0; i < mainRolls; i++) {
+    const isHighRoll = hasElite && i === 0;
+    rawItems.push(rollLootDrop(data, isHighRoll, classId, mode));
+  }
+  rawItems.push(rollMaterialDrop(data, floor, hasElite, mode));
+  if (packSize >= 3 || hasElite) {
+    rawItems.push(rollMaterialDrop(data, floor, hasBoss || floor >= 2, mode));
+  }
+  return rawItems.map(wrapLootEntry).filter(Boolean);
+}
+
+export function rollTreasureChestLootBundle({ data, floor = 1, classId = null, mode = "normal" }) {
+  const rawItems = [
+    rollLootDrop(data, true, classId, mode),
+    rollLootDrop(data, false, classId, mode),
+    rollMaterialDrop(data, floor, floor >= 2, mode)
+  ];
+  if (mode === "highroller" || Math.random() < 0.45) {
+    rawItems.push(rollLootDrop(data, false, classId, mode));
+  }
+  return rawItems.map(wrapLootEntry).filter(Boolean);
 }

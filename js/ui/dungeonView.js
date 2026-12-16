@@ -1,4 +1,4 @@
-import { ROOM_META, getDirectionChoices } from "../engine/mapGenerator.js";
+import { ROOM_META, getDirectionChoices, hasUnclaimedLoot, hasReadyTreasureChest } from "../engine/mapGenerator.js";
 import { getGridStats } from "../engine/gridInventory.js";
 import { renderClassPortraitSvg } from "./heroArt.js";
 import { renderModularPortraitHtml } from "./modularCharacterBridge.js";
@@ -22,6 +22,8 @@ export function renderDungeon({
   data,
   onMoveRoom,
   onUseCurrentRoom,
+  onOpenRoomLoot,
+  onOpenTreasureChest,
   onOpenMap,
   onOpenInventory,
   onOpenDeck,
@@ -68,11 +70,48 @@ export function renderDungeon({
       ? [run.lastEventText]
       : ["어둠 속으로 발걸음을 내디뎠습니다."];
 
-  const specialActionBtn =
-    curCell.type === "portal"
-      ? `<button id="btn-room-special" class="btn-portal btn-shine dng-special-btn">🌀 파란 포털로 은신처 탈출</button>`
-      : curCell.type === "stairs"
-      ? `<button id="btn-room-special" class="btn-danger btn-shine dng-special-btn">🩸 붉은 계단으로 ${run.floor + 1}층 하강</button>`
+  const hasLootHere = hasUnclaimedLoot(curCell);
+  const lootLeftCount = hasLootHere ? curCell.lootContainer.items.length : 0;
+  const hasChestHere = hasReadyTreasureChest(curCell);
+
+  const specialButtons = [];
+  if (hasChestHere) {
+    specialButtons.push(
+      `<button id="btn-open-chest-console" class="btn-primary btn-shine dng-special-btn dng-chest-btn">🧰 보물상자 열기</button>`
+    );
+  }
+  if (hasLootHere) {
+    specialButtons.push(
+      `<button id="btn-open-loot-console" class="btn-primary btn-shine dng-special-btn dng-loot-btn">🎁 전리품 확인 (${lootLeftCount}개)</button>`
+    );
+  }
+  if (curCell.type === "portal") {
+    specialButtons.push(
+      `<button id="btn-room-special" class="btn-portal btn-shine dng-special-btn">🌀 파란 포털로 은신처 탈출</button>`
+    );
+  } else if (curCell.type === "stairs") {
+    specialButtons.push(
+      `<button id="btn-room-special" class="btn-danger btn-shine dng-special-btn">🩸 붉은 계단으로 ${run.floor + 1}층 하강</button>`
+    );
+  }
+  const specialActionBtn = specialButtons.join("");
+
+  const sceneInteractHtml =
+    hasChestHere || hasLootHere
+      ? `
+        <div class="dng-scene-interact-bar">
+          ${
+            hasChestHere
+              ? `<button id="btn-open-chest-scene" class="dng-scene-loot-pill is-chest btn-shine">🧰 보물상자 열기</button>`
+              : ""
+          }
+          ${
+            hasLootHere
+              ? `<button id="btn-open-loot-scene" class="dng-scene-loot-pill is-loot btn-shine">🎁 전리품 (${lootLeftCount})</button>`
+              : ""
+          }
+        </div>
+      `
       : "";
 
   const renderDirButton = (d) => {
@@ -139,6 +178,8 @@ export function renderDungeon({
               </div>
             </div>
           </div>
+
+          ${sceneInteractHtml}
 
           <!-- 씬 하단 캐릭터 상태 & 현장 자막 오버레이 -->
           <div class="dng-hud-bottom">
@@ -261,6 +302,26 @@ export function renderDungeon({
       onUseCurrentRoom();
     });
   }
+
+  ["#btn-open-loot-scene", "#btn-open-loot-console"].forEach((sel) => {
+    const el = root.querySelector(sel);
+    if (el && onOpenRoomLoot) {
+      el.addEventListener("click", () => {
+        soundFx.playClick();
+        onOpenRoomLoot(curCell);
+      });
+    }
+  });
+
+  ["#btn-open-chest-scene", "#btn-open-chest-console"].forEach((sel) => {
+    const el = root.querySelector(sel);
+    if (el && onOpenTreasureChest) {
+      el.addEventListener("click", () => {
+        soundFx.playChestOpen();
+        onOpenTreasureChest(curCell);
+      });
+    }
+  });
 
   root.querySelector("#btn-open-map-panel").addEventListener("click", () => {
     soundFx.playClick();

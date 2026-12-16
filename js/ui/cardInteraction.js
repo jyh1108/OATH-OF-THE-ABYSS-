@@ -128,6 +128,7 @@ export function bindCombatCardInteractions({
   root,
   combat,
   onPlayCard,
+  onSelectTarget,
   applyCardPreview,
   clearHighlights
 }) {
@@ -193,8 +194,9 @@ export function bindCombatCardInteractions({
     if (arrowSvg) arrowSvg.innerHTML = "";
     if (reticleEl) reticleEl.classList.add("hidden");
     if (dropZoneEl) dropZoneEl.classList.add("hidden");
-    const enemyWrap = root.querySelector(".enemy-unit");
-    if (enemyWrap) enemyWrap.classList.remove("target-locked", "target-blocked");
+    root.querySelectorAll(".enemy-unit").forEach((el) => {
+      el.classList.remove("target-locked", "target-blocked");
+    });
     const playerWrap = root.querySelector(".player-unit");
     if (playerWrap) playerWrap.classList.remove("self-target-ready");
   };
@@ -213,9 +215,8 @@ export function bindCombatCardInteractions({
   };
 
   const getEnemyHitInfo = (clientX, clientY) => {
-    const enemyUnitEl = root.querySelector(".enemy-unit");
-    const enemySlotEl = root.querySelector(`[data-tile="${combat.enemy.pos}"]`);
-    if (!enemyUnitEl && !enemySlotEl) return { hit: false };
+    const enemyEls = Array.from(root.querySelectorAll(".enemy-unit[data-enemy-uid]"));
+    if (enemyEls.length === 0) return { hit: false, uid: null, el: null };
 
     const checkRect = (el, pad) => {
       if (!el) return false;
@@ -228,25 +229,39 @@ export function bindCombatCardInteractions({
       );
     };
 
-    const hit = checkRect(enemyUnitEl, 34) || checkRect(enemySlotEl, 10);
-    const fig = root.querySelector(".enemy-unit .unit-figure-wrap") || enemyUnitEl || enemySlotEl;
-    const fr = fig.getBoundingClientRect();
-    return {
-      hit,
-      cx: fr.left + fr.width * 0.5,
-      cy: fr.top + fr.height * 0.48
-    };
+    let best = null;
+    let bestDist = Infinity;
+
+    for (const el of enemyEls) {
+      const uid = el.dataset.enemyUid;
+      const tile = el.dataset.enemyTile;
+      const slotEl = tile !== undefined ? root.querySelector(`[data-tile="${tile}"]`) : null;
+      const hit = checkRect(el, 18) || checkRect(slotEl, 4);
+      if (!hit) continue;
+      const fig = el.querySelector(".unit-figure-wrap") || el;
+      const fr = fig.getBoundingClientRect();
+      const cx = fr.left + fr.width * 0.5;
+      const cy = fr.top + fr.height * 0.48;
+      const d = Math.hypot(clientX - cx, clientY - cy);
+      if (d < bestDist) {
+        bestDist = d;
+        best = { hit: true, uid, el, cx, cy };
+      }
+    }
+
+    return best || { hit: false, uid: null, el: null };
   };
 
-  const executeCard = (card, check) => {
-    if (!check.ok) {
-      flashRejectToast(check.reason);
+  const executeCard = (card, check, targetUid = null) => {
+    const finalCheck = targetUid ? combat.canPlayCard(card, targetUid) : check;
+    if (!finalCheck.ok) {
+      flashRejectToast(finalCheck.reason);
       return false;
     }
     if (card.damage) soundFx.playImpact();
     else if (card.block) soundFx.playShield();
     else soundFx.playCard();
-    onPlayCard(card.uid);
+    onPlayCard(card.uid, targetUid);
     return true;
   };
 
@@ -264,13 +279,14 @@ export function bindCombatCardInteractions({
       btn.style.zIndex = "60";
 
       const enemyHit = getEnemyHitInfo(clientX, clientY);
+      const targetCheck = enemyHit.hit ? combat.canPlayCard(card, enemyHit.uid) : check;
       const x1 = originX - vpRect.left;
       const y1 = originY - vpRect.top - 48;
       const x2 = (enemyHit.hit ? enemyHit.cx : clientX) - vpRect.left;
       const y2 = (enemyHit.hit ? enemyHit.cy : clientY) - vpRect.top;
 
       let state = "aim";
-      if (!check.ok) state = "invalid";
+      if (!targetCheck.ok) state = "invalid";
       else if (enemyHit.hit) state = "locked";
 
       if (arrowSvg) {
@@ -278,26 +294,28 @@ export function bindCombatCardInteractions({
         arrowSvg.innerHTML = buildBezierArrowMarkup({ x1, y1, x2, y2, state });
       }
 
-      const enemyUnitEl = root.querySelector(".enemy-unit");
+      root.querySelectorAll(".enemy-unit").forEach((el) => {
+        el.classList.remove("target-locked", "target-blocked");
+      });
+
       if (enemyHit.hit) {
         if (reticleEl) {
           reticleEl.style.left = `${enemyHit.cx - vpRect.left}px`;
           reticleEl.style.top = `${enemyHit.cy - vpRect.top}px`;
           reticleEl.className = `cb-target-reticle state-${state}`;
         }
-        if (enemyUnitEl) {
-          enemyUnitEl.classList.toggle("target-locked", check.ok);
-          enemyUnitEl.classList.toggle("target-blocked", !check.ok);
+        if (enemyHit.el) {
+          enemyHit.el.classList.toggle("target-locked", targetCheck.ok);
+          enemyHit.el.classList.toggle("target-blocked", !targetCheck.ok);
         }
         showHint(
-          check.ok ? `⚔️ 놓아서 [${card.name}] 사용!` : `⚠️ ${check.reason}`,
-          check.ok ? "ready" : "warn",
+          targetCheck.ok ? `⚔️ 놓아서 [${card.name}] 사용!` : `⚠️ ${targetCheck.reason}`,
+          targetCheck.ok ? "ready" : "warn",
           enemyHit.cx,
           enemyHit.cy - 22
         );
       } else {
         if (reticleEl) reticleEl.classList.add("hidden");
-        if (enemyUnitEl) enemyUnitEl.classList.remove("target-locked", "target-blocked");
         showHint(
           check.ok
             ? isAboveDeck
@@ -309,8 +327,9 @@ export function bindCombatCardInteractions({
           clientY
         );
       }
-      drag.canDropNow = Boolean(enemyHit.hit && check.ok);
-      drag.dropBlockedReason = enemyHit.hit && !check.ok ? check.reason : null;
+      drag.targetUid = enemyHit.hit ? enemyHit.uid : null;
+      drag.canDropNow = Boolean(enemyHit.hit && targetCheck.ok);
+      drag.dropBlockedReason = enemyHit.hit && !targetCheck.ok ? targetCheck.reason : null;
     } else {
       // 비타겟 카드(방어/이동/스킬): 카드가 손가락을 따라 기울어지며 부드럽게 비행
       const dx = clientX - startX;
@@ -384,7 +403,7 @@ export function bindCombatCardInteractions({
       clearHighlights();
       if (d.canDropNow) {
         selectedUid = null;
-        executeCard(d.card, d.check);
+        executeCard(d.card, d.check, d.targetUid || null);
       } else if (d.dropBlockedReason) {
         flashRejectToast(d.dropBlockedReason);
       }
@@ -524,19 +543,25 @@ export function bindCombatCardInteractions({
     });
   });
 
-  // 모바일에서 1탭 선택 후 적을 직접 탭해도 공격 카드 사용 가능
-  const enemyUnitEl = root.querySelector(".enemy-unit");
-  if (enemyUnitEl) {
+  // 적 클릭: 카드 선택 중이면 해당 적에게 즉시 사용, 미선택 중이면 주 표적 지정
+  root.querySelectorAll(".enemy-unit[data-enemy-uid]").forEach((enemyUnitEl) => {
     enemyUnitEl.addEventListener("click", (e) => {
-      if (selectedUid === null) return;
       e.stopPropagation();
-      const card = combat.deck.hand.find((c) => c.uid === selectedUid);
-      if (!card) return;
-      const check = combat.canPlayCard(card);
-      clearSelection();
-      executeCard(card, check);
+      const targetUid = enemyUnitEl.dataset.enemyUid;
+      if (selectedUid !== null) {
+        const card = combat.deck.hand.find((c) => c.uid === selectedUid);
+        if (!card) return;
+        const check = combat.canPlayCard(card, targetUid);
+        clearSelection();
+        executeCard(card, check, targetUid);
+        return;
+      }
+      if (onSelectTarget && targetUid) {
+        soundFx.playClick();
+        onSelectTarget(targetUid);
+      }
     });
-  }
+  });
 
   // 아레나 빈 곳 클릭 시 선택 해제
   arenaEl.addEventListener("click", () => {

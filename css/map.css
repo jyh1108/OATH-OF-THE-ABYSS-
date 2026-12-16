@@ -736,3 +736,127 @@
   .dng-room-caption { display: none; }
   .dir-choice-sub { display: none; }
 }
+
+/* =========================================================
+   v0.43 10×6 대형 안개 지도 & 씬 내부 클릭형 전리품/보물상자 버튼
+   ========================================================= */
+.map-modal-box.map-modal-wide {
+  max-width: min(920px, 96vw);
+}
+
+.map-modal-body.map-body-wide {
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 12px;
+}
+
+.fmap-grid-10x6 {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  background: #09080e;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 114, 60, 0.38);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9);
+}
+
+.fmap-grid-10x6 .fmap-cell {
+  min-height: 40px;
+  border-radius: 5px;
+  padding: 1px;
+}
+
+.fmap-grid-10x6 .fmap-icon {
+  font-size: 0.88rem;
+}
+
+.fmap-grid-10x6 .fmap-label {
+  font-size: 0.48rem;
+}
+
+.fmap-grid-10x6 .fmap-link.link-n { height: 6px; top: -5px; }
+.fmap-grid-10x6 .fmap-link.link-s { height: 6px; bottom: -5px; }
+.fmap-grid-10x6 .fmap-link.link-w { width: 6px; left: -5px; }
+.fmap-grid-10x6 .fmap-link.link-e { width: 6px; right: -5px; }
+
+.fmap-cell.visited.has-loot {
+  border-color: #facc15;
+  background: linear-gradient(155deg, #352b16, #1d170c);
+  box-shadow: inset 0 0 10px rgba(250, 204, 21, 0.28);
+}
+
+.fmap-cell.visited.has-danger {
+  border-color: #ef4444;
+  background: linear-gradient(155deg, #36171d, #1c0c10);
+}
+
+.dng-scene-interact-bar {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(64px, 14vh, 92px);
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.dng-scene-loot-pill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: clamp(0.76rem, 1.25vw, 0.9rem);
+  font-weight: 900;
+  color: #fffbeb;
+  border: 2px solid #facc15;
+  background: linear-gradient(145deg, rgba(161, 98, 7, 0.94), rgba(92, 45, 10, 0.96));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 18px rgba(250, 204, 21, 0.55);
+  animation: lootPillBob 2s ease-in-out infinite alternate;
+  white-space: nowrap;
+}
+
+.dng-scene-loot-pill.is-chest {
+  border-color: #fb923c;
+  background: linear-gradient(145deg, rgba(180, 83, 9, 0.95), rgba(102, 34, 12, 0.96));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.82), 0 0 20px rgba(251, 146, 60, 0.62);
+}
+
+.dng-scene-loot-pill:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+@keyframes lootPillBob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-4px); }
+}
+
+.dng-console-card.special-card {
+  gap: 5px;
+}
+
+@media (max-width: 780px) {
+  .map-modal-body.map-body-wide {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 520px) {
+  .fmap-grid-10x6 {
+    gap: 3px;
+    padding: 5px;
+  }
+  .fmap-grid-10x6 .fmap-cell {
+    min-height: 28px;
+  }
+  .fmap-grid-10x6 .fmap-label {
+    display: none;
+  }
+  .dng-scene-interact-bar {
+    bottom: 50px;
+  }
+  .dng-scene-loot-pill {
+    padding: 5px 12px;
+    font-size: 0.74rem;
+  }
+}

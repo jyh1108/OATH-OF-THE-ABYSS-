@@ -1,8 +1,13 @@
 /**
- * 5x5 블라인드 던전 맵 생성기
- * - 오직 현재 위치와 내가 직접 다녀간 방(visited) & 지나온 길(traversedEdges)만 기록
- * - 미탐험 구역은 벽·포털·계단·보스 포함 전부 안개 처리
+ * 10×6 블라인드 던전 맵 생성기 (v0.43)
+ * - 10열 × 6행 (총 60칸) 대규모 던전
+ * - 몬스터 조우 시 최대 3마리까지 출현 (층별 1/2/3마리 확률 분포)
+ * - 보물상자 방은 항상 수호 몬스터(1~2마리, 3층 최대 3마리) 처치 후에만 개방 가능
+ * - 안 먹고 돌아온 전리품(lootContainer)은 해당 방에 영구 유지
  */
+export const MAP_ROWS = 6;
+export const MAP_COLS = 10;
+
 const DIRS = [
   [-1, 0],
   [1, 0],
@@ -17,7 +22,6 @@ export const DIRECTION_DEFS = [
   { key: "south", label: "남쪽 통로", short: "남", arrow: "⬇️", dr: 1,  dc: 0,  hotkey: "S / ↓" }
 ];
 
-// 방 내용과 무관한 순수 분위기용 복도 문구 (스포일러 없음)
 const BLIND_CORRIDOR_FLAVORS = [
   "칠흑 같은 어둠이 깔린 석조 통로",
   "차가운 바람이 스며드는 좁은 회랑",
@@ -30,11 +34,11 @@ const BLIND_CORRIDOR_FLAVORS = [
 ];
 
 export const ROOM_META = {
-  start:    { icon: "🕯️", label: "입구",   desc: "지하로 내려온 낡은 석조 계단 앞입니다. 횃불을 들고 어둠 속으로 나아가세요." },
+  start:    { icon: "🕯️", label: "입구",   desc: "지하로 내려온 낡은 석조 계단 앞입니다. 횃불을 들고 넓은 심연 속으로 나아가세요." },
   combat:   { icon: "⚔️", label: "전투",   desc: "교전의 흔적이 남은 음습한 석실입니다." },
   elite:    { icon: "💀", label: "강적",   desc: "위압적인 기운이 서렸던 어두운 회랑입니다." },
   boss:     { icon: "👑", label: "보스",   desc: "혈월의 기운이 소용돌이치던 심연의 제단입니다." },
-  treasure: { icon: "🧰", label: "보물",   desc: "낡은 보물 상자가 놓여 있던 비밀 보관실입니다." },
+  treasure: { icon: "🧰", label: "보물",   desc: "수호 몬스터가 지키던 비밀 보물 보관실입니다." },
   salvage:  { icon: "⛏️", label: "잔해",   desc: "무너진 무구와 목재가 흩어진 폐허 잔해 구역입니다." },
   altar:    { icon: "🔮", label: "각인",   desc: "고대 룬 문자가 희미하게 빛나는 각인 제단입니다." },
   campfire: { icon: "🔥", label: "모닥불", desc: "꺼져가는 화로에 온기가 남아 있는 작은 쉼터입니다." },
@@ -63,8 +67,8 @@ function isConnected(grid, startR, startC) {
   visited.add(`${startR},${startC}`);
   let openCount = 0;
 
-  for (let r = 0; r < 5; r++) {
-    for (let c = 0; c < 5; c++) {
+  for (let r = 0; r < MAP_ROWS; r++) {
+    for (let c = 0; c < MAP_COLS; c++) {
       if (grid[r][c].type !== "wall") openCount++;
     }
   }
@@ -75,7 +79,14 @@ function isConnected(grid, startR, startC) {
       const nr = r + dr;
       const nc = c + dc;
       const key = `${nr},${nc}`;
-      if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5 && !visited.has(key) && grid[nr][nc].type !== "wall") {
+      if (
+        nr >= 0 &&
+        nr < MAP_ROWS &&
+        nc >= 0 &&
+        nc < MAP_COLS &&
+        !visited.has(key) &&
+        grid[nr][nc].type !== "wall"
+      ) {
         visited.add(key);
         queue.push([nr, nc]);
       }
@@ -84,17 +95,66 @@ function isConnected(grid, startR, startC) {
   return visited.size === openCount;
 }
 
-export function generateFloorMap(floor, data) {
-  const floorDef = data.floors[floor - 1];
-  const startR = 4;
-  const startC = 2;
+function rollMonsterPack(floor, floorDef, maxCount = 3) {
+  const r = Math.random();
+  let count = 1;
+  if (floor <= 1) {
+    count = r < 0.45 ? 1 : r < 0.83 ? 2 : 3;
+  } else if (floor === 2) {
+    count = r < 0.30 ? 1 : r < 0.75 ? 2 : 3;
+  } else {
+    count = r < 0.20 ? 1 : r < 0.65 ? 2 : 3;
+  }
+  count = Math.min(maxCount, count);
+  const pool = floorDef.enemies || ["skeleton_swordsman"];
+  const list = [];
+  for (let i = 0; i < count; i++) {
+    list.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  return list;
+}
 
-  const grid = Array.from({ length: 5 }, (_, r) =>
-    Array.from({ length: 5 }, (_, c) => ({
+function rollElitePack(floor, floorDef) {
+  const pool = floorDef.enemies || ["skeleton_swordsman"];
+  const pack = [floorDef.elite];
+  const r = Math.random();
+  if (floor === 3) {
+    const escorts = r < 0.65 ? 1 : 2;
+    for (let i = 0; i < escorts; i++) {
+      pack.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+  } else if (r < 0.55) {
+    pack.push(pool[Math.floor(Math.random() * pool.length)]);
+  } else if (floor >= 2 && r < 0.75) {
+    pack.push(pool[Math.floor(Math.random() * pool.length)]);
+    pack.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  return pack.slice(0, 3);
+}
+
+export function hasUnclaimedLoot(cell) {
+  return Boolean(cell && cell.lootContainer && Array.isArray(cell.lootContainer.items) && cell.lootContainer.items.length > 0);
+}
+
+export function hasReadyTreasureChest(cell) {
+  return Boolean(cell && cell.type === "treasure" && !cell.chestGuarded && !cell.chestOpened);
+}
+
+export function generateFloorMap(floor, data) {
+  const floorDef = data.floors[floor - 1] || data.floors[0];
+  const startR = MAP_ROWS - 1;
+  const startC = Math.floor((MAP_COLS - 1) / 2);
+
+  const grid = Array.from({ length: MAP_ROWS }, (_, r) =>
+    Array.from({ length: MAP_COLS }, (_, c) => ({
       r,
       c,
       type: "empty",
       enemyId: null,
+      enemyIds: [],
+      chestGuarded: false,
+      chestOpened: false,
+      lootContainer: null,
       cleared: false,
       visited: false,
       flavorIdx: Math.floor(Math.random() * BLIND_CORRIDOR_FLAVORS.length)
@@ -105,10 +165,10 @@ export function generateFloorMap(floor, data) {
   grid[startR][startC].cleared = true;
   grid[startR][startC].visited = true;
 
-  // 무작위 벽 3칸 배치 (모든 방 연결성 BFS 검증)
+  // 무작위 석벽 9칸 배치 (모든 51개 열린 방 연결성 BFS 검증)
   const candidates = [];
-  for (let r = 0; r < 5; r++) {
-    for (let c = 0; c < 5; c++) {
+  for (let r = 0; r < MAP_ROWS; r++) {
+    for (let c = 0; c < MAP_COLS; c++) {
       if (r === startR && c === startC) continue;
       candidates.push([r, c]);
     }
@@ -117,7 +177,7 @@ export function generateFloorMap(floor, data) {
 
   let wallsPlaced = 0;
   for (const [r, c] of candidates) {
-    if (wallsPlaced >= 3) break;
+    if (wallsPlaced >= 9) break;
     grid[r][c].type = "wall";
     if (isConnected(grid, startR, startC)) {
       wallsPlaced++;
@@ -127,8 +187,8 @@ export function generateFloorMap(floor, data) {
   }
 
   const openRooms = [];
-  for (let r = 0; r < 5; r++) {
-    for (let c = 0; c < 5; c++) {
+  for (let r = 0; r < MAP_ROWS; r++) {
+    for (let c = 0; c < MAP_COLS; c++) {
       if (grid[r][c].type === "empty") {
         const dist = Math.abs(r - startR) + Math.abs(c - startC);
         openRooms.push({ r, c, dist });
@@ -136,60 +196,79 @@ export function generateFloorMap(floor, data) {
     }
   }
 
-  const farRooms = openRooms.filter((o) => o.dist >= 3).sort(() => Math.random() - 0.5);
-  const pickFar = () => {
-    const chosen = farRooms.pop() || openRooms.pop();
+  const farRooms = openRooms.filter((o) => o.dist >= 5).sort(() => Math.random() - 0.5);
+  const midRooms = openRooms.filter((o) => o.dist >= 3 && o.dist < 5).sort(() => Math.random() - 0.5);
+
+  const pickRoomFrom = (preferredList) => {
+    const chosen = preferredList.pop() || openRooms.pop();
     const idx = openRooms.findIndex((o) => o.r === chosen.r && o.c === chosen.c);
     if (idx !== -1) openRooms.splice(idx, 1);
+    const fIdx = farRooms.findIndex((o) => o.r === chosen.r && o.c === chosen.c);
+    if (fIdx !== -1) farRooms.splice(fIdx, 1);
+    const mIdx = midRooms.findIndex((o) => o.r === chosen.r && o.c === chosen.c);
+    if (mIdx !== -1) midRooms.splice(mIdx, 1);
     return grid[chosen.r][chosen.c];
   };
 
-  // 핵심 목표방 배치 — 안개 처리이므로 미리 공개하지 않음
-  const portalRoom = pickFar();
-  portalRoom.type = "portal";
+  const portalFar = pickRoomFrom(farRooms);
+  portalFar.type = "portal";
 
-  const eliteRoom = pickFar();
+  const portalMid = pickRoomFrom(midRooms.length ? midRooms : farRooms);
+  portalMid.type = "portal";
+
+  const eliteRoom = pickRoomFrom(farRooms);
   eliteRoom.type = floor === 3 ? "boss" : "elite";
-  eliteRoom.enemyId = floorDef.elite;
+  eliteRoom.enemyIds = rollElitePack(floor, floorDef);
+  eliteRoom.enemyId = eliteRoom.enemyIds[0];
 
   if (floor < 3) {
-    const stairsRoom = pickFar();
+    const stairsRoom = pickRoomFrom(farRooms);
     stairsRoom.type = "stairs";
   }
 
   openRooms.sort(() => Math.random() - 0.5);
-  const quotas = [
-    "combat", "combat", "combat", "combat", "combat",
-    "salvage", "salvage", "salvage",
-    "treasure", "treasure",
-    "altar", "altar",
-    "campfire", "campfire",
-    "trap", "trap",
-    "merchant"
+
+  const fixedEvents = [
+    "treasure", "treasure", "treasure", "treasure", "treasure",
+    "salvage", "salvage", "salvage", "salvage", "salvage", "salvage",
+    "campfire", "campfire", "campfire", "campfire",
+    "altar", "altar", "altar",
+    "trap", "trap", "trap", "trap",
+    "merchant", "merchant"
   ];
 
   openRooms.forEach((pos, idx) => {
     const cell = grid[pos.r][pos.c];
-    const t = quotas[idx] || "empty";
+    let t = fixedEvents[idx];
+    if (!t) {
+      t = Math.random() < 0.78 ? "combat" : "empty";
+    }
     cell.type = t;
+
     if (t === "combat") {
-      cell.enemyId = floorDef.enemies[Math.floor(Math.random() * floorDef.enemies.length)];
+      cell.enemyIds = rollMonsterPack(floor, floorDef, 3);
+      cell.enemyId = cell.enemyIds[0];
+    } else if (t === "treasure") {
+      cell.chestGuarded = true;
+      cell.chestOpened = false;
+      cell.enemyIds = rollMonsterPack(floor, floorDef, floor >= 3 ? 3 : 2);
+      cell.enemyId = cell.enemyIds[0];
     } else if (t === "empty") {
       cell.cleared = true;
     }
   });
 
   return {
+    rows: MAP_ROWS,
+    cols: MAP_COLS,
     grid,
     playerPos: { r: startR, c: startC },
+    prevPos: { r: startR, c: startC },
     traversedEdges: [],
     visitedOrder: [`${startR},${startC}`]
   };
 }
 
-/**
- * 이동 시 현재 밟은 방만 방문 처리하고 지나온 통로 간선 기록
- */
 export function markRoomVisited(mapState, fromR, fromC, toR, toC) {
   const cell = mapState.grid[toR][toC];
   cell.visited = true;
@@ -209,16 +288,15 @@ export function markRoomVisited(mapState, fromR, fromC, toR, toC) {
   }
 }
 
-/**
- * 현재 위치에서 이동 가능한 4방향 선택지 반환
- * - 미탐험 방(visited === false)은 방 종류(type)를 절대 노출하지 않음
- */
 export function getDirectionChoices(mapState) {
+  const rows = mapState.rows || mapState.grid.length || MAP_ROWS;
+  const cols = mapState.cols || (mapState.grid[0] && mapState.grid[0].length) || MAP_COLS;
   const { r: pr, c: pc } = mapState.playerPos;
+
   return DIRECTION_DEFS.map((dir) => {
     const nr = pr + dir.dr;
     const nc = pc + dir.dc;
-    if (nr < 0 || nr >= 5 || nc < 0 || nc >= 5) {
+    if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
       return { ...dir, blocked: true, r: nr, c: nc, visited: false, flavor: "단단한 지하 외벽" };
     }
     const target = mapState.grid[nr][nc];
@@ -227,20 +305,30 @@ export function getDirectionChoices(mapState) {
     }
     if (target.visited) {
       const meta = ROOM_META[target.type] || ROOM_META.empty;
+      const lootLeft = hasUnclaimedLoot(target);
+      const chestReady = hasReadyTreasureChest(target);
+      const hasDanger = !target.cleared && (target.type === "combat" || target.type === "elite" || target.type === "boss" || target.chestGuarded);
+
+      let flavor = `지나온 길 · ${meta.label}`;
+      if (target.type === "portal") flavor = "지나온 길 · 파란 탈출 포털";
+      else if (target.type === "stairs") flavor = "지나온 길 · 심층 붉은 계단";
+      else if (chestReady) flavor = "지나온 길 · 🧰 미개봉 보물상자";
+      else if (lootLeft) flavor = `지나온 길 · 🎁 전리품 ${target.lootContainer.items.length}개 남음`;
+      else if (hasDanger) flavor = `지나온 길 · ⚠️ 몬스터 생존 (${(target.enemyIds || []).length || 1}마리)`;
+
       return {
         ...dir,
         blocked: false,
         r: nr,
         c: nc,
         visited: true,
-        rememberedIcon: meta.icon,
+        hasLoot: lootLeft,
+        hasChest: chestReady,
+        hasDanger,
+        rememberedIcon: chestReady ? "🧰" : lootLeft ? "🎁" : meta.icon,
         rememberedLabel: meta.label,
         cleared: target.cleared,
-        flavor: target.type === "portal"
-          ? "지나온 길 · 파란 탈출 포털"
-          : target.type === "stairs"
-          ? "지나온 길 · 심층 붉은 계단"
-          : `지나온 길 · ${meta.label}`
+        flavor
       };
     }
     return {

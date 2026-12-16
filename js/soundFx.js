@@ -180,6 +180,57 @@ class SoundEngine {
   playCard() {
     this.playTone({ freq: 380, endFreq: 210, duration: 0.075, type: "triangle", gain: 0.06 });
   }
+
+  playSearchTick() {
+    this.playTone({ freq: 340, endFreq: 420, duration: 0.045, type: "sine", gain: 0.025 });
+  }
+
+  playRarityReveal(rarity = "common") {
+    if (rarity === "legendary") {
+      this.playTone({ freq: 261.6, endFreq: 523.2, duration: 0.28, type: "sawtooth", gain: 0.055 });
+      setTimeout(() => this.playTone({ freq: 523.2, endFreq: 659.2, duration: 0.25, type: "triangle", gain: 0.065 }), 70);
+      setTimeout(() => this.playTone({ freq: 784.0, endFreq: 1046.5, duration: 0.34, type: "sine", gain: 0.065 }), 150);
+      setTimeout(() => this.playTone({ freq: 1318.5, endFreq: 1568.0, duration: 0.32, type: "triangle", gain: 0.045 }), 240);
+      return;
+    }
+    if (rarity === "epic") {
+      this.playTone({ freq: 330, endFreq: 660, duration: 0.22, type: "triangle", gain: 0.06 });
+      setTimeout(() => this.playTone({ freq: 660, endFreq: 990, duration: 0.26, type: "sine", gain: 0.055 }), 80);
+      setTimeout(() => this.playTone({ freq: 1175, endFreq: 1318, duration: 0.22, type: "triangle", gain: 0.04 }), 160);
+      return;
+    }
+    if (rarity === "rare") {
+      this.playTone({ freq: 440, endFreq: 660, duration: 0.16, type: "triangle", gain: 0.055 });
+      setTimeout(() => this.playTone({ freq: 880, endFreq: 1108, duration: 0.2, type: "sine", gain: 0.05 }), 70);
+      return;
+    }
+    if (rarity === "uncommon") {
+      this.playTone({ freq: 520, endFreq: 740, duration: 0.12, type: "triangle", gain: 0.05 });
+      setTimeout(() => this.playTone({ freq: 780, endFreq: 960, duration: 0.14, type: "sine", gain: 0.04 }), 55);
+      return;
+    }
+    if (rarity === "poor") {
+      this.playTone({ freq: 210, endFreq: 150, duration: 0.08, type: "triangle", gain: 0.045 });
+      return;
+    }
+    this.playTone({ freq: 420, endFreq: 560, duration: 0.09, type: "triangle", gain: 0.045 });
+  }
+
+  playChestOpen() {
+    this.playTone({ freq: 140, endFreq: 220, duration: 0.16, type: "sawtooth", gain: 0.05 });
+    setTimeout(() => this.playTone({ freq: 520, endFreq: 880, duration: 0.22, type: "triangle", gain: 0.06 }), 90);
+    setTimeout(() => this.playTone({ freq: 1046, endFreq: 1318, duration: 0.22, type: "sine", gain: 0.05 }), 175);
+  }
+
+  playFleeSuccess() {
+    this.playTone({ freq: 420, endFreq: 780, duration: 0.15, type: "sine", gain: 0.055 });
+    setTimeout(() => this.playTone({ freq: 620, endFreq: 320, duration: 0.14, type: "triangle", gain: 0.045 }), 70);
+  }
+
+  playFleeFail() {
+    this.playTone({ freq: 240, endFreq: 105, duration: 0.22, type: "sawtooth", gain: 0.065 });
+    setTimeout(() => this.playTone({ freq: 150, endFreq: 80, duration: 0.18, type: "square", gain: 0.045 }), 90);
+  }
 }
 
 export const soundFx = new SoundEngine();

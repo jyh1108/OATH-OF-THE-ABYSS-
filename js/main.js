@@ -45,13 +45,16 @@ import {
   getSlotSetNum,
   canEquipItemToSlot
 } from "./engine/equipmentStats.js";
-import { markRoomVisited } from "./engine/mapGenerator.js";
+import { markRoomVisited, hasUnclaimedLoot, hasReadyTreasureChest } from "./engine/mapGenerator.js";
 import {
   createDungeonRun,
   descendToNextFloor,
   consumeTorchOnMove,
   rollLootDrop,
   rollMaterialDrop,
+  wrapLootEntry,
+  rollCombatLootBundle,
+  rollTreasureChestLootBundle,
   updateBurdenCards,
   settleExtraction,
   settleDeath,
@@ -67,6 +70,7 @@ import { renderDungeon, detachDungeonListeners } from "./ui/dungeonView.js";
 import { renderMapOverlay } from "./ui/mapView.js";
 import { renderInventoryOverlay } from "./ui/inventoryView.js";
 import { renderCombat, detachCombatListeners } from "./ui/combatView.js";
+import { renderLootScreen, stopLootSearchLoop } from "./ui/lootView.js";
 import { showModal } from "./ui/modalView.js";
 import { showPatchNotesModal } from "./ui/patchNotesModal.js";
 import {
@@ -89,9 +93,12 @@ const app = {
   },
   run: null,
   combat: null,
+  combatContext: null,
   activeRoom: null,
   inventoryOpen: false,
   mapOpen: false,
+  lootSession: null,
+  pendingLootSession: null,
   pendingLootModal: null,
   lobbyState: { tab: "hub", selectedMenu: "pve", dungeonMode: "normal", merchantNpc: "npc_guild", hideoutTab: "facilities" },
   lastViewKey: "",
@@ -157,6 +164,7 @@ const rootEl = document.getElementById("app-root");
 const topStatusEl = document.getElementById("top-status");
 const invRootEl = document.getElementById("inventory-root");
 const mapRootEl = document.getElementById("map-root");
+const lootRootEl = document.getElementById("loot-root");
 
 function spendRunGold(amount) {
   const total = app.profile.gold + app.run.goldEarned;
@@ -273,7 +281,143 @@ function renderMap() {
 function isAnyOverlayOpen() {
   const modalRoot = document.getElementById("modal-root");
   const modalOpen = modalRoot && !modalRoot.classList.contains("hidden");
-  return Boolean(app.mapOpen || app.inventoryOpen || modalOpen);
+  return Boolean(app.mapOpen || app.inventoryOpen || app.lootSession || modalOpen);
+}
+
+function closeLootSessionAndRender() {
+  if (app.lootSession && app.lootSession.cell && app.lootSession.cell.lootContainer) {
+    const left = app.lootSession.cell.lootContainer.items || [];
+    if (left.length === 0) {
+      app.lootSession.cell.lootContainer = null;
+    }
+  }
+  stopLootSearchLoop();
+  app.lootSession = null;
+  renderLoot();
+  render();
+}
+
+function renderLoot() {
+  if (!lootRootEl) return;
+  if (!app.run || !app.lootSession) {
+    stopLootSearchLoop();
+    lootRootEl.classList.add("hidden");
+    lootRootEl.innerHTML = "";
+    return;
+  }
+
+  const session = app.lootSession;
+  const container = session.cell && session.cell.lootContainer;
+  if (!container) {
+    closeLootSessionAndRender();
+    return;
+  }
+
+  const stripMeta = (it) => {
+    const { lootUid, revealed, revealMs, ...clean } = it;
+    return clean;
+  };
+
+  renderLootScreen({
+    root: lootRootEl,
+    run: app.run,
+    data: app.data,
+    lootSession: session,
+    onTakeItem: (lootUid) => {
+      const idx = container.items.findIndex((i) => i.lootUid === lootUid && i.revealed);
+      if (idx === -1) return;
+      const target = container.items[idx];
+      if (!canAddItemToGrid(app.run.bagGrid, target)) {
+        soundFx.playClassSelect("locked");
+        return;
+      }
+      addItemToGrid(app.run.bagGrid, stripMeta(target));
+      container.items.splice(idx, 1);
+      soundFx.playLoot();
+      updateBurdenCards(app.run);
+      renderTopStatus();
+      renderLoot();
+    },
+    onTakeToSafe: (lootUid) => {
+      const idx = container.items.findIndex((i) => i.lootUid === lootUid && i.revealed);
+      if (idx === -1) return;
+      const target = container.items[idx];
+      if (!target.safeAllowed || !canAddItemToGrid(app.run.safeGrid, target)) {
+        soundFx.playClassSelect("locked");
+        return;
+      }
+      addItemToGrid(app.run.safeGrid, stripMeta(target));
+      container.items.splice(idx, 1);
+      soundFx.playLoot();
+      renderTopStatus();
+      renderLoot();
+    },
+    onTakeAll: () => {
+      let addedAny = false;
+      const kept = [];
+      container.items.forEach((it) => {
+        if (it.revealed && canAddItemToGrid(app.run.bagGrid, it)) {
+          addItemToGrid(app.run.bagGrid, stripMeta(it));
+          addedAny = true;
+        } else {
+          kept.push(it);
+        }
+      });
+      container.items = kept;
+      if (addedAny) {
+        soundFx.playLoot();
+        updateBurdenCards(app.run);
+        renderTopStatus();
+      }
+      renderLoot();
+    },
+    onOpenInventory: () => {
+      stopLootSearchLoop();
+      app.pendingLootSession = session;
+      app.lootSession = null;
+      renderLoot();
+      app.inventoryOpen = true;
+      renderInventory();
+    },
+    onClose: closeLootSessionAndRender
+  });
+}
+
+function openLootScreenForCell(cell, { title, subtitle, extraHtml = "" } = {}) {
+  if (!cell || !cell.lootContainer) return;
+  app.mapOpen = false;
+  app.inventoryOpen = false;
+  renderMap();
+  renderInventory();
+  app.lootSession = {
+    cell,
+    title: title || cell.lootContainer.title || "🎁 전리품 확인",
+    subtitle: subtitle || cell.lootContainer.subtitle || "",
+    extraHtml
+  };
+  renderLoot();
+}
+
+function openTreasureChestInCell(cell) {
+  if (!cell || cell.type !== "treasure" || cell.chestGuarded || cell.chestOpened) return;
+  cell.chestOpened = true;
+  const chestItems = rollTreasureChestLootBundle({
+    data: app.data,
+    floor: app.run.floor,
+    classId: app.run.classId,
+    mode: app.run.mode
+  });
+  const existing = (cell.lootContainer && Array.isArray(cell.lootContainer.items)) ? cell.lootContainer.items : [];
+  cell.lootContainer = {
+    title: existing.length > 0 ? "🧰 보물상자 & 전투 전리품" : "🧰 보물상자 개봉!",
+    subtitle: "수호 몬스터 처치 후 개방 · 등급이 높을수록 확인 시간이 길어집니다",
+    items: [...existing, ...chestItems]
+  };
+  pushRunLog(app.run, "🧰 잠겨 있던 보물상자를 열어 전리품을 확인합니다!");
+  render();
+  openLootScreenForCell(cell, {
+    extraHtml: "<p>✨ 보물상자에서 값진 전리품이 쏟아져 나왔습니다!</p>"
+  });
 }
 
 function renderInventory() {
@@ -287,7 +431,12 @@ function renderInventory() {
     onClose: () => {
       app.inventoryOpen = false;
       render();
-      if (app.pendingLootModal) {
+      if (app.pendingLootSession) {
+        const reopenSess = app.pendingLootSession;
+        app.pendingLootSession = null;
+        app.lootSession = reopenSess;
+        renderLoot();
+      } else if (app.pendingLootModal) {
         const reopen = app.pendingLootModal;
         app.pendingLootModal = null;
         promptLootModal(reopen);
@@ -470,6 +619,12 @@ function render() {
         const { r, c } = app.run.map.playerPos;
         triggerRoomEvent(app.run.map.grid[r][c]);
       },
+      onOpenRoomLoot: (cell) => {
+        openLootScreenForCell(cell);
+      },
+      onOpenTreasureChest: (cell) => {
+        openTreasureChestInCell(cell);
+      },
       onOpenMap: () => {
         app.inventoryOpen = false;
         app.mapOpen = !app.mapOpen;
@@ -498,14 +653,27 @@ function render() {
       root: rootEl,
       combat: app.combat,
       profile: app.profile,
-      onPlayCard: (uid) => {
-        app.combat.playCard(uid);
+      onPlayCard: (uid, targetUid = null) => {
+        app.combat.playCard(uid, targetUid);
         handleCombatUpdate();
       },
       onUseSkill: (sid) => {
         soundFx.playSteel();
         app.combat.useSkill(sid);
         handleCombatUpdate();
+      },
+      onSelectTarget: (targetUid) => {
+        if (app.combat && app.combat.selectTarget(targetUid)) {
+          render();
+        }
+      },
+      onFlee: () => {
+        const res = app.combat.attemptFlee();
+        if (res.attempted) {
+          if (res.success) soundFx.playFleeSuccess();
+          else soundFx.playFleeFail();
+          handleCombatUpdate();
+        }
       },
       onSmokeEscape: () => {
         app.combat.triggerSmokeEscape();
@@ -550,6 +718,9 @@ function startDungeonRun(mode = "normal") {
   app.run = createDungeonRun(app.profile, app.data, chosenMode);
   app.inventoryOpen = false;
   app.mapOpen = false;
+  app.lootSession = null;
+  app.pendingLootSession = null;
+  renderLoot();
   app.screen = "dungeon";
   if (app.screenMgr) app.screenMgr.requestFullscreen();
   render();
@@ -1218,8 +1389,14 @@ function openDungeonMerchant(cell) {
 }
 
 function handleMoveRoom(r, c) {
+  if (app.lootSession) {
+    stopLootSearchLoop();
+    app.lootSession = null;
+    renderLoot();
+  }
   const prevPos = app.run.map.playerPos;
   const cell = app.run.map.grid[r][c];
+  app.run.map.prevPos = { r: prevPos.r, c: prevPos.c };
   app.run.map.playerPos = { r, c };
   consumeTorchOnMove(app.run, cell.cleared);
   markRoomVisited(app.run.map, prevPos.r, prevPos.c, r, c);
@@ -1263,6 +1440,9 @@ function triggerRoomEvent(cell) {
                 onClick: () => {
                   app.run = null;
                   app.inventoryOpen = false;
+                  app.lootSession = null;
+                  app.pendingLootSession = null;
+                  renderLoot();
                   app.screen = "lobby";
                   render();
                 }
@@ -1297,7 +1477,13 @@ function triggerRoomEvent(cell) {
   }
 
   if (cell.cleared) {
-    pushRunLog(app.run, "이미 탐색을 마친 조용한 석실로 돌아왔습니다.");
+    if (hasReadyTreasureChest(cell)) {
+      pushRunLog(app.run, "수호 몬스터가 쓰러진 보물상자가 있습니다. [🧰 보물상자 열기]를 눌러 열어보세요!");
+    } else if (hasUnclaimedLoot(cell)) {
+      pushRunLog(app.run, `남겨둔 전리품 ${cell.lootContainer.items.length}개가 남아 있습니다. [🎁 전리품]을 눌러 확인하세요.`);
+    } else {
+      pushRunLog(app.run, "이미 탐색을 마친 조용한 석실로 돌아왔습니다.");
+    }
     render();
     return;
   }
@@ -1319,28 +1505,33 @@ function triggerRoomEvent(cell) {
 
   if (cell.type === "salvage") {
     cell.cleared = true;
-    const mat1 = rollMaterialDrop(app.data, app.run.floor, false, app.run.mode);
-    const mat2 = rollMaterialDrop(app.data, app.run.floor, app.run.floor >= 2, app.run.mode);
-    pushRunLog(app.run, "폐허 잔해에서 하이드아웃 재료를 채집했습니다.");
-    promptLootModal({
-      title: "⛏️ 고대 폐허 잔해 채집!",
-      extraHtml: "<p class='muted'>하이드아웃 시설 증축과 장비 제작에 필요한 재료를 발견했습니다.</p>",
-      loots: [mat1, mat2],
-      onDone: render
-    });
+    const mat1 = wrapLootEntry(rollMaterialDrop(app.data, app.run.floor, false, app.run.mode));
+    const mat2 = wrapLootEntry(rollMaterialDrop(app.data, app.run.floor, app.run.floor >= 2, app.run.mode));
+    cell.lootContainer = {
+      title: "⛏️ 고대 폐허 잔해 채집",
+      subtitle: "하이드아웃 증축 및 제작에 필요한 재료",
+      items: [mat1, mat2].filter(Boolean)
+    };
+    pushRunLog(app.run, "폐허 잔해에서 하이드아웃 재료를 발견했습니다.");
+    render();
+    openLootScreenForCell(cell);
     return;
   }
 
   if (cell.type === "trap") {
     cell.cleared = true;
     if (app.run.perks.includes("perk_pack_mule")) {
-      const mat = rollMaterialDrop(app.data, app.run.floor, false, app.run.mode);
+      const mat = wrapLootEntry(rollMaterialDrop(app.data, app.run.floor, false, app.run.mode));
       app.run.goldEarned += 20;
-      promptLootModal({
-        title: "⚠️ 바닥 가시 함정 — 해제 성공!",
-        extraHtml: "<p><strong>능숙한 도굴꾼</strong> 퍽으로 함정을 해제해 동전 +20G와 부품을 챙겼습니다.</p>",
-        loots: [mat],
-        onDone: render
+      cell.lootContainer = {
+        title: "⚠️ 바닥 가시 함정 — 해제 전리품",
+        subtitle: "능숙한 도굴꾼 퍽 발동 (+20G)",
+        items: [mat].filter(Boolean)
+      };
+      pushRunLog(app.run, "함정을 해제하고 +20G와 부품을 발견했습니다.");
+      render();
+      openLootScreenForCell(cell, {
+        extraHtml: "<p><strong>능숙한 도굴꾼</strong> 퍽으로 함정을 해제해 동전 +20G와 부품을 챙겼습니다.</p>"
       });
       return;
     }
@@ -1362,11 +1553,20 @@ function triggerRoomEvent(cell) {
   }
 
   if (cell.type === "treasure") {
-    cell.cleared = true;
-    const loot = rollLootDrop(app.data, false, app.run.classId, app.run.mode);
-    const mat = rollMaterialDrop(app.data, app.run.floor, false, app.run.mode);
-    pushRunLog(app.run, "잠긴 보물 상자를 열어 전리품을 발견했습니다.");
-    promptLootModal({ title: "🧰 잠긴 보물 상자!", loots: [loot, mat], onDone: render });
+    if (cell.chestGuarded) {
+      const ids = Array.isArray(cell.enemyIds) && cell.enemyIds.length > 0
+        ? cell.enemyIds
+        : [cell.enemyId || "skeleton_swordsman"];
+      const guardDefs = ids.map((id) => app.data.enemyUnits[id]).filter(Boolean);
+      pushRunLog(app.run, `🧰 보물상자를 지키는 몬스터 ${guardDefs.length}마리가 길을 가로막습니다!`);
+      startCombat(guardDefs, { cell, isTreasureGuard: true });
+      return;
+    }
+    if (!cell.chestOpened) {
+      openTreasureChestInCell(cell);
+      return;
+    }
+    render();
     return;
   }
 
@@ -1411,13 +1611,19 @@ function triggerRoomEvent(cell) {
   }
 
   if (cell.type === "combat" || cell.type === "elite" || cell.type === "boss") {
-    const enemyDef = app.data.enemyUnits[cell.enemyId];
-    if (enemyDef.isRival) {
+    const ids = Array.isArray(cell.enemyIds) && cell.enemyIds.length > 0
+      ? cell.enemyIds
+      : [cell.enemyId || "skeleton_swordsman"];
+    const enemyDefs = ids.map((id) => app.data.enemyUnits[id]).filter(Boolean);
+    const primaryDef = enemyDefs[0] || app.data.enemyUnits.skeleton_swordsman;
+
+    if (primaryDef && primaryDef.isRival) {
+      const extraText = enemyDefs.length > 1 ? ` (동반 적 ${enemyDefs.length - 1}마리)` : "";
       showModal({
         title: "🥷 적대 모험가 조우!",
         bodyHtml: `
-          <p><strong>${enemyDef.name}</strong>을(를) 발견했습니다.</p>
-          <p class="muted" style="margin-top:6px;">정찰 정보: ${enemyDef.scoutInfo}</p>
+          <p><strong>${primaryDef.name}</strong>${extraText}을(를) 발견했습니다.</p>
+          <p class="muted" style="margin-top:6px;">정찰 정보: ${primaryDef.scoutInfo}</p>
         `,
         actions: [
           {
@@ -1428,44 +1634,121 @@ function triggerRoomEvent(cell) {
               render();
             }
           },
-          { label: "교전 및 약탈!", className: "btn-danger", onClick: () => startCombat(enemyDef) }
+          { label: "교전 및 약탈!", className: "btn-danger", onClick: () => startCombat(enemyDefs, { cell, isTreasureGuard: false }) }
         ]
       });
       return;
     }
-    startCombat(enemyDef);
+    startCombat(enemyDefs, { cell, isTreasureGuard: false });
   }
 }
 
-function startCombat(enemyDef) {
+function retreatToPreviousRoom() {
+  if (!app.run || !app.run.map) return;
+  const prev = app.run.map.prevPos;
+  const cur = app.run.map.playerPos;
+  if (prev && (prev.r !== cur.r || prev.c !== cur.c)) {
+    app.run.map.playerPos = { r: prev.r, c: prev.c };
+    app.activeRoom = app.run.map.grid[prev.r][prev.c];
+  }
+}
+
+function startCombat(enemyDefsOrDef, context = null) {
+  const enemyDefs = Array.isArray(enemyDefsOrDef) ? enemyDefsOrDef : [enemyDefsOrDef];
   app.inventoryOpen = false;
   app.mapOpen = false;
-  app.combat = new CombatSession({ run: app.run, enemyDef, data: app.data });
+  app.lootSession = null;
+  renderLoot();
+  app.combatContext = context || { cell: app.activeRoom, isTreasureGuard: false };
+  app.combat = new CombatSession({ run: app.run, enemyDefs, data: app.data, canFlee: true });
   app.screen = "combat";
   render();
 }
 
 function handleCombatUpdate() {
-  if (app.combat.status === "escaped") {
-    pushRunLog(app.run, "연막 탄환으로 전투에서 무사히 빠져나왔습니다.");
+  if (app.combat.status === "fled") {
+    retreatToPreviousRoom();
+    pushRunLog(app.run, "🏃 도망에 성공해 직전 위치로 후퇴했습니다! (몬스터는 그 구역에 남아 있습니다)");
     app.combat = null;
+    app.combatContext = null;
     app.screen = "dungeon";
+    render();
+    showModal({
+      title: "🏃 도망 성공!",
+      bodyHtml: "<p>적의 포위를 뚫고 <strong>직전 방으로 후퇴</strong>했습니다. 해당 구역의 몬스터는 그대로 남아 있습니다.</p>",
+      actions: [{ label: "탐색 계속", className: "btn-primary", onClick: render }]
+    });
+    return;
+  }
+
+  if (app.combat.status === "escaped") {
+    retreatToPreviousRoom();
+    pushRunLog(app.run, "💨 연막 탄환으로 전투에서 빠져나와 이전 방으로 복귀했습니다.");
+    app.combat = null;
+    app.combatContext = null;
+    app.screen = "dungeon";
+    render();
     showModal({
       title: "💨 연막 도주 성공!",
-      bodyHtml: "<p>연막 탄환을 터뜨리고 전투에서 무사히 빠져나왔습니다.</p>",
-      actions: [{ label: "던전 지도로 복귀", className: "btn-portal", onClick: render }]
+      bodyHtml: "<p>연막 탄환을 터뜨리고 직전 방으로 무사히 빠져나왔습니다.</p>",
+      actions: [{ label: "던전으로 복귀", className: "btn-portal", onClick: render }]
     });
     return;
   }
 
   if (app.combat.status === "victory") {
-    const enemyDef = app.combat.enemyDef;
-    recordQuestEvent(app.profile, "kill", 1);
-    if (enemyDef.isElite) recordQuestEvent(app.profile, "eliteKill", 1);
-    if (app.activeRoom) app.activeRoom.cleared = true;
-    app.run.goldEarned += enemyDef.rewardGold;
-    pushRunLog(app.run, `${enemyDef.name}을(를) 처치하고 +${enemyDef.rewardGold}G를 획득했습니다.`);
+    const enemyDefs = (app.combat.enemyDefs && app.combat.enemyDefs.length)
+      ? app.combat.enemyDefs
+      : [app.combat.enemyDef];
+    const primaryDef = app.combat.enemyDef || enemyDefs[0];
+    const hasElite = enemyDefs.some((d) => d && d.isElite);
+    const hasBoss = enemyDefs.some((d) => d && d.isBoss);
+    const totalKills = enemyDefs.length;
+    const eliteKills = enemyDefs.filter((d) => d && d.isElite).length;
+    const totalRewardGold = enemyDefs.reduce((s, d) => s + ((d && d.rewardGold) || 20), 0);
+
+    recordQuestEvent(app.profile, "kill", totalKills);
+    if (eliteKills > 0) recordQuestEvent(app.profile, "eliteKill", eliteKills);
+
+    const roomCell = (app.combatContext && app.combatContext.cell) || app.activeRoom;
+    const wasTreasureGuard = Boolean(app.combatContext && app.combatContext.isTreasureGuard);
+    if (roomCell) {
+      roomCell.cleared = true;
+      if (wasTreasureGuard) roomCell.chestGuarded = false;
+    }
+
+    app.run.goldEarned += totalRewardGold;
+    const defeatLabel =
+      enemyDefs.length > 1
+        ? `${primaryDef.name} 외 ${enemyDefs.length - 1}마리`
+        : primaryDef.name;
+
+    pushRunLog(
+      app.run,
+      `${defeatLabel} 처치! +${totalRewardGold}G 획득.${wasTreasureGuard ? " 이제 보물상자를 열 수 있습니다!" : ""}`
+    );
+
+    // 처치 전리품을 방에 영구 저장 (안 먹고 돌아가도 방에 [🎁 전리품]으로 유지)
+    const combatLootItems = rollCombatLootBundle({
+      data: app.data,
+      enemyDefs,
+      floor: app.run.floor,
+      classId: app.run.classId,
+      mode: app.run.mode
+    });
+    if (roomCell) {
+      const prevItems = (roomCell.lootContainer && Array.isArray(roomCell.lootContainer.items))
+        ? roomCell.lootContainer.items
+        : [];
+      roomCell.lootContainer = {
+        title: `🏆 전투 전리품 (${defeatLabel})`,
+        subtitle: `처치 보상 +${totalRewardGold}G · 등급이 높을수록 수색 시간이 길어집니다`,
+        items: [...prevItems, ...combatLootItems]
+      };
+    }
+
     app.combat = null;
+    app.combatContext = null;
     app.screen = "dungeon";
     render();
 
@@ -1475,28 +1758,30 @@ function handleCombatUpdate() {
       data: app.data,
       count: 3,
       floor: app.run.floor,
-      isElite: Boolean(enemyDef.isElite),
-      isBoss: Boolean(enemyDef.isBoss)
+      isElite: hasElite,
+      isBoss: hasBoss
     });
 
     const openPostCombatLoot = (cardSummaryHtml) => {
-      const loot = rollLootDrop(app.data, Boolean(enemyDef.isElite), app.run.classId, app.run.mode);
-      const mat = rollMaterialDrop(app.data, app.run.floor, Boolean(enemyDef.isElite), app.run.mode);
-      promptLootModal({
-        title: `🏆 전투 전리품 (${enemyDef.name} 처치)`,
-        extraHtml: `<p>획득 골드: <strong>+${enemyDef.rewardGold}G</strong>${cardSummaryHtml}</p>`,
-        loots: [loot, mat],
-        onDone: render
-      });
+      const chestNotice = wasTreasureGuard
+        ? `<p style="margin-top:4px;color:#fde68a;">🧰 보물상자 수호 몬스터를 처치했습니다! 전리품 확인 후 <strong>[🧰 보물상자 열기]</strong> 버튼으로 상자를 열 수 있습니다.</p>`
+        : "";
+      if (roomCell && roomCell.lootContainer) {
+        openLootScreenForCell(roomCell, {
+          extraHtml: `<p>획득 골드: <strong>+${totalRewardGold}G</strong>${cardSummaryHtml}</p>${chestNotice}`
+        });
+      } else {
+        render();
+      }
     };
 
     if (choices.length > 0) {
       showCardRewardModal({
         classDef: cls,
         choices,
-        enemyName: enemyDef.name,
-        isElite: Boolean(enemyDef.isElite),
-        isBoss: Boolean(enemyDef.isBoss),
+        enemyName: defeatLabel,
+        isElite: hasElite,
+        isBoss: hasBoss,
         skipGold: 10,
         onPick: (card) => {
           app.run.deckIds.push(card.id);
@@ -1520,7 +1805,11 @@ function handleCombatUpdate() {
     const res = settleDeath(app.profile, app.run, app.data);
     saveProfile(app.profile);
     app.combat = null;
+    app.combatContext = null;
     app.inventoryOpen = false;
+    app.lootSession = null;
+    app.pendingLootSession = null;
+    renderLoot();
 
     showModal({
       title: "💀 탐험 실패 — 사망",
@@ -1561,7 +1850,9 @@ window.addEventListener("keydown", (e) => {
       }
       return;
     }
-    if (app.mapOpen) {
+    if (app.lootSession) {
+      closeLootSessionAndRender();
+    } else if (app.mapOpen) {
       app.mapOpen = false;
       renderMap();
     } else if (app.inventoryOpen) {

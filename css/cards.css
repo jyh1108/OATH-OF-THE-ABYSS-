@@ -1780,3 +1780,69 @@
     max-width: clamp(94px, 19vw, 172px);
   }
 }
+
+/* =========================================================
+   v0.43 멀티 몬스터(최대 3마리) 전투 UI · 주 표적 배지 · 1회 한정 도망 버튼
+   ========================================================= */
+.btn-flee-combat {
+  border-color: rgba(251, 191, 36, 0.72) !important;
+  background: linear-gradient(155deg, rgba(66, 46, 18, 0.92), rgba(32, 22, 12, 0.95)) !important;
+  color: #fde68a !important;
+}
+
+.btn-flee-combat:hover:not(:disabled) {
+  border-color: #fde047 !important;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+}
+
+.btn-flee-combat.used,
+.btn-flee-combat:disabled {
+  opacity: 0.42;
+  border-color: rgba(100, 92, 118, 0.5) !important;
+  background: rgba(20, 18, 28, 0.8) !important;
+  color: #9ca3af !important;
+}
+
+.enemy-unit {
+  cursor: pointer;
+}
+
+.enemy-target-tag {
+  position: relative;
+  z-index: 12;
+  font-size: 0.58rem;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(153, 27, 27, 0.92);
+  border: 1px solid #fca5a5;
+  color: #fff5f5;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.55);
+  margin-bottom: 1px;
+  white-space: nowrap;
+}
+
+.enemy-unit.is-target-selected .unit-figure-wrap {
+  filter: drop-shadow(0 0 14px rgba(248, 113, 113, 0.65));
+}
+
+.combat-viewport.multi-pack-3 .enemy-unit .unit-foot-hud {
+  width: min(142px, 98%);
+}
+
+.combat-viewport.multi-pack-3 .enemy-unit .intent-overhead {
+  padding: 2px 6px;
+  gap: 3px;
+}
+
+.combat-viewport.multi-pack-3 .enemy-unit .intent-range-tag {
+  display: none;
+}
+
+.combat-viewport.multi-pack-3 .enemy-unit .metallic-hp-label {
+  font-size: clamp(0.52rem, 0.82vw, 0.64rem);
+}
+
+.combat-viewport.multi-pack-3 .enemy-unit .combat-sprite-img {
+  max-width: clamp(92px, 18vw, 230px);
+}
