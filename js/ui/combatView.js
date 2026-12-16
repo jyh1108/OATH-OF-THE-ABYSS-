@@ -110,7 +110,7 @@ export function renderCombat({
   onSmokeEscape
 }) {
   detachCardInteraction();
-  root.classList.add("hub-fit");
+  root.classList.add("hub-fit", "combat-fit");
 
   if (lastRenderedCombat !== combat) {
     lastRenderedCombat = combat;
@@ -478,8 +478,8 @@ export function renderCombat({
               const rarity = card.rarity || "common";
               const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "";
               const offset = i - midIdx;
-              const rot = (offset * (hand.length > 6 ? 1.2 : 1.9)).toFixed(1);
-              const liftY = Math.min(5, Math.abs(offset) * Math.abs(offset) * 0.9).toFixed(1);
+              const rot = (offset * (hand.length > 6 ? 1.1 : 1.6)).toFixed(1);
+              const liftY = Math.min(2.5, Math.abs(offset) * Math.abs(offset) * 0.55).toFixed(1);
               const isFresh = !prevHandUids.has(card.uid);
               const baseZ = 10 + i;
 

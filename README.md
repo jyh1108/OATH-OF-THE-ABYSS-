@@ -1,9 +1,9 @@
-# OATH OF THE ABYSS (v0.49)
+# OATH OF THE ABYSS (v0.50)
 
 다크 판타지 익스트랙션 로그라이크 덱빌딩 웹 프로토타입입니다.
 전체 버전별 변경 이력은 **`PATCH_NOTES.md`** 및 인게임 상단 바의 **`📜 패치노트`** 버튼에서 확인할 수 있습니다.
 
-## v0.49 주요 업데이트 (1층 전투 배경 5종 좌표 고정 · 전투 레이아웃 정비 · 창고 기본 장비 제거)
-- **1층 전투 배경 5종 & 좌표 해시 고정 (`assets/backgrounds/`, `data/sprites.json`, `js/ui/combatArt.js`, `js/ui/combatView.js`):** `backgrounds["1"]`을 5종 목록으로 개편하고, 현재 방 좌표 `floor:r:c`를 결정론적으로 해시해 리렌더·재진입 시에도 같은 방에서는 항상 같은 배경을 표시합니다. (2·3층 유지)
-- **전투 레이아웃 정비 (`css/cards.css`, `js/ui/combatArt.js`, `js/ui/combatView.js`):** 배경 `object-fit: cover; object-position: center`, 캐릭터·적 크기 확대 및 대비 헤일로, 모바일 가로 화면 카드 비용·이름·설명 무잘림을 적용했습니다.
-- **창고 기본 장비 제거 (`data/classes.json`, `js/state.js`):** 6직업의 기본 골드·재료는 유지하고 `startingStash` 여분 장비만 모두 비웠습니다.
+## v0.50 주요 업데이트 (1층 v3 배경 5종 · 62% 바닥 접지 · 화면 절반 캐릭터 크기 · 3:4 부채꼴 카드)
+- **1층 v3 전투 배경 5종 교체 (`assets/backgrounds/`):** 지평선 60%/평탄 석판 바닥 40% 구조의 v3 배경 5종을 교체하고 `floor:r:c` 해시 고정 및 `object-fit: cover; object-position: center`를 유지했습니다. (2·3층 유지)
+- **발밑 기준선 바닥 접지 & 대형 캐릭터 (`css/cards.css`, `css/layout.css`):** 풀블리드 절대 레이어링으로 발밑 기준선을 배경 바닥(62~64%)에 맞추고, HP바 분리 및 모듈형 부츠 여백 보정으로 발이 타원 그림자 위에 밀착되며 캐릭터·적이 화면 높이의 ~50% 크기로 표시됩니다.
+- **3:4 세로형 부채꼴 카드 (`css/cards.css`, `js/ui/combatView.js`):** 카드를 3:4 세로 비율로 살짝 겹쳐 펼치고, 폰 가로 화면에서도 비용·이름·설명이 하단으로 잘리지 않도록 배치했습니다.

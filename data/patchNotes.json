@@ -1,10 +1,40 @@
 {
-  "currentVersion": "v0.49",
+  "currentVersion": "v0.50",
   "releases": [
+    {
+      "version": "v0.50",
+      "date": "2026-12-16",
+      "tag": "LATEST",
+      "title": "1층 v3 전투 배경 5종 교체 · 62% 바닥 기준선 접지 · 화면 절반 캐릭터 크기 · 3:4 세로형 부채꼴 카드",
+      "summary": "지평선 60%/평탄 석판 바닥 40% 기준으로 제작된 1층 v3 배경 5종을 교체 적용하고, 캐릭터·적 발밑을 바닥 기준선(62~64%)에 밀착시키며 화면 높이의 약 50% 크기로 확대, 카드를 3:4 세로 비율 무잘림 부채꼴로 정비했습니다.",
+      "sections": [
+        {
+          "category": "🏞️ 1층 v3 전투 배경 5종 교체 (assets/backgrounds/)",
+          "items": [
+            "crypt_chapel.jpg · floor1_gate.jpg · floor1_chapel_nave.jpg · floor1_crypt.jpg · floor1_cloister.jpg 5장을 v3(1600×900 · 지평선 60% / 평탄 석판 바닥 40%)로 전면 교체",
+            "1층 방 좌표(floor:r:c) FNV-1a 결정론적 해시 고정 유지 및 2·3층 배경 유지, 배경 object-fit: cover + object-position: center 고정"
+          ]
+        },
+        {
+          "category": "🧍 발밑 기준선 바닥 접지 & 화면 높이 ~50% 대형 유닛 (css/cards.css, css/layout.css)",
+          "items": [
+            "전투 화면을 2행 분리 그리드에서 풀블리드 절대 레이어링으로 전환하고, 캐릭터·적 발밑 기준선을 배경 바닥 위(데스크톱 62% / 폰 가로 64%)에 고정",
+            "HP 바(.unit-foot-hud)를 발밑 기준선 아래로 분리해 발이 위로 뜨는 현상을 원천 차단하고, 모듈형 캔버스 하단 5.3% 투명 여백을 보정해 부츠가 타원 접촉 그림자 위에 정확히 밀착",
+            "캐릭터와 적 높이를 화면 높이의 약 45~50% 크기로 대폭 확대"
+          ]
+        },
+        {
+          "category": "🃏 3:4 세로 비율 부채꼴 카드 & 무잘림 정비 (css/cards.css, js/ui/combatView.js)",
+          "items": [
+            "전투 손패 카드를 aspect-ratio: 3/4 세로형 비율로 변경하고 부채꼴 겹침과 하단 안전 여백을 정밀 조정해 폰 가로(360~412px)에서도 비용·이름·설명이 잘리지 않고 전부 표시"
+          ]
+        }
+      ]
+    },
     {
       "version": "v0.49",
       "date": "2026-12-16",
-      "tag": "LATEST",
+      "tag": "VISUAL",
       "title": "1층 전투 배경 5종 좌표 해시 고정 · 전투 레이아웃/카드 무잘림 정비 · 창고 기본 지급 장비 제거",
       "summary": "1층 전투 배경 5종(외부 폐허·던전 입구·내부 예배당·내부 지하묘지·외부 회랑 중정)을 현재 방 좌표(floor:r:c) FNV-1a 해시로 고정 배정하고, 캐릭터·적 확대 및 대비 헤일로, 모바일 가로 카드 무잘림 레이아웃, 6직업 창고 기본 여분 장비(startingStash) 제거를 적용했습니다.",
       "sections": [

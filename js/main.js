@@ -184,6 +184,9 @@ function renderTopStatus() {
   if (app.screen !== "lobby" && app.screen !== "classSelect" && app.screen !== "dungeon" && app.screen !== "combat") {
     rootEl.classList.remove("hub-fit");
   }
+  if (app.screen !== "combat") {
+    rootEl.classList.remove("combat-fit");
+  }
 
   let html = "";
   let mode = app.screen;

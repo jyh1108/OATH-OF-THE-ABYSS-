@@ -231,3 +231,19 @@ display: flex;
 @media (max-width: 720px) {
   .hide-narrow { display: none !important; }
 }
+
+/* v0.50 전투 화면 풀블리드 맞춤 (불필요한 외곽 여백 제거 -> 배경 지평선/바닥선 정밀 정렬) */
+.app-root.combat-fit {
+  max-width: none;
+  padding: 0;
+}
+
+@media (max-height: 520px) {
+  .top-bar {
+    min-height: 34px;
+    padding: 3px max(10px, env(safe-area-inset-right)) 3px max(10px, env(safe-area-inset-left));
+  }
+  .app-root.combat-fit {
+    padding: 0;
+  }
+}
