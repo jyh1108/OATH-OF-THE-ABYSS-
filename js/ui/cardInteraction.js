@@ -198,7 +198,7 @@ export function bindCombatCardInteractions({
     if (arrowSvg) arrowSvg.innerHTML = "";
     if (reticleEl) reticleEl.classList.add("hidden");
     if (dropZoneEl) dropZoneEl.classList.add("hidden");
-    root.querySelectorAll(".enemy-unit, .cluster-hud-row").forEach((el) => {
+    root.querySelectorAll(".enemy-unit, [data-enemy-hud-uid]").forEach((el) => {
       el.classList.remove("target-locked", "target-blocked");
     });
     const playerWrap = root.querySelector(".player-unit");
@@ -234,7 +234,7 @@ export function bindCombatCardInteractions({
     };
 
     // 1) 같은 칸에 겹친 적의 개별 HP바 위에 포인터가 있으면 그 적을 최우선 정확 조준!
-    const hudRows = Array.from(root.querySelectorAll(".cluster-hud-row[data-enemy-hud-uid]"));
+    const hudRows = Array.from(root.querySelectorAll("[data-enemy-hud-uid]"));
     for (const hudEl of hudRows) {
       if (checkRect(hudEl, 3)) {
         const uid = hudEl.dataset.enemyHudUid;
@@ -320,7 +320,7 @@ export function bindCombatCardInteractions({
         arrowSvg.innerHTML = buildBezierArrowMarkup({ x1, y1, x2, y2, state });
       }
 
-      root.querySelectorAll(".enemy-unit, .cluster-hud-row").forEach((el) => {
+      root.querySelectorAll(".enemy-unit, [data-enemy-hud-uid]").forEach((el) => {
         el.classList.remove("target-locked", "target-blocked");
       });
 
@@ -339,7 +339,7 @@ export function bindCombatCardInteractions({
           enemyHit.hudEl.classList.toggle("target-blocked", !targetCheck.ok);
         }
         showHint(
-          targetCheck.ok ? `⚔️ 놓아서 [${card.name}] 사용!` : `⚠️ ${targetCheck.reason}`,
+          (() => { const te = combat.getEnemyByUid(enemyHit.uid); const hpTag = te ? ` (${te.name} ${te.hp}/${te.maxHp})` : ""; return targetCheck.ok ? `⚔️ [${card.name}]${hpTag}` : `⚠️ ${targetCheck.reason}`; })(),
           targetCheck.ok ? "ready" : "warn",
           enemyHit.cx,
           enemyHit.cy - 22
@@ -576,6 +576,7 @@ export function bindCombatCardInteractions({
   // 적 스프라이트 또는 겹침 HP바 클릭: 카드 선택 중이면 해당 적에게 사용, 미선택 중이면 주 표적 지정
   const bindEnemyTargetClick = (el, targetUid) => {
     el.addEventListener("click", (e) => {
+      if (e.target && e.target.closest && e.target.closest(".buff-shape-btn")) return;
       e.stopPropagation();
       if (selectedUid !== null) {
         const card = combat.deck.hand.find((c) => c.uid === selectedUid);
@@ -595,7 +596,7 @@ export function bindCombatCardInteractions({
   root.querySelectorAll(".enemy-unit[data-enemy-uid]").forEach((el) => {
     bindEnemyTargetClick(el, el.dataset.enemyUid);
   });
-  root.querySelectorAll(".cluster-hud-row[data-enemy-hud-uid]").forEach((el) => {
+  root.querySelectorAll("[data-enemy-hud-uid]").forEach((el) => {
     bindEnemyTargetClick(el, el.dataset.enemyHudUid);
   });
 

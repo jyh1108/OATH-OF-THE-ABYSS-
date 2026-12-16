@@ -19,6 +19,7 @@ let lastRenderedCombat = null;
 let prevHandUids = new Set();
 let lastPlayedFxSeq = 0;
 let logDrawerOpen = false;
+let tileInspectedUidMap = new Map();
 
 export function detachCombatListeners() {
   detachCardInteraction();
@@ -78,25 +79,229 @@ function renderIntentOverhead(intent, enemy, visible, stackIdx = -1) {
   `;
 }
 
-function renderStatusIcons(unit, isPlayer) {
-  const chips = [];
-  if (isPlayer) {
-    if (unit.strength > 0) chips.push(`<span class="c-st-chip strength" title="힘">💪${unit.strength}</span>`);
-    if (unit.thorns > 0) chips.push(`<span class="c-st-chip thorns" title="가시 반격">🌵${unit.thorns}</span>`);
-    if (unit.stealth > 0) chips.push(`<span class="c-st-chip stealth" title="은신">🌑${unit.stealth}</span>`);
-    if (unit.runeCharge > 0) chips.push(`<span class="c-st-chip rune" title="룬 충전">🔮${unit.runeCharge}</span>`);
-    if (unit.doubleNextAttack) chips.push(`<span class="c-st-chip buff" title="다음 공격 2배">🔥2x</span>`);
-    if (unit.bonusNextAttack > 0) chips.push(`<span class="c-st-chip buff" title="다음 공격 추가 피해">⚡+${unit.bonusNextAttack}</span>`);
-    if (unit.poisonCoat > 0) chips.push(`<span class="c-st-chip poison" title="공격 시 중독 부여">☠️+${unit.poisonCoat}</span>`);
-    if (unit.nextTurnBlock > 0) chips.push(`<span class="c-st-chip next" title="다음 턴 방어도">🛡️+${unit.nextTurnBlock}</span>`);
-    if (unit.nextTurnEnergy > 0) chips.push(`<span class="c-st-chip next" title="다음 턴 행동력">⚡+${unit.nextTurnEnergy}</span>`);
-  } else {
-    if (unit.poison > 0) chips.push(`<span class="c-st-chip poison" title="중독">☠️${unit.poison}</span>`);
-    if (unit.burn > 0) chips.push(`<span class="c-st-chip burn" title="화상">🔥${unit.burn}</span>`);
-    if (unit.mark > 0) chips.push(`<span class="c-st-chip mark" title="표식 (피해 1.5배)">🎯${unit.mark}</span>`);
-    if (unit.weak > 0) chips.push(`<span class="c-st-chip weak" title="약화 (피해 -25%)">💢${unit.weak}</span>`);
+function escapeAttr(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function buildStatusShapeSvg(shape, fill, stroke) {
+  switch (shape) {
+    case "tri-up":
+      return `<svg class="st-shape-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 22,20.5 2,20.5" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    case "tri-down":
+      return `<svg class="st-shape-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="2,3.5 22,3.5 12,21.5" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    case "diamond":
+      return `<svg class="st-shape-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 22,12 12,22 2,12" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    case "hex":
+      return `<svg class="st-shape-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    case "shield":
+      return `<svg class="st-shape-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4,3.5 H20 L18.5,14.5 Q12,21.5 5.5,14.5 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    case "star":
+      return `<svg class="st-shape-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.8 14.9,7.6 21.4,8.6 16.7,13.2 17.8,19.8 12,16.7 6.2,19.8 7.3,13.2 2.6,8.6 9.1,7.6" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+    case "target":
+      return `<svg class="st-shape-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="${stroke}" stroke-width="1.4"/></svg>`;
+    case "circle":
+    default:
+      return `<svg class="st-shape-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/></svg>`;
   }
-  return chips.length ? `<div class="unit-status-strip">${chips.join("")}</div>` : "";
+}
+
+/**
+ * 머리 위 기하학 도형 버프/디버프 스트립 (클릭 시 상세 설명 팝오버 표시)
+ */
+function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
+  const entries = [];
+  if (isPlayer) {
+    if (unit.strength > 0) {
+      entries.push({
+        key: "strength",
+        kind: "buff",
+        shape: "tri-up",
+        fill: "#991b1b",
+        stroke: "#fca5a5",
+        val: `${unit.strength}`,
+        name: `힘 (${unit.strength})`,
+        desc: `모든 공격 카드의 기본 피해가 +${unit.strength} 증가합니다.`
+      });
+    }
+    if (unit.thorns > 0) {
+      entries.push({
+        key: "thorns",
+        kind: "buff",
+        shape: "star",
+        fill: "#9a3412",
+        stroke: "#fdba74",
+        val: `${unit.thorns}`,
+        name: `가시 반격 (${unit.thorns})`,
+        desc: `적의 공격을 받을 때마다 공격한 적에게 ${unit.thorns} 반격 피해를 줍니다.`
+      });
+    }
+    if (unit.stealth > 0) {
+      entries.push({
+        key: "stealth",
+        kind: "buff",
+        shape: "circle",
+        fill: "#312e81",
+        stroke: "#c4b5fd",
+        val: `${unit.stealth}`,
+        name: `은신 (${unit.stealth}회)`,
+        desc: `적의 공격 ${unit.stealth}회를 완전히 회피합니다. 은신 연계 카드의 추가 피해가 발동합니다.`
+      });
+    }
+    if (unit.runeCharge > 0) {
+      entries.push({
+        key: "runeCharge",
+        kind: "buff",
+        shape: "diamond",
+        fill: "#075985",
+        stroke: "#7dd3fc",
+        val: `${unit.runeCharge}`,
+        name: `룬 충전 (${unit.runeCharge})`,
+        desc: `현재 룬 ${unit.runeCharge}스택 보유 중. 룬 소모 카드 사용 시 모든 스택을 소비해 강력한 추가 피해를 줍니다.`
+      });
+    }
+    if (unit.doubleNextAttack) {
+      entries.push({
+        key: "doubleNextAttack",
+        kind: "buff",
+        shape: "hex",
+        fill: "#92400e",
+        stroke: "#fde047",
+        val: "2×",
+        name: "다음 공격 2배",
+        desc: "이번 전투에서 다음에 사용하는 공격 카드의 피해량이 2배로 증폭됩니다."
+      });
+    }
+    if (unit.bonusNextAttack > 0) {
+      entries.push({
+        key: "bonusNextAttack",
+        kind: "buff",
+        shape: "tri-up",
+        fill: "#a16207",
+        stroke: "#fef08a",
+        val: `+${unit.bonusNextAttack}`,
+        name: `다음 공격 강화 (+${unit.bonusNextAttack})`,
+        desc: `다음에 사용하는 공격 카드의 피해가 +${unit.bonusNextAttack} 증가합니다.`
+      });
+    }
+    if (unit.poisonCoat > 0) {
+      entries.push({
+        key: "poisonCoat",
+        kind: "buff",
+        shape: "hex",
+        fill: "#166534",
+        stroke: "#bef264",
+        val: `+${unit.poisonCoat}`,
+        name: `맹독 코팅 (+${unit.poisonCoat})`,
+        desc: `공격 카드 사용 시 적에게 중독 ${unit.poisonCoat}을(를) 추가로 부여합니다.`
+      });
+    }
+    if (unit.nextTurnBlock > 0) {
+      entries.push({
+        key: "nextTurnBlock",
+        kind: "buff",
+        shape: "shield",
+        fill: "#1e40af",
+        stroke: "#93c5fd",
+        val: `${unit.nextTurnBlock}`,
+        name: `다음 턴 방어도 (+${unit.nextTurnBlock})`,
+        desc: `다음 내 턴이 시작될 때 방어도 ${unit.nextTurnBlock}을(를) 자동으로 얻습니다.`
+      });
+    }
+    if (unit.nextTurnEnergy > 0) {
+      entries.push({
+        key: "nextTurnEnergy",
+        kind: "buff",
+        shape: "diamond",
+        fill: "#115e59",
+        stroke: "#5eead4",
+        val: `+${unit.nextTurnEnergy}`,
+        name: `다음 턴 행동력 (+${unit.nextTurnEnergy})`,
+        desc: `다음 내 턴이 시작될 때 행동력 +${unit.nextTurnEnergy}을(를) 추가로 얻습니다.`
+      });
+    }
+  } else {
+    if (unit.poison > 0) {
+      entries.push({
+        key: "poison",
+        kind: "debuff",
+        shape: "tri-down",
+        fill: "#14532d",
+        stroke: "#86efac",
+        val: `${unit.poison}`,
+        name: `중독 (${unit.poison})`,
+        desc: `적 턴 시작 시 방어도를 무시하고 ${unit.poison} 독 피해를 입힌 뒤 수치가 1 감소합니다.`
+      });
+    }
+    if (unit.burn > 0) {
+      entries.push({
+        key: "burn",
+        kind: "debuff",
+        shape: "diamond",
+        fill: "#9a3412",
+        stroke: "#fdba74",
+        val: `${unit.burn}`,
+        name: `화상 (${unit.burn})`,
+        desc: `적 턴 시작 시 방어도를 무시하고 ${unit.burn} 화염 피해를 입힌 뒤 수치가 1 감소합니다.`
+      });
+    }
+    if (unit.mark > 0) {
+      entries.push({
+        key: "mark",
+        kind: "debuff",
+        shape: "target",
+        fill: "#881337",
+        stroke: "#fda4af",
+        val: `${unit.mark}`,
+        name: `표식 (${unit.mark}회)`,
+        desc: `앞으로 ${unit.mark}회 동안 이 적이 받는 공격 피해가 1.5배로 증가합니다.`
+      });
+    }
+    if (unit.weak > 0) {
+      entries.push({
+        key: "weak",
+        kind: "debuff",
+        shape: "tri-down",
+        fill: "#4c1d95",
+        stroke: "#d8b4fe",
+        val: `${unit.weak}`,
+        name: `약화 (${unit.weak}턴)`,
+        desc: `앞으로 ${unit.weak}턴 동안 이 적이 가하는 공격 피해가 25% 감소합니다.`
+      });
+    }
+  }
+
+  if (entries.length === 0) return "";
+  const ownerName = unit.name || (isPlayer ? "플레이어" : "적");
+
+  return `
+    <div class="unit-overhead-buffs ${compact ? "is-compact" : ""}">
+      ${entries
+        .map(
+          (st) => `
+        <button
+          type="button"
+          class="buff-shape-btn kind-${st.kind} key-${st.key}"
+          data-buff-owner="${escapeAttr(ownerName)}"
+          data-buff-kind="${st.kind}"
+          data-buff-name="${escapeAttr(st.name)}"
+          data-buff-desc="${escapeAttr(st.desc)}"
+          data-buff-shape="${st.shape}"
+          data-buff-fill="${st.fill}"
+          data-buff-stroke="${st.stroke}"
+          title="${escapeAttr(st.name)} — 클릭하여 효과 보기"
+        >
+          ${buildStatusShapeSvg(st.shape, st.fill, st.stroke)}
+          <span class="buff-shape-val">${st.val}</span>
+        </button>
+      `
+        )
+        .join("")}
+    </div>
+  `;
 }
 
 export function renderCombat({
@@ -118,6 +323,7 @@ export function renderCombat({
     prevHandUids = new Set();
     lastPlayedFxSeq = 0;
     logDrawerOpen = false;
+    tileInspectedUidMap.clear();
   }
 
   const { player, run, data } = combat;
@@ -269,6 +475,7 @@ export function renderCombat({
                 const hitCls = fx && fx.playerHit ? "fx-hit-shake" : "";
                 unitHtml = `
                   <div class="stage-unit player-unit ${lungeCls} ${hitCls}">
+                    ${renderOverheadStatusShapes(player, true, false)}
                     ${
                       fx && fx.playerPopup
                         ? `<div class="float-popup kind-${fx.playerPopupKind || "dmg"}">${fx.playerPopup}</div>`
@@ -291,7 +498,6 @@ export function renderCombat({
                             : ""
                         }
                       </div>
-                      ${renderStatusIcons(player, true)}
                     </div>
                   </div>
                 `;
@@ -312,6 +518,7 @@ export function renderCombat({
                     data-enemy-tile="${tileIdx}"
                     title="${isMultiEnemy ? "클릭하여 주 표적 지정" : e.name}"
                   >
+                    ${renderOverheadStatusShapes(e, false, false)}
                     ${
                       isSelectedTarget && isMultiEnemy
                         ? `<span class="enemy-target-tag">🎯 표적</span>`
@@ -340,11 +547,18 @@ export function renderCombat({
                             : ""
                         }
                       </div>
-                      ${renderStatusIcons(e, false)}
                     </div>
                   </div>
                 `;
               } else if (isStackedTile) {
+                // 현재 선택된 적(또는 이 칸에서 마지막으로 본 적) 1명의 체력바만 단일 행으로 표시 -> 카드에 절대 가리지 않음!
+                let activeEnemy =
+                  enemiesAtTile.find((e) => primaryTarget && primaryTarget.uid === e.uid) ||
+                  enemiesAtTile.find((e) => tileInspectedUidMap.get(tileIdx) === e.uid) ||
+                  enemiesAtTile[0];
+                if (activeEnemy) tileInspectedUidMap.set(tileIdx, activeEnemy.uid);
+                const activeIdx = Math.max(0, enemiesAtTile.indexOf(activeEnemy));
+
                 const spritesHtml = enemiesAtTile
                   .map((e, sIdx) => {
                     const eIntent = combat.getEnemyIntent(e);
@@ -353,15 +567,17 @@ export function renderCombat({
                     const lungeCls = eFx && eFx.lunge ? (eFacesRight ? "fx-lunge-right" : "fx-lunge-left") : "";
                     const hitCls = eFx && eFx.hit ? "fx-hit-shake" : "";
                     const isSelectedTarget = primaryTarget && primaryTarget.uid === e.uid;
+                    const isActiveView = activeEnemy && activeEnemy.uid === e.uid;
 
                     return `
-                      <div class="cluster-slot-anchor cluster-pos-${sIdx} ${isSelectedTarget ? "is-front-target" : ""}">
+                      <div class="cluster-slot-anchor cluster-pos-${sIdx} ${isActiveView ? "is-front-target" : ""}">
                         <div
                           class="stage-unit enemy-unit in-cluster ${lungeCls} ${hitCls} ${isSelectedTarget ? "is-target-selected" : ""}"
                           data-enemy-uid="${e.uid}"
                           data-enemy-tile="${tileIdx}"
-                          title="${e.name} (${e.hp}/${e.maxHp}) — 클릭하여 주 표적 지정"
+                          title="${e.name} (${e.hp}/${e.maxHp}) — 클릭하여 체력 확인 및 표적 지정"
                         >
+                          ${renderOverheadStatusShapes(e, false, true)}
                           ${
                             isSelectedTarget
                               ? `<span class="enemy-target-tag compact-tag">🎯</span>`
@@ -384,38 +600,54 @@ export function renderCombat({
                   })
                   .join("");
 
-                const hudsHtml = enemiesAtTile
+                const tabsHtml = enemiesAtTile
                   .map((e, sIdx) => {
+                    const isActive = activeEnemy && activeEnemy.uid === e.uid;
                     const eHpPct = Math.max(0, Math.min(100, Math.round((e.hp / Math.max(1, e.maxHp)) * 100)));
-                    const isSelectedTarget = primaryTarget && primaryTarget.uid === e.uid;
-                    const statusHtml = renderStatusIcons(e, false);
                     return `
-                      <div
-                        class="cluster-hud-row ${isSelectedTarget ? "is-target-selected" : ""}"
+                      <button
+                        type="button"
+                        class="cluster-switch-tab idx-${sIdx} ${isActive ? "is-active" : ""}"
                         data-enemy-hud-uid="${e.uid}"
                         data-enemy-tile="${tileIdx}"
-                        title="클릭하여 ${e.name} 표적 지정"
+                        title="${e.name} (${e.hp}/${e.maxHp}) 보기"
                       >
-                        <span class="stack-num-badge idx-${sIdx}">${STACK_BADGES[sIdx] || sIdx + 1}</span>
-                        <div class="metallic-hp-bar enemy compact-hp">
-                          <div class="metallic-hp-fill" style="width:${eHpPct}%;"></div>
-                          <span class="metallic-hp-label">${isSelectedTarget ? "🎯" : ""}${e.name} ${e.hp}/${e.maxHp}</span>
-                        </div>
-                        ${
-                          e.block > 0
-                            ? `<div class="armor-crest enemy-crest compact-crest" title="적 방어도 ${e.block}"><span>🛡️</span><strong>${e.block}</strong></div>`
-                            : ""
-                        }
-                        ${statusHtml ? `<div class="cluster-inline-status">${statusHtml}</div>` : ""}
-                      </div>
+                        <span>${STACK_BADGES[sIdx] || sIdx + 1}</span>
+                        <i class="tab-mini-hp" style="width:${eHpPct}%;"></i>
+                      </button>
                     `;
                   })
                   .join("");
 
+                const actHpPct = Math.max(0, Math.min(100, Math.round((activeEnemy.hp / Math.max(1, activeEnemy.maxHp)) * 100)));
+                const actIsTarget = primaryTarget && primaryTarget.uid === activeEnemy.uid;
+
+                const singleHudHtml = `
+                  <div class="cluster-single-hud">
+                    <div class="cluster-switch-tabs">${tabsHtml}</div>
+                    <div
+                      class="cluster-hud-row active-single-row ${actIsTarget ? "is-target-selected" : ""}"
+                      data-enemy-hud-uid="${activeEnemy.uid}"
+                      data-enemy-tile="${tileIdx}"
+                      title="${activeEnemy.name} (${activeEnemy.hp}/${activeEnemy.maxHp})"
+                    >
+                      <div class="metallic-hp-bar enemy compact-hp">
+                        <div class="metallic-hp-fill" style="width:${actHpPct}%;"></div>
+                        <span class="metallic-hp-label">${actIsTarget ? "🎯 " : ""}${activeEnemy.name} · ${activeEnemy.hp}/${activeEnemy.maxHp}</span>
+                      </div>
+                      ${
+                        activeEnemy.block > 0
+                          ? `<div class="armor-crest enemy-crest compact-crest" title="적 방어도 ${activeEnemy.block}"><span>🛡️</span><strong>${activeEnemy.block}</strong></div>`
+                          : ""
+                      }
+                    </div>
+                  </div>
+                `;
+
                 unitHtml = `
                   <div class="tile-enemy-cluster cluster-size-${enemiesAtTile.length}">
                     <div class="tile-cluster-sprites">${spritesHtml}</div>
-                    <div class="tile-cluster-huds">${hudsHtml}</div>
+                    <div class="tile-cluster-huds is-single-bar">${singleHudHtml}</div>
                   </div>
                 `;
               }
@@ -539,6 +771,7 @@ export function renderCombat({
         <span class="reticle-cross"></span>
       </div>
       <div id="cb-card-zoom" class="cb-card-zoom hidden" aria-live="polite"></div>
+      <div id="cb-buff-popover" class="cb-buff-popover hidden" role="dialog" aria-live="polite"></div>
       <div id="cb-drag-hint" class="cb-drag-hint hidden" aria-live="polite"></div>
     </div>
   `;
@@ -613,6 +846,82 @@ export function renderCombat({
       soundFx.playClick();
       logDrawerOpen = false;
       logDrawer.classList.add("hidden");
+    });
+  }
+
+  // 머리 위 기하학 도형 버프/디버프 클릭 -> 설명 팝오버 표시
+  const buffPopover = root.querySelector("#cb-buff-popover");
+  const viewportEl = root.querySelector(".combat-viewport");
+  let openBuffBtn = null;
+
+  const closeBuffPopover = () => {
+    if (buffPopover) {
+      buffPopover.classList.add("hidden");
+      buffPopover.innerHTML = "";
+    }
+    if (openBuffBtn) {
+      openBuffBtn.classList.remove("is-open");
+      openBuffBtn = null;
+    }
+  };
+
+  root.querySelectorAll(".buff-shape-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundFx.playClick();
+      if (openBuffBtn === btn) {
+        closeBuffPopover();
+        return;
+      }
+      closeBuffPopover();
+      if (!buffPopover || !viewportEl) return;
+
+      openBuffBtn = btn;
+      btn.classList.add("is-open");
+
+      const owner = btn.dataset.buffOwner || "";
+      const kind = btn.dataset.buffKind || "buff";
+      const name = btn.dataset.buffName || "";
+      const desc = btn.dataset.buffDesc || "";
+      const shape = btn.dataset.buffShape || "diamond";
+      const fill = btn.dataset.buffFill || "#475569";
+      const stroke = btn.dataset.buffStroke || "#e2e8f0";
+
+      buffPopover.innerHTML = `
+        <div class="buff-pop-head">
+          <span class="buff-pop-ico">${buildStatusShapeSvg(shape, fill, stroke)}</span>
+          <div class="buff-pop-titles">
+            <strong>${name}</strong>
+            <span class="buff-pop-tag kind-${kind}">${owner} · ${kind === "buff" ? "버프" : "상태이상"}</span>
+          </div>
+          <button type="button" class="buff-pop-close" aria-label="닫기">✕</button>
+        </div>
+        <p class="buff-pop-desc">${desc}</p>
+      `;
+
+      const vpRect = viewportEl.getBoundingClientRect();
+      const bRect = btn.getBoundingClientRect();
+      const relX = bRect.left + bRect.width * 0.5 - vpRect.left;
+      const relY = bRect.bottom - vpRect.top + 6;
+      const clampedX = Math.max(122, Math.min(vpRect.width - 122, relX));
+      const clampedY = Math.max(44, Math.min(vpRect.height - 110, relY));
+      buffPopover.style.left = `${clampedX}px`;
+      buffPopover.style.top = `${clampedY}px`;
+      buffPopover.classList.remove("hidden");
+
+      const closeBtn = buffPopover.querySelector(".buff-pop-close");
+      if (closeBtn) {
+        closeBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          closeBuffPopover();
+        });
+      }
+    });
+  });
+
+  if (viewportEl) {
+    viewportEl.addEventListener("click", () => {
+      if (openBuffBtn) closeBuffPopover();
     });
   }
 

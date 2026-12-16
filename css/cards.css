@@ -3553,3 +3553,360 @@
     line-height: 1.2;
   }
 }
+
+/* =========================================================
+   v0.53 1) 3:4 세로형 확대 카드  2) 겹친 적 단일 선택 체력바 + ①②③ 탭  3) 머리 위 기하학 도형 버프 + 클릭 설명
+   ========================================================= */
+
+/* --- 1) 확대 카드 프리뷰: 납작함 제거 -> 선명한 3:4 세로형 카드 비율 --- */
+.combat-viewport.fullbleed-combat .zoom-card-frame {
+  height: clamp(292px, 52dvh, 352px);
+  width: auto;
+  aspect-ratio: 3 / 4;
+  max-height: calc(100dvh - 54px);
+  padding: 10px 10px 9px;
+  gap: 6px;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-art-box {
+  height: 36%;
+  min-height: 76px;
+  flex-shrink: 0;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-title-ribbon {
+  padding: 4px 6px;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 9px;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment p {
+  font-size: 0.8rem;
+  line-height: 1.38;
+}
+
+.combat-viewport.fullbleed-combat .zoom-status-foot {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  padding: 4px 6px;
+}
+
+/* --- 2) 겹친 적 단일 체력바 + 빠른 전환 ①②③ 탭 (카드에 절대 가리지 않음!) --- */
+.combat-viewport.fullbleed-combat .tile-cluster-huds.is-single-bar {
+  width: min(192px, 134%);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.cluster-single-hud {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+}
+
+.cluster-switch-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.cluster-switch-tab {
+  position: relative;
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border-radius: 5px;
+  background: rgba(16, 13, 24, 0.92);
+  border: 1px solid rgba(148, 138, 178, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.66rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.cluster-switch-tab.idx-0 { color: #fca5a5; }
+.cluster-switch-tab.idx-1 { color: #fde047; }
+.cluster-switch-tab.idx-2 { color: #d8b4fe; }
+
+.cluster-switch-tab.is-active {
+  background: rgba(88, 22, 30, 0.96);
+  border-color: #fde047;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+  transform: translateY(-1px);
+}
+
+.cluster-switch-tab .tab-mini-hp {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: #ef4444;
+  display: block;
+  pointer-events: none;
+}
+
+.cluster-hud-row.active-single-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 1px 3px;
+}
+
+/* --- 3) 머리 위 기하학 도형 버프/디버프 배지 & 클릭 설명 팝오버 --- */
+.unit-overhead-buffs {
+  position: relative;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  max-width: 150px;
+  margin-bottom: 3px;
+  pointer-events: auto;
+}
+
+.unit-overhead-buffs.is-compact {
+  gap: 2px;
+  margin-bottom: 1px;
+}
+
+.buff-shape-btn {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  flex-shrink: 0;
+  transition: transform 0.12s ease;
+}
+
+.unit-overhead-buffs.is-compact .buff-shape-btn {
+  width: 18px;
+  height: 18px;
+}
+
+.buff-shape-btn:hover,
+.buff-shape-btn.is-open {
+  transform: scale(1.22);
+  z-index: 20;
+}
+
+.buff-shape-btn .st-shape-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.buff-shape-btn.is-open .st-shape-svg {
+  filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.95));
+}
+
+.buff-shape-val {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.58rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 2px #000000, 0 0 3px #000000;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.unit-overhead-buffs.is-compact .buff-shape-val {
+  font-size: 0.5rem;
+}
+
+/* 버프/상태이상 클릭 설명 팝오버 */
+.cb-buff-popover {
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 95;
+  width: min(236px, 68vw);
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: linear-gradient(170deg, rgba(24, 19, 34, 0.97) 0%, rgba(12, 10, 18, 0.98) 100%);
+  border: 1.5px solid #d4af62;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.92), 0 0 14px rgba(212, 175, 98, 0.25);
+  color: #f3eadb;
+  pointer-events: auto;
+  animation: zoomCardPop 0.12s ease-out both;
+}
+
+.buff-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(212, 175, 98, 0.28);
+}
+
+.buff-pop-ico {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.buff-pop-ico .st-shape-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.buff-pop-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: left;
+}
+
+.buff-pop-titles strong {
+  font-size: 0.78rem;
+  color: #fff6df;
+  line-height: 1.15;
+}
+
+.buff-pop-tag {
+  font-size: 0.58rem;
+  font-weight: 800;
+}
+
+.buff-pop-tag.kind-buff   { color: #7dd3fc; }
+.buff-pop-tag.kind-debuff { color: #fca5a5; }
+
+.buff-pop-close {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  flex-shrink: 0;
+  background: rgba(34, 28, 46, 0.9);
+  border: 1px solid rgba(148, 138, 178, 0.45);
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.buff-pop-desc {
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.36;
+  color: #e2dac9;
+  text-align: left;
+}
+
+/* --- 4) 모바일 가로 화면 (<= 520px): 3:4 세로 확대 카드 + 단일 겹침 체력바 + 도형 버프 최적화 --- */
+@media (max-height: 520px) {
+  /* 확대 카드: 납작함 완전 제거 -> 3:4 세로형(844×390 기준 194×258px, 상하 여유 +49px!) */
+  .combat-viewport.fullbleed-combat .zoom-card-frame {
+    height: clamp(232px, 66dvh, 272px);
+    width: auto;
+    aspect-ratio: 3 / 4;
+    padding: 8px 8px 7px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-art-box {
+    height: 35%;
+    min-height: 62px;
+  }
+
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-title-ribbon {
+    padding: 3px 5px;
+    font-size: 0.8rem;
+  }
+
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment {
+    padding: 5px 7px;
+  }
+
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment p {
+    font-size: 0.68rem;
+    line-height: 1.3;
+  }
+
+  .combat-viewport.fullbleed-combat .zoom-status-foot {
+    font-size: 0.6rem;
+    padding: 3px 5px;
+  }
+
+  .combat-viewport.fullbleed-combat .tile-cluster-huds.is-single-bar {
+    width: min(176px, 140%);
+  }
+
+  .cluster-switch-tab {
+    width: 17px;
+    height: 15px;
+    font-size: 0.58rem;
+  }
+
+  .buff-shape-btn {
+    width: 18px;
+    height: 18px;
+  }
+
+  .unit-overhead-buffs.is-compact .buff-shape-btn {
+    width: 15px;
+    height: 15px;
+  }
+
+  .buff-shape-val {
+    font-size: 0.5rem;
+  }
+
+  .cb-buff-popover {
+    width: min(216px, 64vw);
+    padding: 6px 8px;
+  }
+  .buff-pop-titles strong { font-size: 0.72rem; }
+  .buff-pop-desc { font-size: 0.62rem; }
+}
+
+@media (max-height: 375px) {
+  .combat-viewport.fullbleed-combat .zoom-card-frame {
+    height: 224px;
+    width: auto;
+    aspect-ratio: 3 / 4;
+    padding: 7px 7px 6px;
+    gap: 4px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-art-box {
+    height: 33%;
+    min-height: 54px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment p {
+    font-size: 0.64rem;
+    line-height: 1.24;
+  }
+}
