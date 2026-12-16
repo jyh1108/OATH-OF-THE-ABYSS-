@@ -29,6 +29,8 @@ export class Unit {
     this.mark = 0;
     this.runeCharge = 0;
     this.retainBlock = false;
+    this.permDrawBonus = 0;
+    this.permPoisonCoat = 0;
   }
 
   gainBlock(amount) {

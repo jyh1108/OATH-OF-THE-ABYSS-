@@ -216,7 +216,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.59";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.60";
       }
     }
   }
@@ -879,14 +879,15 @@ function equipBagItemInRun(bagUid, preferredSlotKey = null) {
     const { mainKey, offKey } = getWeaponSetKeys(setNum);
     const prevMain = getEquippedSlotInstance(app.profile, mainKey, app.data);
     const prevOff = getEquippedSlotInstance(app.profile, offKey, app.data);
+    const isOffTarget = targetSlot === offKey;
     if (newDef.slot === "weapon" && newDef.twoHanded) {
       if (prevMain) toReturn.push({ key: mainKey, inst: prevMain });
       if (prevOff) toReturn.push({ key: offKey, inst: prevOff });
-    } else if (newDef.slot === "weapon") {
-      if (prevMain) toReturn.push({ key: mainKey, inst: prevMain });
-    } else if (newDef.slot === "offhand") {
+    } else if (isOffTarget) {
       if (prevMain && prevMain.twoHanded) toReturn.push({ key: mainKey, inst: prevMain });
       if (prevOff) toReturn.push({ key: offKey, inst: prevOff });
+    } else {
+      if (prevMain) toReturn.push({ key: mainKey, inst: prevMain });
     }
   } else {
     const prevInst = getEquippedSlotInstance(app.profile, targetSlot, app.data);
@@ -929,15 +930,16 @@ function equipBagItemInRun(bagUid, preferredSlotKey = null) {
 
   if (setNum > 0) {
     const { mainKey, offKey } = getWeaponSetKeys(setNum);
+    const isOffTarget = targetSlot === offKey;
     if (newDef.slot === "weapon" && newDef.twoHanded) {
       app.profile.equipped[mainKey] = newInstObj;
       app.profile.equipped[offKey] = null;
-    } else if (newDef.slot === "weapon") {
-      app.profile.equipped[mainKey] = newInstObj;
-    } else if (newDef.slot === "offhand") {
+    } else if (isOffTarget) {
       const curMain = getEquippedSlotInstance(app.profile, mainKey, app.data);
       if (curMain && curMain.twoHanded) app.profile.equipped[mainKey] = null;
       app.profile.equipped[offKey] = newInstObj;
+    } else {
+      app.profile.equipped[mainKey] = newInstObj;
     }
   } else {
     app.profile.equipped[targetSlot] = newInstObj;
@@ -956,8 +958,9 @@ function moveEquippedInRun(fromSlotKey, toSlotKey) {
   const srcInst = getEquippedSlotInstance(app.profile, fromSlotKey, app.data);
   if (!srcInst || !canEquipItemToSlot({ kind: "equipment", ...srcInst }, toSlotKey)) return false;
 
+  if (fromSlotKey === toSlotKey) return false;
   const toSetNum = getSlotSetNum(toSlotKey);
-  if (toSetNum > 0 && toSetNum === getSlotSetNum(fromSlotKey)) return false;
+  if (toSetNum > 0 && toSetNum === getSlotSetNum(fromSlotKey) && !srcInst.canOffhand) return false;
 
   const srcObj = {
     instId: srcInst.instId,
@@ -971,14 +974,15 @@ function moveEquippedInRun(fromSlotKey, toSlotKey) {
     const dstMain = getEquippedSlotInstance(app.profile, mainKey, app.data);
     const dstOff = getEquippedSlotInstance(app.profile, offKey, app.data);
     const toReturn = [];
+    const isOffTarget = toSlotKey === offKey;
     if (srcInst.slot === "weapon" && srcInst.twoHanded) {
-      if (dstMain) toReturn.push(dstMain);
-      if (dstOff) toReturn.push(dstOff);
-    } else if (srcInst.slot === "weapon") {
-      if (dstMain) toReturn.push(dstMain);
-    } else if (srcInst.slot === "offhand") {
-      if (dstMain && dstMain.twoHanded) toReturn.push(dstMain);
-      if (dstOff) toReturn.push(dstOff);
+      if (dstMain && fromSlotKey !== mainKey) toReturn.push(dstMain);
+      if (dstOff && fromSlotKey !== offKey) toReturn.push(dstOff);
+    } else if (isOffTarget) {
+      if (dstMain && dstMain.twoHanded && fromSlotKey !== mainKey) toReturn.push(dstMain);
+      if (dstOff && fromSlotKey !== offKey) toReturn.push(dstOff);
+    } else {
+      if (dstMain && fromSlotKey !== mainKey) toReturn.push(dstMain);
     }
 
     const addedUids = [];
@@ -998,12 +1002,12 @@ function moveEquippedInRun(fromSlotKey, toSlotKey) {
     if (srcInst.slot === "weapon" && srcInst.twoHanded) {
       app.profile.equipped[mainKey] = srcObj;
       app.profile.equipped[offKey] = null;
-    } else if (srcInst.slot === "weapon") {
-      app.profile.equipped[mainKey] = srcObj;
-    } else if (srcInst.slot === "offhand") {
+    } else if (isOffTarget) {
       const curMain = getEquippedSlotInstance(app.profile, mainKey, app.data);
       if (curMain && curMain.twoHanded) app.profile.equipped[mainKey] = null;
       app.profile.equipped[offKey] = srcObj;
+    } else {
+      app.profile.equipped[mainKey] = srcObj;
     }
   } else {
     const dstRaw = app.profile.equipped[toSlotKey] || null;
@@ -1160,8 +1164,14 @@ function handleInvAction(action) {
   } else if (action === "equip-s1" && sel.zone === "bag") {
     equipBagItemInRun(item.uid, item.slot === "offhand" ? "offhand" : "weapon");
     return;
+  } else if (action === "equip-s1-off" && sel.zone === "bag") {
+    equipBagItemInRun(item.uid, "offhand");
+    return;
   } else if (action === "equip-s2" && sel.zone === "bag") {
     equipBagItemInRun(item.uid, item.slot === "offhand" ? "offhand2" : "weapon2");
+    return;
+  } else if (action === "equip-s2-off" && sel.zone === "bag") {
+    equipBagItemInRun(item.uid, "offhand2");
     return;
   } else if (action === "rotate") {
     if (rotateItemInGrid(fromGrid, item.uid)) {

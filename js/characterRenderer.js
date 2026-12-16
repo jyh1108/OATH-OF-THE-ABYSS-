@@ -36,6 +36,7 @@ export function resolveWeaponPose(mainHand = 'none', offHand = 'none') {
   }
   if (mainHand === 'dagger') {
     if (offHand === 'dagger') return 'dual_daggers';
+    if (offHand === 'hand_crossbow') return 'hand_crossbow_dagger';
     if (offHand === 'crystal_orb' || offHand === 'orb') return 'rapier_orb';
     return 'dagger_right';
   }

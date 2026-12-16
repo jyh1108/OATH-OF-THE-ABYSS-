@@ -233,6 +233,18 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: `공격 카드 사용 시 적에게 중독 ${unit.poisonCoat}을(를) 추가로 부여합니다.`
       });
     }
+    if (unit.permPoisonCoat > 0 || unit.permDrawBonus > 0) {
+      entries.push({
+        key: "nightShroud",
+        kind: "buff",
+        shape: "star",
+        fill: "#3b0764",
+        stroke: "#a3e635",
+        val: `+${unit.permPoisonCoat || unit.permDrawBonus}`,
+        name: `칠흑의 장막 (드로우 +${unit.permDrawBonus || 0} / 독 +${unit.permPoisonCoat || 0})`,
+        desc: `이번 전투 동안 매 턴 카드 +${unit.permDrawBonus || 0}장 추가 드로우 및 모든 공격에 중독 +${unit.permPoisonCoat || 0} 부여.`
+      });
+    }
     if (unit.nextTurnBlock > 0) {
       entries.push({
         key: "nextTurnBlock",

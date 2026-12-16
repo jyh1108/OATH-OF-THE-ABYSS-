@@ -1427,14 +1427,15 @@
         "flank_step",
         "shadow_ambush"
       ],
-      "desc": "한 손으로 쏘는 소형 석궁.",
+      "desc": "한 손으로 쏘는 소형 석궁 (주무기·보조무기 공용 장착 가능).",
       "classId": "shadow_raider",
       "visualArchetype": "crossbow",
       "twoHanded": false,
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
-      "modularIcon": "hand_crossbow"
+      "modularIcon": "hand_crossbow",
+      "canOffhand": true
     },
     {
       "id": "wpn_repeating_crossbow",
@@ -1457,14 +1458,15 @@
         "quick_reload",
         "snare_shot"
       ],
-      "desc": "한 손으로 쏘는 소형 석궁.",
+      "desc": "한 손으로 쏘는 소형 석궁 (주무기·보조무기 공용 장착 가능).",
       "classId": "shadow_raider",
       "visualArchetype": "crossbow",
       "twoHanded": false,
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
-      "modularIcon": "hand_crossbow"
+      "modularIcon": "hand_crossbow",
+      "canOffhand": true
     },
     {
       "id": "wpn_hand_crossbow_uncommon",
@@ -1487,14 +1489,15 @@
         "quick_reload",
         "snare_shot"
       ],
-      "desc": "한 손으로 쏘는 소형 석궁.",
+      "desc": "한 손으로 쏘는 소형 석궁 (주무기·보조무기 공용 장착 가능).",
       "classId": "shadow_raider",
       "visualArchetype": "crossbow",
       "twoHanded": false,
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
-      "modularIcon": "hand_crossbow"
+      "modularIcon": "hand_crossbow",
+      "canOffhand": true
     },
     {
       "id": "wpn_hand_crossbow_rare",
@@ -1517,14 +1520,15 @@
         "quick_reload",
         "snare_shot"
       ],
-      "desc": "한 손으로 쏘는 소형 석궁.",
+      "desc": "한 손으로 쏘는 소형 석궁 (주무기·보조무기 공용 장착 가능).",
       "classId": "shadow_raider",
       "visualArchetype": "crossbow",
       "twoHanded": false,
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
-      "modularIcon": "hand_crossbow"
+      "modularIcon": "hand_crossbow",
+      "canOffhand": true
     },
     {
       "id": "wpn_hand_crossbow_epic",
@@ -1547,14 +1551,15 @@
         "quick_reload",
         "snare_shot"
       ],
-      "desc": "한 손으로 쏘는 소형 석궁.",
+      "desc": "한 손으로 쏘는 소형 석궁 (주무기·보조무기 공용 장착 가능).",
       "classId": "shadow_raider",
       "visualArchetype": "crossbow",
       "twoHanded": false,
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
-      "modularIcon": "hand_crossbow"
+      "modularIcon": "hand_crossbow",
+      "canOffhand": true
     },
     {
       "id": "wpn_hand_crossbow_legendary",
@@ -1577,14 +1582,15 @@
         "quick_reload",
         "snare_shot"
       ],
-      "desc": "한 손으로 쏘는 소형 석궁.",
+      "desc": "한 손으로 쏘는 소형 석궁 (주무기·보조무기 공용 장착 가능).",
       "classId": "shadow_raider",
       "visualArchetype": "crossbow",
       "twoHanded": false,
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
-      "modularIcon": "hand_crossbow"
+      "modularIcon": "hand_crossbow",
+      "canOffhand": true
     },
     {
       "id": "wpn_heavy_crossbow_poor",

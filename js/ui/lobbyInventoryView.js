@@ -162,7 +162,12 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
           <span class="badge">${item.w}×${item.h} · ${(def ? getScaledItemValue(def, item.rarity) : item.value) * (item.qty || 1)}G</span>
           <div style="margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;">
             ${
-              isWeaponOrOff
+              isEq && def && def.canOffhand
+                ? `<button class="btn-primary btn-inv-tool" data-lobby-action="equip-s1">1번 주</button>
+                   <button class="btn-primary btn-inv-tool" data-lobby-action="equip-s1-off">1번 보조</button>
+                   <button class="btn-primary btn-inv-tool" data-lobby-action="equip-s2">2번 주</button>
+                   <button class="btn-primary btn-inv-tool" data-lobby-action="equip-s2-off">2번 보조</button>`
+                : isWeaponOrOff
                 ? `<button class="btn-primary btn-inv-tool" data-lobby-action="equip-s1">1번 장착</button>
                    <button class="btn-primary btn-inv-tool" data-lobby-action="equip-s2">2번 장착</button>`
                 : isEq
@@ -365,21 +370,22 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       const prevMain = getEquippedSlotInstance(profile, mainKey, data);
       const prevOff = getEquippedSlotInstance(profile, offKey, data);
 
+      const isOffTarget = targetSlot === offKey;
       if (def.slot === "weapon" && def.twoHanded) {
         returnInstPreferCurrent(prevMain);
         returnInstPreferCurrent(prevOff);
         profile.equipped[mainKey] = newInstObj;
         profile.equipped[offKey] = null;
-      } else if (def.slot === "weapon") {
-        returnInstPreferCurrent(prevMain);
-        profile.equipped[mainKey] = newInstObj;
-      } else if (def.slot === "offhand") {
+      } else if (isOffTarget) {
         if (prevMain && prevMain.twoHanded) {
           returnInstPreferCurrent(prevMain);
           profile.equipped[mainKey] = null;
         }
         returnInstPreferCurrent(prevOff);
         profile.equipped[offKey] = newInstObj;
+      } else {
+        returnInstPreferCurrent(prevMain);
+        profile.equipped[mainKey] = newInstObj;
       }
     } else {
       const prevInst = getEquippedSlotInstance(profile, targetSlot, data);
@@ -397,8 +403,9 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
     const srcInst = getEquippedSlotInstance(profile, fromSlotKey, data);
     if (!srcInst || !canEquipItemToSlot({ kind: "equipment", ...srcInst }, toSlotKey)) return;
 
+    if (fromSlotKey === toSlotKey) return;
     const toSetNum = getSlotSetNum(toSlotKey);
-    if (toSetNum > 0 && toSetNum === getSlotSetNum(fromSlotKey)) return;
+    if (toSetNum > 0 && toSetNum === getSlotSetNum(fromSlotKey) && !srcInst.canOffhand) return;
 
     const srcObj = {
       instId: srcInst.instId,
@@ -414,21 +421,22 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
 
       profile.equipped[fromSlotKey] = null;
 
+      const isOffTarget = toSlotKey === offKey;
       if (srcInst.slot === "weapon" && srcInst.twoHanded) {
-        returnInstPreferCurrent(dstMain);
-        returnInstPreferCurrent(dstOff);
+        if (fromSlotKey !== mainKey) returnInstPreferCurrent(dstMain);
+        if (fromSlotKey !== offKey) returnInstPreferCurrent(dstOff);
         profile.equipped[mainKey] = srcObj;
         profile.equipped[offKey] = null;
-      } else if (srcInst.slot === "weapon") {
-        returnInstPreferCurrent(dstMain);
-        profile.equipped[mainKey] = srcObj;
-      } else if (srcInst.slot === "offhand") {
-        if (dstMain && dstMain.twoHanded) {
+      } else if (isOffTarget) {
+        if (dstMain && dstMain.twoHanded && fromSlotKey !== mainKey) {
           returnInstPreferCurrent(dstMain);
           profile.equipped[mainKey] = null;
         }
-        returnInstPreferCurrent(dstOff);
+        if (fromSlotKey !== offKey) returnInstPreferCurrent(dstOff);
         profile.equipped[offKey] = srcObj;
+      } else {
+        if (fromSlotKey !== mainKey) returnInstPreferCurrent(dstMain);
+        profile.equipped[mainKey] = srcObj;
       }
     } else {
       const dstRaw = profile.equipped[toSlotKey] || null;
@@ -619,8 +627,12 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
           equipFromGridUid(z, it.uid);
         } else if (act === "equip-s1") {
           equipFromGridUid(z, it.uid, it.slot === "offhand" ? "offhand" : "weapon");
+        } else if (act === "equip-s1-off") {
+          equipFromGridUid(z, it.uid, "offhand");
         } else if (act === "equip-s2") {
           equipFromGridUid(z, it.uid, it.slot === "offhand" ? "offhand2" : "weapon2");
+        } else if (act === "equip-s2-off") {
+          equipFromGridUid(z, it.uid, "offhand2");
         } else if (act === "transfer-zone") {
           transferItemToOtherZone(z, it.uid, z === "bag" ? "stash" : "bag");
         } else if (act === "rotate") {

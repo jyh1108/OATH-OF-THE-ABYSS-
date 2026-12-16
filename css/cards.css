@@ -4695,3 +4695,8 @@
     padding: 1.5px 4px;
   }
 }
+
+/* v0.60 도적 3대 무기 조합 공명 배지 컬러 */
+.cb-wres-pill.wres-dualDaggers    { border-color: #a855f7; color: #f3e8ff; }
+.cb-wres-pill.wres-daggerCrossbow { border-color: #38bdf8; color: #e0f2fe; }
+.cb-wres-pill.wres-rapierCrossbow { border-color: #84cc16; color: #ecfccb; }

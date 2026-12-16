@@ -21,6 +21,11 @@ export class CombatSession {
     };
     this.blockGainCountThisTurn = 0;
     this.attacksPlayedThisCombat = 0;
+    this.cardsPlayedThisTurn = 0;
+    this.lowCostPlayedThisTurn = 0;
+    this.dualDaggerDrawUsedTurn = false;
+    this.nextAttackRangeBonus = 0;
+    this.poisonAppliesThisCombat = 0;
     this.pvpTurnDmgDealt = 0;
 
     const rawDefs = Array.isArray(enemyDefs) && enemyDefs.length > 0
@@ -320,6 +325,18 @@ export class CombatSession {
     this.addLog(`${target.name} 화상 +${total} 부여! (현재 화상 ${target.burn})`);
   }
 
+  applyPoisonToEnemy(targetUnit, baseAmount) {
+    const target = targetUnit || this.getTargetEnemy();
+    if (!baseAmount || !target || !target.isAlive()) return 0;
+    const wr = this.weaponResonances || {};
+    const bonus = wr.rapierCrossbow ? 1 : 0;
+    const total = baseAmount + bonus;
+    target.poison += total;
+    this.poisonAppliesThisCombat += 1;
+    this.addLog(`${target.name} 중독 +${total} 부여${bonus > 0 ? " (독조합 +1)" : ""}! (현재 중독 ${target.poison})`);
+    return total;
+  }
+
   applySelfHpCost(amount) {
     if (!amount || amount <= 0) return;
     const before = this.player.hp;
@@ -353,6 +370,10 @@ export class CombatSession {
     this.player.poisonCoat = 0;
     this.canSmokeEscape = false;
     this.blockGainCountThisTurn = 0;
+    this.cardsPlayedThisTurn = 0;
+    this.lowCostPlayedThisTurn = 0;
+    this.dualDaggerDrawUsedTurn = false;
+    this.nextAttackRangeBonus = 0;
     this.pvpTurnDmgDealt = 0;
     this.energy = this.isPvp && this.turn === 1 ? 2 : this.maxEnergy;
     this.movedThisTurn = false;
@@ -391,7 +412,7 @@ export class CombatSession {
       this.addLog("비전 샘 각인 발동! 룬 충전 +1");
     }
 
-    let drawCount = 5 + (this.hasInscription("insc_swift_boots") ? 1 : 0);
+    let drawCount = 5 + (this.hasInscription("insc_swift_boots") ? 1 : 0) + (this.player.permDrawBonus || 0);
     if (this.turn === 1 && this.hideout.firstTurnBonusDraw > 0) {
       drawCount += this.hideout.firstTurnBonusDraw;
     }
@@ -412,6 +433,15 @@ export class CombatSession {
     if (card.discountPerAttacks2 && this.attacksPlayedThisCombat >= 2) {
       cost -= card.discountPerAttacks2 * Math.floor(this.attacksPlayedThisCombat / 2);
     }
+    if (card.daggerCrossbowDiscount && wr.daggerCrossbow) {
+      cost -= card.daggerCrossbowDiscount;
+    }
+    if (card.discountPerCardPlayedTurn && this.cardsPlayedThisTurn > 0) {
+      cost -= card.discountPerCardPlayedTurn * this.cardsPlayedThisTurn;
+    }
+    if (card.discountPerPoisonApply2 && this.poisonAppliesThisCombat >= 2) {
+      cost -= card.discountPerPoisonApply2 * Math.floor(this.poisonAppliesThisCombat / 2);
+    }
     return Math.max(0, cost);
   }
 
@@ -431,6 +461,10 @@ export class CombatSession {
         maxRange = 2;
         boosted = true;
       }
+    }
+    if (this.nextAttackRangeBonus > 0 && card.type === "attack" && maxRange > 0) {
+      maxRange = Math.min(this.maxTile, maxRange + this.nextAttackRangeBonus);
+      boosted = true;
     }
     return { minRange, maxRange, boosted };
   }
@@ -467,6 +501,18 @@ export class CombatSession {
     }
     if (wr.blunt && card.knockback) {
       notes.push("🔨 둔기 공명: 벽 충돌 피해 +4");
+    }
+    if (wr.dualDaggers && card.type === "attack" && card.damage && (card.cost || 0) <= 1) {
+      notes.push("🗡️ 쌍수단검: 0~1코 피해 +1");
+    }
+    if (wr.daggerCrossbow && card.damage && (card.maxRange || 0) >= 2) {
+      notes.push("🏹 견제 조합: 원거리 피해 +2");
+    }
+    if (wr.daggerCrossbow && (card.type === "move" || card.moveSelf)) {
+      notes.push("🏹 견제 조합: 방어 +2 & 다음 공격 +1칸");
+    }
+    if (wr.rapierCrossbow && (card.poison || card.doublePoisonAll)) {
+      notes.push("☠️ 독 조합: 중독 부여 +1");
     }
     const effCost = this.getCardEffectiveCost(card);
     if (effCost < (card.cost || 0)) {
@@ -672,7 +718,10 @@ export class CombatSession {
       if ((this.equipStats.attackBonus || 0) > 0) dmg += this.equipStats.attackBonus;
     }
     if (wasStealth && card.stealthBonus) dmg += card.stealthBonus;
+    if (!wasStealth && isBackstab && card.backstabBonus) dmg += card.backstabBonus;
     if (wasMarked && card.markBonus) dmg += card.markBonus;
+    if (wr.dualDaggers && card.type === "attack" && (card.cost || 0) <= 1) dmg += 1;
+    if (wr.daggerCrossbow && (dist >= 2 || (card.maxRange || 0) >= 2)) dmg += 2;
     if (!this.player.isShield && this.hasPerk("perk_dual_frenzy")) dmg += 2;
     if (this.hasPerk("perk_weapon_master") && (dist >= 2 || isBackstab)) dmg += 3;
     if (this.hasPerk("perk_backstab_ambush") && (isBackstab || wasStealth)) dmg += 4;
@@ -741,9 +790,15 @@ export class CombatSession {
     const snapPlayerHp = this.player.hp;
     const snapPlayerBlock = this.player.block;
     const effCost = this.getCardEffectiveCost(card);
+    const prevLowCostCount = this.lowCostPlayedThisTurn;
     this.energy -= effCost;
+    this.cardsPlayedThisTurn += 1;
+    if ((card.cost || 0) <= 1) {
+      this.lowCostPlayedThisTurn += 1;
+    }
     if (card.type === "attack") {
       this.attacksPlayedThisCombat += 1;
+      if (this.nextAttackRangeBonus > 0) this.nextAttackRangeBonus = 0;
     }
     let isBackstab = false;
 
@@ -759,6 +814,12 @@ export class CombatSession {
     if (card.moveSelf && target) {
       const moved = this.moveUnit(this.player, target, card.moveSelf);
       if (moved > 0) this.onPlayerMoved();
+    }
+    if (this.weaponResonances && this.weaponResonances.daggerCrossbow && (card.type === "move" || card.moveSelf)) {
+      this.player.gainBlock(2);
+      this.blockGainCountThisTurn += 1;
+      this.nextAttackRangeBonus = Math.max(this.nextAttackRangeBonus, 1);
+      this.addLog("🏹 견제 조합 공명! 방어도 +2 · 다음 공격 사거리 +1칸");
     }
 
     if (card.flipBehind && target) {
@@ -782,6 +843,14 @@ export class CombatSession {
     if (card.retainBlock && !this.player.retainBlock) {
       this.player.retainBlock = true;
       this.addLog("🏰 철옹성 발동! 이번 전투 동안 방어도가 턴 종료 시에도 유지됩니다!");
+    }
+    if (card.permDrawBonus) {
+      this.player.permDrawBonus += card.permDrawBonus;
+      this.addLog(`🌫️ 칠흑의 장막! 이번 전투 매 턴 드로우 +${card.permDrawBonus}`);
+    }
+    if (card.permPoisonCoat) {
+      this.player.permPoisonCoat += card.permPoisonCoat;
+      this.addLog(`☠️ 칠흑의 장막! 이번 전투 모든 공격에 중독 +${card.permPoisonCoat}`);
     }
     if (card.nextTurnBlock) {
       this.player.nextTurnBlock += card.nextTurnBlock;
@@ -844,21 +913,35 @@ export class CombatSession {
     }
 
     const wr = this.weaponResonances || {};
+    let triggeredStealthOrBackstab = isBackstab;
+    let killedAnyEnemy = false;
+
     if (card.damage && affectedEnemies.length > 0) {
-      const hits = Math.max(1, card.hits || 1);
+      let hits = Math.max(1, card.hits || 1);
+      if (card.bonusHitsPerLowCost && prevLowCostCount > 0) {
+        const extraHits = Math.min(card.maxBonusHits || 2, prevLowCostCount * card.bonusHitsPerLowCost);
+        hits += extraHits;
+        if (extraHits > 0) this.addLog(`🗡️ 콤보 연타! +${extraHits}타 추가 (총 ${hits}타)`);
+      }
       const isMagicDmg = card.damageKind === "magic" || card.type === "skill";
       const armorPenFrac = !isMagicDmg ? Math.min(0.6, (wr.armorPenPct || 0) / 100) : 0;
-      const blockPenPct = card.ignoreBlock ? 1 : (!isMagicDmg && wr.blunt ? 0.5 : 0);
       let hitEnemyCount = 0;
 
       for (const en of affectedEnemies) {
         if (!en.isAlive()) continue;
         hitEnemyCount += 1;
+        const wasAlreadyPoisoned = en.poison > 0;
         const baseResist = isMagicDmg ? en.wardRating : en.armorRating;
         const effResist = isMagicDmg ? baseResist : Math.round(baseResist * (1 - armorPenFrac));
+        const blockPenPct = card.ignoreBlock
+          ? 1
+          : !isMagicDmg && (wr.blunt || (wr.rapierCrossbow && wasAlreadyPoisoned))
+          ? 0.5
+          : 0;
 
         for (let h = 0; h < hits && en.isAlive(); h++) {
           const { dmg, wasStealth } = this.calcPlayerDamage(card, en, isBackstab, h);
+          if (wasStealth) triggeredStealthOrBackstab = true;
           const mit = applyDamageReduction(dmg, effResist);
           const res = en.takeDamage(mit.finalDamage, Boolean(card.ignoreBlock), blockPenPct);
           if (this.isPvp) this.pvpTurnDmgDealt += res.hpLoss;
@@ -873,18 +956,32 @@ export class CombatSession {
             if (healed > 0) this.addLog(`흡혈! 체력 +${healed} 회복`);
           }
 
-          let addPoison = (card.poison || 0) + this.player.poisonCoat;
+          let addPoison = (card.poison || 0) + this.player.poisonCoat + (this.player.permPoisonCoat || 0);
           if (this.hasPerk("perk_backstab_ambush") && (isBackstab || wasStealth)) addPoison += 1;
           if (addPoison > 0 && en.isAlive()) {
-            en.poison += addPoison;
-            this.addLog(`${en.name} 중독 +${addPoison} 부여! (현재 중독 ${en.poison})`);
+            this.applyPoisonToEnemy(en, addPoison);
           }
 
           if (card.burn && en.isAlive()) {
             this.applyBurnToEnemy(en, card.burn);
           }
         }
+
+        if (card.drawIfPoisoned && wasAlreadyPoisoned) {
+          this.deck.draw(card.drawIfPoisoned);
+          this.addLog(`☠️ 중독 연계! 카드 ${card.drawIfPoisoned}장 드로우`);
+        }
+
+        if (card.detonatePoison && en.isAlive() && en.poison > 0) {
+          let burst = Math.round(en.poison * card.detonatePoison);
+          if (this.isPvp) burst = Math.max(1, Math.round(burst * 0.6));
+          en.takeDamage(burst, true);
+          if (this.isPvp) this.pvpTurnDmgDealt += burst;
+          this.addLog(`🧪 독소 파열! ${en.name}에게 방어 무시 독 피해 ${burst}!`);
+        }
+
         if (!en.isAlive()) {
+          killedAnyEnemy = true;
           this.addLog(`💀 ${en.name} 처치!`);
         }
       }
@@ -900,8 +997,7 @@ export class CombatSession {
     } else {
       affectedEnemies.forEach((en) => {
         if (card.poison && en.isAlive()) {
-          en.poison += card.poison;
-          this.addLog(`${en.name} 중독 +${card.poison} 부여! (현재 중독 ${en.poison})`);
+          this.applyPoisonToEnemy(en, card.poison);
         }
         if (card.burn && en.isAlive()) {
           this.applyBurnToEnemy(en, card.burn);
@@ -910,13 +1006,53 @@ export class CombatSession {
       this.addLog(`${card.name} 사용!`);
     }
 
-    if (card.doublePoison && target && target.isAlive()) {
+    if (card.doublePoisonAll) {
+      affectedEnemies.forEach((en) => {
+        if (en.isAlive() && en.poison > 0) {
+          en.poison *= 2;
+          this.addLog(`🌘 역병 증폭! ${en.name} 중독 2배 → ${en.poison}!`);
+        }
+      });
+    } else if (card.doublePoison && target && target.isAlive()) {
       if (target.poison > 0) {
         target.poison *= 2;
         this.addLog(`맹독 촉매 발동! ${target.name} 중독 2배 → ${target.poison}!`);
       } else {
         this.addLog("대상에게 중독이 없어 촉매 효과가 발동하지 않았습니다.");
       }
+    }
+
+    if (card.detonatePoisonAll) {
+      affectedEnemies.forEach((en) => {
+        if (en.isAlive() && en.poison > 0) {
+          let burst = en.poison;
+          if (this.isPvp) burst = Math.max(1, Math.round(burst * 0.6));
+          en.takeDamage(burst, true);
+          if (this.isPvp) this.pvpTurnDmgDealt += burst;
+          this.addLog(`🌘 역병의 일식 폭발! ${en.name}에게 방어 무시 독 피해 ${burst}!`);
+          if (!en.isAlive()) {
+            killedAnyEnemy = true;
+            this.addLog(`💀 ${en.name} 처치!`);
+          }
+        }
+      });
+    }
+
+    if (killedAnyEnemy) {
+      if (card.onKillStealth) {
+        this.player.stealth += card.onKillStealth;
+        this.addLog(`🌑 암살 처치 보상! 은신 +${card.onKillStealth}`);
+      }
+      if (card.onKillEnergy) {
+        this.energy += card.onKillEnergy;
+        this.addLog(`⚡ 암살 처치 보상! 행동력 +${card.onKillEnergy}`);
+      }
+    }
+
+    if (wr.dualDaggers && triggeredStealthOrBackstab && !this.dualDaggerDrawUsedTurn) {
+      this.dualDaggerDrawUsedTurn = true;
+      this.deck.draw(1);
+      this.addLog("🗡️ 쌍수단검 공명! 기습 드로우 +1");
     }
     if (card.doubleBurn && target && target.isAlive()) {
       if (target.burn > 0) {

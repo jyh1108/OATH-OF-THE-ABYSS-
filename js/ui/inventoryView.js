@@ -113,7 +113,7 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
         !readOnly
           ? `
         <div class="inv-inspector-actions">
-          ${sel.zone === "bag" && selectedItem.kind === "equipment" ? (selectedItem.slot === "weapon" || selectedItem.slot === "offhand" ? `<button class="btn-primary" data-inv-action="equip-s1">1번 장착</button><button class="btn-primary" data-inv-action="equip-s2">2번 장착</button>` : `<button class="btn-primary" data-inv-action="equip">⚔️ 장착</button>`) : ""}
+          ${sel.zone === "bag" && selectedItem.kind === "equipment" ? (eqDef && eqDef.canOffhand ? `<button class="btn-primary" data-inv-action="equip-s1">1번 주</button><button class="btn-primary" data-inv-action="equip-s1-off">1번 보조</button><button class="btn-primary" data-inv-action="equip-s2">2번 주</button><button class="btn-primary" data-inv-action="equip-s2-off">2번 보조</button>` : (selectedItem.slot === "weapon" || selectedItem.slot === "offhand" ? `<button class="btn-primary" data-inv-action="equip-s1">1번 장착</button><button class="btn-primary" data-inv-action="equip-s2">2번 장착</button>` : `<button class="btn-primary" data-inv-action="equip">⚔️ 장착</button>`)) : ""}
           ${selectedItem.type === "consumable" ? `<button class="btn-primary" data-inv-action="use">즉시 사용</button>` : ""}
           ${canRotate ? `<button data-inv-action="rotate">🔄 회전</button>` : ""}
           ${sel.zone === "bag" && selectedItem.safeAllowed ? `<button class="btn-portal" data-inv-action="to-safe">🔒 보관함</button>` : ""}

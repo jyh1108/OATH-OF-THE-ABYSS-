@@ -148,7 +148,7 @@ export function canEquipItemToSlot(item, targetSlotKey) {
   const itemSlot = normalizeSlotKey(item.slot);
   if (itemSlot === "weapon") {
     if (targetSlotKey === "weapon" || targetSlotKey === "weapon2") return true;
-    if (item.twoHanded && (targetSlotKey === "offhand" || targetSlotKey === "offhand2")) return true;
+    if ((item.twoHanded || item.canOffhand) && (targetSlotKey === "offhand" || targetSlotKey === "offhand2")) return true;
     return false;
   }
   if (itemSlot === "offhand") {
@@ -500,6 +500,9 @@ export function getActiveWeaponResonances(profile, data) {
     shield: false,
     heavy2h: false,
     blunt: false,
+    dualDaggers: false,
+    daggerCrossbow: false,
+    rapierCrossbow: false,
     armorPenPct: 0,
     weaponName: "",
     offhandName: "",
@@ -562,6 +565,44 @@ export function getActiveWeaponResonances(profile, data) {
         desc: "모든 방어도 획득 카드가 +2 추가 방어도를 얻고, [철옹성] 비용이 1 감소합니다."
       });
     }
+  }
+
+  // 도적 3대 무기 조합 공명 (쌍수단검 · 단검+한손석궁 견제 · 레이피어+한손석궁 독조합)
+  const mainArch = mainDef ? (mainDef.visualArchetype || "") : "";
+  const offArch = offDef ? (offDef.visualArchetype || "") : "";
+  const mainIsDagger = mainArch === "dagger_rondel" || mainArch === "dagger_stiletto" || mainArch === "sword_short";
+  const offIsDagger = offArch === "dagger_rondel" || offArch === "dagger_stiletto" || offArch === "sword_short";
+  const mainIsHandXbow = Boolean(mainDef && !mainDef.twoHanded && mainArch === "crossbow");
+  const offIsHandXbow = Boolean(offDef && !offDef.twoHanded && offArch === "crossbow");
+  const mainIsRapier = mainArch === "sword_rapier";
+  const offIsRapier = offArch === "sword_rapier";
+
+  if (mainIsDagger && offIsDagger) {
+    res.dualDaggers = true;
+    res.badges.push({
+      key: "dualDaggers",
+      icon: "🗡️",
+      label: "쌍수단검",
+      desc: "0~1코스트 공격 피해 +1, 배후 침투·은신 기습 시 카드 1장 드로우 (턴당 1회)."
+    });
+  }
+  if ((mainIsHandXbow && offIsDagger) || (mainIsDagger && offIsHandXbow)) {
+    res.daggerCrossbow = true;
+    res.badges.push({
+      key: "daggerCrossbow",
+      icon: "🏹",
+      label: "단검·석궁 견제",
+      desc: "원거리(2칸+) 공격 피해 +2, 이동·후퇴 시 다음 공격 사거리 +1칸 & 방어도 +2, 그림자 탄막 비용 -1."
+    });
+  }
+  if ((mainIsRapier && offIsHandXbow) || (mainIsHandXbow && offIsRapier)) {
+    res.rapierCrossbow = true;
+    res.badges.push({
+      key: "rapierCrossbow",
+      icon: "☠️",
+      label: "레이피어·석궁 독",
+      desc: "모든 중독 부여량 +1, 중독 상태 적에게 가하는 공격이 적 방어도 50% 관통."
+    });
   }
 
   res.armorPenPct = Math.min(60, res.armorPenPct);
