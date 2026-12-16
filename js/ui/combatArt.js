@@ -975,13 +975,99 @@ export function resolveFloorBackground(floor = 1, data = null, room = null) {
  * - 2·3층: 기존 단일 배경 구조 유지
  * - 모든 배경은 object-fit: cover, object-position: center로 왜곡 없이 채움
  */
+// 프리로드된 배경/스프라이트 비트맵 캐시 (브라우저 메모리 유지 -> 전투 진입 시 지연/깜빡임 0ms)
+const preloadedImageCache = new Map();
+
+function preloadImageSrc(src) {
+  if (!src) return Promise.resolve();
+  const existing = preloadedImageCache.get(src);
+  if (existing) return existing.promise;
+
+  const img = new Image();
+  img.decoding = "async";
+  const record = { img, ready: false, promise: null };
+  record.promise = new Promise((resolve) => {
+    const done = () => {
+      record.ready = true;
+      resolve();
+    };
+    img.onload = () => {
+      if (typeof img.decode === "function") {
+        img.decode().then(done).catch(done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = done;
+    img.src = src;
+    if (img.complete && img.naturalWidth > 0) {
+      if (typeof img.decode === "function") {
+        img.decode().then(done).catch(done);
+      } else {
+        done();
+      }
+    }
+  });
+  preloadedImageCache.set(src, record);
+  return record.promise;
+}
+
+/**
+ * 부팅 직후 모든 전투 배경(1층 5종 + 2·3층)과 주요 적 스프라이트를 백그라운드에서 미리 로드·디코딩
+ */
+export function preloadCombatAssets(data = null) {
+  const bgMap = (data && data.sprites && data.sprites.backgrounds) || {};
+  const bgSrcs = new Set(DEFAULT_FLOOR1_BACKGROUNDS.map((b) => b.src));
+  Object.values(bgMap).forEach((entry) => {
+    if (Array.isArray(entry)) {
+      entry.forEach((b) => {
+        if (b && b.src) bgSrcs.add(b.src);
+      });
+    } else if (entry && entry.src) {
+      bgSrcs.add(entry.src);
+    }
+  });
+
+  const bgPromises = Array.from(bgSrcs).map((src) => preloadImageSrc(src));
+
+  // 배경 로드가 끝나면 적 스프라이트도 조용히 프리로드
+  Promise.all(bgPromises).then(() => {
+    const enemies = (data && data.sprites && data.sprites.enemies) || {};
+    Object.values(enemies).forEach((e) => {
+      if (e && e.src) preloadImageSrc(e.src);
+    });
+  });
+
+  return Promise.all(bgPromises);
+}
+
+/**
+ * 전투 진입 직전 해당 방 배경이 디코딩 완료될 때까지 최대 timeoutMs 대기 (프리로드 완료 시 0ms 즉시 반환)
+ */
+export function ensureCombatBackgroundReady(floor = 1, data = null, room = null, timeoutMs = 450) {
+  const { def } = resolveFloorBackground(floor, data, room);
+  if (!def || !def.src) return Promise.resolve();
+  const cached = preloadedImageCache.get(def.src);
+  if (cached && cached.ready) return Promise.resolve();
+  return Promise.race([
+    preloadImageSrc(def.src),
+    new Promise((resolve) => setTimeout(resolve, timeoutMs))
+  ]);
+}
+
 export function renderCombatArenaBg(floor = 1, torchPct = 100, data = null, room = null) {
   const { def, coordKey } = resolveFloorBackground(floor, data, room);
   const roomType = (room && room.type) || "combat";
 
+  // 누락된 경우 즉시 캐시 등록
+  if (def && def.src && !preloadedImageCache.has(def.src)) {
+    preloadImageSrc(def.src);
+  }
+
   const ratio = Math.max(0, Math.min(1, torchPct / 100));
   const darkOpacity = Math.max(0.03, Math.min(0.68, 0.68 - ratio * 0.64)).toFixed(2);
   const flickerOpacity = (0.14 + ratio * 0.28).toFixed(2);
+  const safeSrc = escapeHtmlAttr(def.src);
 
   return `
     <div
@@ -989,12 +1075,15 @@ export function renderCombatArenaBg(floor = 1, torchPct = 100, data = null, room
       data-bg-id="${escapeHtmlAttr(def.id || String(floor))}"
       data-room-coord="${escapeHtmlAttr(coordKey)}"
       data-room-type="${escapeHtmlAttr(roomType)}"
+      style="background-image:url('${safeSrc}');"
       aria-hidden="true"
     >
       <img
         class="combat-bg-img"
-        src="${escapeHtmlAttr(def.src)}"
+        src="${safeSrc}"
         alt="${escapeHtmlAttr(def.alt || "전투 배경")}"
+        decoding="sync"
+        fetchpriority="high"
         draggable="false"
         onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb)fb.classList.remove('hidden');"
       />

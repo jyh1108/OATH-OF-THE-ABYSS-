@@ -70,6 +70,7 @@ import { renderDungeon, detachDungeonListeners } from "./ui/dungeonView.js";
 import { renderMapOverlay } from "./ui/mapView.js";
 import { renderInventoryOverlay } from "./ui/inventoryView.js";
 import { renderCombat, detachCombatListeners } from "./ui/combatView.js";
+import { preloadCombatAssets, ensureCombatBackgroundReady } from "./ui/combatArt.js";
 import { renderLootScreen, stopLootSearchLoop } from "./ui/lootView.js";
 import { showModal } from "./ui/modalView.js";
 import { showPatchNotesModal } from "./ui/patchNotesModal.js";
@@ -162,6 +163,8 @@ function initSoundButton() {
 
 const rootEl = document.getElementById("app-root");
 const topStatusEl = document.getElementById("top-status");
+const topBrandTitleEl = document.getElementById("top-brand-title");
+const topBrandSubEl = document.getElementById("top-brand-sub");
 const invRootEl = document.getElementById("inventory-root");
 const mapRootEl = document.getElementById("map-root");
 const lootRootEl = document.getElementById("loot-root");
@@ -186,6 +189,23 @@ function renderTopStatus() {
   }
   if (app.screen !== "combat") {
     rootEl.classList.remove("combat-fit");
+  }
+
+  // 던전/전투 중에는 왼쪽 맨 위 제목칸에 현재 위치(층·구역명) 표시
+  if (topBrandTitleEl) {
+    if (app.run && (app.screen === "dungeon" || app.screen === "combat")) {
+      const fDef = (app.data && app.data.floors && app.data.floors[app.run.floor - 1]) || { name: `${app.run.floor}층` };
+      topBrandTitleEl.textContent = fDef.name;
+      if (topBrandSubEl) {
+        const p = app.run.map && app.run.map.playerPos ? app.run.map.playerPos : { r: 0, c: 0 };
+        topBrandSubEl.textContent = `OATH OF THE ABYSS · 구역 (${p.r + 1}, ${p.c + 1})`;
+      }
+    } else {
+      topBrandTitleEl.textContent = "OATH OF THE ABYSS";
+      if (topBrandSubEl) {
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.55";
+      }
+    }
   }
 
   let html = "";
@@ -698,6 +718,15 @@ function render() {
       onSmokeEscape: () => {
         app.combat.triggerSmokeEscape();
         handleCombatUpdate();
+      },
+      onUsePotion: (potionId) => {
+        const res = app.combat.useCombatPotion(potionId);
+        if (res.ok) {
+          soundFx.playLoot();
+          renderTopStatus();
+          handleCombatUpdate();
+        }
+        return res;
       },
       onEndTurn: () => {
         app.combat.endPlayerTurn();
@@ -1673,7 +1702,10 @@ function retreatToPreviousRoom() {
   }
 }
 
+let combatStartSeq = 0;
+
 function startCombat(enemyDefsOrDef, context = null) {
+  const mySeq = ++combatStartSeq;
   const enemyDefs = Array.isArray(enemyDefsOrDef) ? enemyDefsOrDef : [enemyDefsOrDef];
   app.inventoryOpen = false;
   app.mapOpen = false;
@@ -1681,8 +1713,15 @@ function startCombat(enemyDefsOrDef, context = null) {
   renderLoot();
   app.combatContext = context || { cell: app.activeRoom, isTreasureGuard: false };
   app.combat = new CombatSession({ run: app.run, enemyDefs, data: app.data, canFlee: true });
-  app.screen = "combat";
-  render();
+
+  const roomPos = app.run && app.run.map && app.run.map.playerPos ? app.run.map.playerPos : { r: 0, c: 0 };
+  const floorNum = (app.run && app.run.floor) || 1;
+
+  ensureCombatBackgroundReady(floorNum, app.data, roomPos, 450).then(() => {
+    if (mySeq !== combatStartSeq || !app.combat) return;
+    app.screen = "combat";
+    render();
+  });
 }
 
 function handleCombatUpdate() {
@@ -1907,6 +1946,7 @@ async function init() {
   initSoundButton();
   try {
     app.data = await loadGameData();
+    preloadCombatAssets(app.data);
     render();
   } catch (err) {
     rootEl.innerHTML = `

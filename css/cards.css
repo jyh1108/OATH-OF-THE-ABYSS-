@@ -4159,3 +4159,409 @@
     padding: 7px;
   }
 }
+
+/* =========================================================
+   v0.55 1) 배경 0ms 즉시 표시  2) 상단 포션 빠른 사용  3) 카드 옆 하단 스킬/도망 + 확인 팝오버  4) 전투 입장 인트로
+   ========================================================= */
+
+/* 1) 배경 0ms 즉시 표시 (CSS background-image + decoding="sync" img 동시 동기화) */
+.combat-viewport.fullbleed-combat > .combat-bg-stage {
+  background-size: cover;
+  background-position: center 100%;
+  background-repeat: no-repeat;
+}
+
+@media (max-height: 520px) {
+  .combat-viewport.fullbleed-combat > .combat-bg-stage {
+    background-position: center 94%;
+  }
+}
+
+/* 2) 상단 HUD 정리 (위치 텍스트 제거 -> 중앙 턴/정보 필 + 우측 포션 빠른 사용) */
+.combat-viewport.fullbleed-combat .cb-top-hud {
+  grid-template-columns: minmax(110px, 168px) minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.combat-viewport.fullbleed-combat .cb-floor-plaque {
+  justify-self: center;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.combat-viewport.fullbleed-combat .cb-plaque-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.cb-potion-hud {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.cb-potion-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cb-potion-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(46, 22, 34, 0.94) 0%, rgba(22, 12, 20, 0.96) 100%);
+  border: 1.5px solid #e06377;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.72), 0 0 10px rgba(244, 63, 94, 0.28);
+  color: #fff1f2;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cb-potion-btn[data-potion-id="loot_torch_oil"] {
+  background: linear-gradient(180deg, rgba(52, 30, 16, 0.94) 0%, rgba(24, 14, 10, 0.96) 100%);
+  border-color: #f59e0b;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.72), 0 0 10px rgba(245, 158, 11, 0.28);
+  color: #fef3c7;
+}
+
+.cb-potion-btn:hover {
+  transform: translateY(-1px);
+  border-color: #fde047;
+}
+
+.cb-potion-btn.is-unavailable {
+  opacity: 0.56;
+  filter: grayscale(0.45);
+  border-color: #64748b;
+  box-shadow: none;
+}
+
+.cb-potion-img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  display: block;
+}
+
+.cb-potion-qty {
+  font-size: 0.64rem;
+  font-weight: 900;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fde68a;
+}
+
+/* 3) 카드 양옆 하단 윙(Wing): 좌측 위 = 스킬 독, 우측 위 = 도망 독 */
+.combat-viewport.fullbleed-combat .combat-bottom-deck {
+  grid-template-columns: clamp(136px, 19vw, 214px) minmax(0, 1fr) clamp(134px, 18vw, 206px);
+  align-items: flex-end;
+}
+
+.combat-viewport.fullbleed-combat .deck-wing {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 2px;
+}
+
+.combat-viewport.fullbleed-combat .deck-wing.left-wing {
+  align-items: flex-start;
+}
+
+.combat-viewport.fullbleed-combat .deck-wing.right-wing {
+  align-items: flex-end;
+}
+
+.wing-base-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wing-base-row.right-base-row {
+  justify-content: flex-end;
+}
+
+.wing-action-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: auto;
+  max-width: 100%;
+}
+
+.wing-action-dock.left-skill-dock {
+  align-items: flex-start;
+}
+
+.wing-action-dock.right-flee-dock {
+  align-items: flex-end;
+}
+
+.wing-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.78);
+}
+
+.wing-action-btn.is-unavailable {
+  opacity: 0.56;
+  filter: grayscale(0.5);
+  border-color: #64748b !important;
+  cursor: pointer;
+}
+
+/* 4) 스킬/도망/포션 상세 확인 팝오버 & 사용 불가 토스트 */
+.cb-action-confirm {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  z-index: 96;
+  width: min(296px, 84vw);
+  pointer-events: auto;
+  animation: zoomCardPop 0.14s ease-out both;
+}
+
+.act-pop-card {
+  padding: 11px 13px;
+  border-radius: 13px;
+  background: linear-gradient(172deg, rgba(28, 22, 38, 0.98) 0%, rgba(13, 10, 20, 0.98) 100%);
+  border: 2px solid #d4af62;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.94), 0 0 22px rgba(212, 175, 98, 0.3);
+  color: #f6efe0;
+}
+
+.act-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid rgba(212, 175, 98, 0.3);
+}
+
+.act-pop-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(212, 175, 98, 0.14);
+  border: 1px solid rgba(212, 175, 98, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.act-pop-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: left;
+}
+
+.act-pop-titles strong {
+  font-size: 0.86rem;
+  color: #fff7e0;
+  line-height: 1.2;
+}
+
+.act-pop-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #e6c687;
+}
+
+.act-pop-x {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  background: rgba(34, 28, 46, 0.9);
+  border: 1px solid rgba(148, 138, 178, 0.45);
+  color: #e2e8f0;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.act-pop-desc {
+  margin: 0 0 10px;
+  font-size: 0.74rem;
+  line-height: 1.42;
+  color: #e2d8c5;
+  text-align: left;
+}
+
+.act-pop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.act-pop-cancel {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: rgba(30, 26, 40, 0.94);
+  border: 1px solid #57506b;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.act-pop-go {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.cb-action-toast {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  z-index: 98;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.96), rgba(69, 10, 10, 0.96));
+  border: 1.5px solid #f87171;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.88);
+  color: #fee2e2;
+  font-size: clamp(0.7rem, 1.1vw, 0.82rem);
+  font-weight: 800;
+  white-space: nowrap;
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  animation: cbToastPop 0.16s ease-out both;
+}
+
+@keyframes cbToastPop {
+  from { opacity: 0; transform: translate(-50%, 8px) scale(0.94); }
+  to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* 5) 전투 입장 인트로 (~0.55초: 배경 즉시 표시 -> 영웅 등장 -> 적 순차 등장 + 짧은 조우 배너) */
+.combat-viewport.is-combat-intro .player-unit {
+  animation: cbHeroIntro 0.30s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+.combat-viewport.is-combat-intro .enemy-unit {
+  animation: cbEnemyIntro 0.36s cubic-bezier(0.2, 0.88, 0.28, 1) var(--enemy-enter-delay, 0.24s) both;
+}
+
+.combat-viewport.is-combat-intro .hand-fan-zone {
+  animation: cbHandIntro 0.32s ease-out 0.28s both;
+}
+
+@keyframes cbHeroIntro {
+  from { opacity: 0; transform: translate3d(-28px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes cbEnemyIntro {
+  from { opacity: 0; transform: translate3d(42px, 0, 0) scale(0.94); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes cbHandIntro {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.cb-intro-banner {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(12, 9, 18, 0) 0%, rgba(16, 12, 24, 0.92) 18%, rgba(16, 12, 24, 0.92) 82%, rgba(12, 9, 18, 0) 100%);
+  border-top: 1px solid rgba(227, 150, 62, 0.65);
+  border-bottom: 1px solid rgba(227, 150, 62, 0.65);
+  color: #fef08a;
+  font-size: clamp(0.78rem, 1.5vw, 0.98rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: cbIntroBannerAnim 0.85s ease-out 0.08s both;
+}
+
+@keyframes cbIntroBannerAnim {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.88); }
+  22%  { opacity: 1; transform: translate(-50%, -50%) scale(1.02); }
+  72%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -58%) scale(0.96); }
+}
+
+/* 6) 모바일 가로 화면 (<= 520px) 하단 스킬/도망 독 & 포션 바 피팅 */
+@media (max-height: 520px) {
+  .combat-viewport.fullbleed-combat .cb-top-hud {
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+  .cb-potion-btn {
+    padding: 3px 7px;
+    font-size: 0.64rem;
+    gap: 3px;
+  }
+  .cb-potion-img {
+    width: 14px;
+    height: 14px;
+  }
+  .cb-potion-qty {
+    font-size: 0.56rem;
+    padding: 0 4px;
+  }
+  .combat-viewport.fullbleed-combat .combat-bottom-deck {
+    grid-template-columns: clamp(110px, 16vw, 148px) minmax(0, 1fr) clamp(114px, 16.5vw, 150px);
+    padding: 2px 6px 8px;
+  }
+  .combat-viewport.fullbleed-combat .deck-wing {
+    gap: 4px;
+    padding-bottom: 1px;
+  }
+  .wing-base-row {
+    gap: 5px;
+  }
+  .wing-action-dock {
+    gap: 3px;
+  }
+  .wing-action-btn {
+    padding: 3px 7px;
+    font-size: 0.62rem;
+    gap: 3px;
+  }
+  .act-pop-card {
+    padding: 9px 11px;
+  }
+  .act-pop-titles strong { font-size: 0.78rem; }
+  .act-pop-tag { font-size: 0.56rem; }
+  .act-pop-desc { font-size: 0.68rem; margin-bottom: 8px; }
+  .act-pop-cancel, .act-pop-go { padding: 5px 10px; font-size: 0.68rem; }
+}

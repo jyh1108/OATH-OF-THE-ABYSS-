@@ -1,6 +1,7 @@
 import { Unit } from "./unit.js";
 import { applyDamageReduction } from "./equipmentStats.js";
 import { DeckManager } from "./deck.js";
+import { consumeOneFromStack } from "./gridInventory.js";
 
 /**
  * 5칸 횡스크롤 멀티 몬스터(최대 3마리) + 확률 도망(1회 한정) 전투 세션 (v0.43)
@@ -751,6 +752,144 @@ export class CombatSession {
       this.addLog("쌍수 광기 발동! 첫 이동 드로우 +1");
     }
     this.movedThisTurn = true;
+  }
+
+  canUseSkill(skillId) {
+    if (this.status !== "ongoing") {
+      return { ok: false, reason: "전투가 이미 종료되어 스킬을 사용할 수 없습니다." };
+    }
+    const def = this.data && this.data.skillMap ? this.data.skillMap[skillId] : null;
+    if (!def) {
+      return { ok: false, reason: "알 수 없는 스킬입니다." };
+    }
+    const cd = this.skillCooldowns[skillId] || 0;
+    if (cd > 0) {
+      return { ok: false, reason: `${def.name}: 재사용 대기 중입니다. (${cd}턴 후 사용 가능)` };
+    }
+    if (skillId === "skill_blood_pact" && this.player.hp <= 1) {
+      return { ok: false, reason: "체력이 1 이하라 피의 계약을 발동할 수 없습니다." };
+    }
+    if (skillId === "skill_shadow_veil" && this.run.torch <= 0) {
+      return { ok: false, reason: "횃불이 0%라 그림자 장막을 사용할 수 없습니다." };
+    }
+    return { ok: true, reason: "" };
+  }
+
+  canAttemptFlee() {
+    if (this.status !== "ongoing") {
+      return { ok: false, reason: "전투가 이미 종료되었습니다." };
+    }
+    if (!this.canFlee) {
+      return { ok: false, reason: "이 전투에서는 도망칠 수 없습니다." };
+    }
+    if (this.fleeAttempted) {
+      return { ok: false, reason: "이번 전투에서 이미 도망을 시도했습니다. (전투당 1회 한정)" };
+    }
+    return { ok: true, reason: "" };
+  }
+
+  getCombatPotions() {
+    const grids = [
+      { zone: "bag", grid: this.run && this.run.bagGrid },
+      { zone: "safe", grid: this.run && this.run.safeGrid }
+    ].filter((g) => g.grid && Array.isArray(g.grid.items));
+
+    const rate = (this.hideout && this.hideout.consumableBonusRate) || 1.0;
+    const specs = [
+      {
+        id: "loot_potion",
+        name: "응급 치유 물약",
+        shortName: "치유 물약",
+        icon: "🧪",
+        imgSrc: "./assets/icons/loot_potion.png",
+        amount: Math.round(18 * rate),
+        desc: `즉시 체력을 +${Math.round(18 * rate)} 회복합니다. (행동력 소모 없음)`
+      },
+      {
+        id: "loot_torch_oil",
+        name: "정제 횃불 기름",
+        shortName: "횃불 기름",
+        icon: "🔥",
+        imgSrc: "./assets/icons/loot_torch_oil.png",
+        amount: Math.round(35 * rate),
+        desc: `즉시 횃불 밝기를 +${Math.round(35 * rate)}% 복원합니다. (행동력 소모 없음)`
+      }
+    ];
+
+    const list = [];
+    for (const sp of specs) {
+      let count = 0;
+      for (const { grid } of grids) {
+        for (const it of grid.items) {
+          if (it && it.id === sp.id) count += Math.max(1, it.qty || 1);
+        }
+      }
+      if (count > 0) {
+        list.push({ ...sp, count });
+      }
+    }
+    return list;
+  }
+
+  canUseCombatPotion(potionId) {
+    if (this.status !== "ongoing") {
+      return { ok: false, reason: "전투가 이미 종료되어 포션을 사용할 수 없습니다." };
+    }
+    const found = this.getCombatPotions().find((p) => p.id === potionId);
+    if (!found || found.count <= 0) {
+      return { ok: false, reason: "보유한 소모품이 없습니다." };
+    }
+    if (potionId === "loot_potion" && this.player.hp >= this.player.maxHp) {
+      return { ok: false, reason: "체력이 이미 가득 차 있어 치유 물약을 사용할 수 없습니다." };
+    }
+    if (potionId === "loot_torch_oil" && this.run.torch >= 100) {
+      return { ok: false, reason: "횃불이 이미 100%여서 횃불 기름을 사용할 수 없습니다." };
+    }
+    return { ok: true, reason: "", potion: found };
+  }
+
+  useCombatPotion(potionId) {
+    const check = this.canUseCombatPotion(potionId);
+    if (!check.ok) return { ok: false, reason: check.reason };
+
+    const grids = [this.run && this.run.bagGrid, this.run && this.run.safeGrid].filter(
+      (g) => g && Array.isArray(g.items)
+    );
+    let consumed = false;
+    for (const grid of grids) {
+      const stack = grid.items.find((it) => it && it.id === potionId);
+      if (stack) {
+        consumeOneFromStack(grid, stack.uid);
+        consumed = true;
+        break;
+      }
+    }
+    if (!consumed) return { ok: false, reason: "소모품을 찾을 수 없습니다." };
+
+    const amount = check.potion.amount;
+    if (potionId === "loot_potion") {
+      const healed = this.player.heal(amount);
+      this.run.hp = this.player.hp;
+      this.addLog(`🧪 [응급 치유 물약] 체력 +${healed} 회복! (${this.player.hp}/${this.player.maxHp})`);
+      this.recordFx({
+        actor: "player",
+        playerPopup: `+${healed}`,
+        playerPopupKind: "heal",
+        enemyFx: {}
+      });
+    } else if (potionId === "loot_torch_oil") {
+      const before = this.run.torch;
+      this.run.torch = Math.min(100, this.run.torch + amount);
+      const gained = this.run.torch - before;
+      this.addLog(`🔥 [정제 횃불 기름] 횃불 +${gained}% 복원! (${this.run.torch}%)`);
+      this.recordFx({
+        actor: "player",
+        playerPopup: `🔥+${gained}%`,
+        playerPopupKind: "block",
+        enemyFx: {}
+      });
+    }
+    return { ok: true, reason: "" };
   }
 
   useSkill(skillId) {

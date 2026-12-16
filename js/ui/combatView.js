@@ -1,5 +1,4 @@
 import { RARITY_META } from "../engine/cardRewards.js";
-import { getGridStats } from "../engine/gridInventory.js";
 import {
   renderCardArtSvg,
   renderCardRarityGemSvg,
@@ -326,12 +325,14 @@ export function renderCombat({
   onSelectTarget,
   onFlee,
   onEndTurn,
-  onSmokeEscape
+  onSmokeEscape,
+  onUsePotion
 }) {
   detachCardInteraction();
   root.classList.add("hub-fit", "combat-fit");
 
-  if (lastRenderedCombat !== combat) {
+  const isCombatIntro = lastRenderedCombat !== combat;
+  if (isCombatIntro) {
     lastRenderedCombat = combat;
     prevHandUids = new Set();
     lastPlayedFxSeq = 0;
@@ -354,7 +355,6 @@ export function renderCombat({
     c: roomPos.c,
     type: (roomCell && roomCell.type) || "combat"
   };
-  const bagStats = getGridStats(run.bagGrid);
   const dist = primaryTarget ? combat.distance(primaryTarget) : 1;
   const maxEnemySwift = combat.getMaxEnemySwift();
   const intentVisible = combat.isIntentVisible();
@@ -371,7 +371,15 @@ export function renderCombat({
   const pHpPct = Math.max(0, Math.min(100, Math.round((player.hp / Math.max(1, player.maxHp)) * 100)));
 
   const fleeChance = combat.getFleeChance();
-  const canTryFlee = combat.canFlee && !combat.fleeAttempted && combat.status === "ongoing";
+  const fleeCheck = combat.canAttemptFlee();
+  const canTryFlee = fleeCheck.ok;
+  const heldPotions = combat.getCombatPotions();
+  const encounterHeadline =
+    livingEnemies.length > 1
+      ? `${livingEnemies[0].name} 외 ${livingEnemies.length - 1}마리 조우!`
+      : livingEnemies[0]
+      ? `${livingEnemies[0].name} 조우!`
+      : "전투 개시!";
 
   const hand = combat.deck.hand;
   const midIdx = (hand.length - 1) / 2;
@@ -382,7 +390,7 @@ export function renderCombat({
       : `전투 개시! 카드를 꾹 눌러 확대 · 위로 드래그하여 사용`);
 
   root.innerHTML = `
-    <div class="combat-viewport fullbleed-combat ${darkWarn ? "dark-mode" : ""} ${livingEnemies.length >= 3 ? "multi-pack-3" : isMultiEnemy ? "multi-pack-2" : ""}">
+    <div class="combat-viewport fullbleed-combat ${isCombatIntro ? "is-combat-intro" : ""} ${darkWarn ? "dark-mode" : ""} ${livingEnemies.length >= 3 ? "multi-pack-3" : isMultiEnemy ? "multi-pack-2" : ""}">
       <!-- 풀블리드 다크 판타지 지하 아레나 배경 (하단 카드 손패 뒤까지 100% 확장) -->
       ${renderCombatArenaBg(run.floor, run.torch, data, currentRoomInfo)}
 
@@ -406,63 +414,49 @@ export function renderCombat({
 
           <div class="cb-floor-plaque">
             <div class="cb-plaque-title">
-              <span>${floorDef.name}</span>
               <span class="cb-turn-pill">
                 ${combat.turn}턴 · 적 ${livingEnemies.length}마리 · 표적 ${dist}칸 · ⚡${player.swift} vs ${maxEnemySwift}
               </span>
+              <button id="btn-toggle-clog" class="cb-log-toggle" title="전투 기록 열기/닫기">📜</button>
             </div>
             <div class="cb-ticker-row">
               <span class="cb-ticker-text">${latestLog}</span>
-              <button id="btn-toggle-clog" class="cb-log-toggle" title="전투 기록 열기/닫기">📜</button>
             </div>
           </div>
 
-          <div class="cb-right-hud">
-            <div class="cb-skill-medallions">
-              ${run.skills
-                .map((sid) => {
-                  const s = data.skillMap[sid];
-                  const cd = combat.skillCooldowns[sid] || 0;
-                  return `
-                    <button class="cb-skill-btn ${cd === 0 ? "ready" : ""}" data-skill="${sid}" ${cd > 0 ? "disabled" : ""} title="${s.name}: ${s.desc}">
-                      <span class="cb-skill-ico">${s.icon}</span>
-                      <span class="cb-skill-name">${s.name}</span>
-                      ${cd > 0 ? `<span class="cb-skill-cd">${cd}</span>` : ""}
-                    </button>
-                  `;
-                })
-                .join("")}
-              ${
-                combat.canSmokeEscape
-                  ? `<button id="btn-smoke-escape" class="btn-portal cb-skill-btn ready">💨 연막 도주</button>`
-                  : ""
-              }
-              ${
-                combat.canFlee
-                  ? `
-                  <button
-                    id="btn-flee-combat"
-                    class="cb-skill-btn btn-flee-combat ${canTryFlee ? "ready" : "used"}"
-                    ${canTryFlee ? "" : "disabled"}
-                    title="${
-                      canTryFlee
-                        ? `이전 방으로 후퇴 시도 (성공 확률 ${fleeChance}% · 전투당 1회 한정, 실패 시 적 턴 진행)`
-                        : "이번 전투에서 이미 도망을 시도했습니다 (1회 한정)"
-                    }"
-                  >
-                    <span class="cb-skill-ico">🏃</span>
-                    <span class="cb-skill-name">${canTryFlee ? `도망 ${fleeChance}%` : "도망 불가"}</span>
-                  </button>
-                `
-                  : ""
-              }
-            </div>
-            <div class="cb-loot-mini hide-narrow">
-              <span>💰 ${run.goldEarned}G</span>
-              <span>🎒 ${bagStats.totalWeight}/${run.maxWeight}</span>
-            </div>
+          <div class="cb-right-hud cb-potion-hud">
+            ${
+              heldPotions.length > 0
+                ? `<div class="cb-potion-bar">
+                    ${heldPotions
+                      .map((p) => {
+                        const pCheck = combat.canUseCombatPotion(p.id);
+                        return `
+                          <button
+                            type="button"
+                            class="cb-potion-btn ${pCheck.ok ? "ready" : "is-unavailable"}"
+                            data-potion-id="${p.id}"
+                            title="${escapeAttr(p.name)}: ${escapeAttr(p.desc)}"
+                          >
+                            <img class="cb-potion-img" src="${p.imgSrc}" alt="${escapeAttr(p.shortName)}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
+                            <span class="cb-potion-ico-fb" style="display:none;">${p.icon}</span>
+                            <span class="cb-potion-name">${p.shortName}</span>
+                            <span class="cb-potion-qty">×${p.count}</span>
+                          </button>
+                        `;
+                      })
+                      .join("")}
+                  </div>`
+                : ""
+            }
           </div>
         </header>
+
+        ${
+          isCombatIntro
+            ? `<div class="cb-intro-banner" aria-hidden="true"><span>⚔️ ${encounterHeadline}</span></div>`
+            : ""
+        }
 
         <div class="cb-log-drawer ${logDrawerOpen ? "" : "hidden"}" id="cb-log-drawer">
           <div class="cb-log-drawer-head">
@@ -521,7 +515,7 @@ export function renderCombat({
 
                 unitHtml = `
                   <div
-                    class="stage-unit enemy-unit ${lungeCls} ${hitCls} ${isSelectedTarget && isMultiEnemy ? "is-target-selected" : ""}"
+                    style="--enemy-enter-delay:${(0.22 + livingEnemies.indexOf(e) * 0.08).toFixed(2)}s;" class="stage-unit enemy-unit ${lungeCls} ${hitCls} ${isSelectedTarget && isMultiEnemy ? "is-target-selected" : ""}"
                     data-enemy-uid="${e.uid}"
                     data-enemy-tile="${tileIdx}"
                     title="${isMultiEnemy ? "클릭하여 주 표적 지정" : e.name}"
@@ -575,7 +569,7 @@ export function renderCombat({
                     return `
                       <div class="cluster-slot-anchor cluster-pos-${sIdx} ${isActiveView ? "is-front-target" : ""}">
                         <div
-                          class="stage-unit enemy-unit in-cluster ${lungeCls} ${hitCls} ${isSelectedTarget ? "is-target-selected" : ""}"
+                          style="--enemy-enter-delay:${(0.22 + livingEnemies.indexOf(e) * 0.08).toFixed(2)}s;" class="stage-unit enemy-unit in-cluster ${lungeCls} ${hitCls} ${isSelectedTarget ? "is-target-selected" : ""}"
                           data-enemy-uid="${e.uid}"
                           data-enemy-tile="${tileIdx}"
                           title="${e.name} (${e.hp}/${e.maxHp}) — 클릭하여 체력 확인 및 표적 지정"
@@ -665,6 +659,29 @@ export function renderCombat({
 
       <footer class="combat-bottom-deck">
         <div class="deck-wing left-wing">
+          <div class="wing-action-dock left-skill-dock">
+            ${run.skills
+              .map((sid) => {
+                const s = data.skillMap[sid];
+                if (!s) return "";
+                const cd = combat.skillCooldowns[sid] || 0;
+                const sCheck = combat.canUseSkill(sid);
+                return `
+                  <button
+                    type="button"
+                    class="cb-skill-btn wing-action-btn ${sCheck.ok ? "ready" : "is-unavailable"}"
+                    data-skill="${sid}"
+                    title="${escapeAttr(s.name)}: ${escapeAttr(s.desc)}"
+                  >
+                    <span class="cb-skill-ico">${s.icon}</span>
+                    <span class="cb-skill-name">${s.name}</span>
+                    ${cd > 0 ? `<span class="cb-skill-cd">${cd}</span>` : ""}
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+          <div class="wing-base-row">
           <div class="pile-badge draw-pile" title="뽑을 카드 더미 (${combat.deck.drawPile.length}장)">
             <svg class="pile-svg-icon" viewBox="0 0 40 50" aria-hidden="true">
               <rect x="6" y="4" width="30" height="42" rx="4" fill="#1b1526" stroke="#8a7248" stroke-width="1.6" />
@@ -698,6 +715,7 @@ export function renderCombat({
             <div class="energy-orb ${combat.energy === 0 ? "empty" : ""}">
               <strong class="energy-orb-val">${combat.energy}/${combat.maxEnergy}</strong>
             </div>
+          </div>
           </div>
         </div>
 
@@ -746,18 +764,47 @@ export function renderCombat({
         </div>
 
         <div class="deck-wing right-wing">
-          <button id="btn-end-turn" class="btn-end-turn-gothic">
-            <span class="end-turn-main">턴 종료</span>
-          </button>
-          <div class="pile-badge discard-pile" title="버린 카드 더미 (${combat.deck.discardPile.length}장)">
-            <svg class="pile-svg-icon" viewBox="0 0 44 42" aria-hidden="true">
-              <rect x="5" y="14" width="34" height="22" rx="3" fill="#3a2515" stroke="#c89d54" stroke-width="1.8" />
-              <path d="M4 16 Q22 5 40 16 Z" fill="#52341c" stroke="#e3b96c" stroke-width="1.8" />
-              <line x1="15" y1="15" x2="15" y2="35" stroke="#c89d54" stroke-width="1.6" />
-              <line x1="29" y1="15" x2="29" y2="35" stroke="#c89d54" stroke-width="1.6" />
-              <rect x="19" y="18" width="6" height="7" rx="1.5" fill="#f3cf7a" stroke="#451a03" stroke-width="1" />
-            </svg>
-            <span class="pile-count-lbl">버림 ${combat.deck.discardPile.length}</span>
+          <div class="wing-action-dock right-flee-dock">
+            ${
+              combat.canSmokeEscape
+                ? `<button type="button" id="btn-smoke-escape" class="btn-portal cb-skill-btn wing-action-btn ready">
+                     <span class="cb-skill-ico">💨</span>
+                     <span class="cb-skill-name">연막 도주</span>
+                   </button>`
+                : ""
+            }
+            ${
+              combat.canFlee
+                ? `<button
+                    type="button"
+                    id="btn-flee-combat"
+                    class="cb-skill-btn wing-action-btn btn-flee-combat ${canTryFlee ? "ready" : "used is-unavailable"}"
+                    title="${
+                      canTryFlee
+                        ? `이전 방으로 후퇴 시도 (성공 확률 ${fleeChance}%)`
+                        : "이번 전투에서 이미 도망을 시도했습니다 (1회 한정)"
+                    }"
+                  >
+                    <span class="cb-skill-ico">🏃</span>
+                    <span class="cb-skill-name">${canTryFlee ? `도망 ${fleeChance}%` : "도망 불가"}</span>
+                  </button>`
+                : ""
+            }
+          </div>
+          <div class="wing-base-row right-base-row">
+            <button id="btn-end-turn" class="btn-end-turn-gothic">
+              <span class="end-turn-main">턴 종료</span>
+            </button>
+            <div class="pile-badge discard-pile" title="버린 카드 더미 (${combat.deck.discardPile.length}장)">
+              <svg class="pile-svg-icon" viewBox="0 0 44 42" aria-hidden="true">
+                <rect x="5" y="14" width="34" height="22" rx="3" fill="#3a2515" stroke="#c89d54" stroke-width="1.8" />
+                <path d="M4 16 Q22 5 40 16 Z" fill="#52341c" stroke="#e3b96c" stroke-width="1.8" />
+                <line x1="15" y1="15" x2="15" y2="35" stroke="#c89d54" stroke-width="1.6" />
+                <line x1="29" y1="15" x2="29" y2="35" stroke="#c89d54" stroke-width="1.6" />
+                <rect x="19" y="18" width="6" height="7" rx="1.5" fill="#f3cf7a" stroke="#451a03" stroke-width="1" />
+              </svg>
+              <span class="pile-count-lbl">버림 ${combat.deck.discardPile.length}</span>
+            </div>
           </div>
         </div>
       </footer>
@@ -770,6 +817,8 @@ export function renderCombat({
       </div>
       <div id="cb-card-zoom" class="cb-card-zoom hidden" aria-live="polite"></div>
       <div id="cb-buff-popover" class="cb-buff-popover hidden" role="dialog" aria-live="polite"></div>
+      <div id="cb-action-confirm" class="cb-action-confirm hidden" role="dialog" aria-live="polite"></div>
+      <div id="cb-action-toast" class="cb-action-toast hidden" aria-live="polite"></div>
       <div id="cb-drag-hint" class="cb-drag-hint hidden" aria-live="polite"></div>
     </div>
   `;
@@ -807,20 +856,183 @@ export function renderCombat({
     clearHighlights
   });
 
+  // 스킬 / 도망 / 포션 상세 확인 팝오버 & 사용 불가 사유 토스트
+  const confirmPop = root.querySelector("#cb-action-confirm");
+  const actionToast = root.querySelector("#cb-action-toast");
+  let actionToastTimer = null;
+
+  const closeActionConfirm = () => {
+    if (confirmPop) {
+      confirmPop.classList.add("hidden");
+      confirmPop.innerHTML = "";
+    }
+  };
+
+  const showActionReject = (reason) => {
+    closeActionConfirm();
+    soundFx.playClassSelect("locked");
+    if (!actionToast) return;
+    actionToast.textContent = `⚠️ ${reason}`;
+    actionToast.classList.remove("hidden");
+    if (actionToastTimer) clearTimeout(actionToastTimer);
+    actionToastTimer = setTimeout(() => {
+      actionToast.classList.add("hidden");
+    }, 1850);
+  };
+
+  const openActionConfirm = ({ icon, title, tag, desc, confirmLabel = "사용하기", confirmCls = "btn-primary", onConfirm }) => {
+    if (!confirmPop) return;
+    soundFx.playClick();
+    confirmPop.innerHTML = `
+      <div class="act-pop-card">
+        <div class="act-pop-head">
+          <span class="act-pop-ico">${icon}</span>
+          <div class="act-pop-titles">
+            <strong>${title}</strong>
+            <span class="act-pop-tag">${tag}</span>
+          </div>
+          <button type="button" class="act-pop-x" aria-label="닫기">✕</button>
+        </div>
+        <p class="act-pop-desc">${desc}</p>
+        <div class="act-pop-actions">
+          <button type="button" class="act-pop-cancel">취소</button>
+          <button type="button" class="act-pop-go ${confirmCls}">${confirmLabel}</button>
+        </div>
+      </div>
+    `;
+    confirmPop.classList.remove("hidden");
+
+    const cancelEl = confirmPop.querySelector(".act-pop-cancel");
+    const closeXEl = confirmPop.querySelector(".act-pop-x");
+    const goEl = confirmPop.querySelector(".act-pop-go");
+
+    const dismiss = (ev) => {
+      if (ev) ev.stopPropagation();
+      soundFx.playClick();
+      closeActionConfirm();
+    };
+    if (cancelEl) cancelEl.addEventListener("click", dismiss);
+    if (closeXEl) closeXEl.addEventListener("click", dismiss);
+    if (goEl) {
+      goEl.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        closeActionConfirm();
+        onConfirm();
+      });
+    }
+  };
+
+  // 직업 스킬 클릭 -> 가능 시 상세+사용확인, 불가 시 창 닫고 이유 안내
   root.querySelectorAll("[data-skill]").forEach((btn) => {
-    btn.addEventListener("click", () => onUseSkill(btn.dataset.skill));
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const sid = btn.dataset.skill;
+      const sDef = data.skillMap[sid];
+      const check = combat.canUseSkill(sid);
+      if (!check.ok) {
+        showActionReject(check.reason);
+        return;
+      }
+      openActionConfirm({
+        icon: sDef.icon,
+        title: sDef.name,
+        tag: `직업 스킬 · 쿨타임 ${sDef.cooldown}턴 · 행동력 소모 없음`,
+        desc: sDef.desc,
+        confirmLabel: "⚡ 스킬 사용",
+        onConfirm: () => {
+          const recheck = combat.canUseSkill(sid);
+          if (!recheck.ok) {
+            showActionReject(recheck.reason);
+            return;
+          }
+          onUseSkill(sid);
+        }
+      });
+    });
   });
 
-  const smokeBtn = root.querySelector("#btn-smoke-escape");
-  if (smokeBtn && onSmokeEscape) smokeBtn.addEventListener("click", () => onSmokeEscape());
-
+  // 도망 버튼 클릭 -> 가능 시 성공률/페널티 상세+확인, 불가 시 창 닫고 이유 안내
   const fleeBtn = root.querySelector("#btn-flee-combat");
   if (fleeBtn && onFlee) {
-    fleeBtn.addEventListener("click", () => {
-      if (!canTryFlee) return;
-      onFlee();
+    fleeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const check = combat.canAttemptFlee();
+      if (!check.ok) {
+        showActionReject(check.reason);
+        return;
+      }
+      const minDist = combat.getMinDistanceToAnyEnemy();
+      openActionConfirm({
+        icon: "🏃",
+        title: `전투 도망 시도 (${fleeChance}%)`,
+        tag: `민첩 ${player.swift} vs 적 ${maxEnemySwift} · 최소 거리 ${minDist}칸`,
+        desc: `성공 시 직전 방으로 안전하게 후퇴합니다. 실패하면 적 턴이 즉시 진행되며 이번 전투에서는 다시 도망칠 수 없습니다.`,
+        confirmLabel: `🏃 도망 시도 (${fleeChance}%)`,
+        confirmCls: "btn-danger",
+        onConfirm: () => {
+          const recheck = combat.canAttemptFlee();
+          if (!recheck.ok) {
+            showActionReject(recheck.reason);
+            return;
+          }
+          onFlee();
+        }
+      });
     });
   }
+
+  // 연막 도주 버튼 클릭 -> 상세 확인 후 즉시 도주
+  const smokeBtn = root.querySelector("#btn-smoke-escape");
+  if (smokeBtn && onSmokeEscape) {
+    smokeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!combat.canSmokeEscape || combat.status !== "ongoing") {
+        showActionReject("연막 도주가 활성화되어 있지 않습니다.");
+        return;
+      }
+      openActionConfirm({
+        icon: "💨",
+        title: "연막 도주 (100% 성공)",
+        tag: "연막 탄환 특수 효과 · 즉시 탈출",
+        desc: "연막을 터뜨려 피해를 받지 않고 100% 확률로 직전 방으로 안전하게 이탈합니다.",
+        confirmLabel: "💨 즉시 도주",
+        confirmCls: "btn-portal",
+        onConfirm: () => onSmokeEscape()
+      });
+    });
+  }
+
+  // 상단 포션/소모품 빠른 사용 버튼 클릭 -> 가능 시 상세+확인, 불가 시 창 닫고 이유 안내
+  root.querySelectorAll("[data-potion-id]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const pid = btn.dataset.potionId;
+      const check = combat.canUseCombatPotion(pid);
+      if (!check.ok) {
+        showActionReject(check.reason);
+        return;
+      }
+      const pot = check.potion;
+      openActionConfirm({
+        icon: pot.icon,
+        title: pot.name,
+        tag: `보유 ${pot.count}개 · 행동력 소모 없음`,
+        desc: pot.desc,
+        confirmLabel: `${pot.icon} 사용하기`,
+        onConfirm: () => {
+          const recheck = combat.canUseCombatPotion(pid);
+          if (!recheck.ok) {
+            showActionReject(recheck.reason);
+            return;
+          }
+          if (onUsePotion) {
+            const res = onUsePotion(pid);
+            if (res && !res.ok) showActionReject(res.reason);
+          }
+        }
+      });
+    });
+  });
 
   root.querySelector("#btn-end-turn").addEventListener("click", () => {
     soundFx.playClick();
@@ -918,8 +1130,11 @@ export function renderCombat({
   });
 
   if (viewportEl) {
-    viewportEl.addEventListener("click", () => {
+    viewportEl.addEventListener("click", (e) => {
       if (openBuffBtn) closeBuffPopover();
+      if (confirmPop && !confirmPop.classList.contains("hidden") && !e.target.closest("#cb-action-confirm")) {
+        closeActionConfirm();
+      }
     });
   }
 
