@@ -453,7 +453,156 @@ export function renderCardRarityGemSvg(rarity = "common") {
   `;
 }
 
-export function renderCardArtSvg(card) {
+/**
+ * v0.58 전 직업 고퀄리티 다크 판타지 애니-페인팅 카드 일러스트 매핑 (18종 · assets/cards/*.jpg)
+ * - 캐릭터 화풍과 통일된 640×480(4:3) 일러스트를 전투 손패 · 확대 프리뷰 · 카드 보상 · 덱 뷰어 전체에 적용
+ * - 후퇴/회피 계열은 card_move_dash.jpg를 좌우 반전(flipX)해 방향감 직관화
+ */
+const CARD_ART_BASE = "./assets/cards/";
+
+const CARD_ART_ID_MAP = {
+  // 철갑 용병 (iron_mercenary)
+  strike_slash:     { file: "card_iron_slash.jpg",     pos: "50% 24%" },
+  pommel_bash:      { file: "card_iron_slash.jpg",     pos: "50% 26%" },
+  halberd_sweep:    { file: "card_iron_slash.jpg",     pos: "46% 24%" },
+  heavy_cleave:     { file: "card_iron_cleave.jpg",    pos: "50% 34%" },
+  halberd_hook:     { file: "card_iron_cleave.jpg",    pos: "52% 32%" },
+  lunging_thrust:   { file: "card_iron_thrust.jpg",    pos: "50% 26%" },
+  battering_charge: { file: "card_iron_thrust.jpg",    pos: "48% 26%" },
+  throwing_axe:     { file: "card_iron_axe_throw.jpg", pos: "54% 44%" },
+  iron_guard:       { file: "card_iron_guard.jpg",     pos: "50% 32%" },
+  brace_stance:     { file: "card_iron_guard.jpg",     pos: "50% 34%" },
+  iron_rampart:     { file: "card_iron_guard.jpg",     pos: "50% 30%" },
+  spiked_plate:     { file: "card_iron_guard.jpg",     pos: "52% 34%" },
+  fortress_oath:    { file: "card_iron_guard.jpg",     pos: "50% 30%" },
+  shield_slam:      { file: "card_iron_slam.jpg",      pos: "50% 32%" },
+  colossus_slam:    { file: "card_iron_slam.jpg",      pos: "50% 36%" },
+  war_cry:          { file: "card_iron_warcry.jpg",    pos: "50% 26%" },
+  battle_forged:    { file: "card_iron_warcry.jpg",    pos: "50% 28%" },
+
+  // 공용 이동 (neutral)
+  step_forward:     { file: "card_move_dash.jpg",      pos: "54% 34%", flipX: false },
+  step_back:        { file: "card_move_dash.jpg",      pos: "46% 34%", flipX: true  },
+
+  // 그림자 약탈자 (shadow_raider)
+  quick_dagger:     { file: "card_rogue_poison.jpg",   pos: "50% 28%" },
+  venom_stab:       { file: "card_rogue_poison.jpg",   pos: "50% 30%" },
+  throwing_knife:   { file: "card_rogue_poison.jpg",   pos: "52% 28%" },
+  feint_parry:      { file: "card_rogue_poison.jpg",   pos: "48% 28%" },
+  twin_fangs:       { file: "card_rogue_poison.jpg",   pos: "50% 32%" },
+  plague_flask:     { file: "card_rogue_poison.jpg",   pos: "50% 34%" },
+  venom_catalyst:   { file: "card_rogue_poison.jpg",   pos: "50% 30%" },
+  shadow_ambush:    { file: "card_rogue_phantom.jpg",  pos: "50% 30%" },
+  flank_step:       { file: "card_rogue_phantom.jpg",  pos: "50% 28%" },
+  caltrop_toss:     { file: "card_rogue_phantom.jpg",  pos: "50% 34%" },
+  smoke_step:       { file: "card_rogue_phantom.jpg",  pos: "50% 32%" },
+  phantom_execution:{ file: "card_rogue_phantom.jpg",  pos: "50% 30%" },
+  evasive_roll:     { file: "card_move_dash.jpg",      pos: "46% 34%", flipX: true  },
+
+  // 성역의 심판관 (sanctum_inquisitor)
+  holy_smite:       { file: "card_inquisitor_flail.jpg",  pos: "48% 30%" },
+  cinder_wave:      { file: "card_inquisitor_flail.jpg",  pos: "44% 32%" },
+  censer_swing:     { file: "card_inquisitor_flail.jpg",  pos: "50% 30%" },
+  radiant_verdict:  { file: "card_inquisitor_flail.jpg",  pos: "46% 32%" },
+  zealot_brand:     { file: "card_inquisitor_flail.jpg",  pos: "50% 28%" },
+  solar_flare:      { file: "card_inquisitor_flail.jpg",  pos: "42% 32%" },
+  sanctified_ward:  { file: "card_inquisitor_pillar.jpg", pos: "50% 34%" },
+  ember_prayer:     { file: "card_inquisitor_pillar.jpg", pos: "52% 32%" },
+  ash_consecration: { file: "card_inquisitor_pillar.jpg", pos: "48% 36%" },
+  martyr_vow:       { file: "card_inquisitor_pillar.jpg", pos: "54% 30%" },
+  judgment_pillar:  { file: "card_inquisitor_pillar.jpg", pos: "46% 34%" },
+  pilgrim_march:    { file: "card_move_dash.jpg",         pos: "54% 34%", flipX: false },
+
+  // 심연의 룬술사 (abyss_runecaster)
+  arcane_bolt:      { file: "card_mage_rune_lance.jpg", pos: "50% 28%" },
+  rune_channel:     { file: "card_mage_rune_lance.jpg", pos: "52% 24%" },
+  void_lance:       { file: "card_mage_rune_lance.jpg", pos: "50% 34%" },
+  rune_spark:       { file: "card_mage_rune_lance.jpg", pos: "54% 26%" },
+  arcane_barrage:   { file: "card_mage_rune_lance.jpg", pos: "48% 30%" },
+  leyline_focus:    { file: "card_mage_rune_lance.jpg", pos: "52% 26%" },
+  force_pulse:      { file: "card_mage_nova.jpg",       pos: "50% 38%" },
+  mana_barrier:     { file: "card_mage_nova.jpg",       pos: "50% 42%" },
+  aether_push:      { file: "card_mage_nova.jpg",       pos: "50% 36%" },
+  astral_nova:      { file: "card_mage_nova.jpg",       pos: "50% 40%" },
+  singularity_orb:  { file: "card_mage_nova.jpg",       pos: "50% 38%" },
+  phase_retreat:    { file: "card_move_dash.jpg",       pos: "46% 34%", flipX: true },
+
+  // 심연 추적자 (abyss_hunter)
+  bolt_shot:        { file: "card_hunter_shot.jpg",  pos: "50% 34%" },
+  snare_shot:       { file: "card_hunter_shot.jpg",  pos: "48% 36%" },
+  quick_reload:     { file: "card_hunter_shot.jpg",  pos: "46% 32%" },
+  rapid_bolts:      { file: "card_hunter_shot.jpg",  pos: "52% 36%" },
+  barbed_volley:    { file: "card_hunter_shot.jpg",  pos: "50% 38%" },
+  trackers_mark:    { file: "card_hunter_snipe.jpg", pos: "48% 32%" },
+  piercing_snipe:   { file: "card_hunter_snipe.jpg", pos: "52% 36%" },
+  concussive_trap:  { file: "card_hunter_snipe.jpg", pos: "50% 38%" },
+  eagle_focus:      { file: "card_hunter_snipe.jpg", pos: "46% 30%" },
+  killshot_arrow:   { file: "card_hunter_snipe.jpg", pos: "54% 36%" },
+  stalker_instinct: { file: "card_hunter_snipe.jpg", pos: "48% 34%" },
+  ranger_roll:      { file: "card_move_dash.jpg",    pos: "46% 34%", flipX: true },
+
+  // 핏빛 서약자 (blood_oathbound)
+  blood_slash:      { file: "card_blood_scythe.jpg",  pos: "50% 32%" },
+  crimson_reap:     { file: "card_blood_scythe.jpg",  pos: "52% 36%" },
+  crimson_lunge:    { file: "card_blood_scythe.jpg",  pos: "48% 30%" },
+  crimson_fang:     { file: "card_blood_scythe.jpg",  pos: "50% 34%" },
+  blood_frenzy:     { file: "card_blood_scythe.jpg",  pos: "48% 32%" },
+  vampiric_sweep:   { file: "card_blood_scythe.jpg",  pos: "52% 36%" },
+  sanguine_offering:{ file: "card_blood_execute.jpg", pos: "50% 34%" },
+  clot_armor:       { file: "card_blood_execute.jpg", pos: "46% 32%" },
+  abyss_execution:  { file: "card_blood_execute.jpg", pos: "52% 38%" },
+  hemorrhage_rite:  { file: "card_blood_execute.jpg", pos: "50% 36%" },
+  sanguine_storm:   { file: "card_blood_execute.jpg", pos: "52% 34%" },
+  immortal_oath:    { file: "card_blood_execute.jpg", pos: "48% 34%" }
+};
+
+const ALL_CARD_ART_SRCS = Array.from(
+  new Set(Object.values(CARD_ART_ID_MAP).map((v) => `${CARD_ART_BASE}${v.file}`))
+);
+
+export function resolveCardArtAsset(card) {
+  if (!card || card.type === "curse") return null;
+  if (card.id && CARD_ART_ID_MAP[card.id]) {
+    const entry = CARD_ART_ID_MAP[card.id];
+    return {
+      src: `${CARD_ART_BASE}${entry.file}`,
+      pos: entry.pos || "50% 32%",
+      flipX: Boolean(entry.flipX)
+    };
+  }
+  // 향후 신규 카드가 추가될 경우 직업/유형별 자동 매칭
+  if (card.type === "move") {
+    return {
+      src: `${CARD_ART_BASE}card_move_dash.jpg`,
+      pos: "50% 34%",
+      flipX: Boolean(card.moveSelf < 0)
+    };
+  }
+  if (card.classId === "shadow_raider") {
+    return { src: `${CARD_ART_BASE}${card.stealthBonus || card.stealthGain || card.flipBehind ? "card_rogue_phantom.jpg" : "card_rogue_poison.jpg"}`, pos: "50% 30%", flipX: false };
+  }
+  if (card.classId === "sanctum_inquisitor") {
+    return { src: `${CARD_ART_BASE}${card.type === "defense" || card.type === "skill" ? "card_inquisitor_pillar.jpg" : "card_inquisitor_flail.jpg"}`, pos: "50% 32%", flipX: false };
+  }
+  if (card.classId === "abyss_runecaster") {
+    return { src: `${CARD_ART_BASE}${card.type === "defense" || card.knockback ? "card_mage_nova.jpg" : "card_mage_rune_lance.jpg"}`, pos: "50% 34%", flipX: false };
+  }
+  if (card.classId === "abyss_hunter") {
+    return { src: `${CARD_ART_BASE}${card.mark || card.markBonus ? "card_hunter_snipe.jpg" : "card_hunter_shot.jpg"}`, pos: "50% 34%", flipX: false };
+  }
+  if (card.classId === "blood_oathbound") {
+    return { src: `${CARD_ART_BASE}${card.type === "defense" || card.type === "skill" || card.cost >= 2 ? "card_blood_execute.jpg" : "card_blood_scythe.jpg"}`, pos: "50% 34%", flipX: false };
+  }
+  if (card.type === "defense") {
+    return { src: `${CARD_ART_BASE}card_iron_guard.jpg`, pos: "50% 32%", flipX: false };
+  }
+  if (card.type === "skill") {
+    return { src: `${CARD_ART_BASE}card_iron_warcry.jpg`, pos: "50% 28%", flipX: false };
+  }
+  return { src: `${CARD_ART_BASE}${card.cost >= 2 ? "card_iron_cleave.jpg" : "card_iron_slash.jpg"}`, pos: "50% 28%", flipX: false };
+}
+
+function renderCardArtSvgFallback(card) {
   const id = String((card && card.id) || "c").replace(/[^a-zA-Z0-9_]/g, "");
   const uid = `${id}_${Math.floor(Math.random() * 9999)}`;
   const type = (card && card.type) || "attack";
@@ -788,6 +937,30 @@ export function renderCardArtSvg(card) {
   `;
 }
 
+export function renderCardArtSvg(card) {
+  const fallbackSvg = renderCardArtSvgFallback(card);
+  const asset = resolveCardArtAsset(card);
+  if (!asset) return fallbackSvg;
+
+  const safeSrc = escapeHtmlAttr(asset.src);
+  const safeAlt = escapeHtmlAttr((card && card.name) || "카드 일러스트");
+  const posStyle = `object-position:${asset.pos};`;
+  return `
+    <span class="card-art-media">
+      <img
+        class="card-art-img ${asset.flipX ? "flip-x" : ""}"
+        src="${safeSrc}"
+        alt="${safeAlt}"
+        style="${posStyle}"
+        decoding="async"
+        draggable="false"
+        onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb)fb.classList.remove('hidden');"
+      />
+      <span class="card-art-svg-fallback hidden" aria-hidden="true">${fallbackSvg}</span>
+    </span>
+  `;
+}
+
 // ==========================================================
 // v0.27 투명 PNG 일러스트 <img> 렌더링 (이미지 로드 실패 시에만 기존 SVG 자동 폴백)
 // ==========================================================
@@ -1030,12 +1203,13 @@ export function preloadCombatAssets(data = null) {
 
   const bgPromises = Array.from(bgSrcs).map((src) => preloadImageSrc(src));
 
-  // 배경 로드가 끝나면 적 스프라이트도 조용히 프리로드
+  // 배경 로드가 끝나면 적 스프라이트 + 카드 일러스트 18종도 조용히 프리로드
   Promise.all(bgPromises).then(() => {
     const enemies = (data && data.sprites && data.sprites.enemies) || {};
     Object.values(enemies).forEach((e) => {
       if (e && e.src) preloadImageSrc(e.src);
     });
+    ALL_CARD_ART_SRCS.forEach((src) => preloadImageSrc(src));
   });
 
   return Promise.all(bgPromises);

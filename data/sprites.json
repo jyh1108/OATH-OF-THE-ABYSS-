@@ -202,5 +202,26 @@
     "n": "./assets/backgrounds/floor1_move_n.jpg",
     "s": "./assets/backgrounds/floor1_move_s.jpg",
     "e": "./assets/backgrounds/floor1_move_e.jpg"
-  }
+  },
+  "cardArtRoot": "./assets/cards",
+  "cardArtFiles": [
+    "card_iron_slash.jpg",
+    "card_iron_cleave.jpg",
+    "card_iron_thrust.jpg",
+    "card_iron_axe_throw.jpg",
+    "card_iron_guard.jpg",
+    "card_move_dash.jpg",
+    "card_iron_warcry.jpg",
+    "card_rogue_poison.jpg",
+    "card_inquisitor_flail.jpg",
+    "card_mage_rune_lance.jpg",
+    "card_hunter_shot.jpg",
+    "card_hunter_snipe.jpg",
+    "card_blood_scythe.jpg",
+    "card_blood_execute.jpg",
+    "card_iron_slam.jpg",
+    "card_rogue_phantom.jpg",
+    "card_inquisitor_pillar.jpg",
+    "card_mage_nova.jpg"
+  ]
 }

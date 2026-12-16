@@ -552,3 +552,30 @@
     line-height: 1.16;
   }
 }
+
+/* v0.58 보상 모달 & 덱 뷰어 카드 일러스트 이미지 */
+.reward-art-frame .card-art-media,
+.deck-mini-art .card-art-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.reward-art-frame .card-art-img,
+.deck-mini-art .card-art-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.reward-art-frame .card-art-img.flip-x,
+.deck-mini-art .card-art-img.flip-x {
+  transform: scaleX(-1);
+}
+
+.reward-range-pill {
+  z-index: 4;
+}
