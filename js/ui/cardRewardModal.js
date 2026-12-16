@@ -2,7 +2,7 @@
  * 슬레이 더 스파이어 스타일 직업 전용 카드 보상 (3택 1) & 현재 덱 확인/제거 모달
  */
 import { RARITY_META } from "../engine/cardRewards.js";
-import { renderCardArtSvg } from "./combatArt.js";
+import { renderCardArtSvg, renderCardRarityGemSvg } from "./combatArt.js";
 import { soundFx } from "../soundFx.js";
 
 const TYPE_LABEL = {
@@ -28,7 +28,7 @@ function renderDraftCardHtml(card, idx, accentColor, extraAttr = "") {
     >
       <div class="draft-card-top">
         <span class="card-cost">${card.cost}</span>
-        <span class="draft-rarity-pill rarity-${rarity}">${rLabel}</span>
+        <span class="draft-rarity-pill rarity-${rarity} with-gem">${renderCardRarityGemSvg(rarity)} ${rLabel}</span>
       </div>
 
       <div class="draft-card-art-frame">${renderCardArtSvg(card)}</div>
@@ -135,7 +135,7 @@ export function showDeckViewerModal({
         >
           <div class="deck-mini-top">
             <span class="card-cost" style="width:20px;height:20px;font-size:0.72rem;">${c.cost}</span>
-            <span class="draft-rarity-pill rarity-${rarity}">${rLabel}</span>
+            <span class="draft-rarity-pill rarity-${rarity} with-gem">${renderCardRarityGemSvg(rarity)} ${rLabel}</span>
           </div>
           <div class="deck-mini-title">${c.icon} ${c.name}</div>
           <div class="deck-mini-range">${rangeText}${c.exhaust ? " · 소멸" : ""}</div>

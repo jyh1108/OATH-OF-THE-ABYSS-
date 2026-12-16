@@ -2,6 +2,7 @@ import { RARITY_META } from "../engine/cardRewards.js";
 import { getGridStats } from "../engine/gridInventory.js";
 import {
   renderCardArtSvg,
+  renderCardRarityGemSvg,
   renderCombatArenaBg,
   renderHeroCombatArt,
   renderEnemyCombatArt
@@ -493,11 +494,7 @@ export function renderCombat({
                   aria-disabled="${check.ok ? "false" : "true"}"
                 >
                   <span class="card-gem-cost">${card.cost}</span>
-                  ${
-                    rarity === "rare" || rarity === "uncommon"
-                      ? `<span class="card-rarity-dot rarity-${rarity}">${rLabel}</span>`
-                      : ""
-                  }
+                  ${renderCardRarityGemSvg(rarity)}
 
                   <div class="card-art-frame">
                     ${renderCardArtSvg(card)}

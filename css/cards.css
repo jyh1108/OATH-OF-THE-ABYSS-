@@ -2941,7 +2941,7 @@
 
 /* 카드: 세로로 길쭉한 3:4 비율(width : height = 3 : 4) + 살짝 겹치는 부채꼴 */
 .combat-viewport.fullbleed-combat .gothic-card {
-  height: clamp(144px, 27.5dvh, 196px);
+  height: clamp(138px, 25.5dvh, 184px);
   width: auto;
   aspect-ratio: 3 / 4;
   margin: 0 clamp(-10px, -0.85vw, -5px);
@@ -3102,5 +3102,222 @@
   .combat-viewport.fullbleed-combat .card-body-parchment p {
     font-size: 0.47rem;
     line-height: 1.12;
+  }
+}
+
+/* =========================================================
+   v0.51 배경 상향 접지 · 카드 등급 보석 소켓 · 버프/의도 여유 캐릭터 비율 조정
+   ========================================================= */
+
+/* 1) 모든 전투 배경을 살짝 올려 캐릭터 발이 석판 바닥에 확실히 닿도록 정렬 (비율 왜곡 없음) */
+.combat-viewport.fullbleed-combat > .combat-bg-stage .combat-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 92%;
+}
+
+/* 2) 카드 상단 중앙 베젤 보석 (텍스트 배지 제거 -> 일러스트·사거리 가림 0%) */
+.combat-viewport.fullbleed-combat .card-rarity-gem {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.combat-viewport.fullbleed-combat .card-rarity-gem .rarity-gem-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.combat-viewport.fullbleed-combat .card-rarity-gem.rarity-uncommon .rarity-gem-svg {
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.85));
+}
+
+.combat-viewport.fullbleed-combat .card-rarity-gem.rarity-rare .rarity-gem-svg {
+  filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.95));
+}
+
+.draft-rarity-pill.with-gem {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.draft-rarity-pill.with-gem .card-rarity-gem {
+  position: static;
+  transform: none;
+  width: 13px;
+  height: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.draft-rarity-pill.with-gem .rarity-gem-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 3) 데스크톱: 캐릭터·적 자연스러운 크기 축소 + 바닥 접지(62.5%) + 상단 의도/하단 버프 여유 */
+.combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots {
+  height: 62.5%;
+}
+
+.combat-viewport.fullbleed-combat .player-unit .unit-figure-wrap.sprite-stage-unit {
+  height: min(41dvh, calc(100% - 76px));
+  max-height: calc(100% - 76px);
+}
+
+.combat-viewport.fullbleed-combat .enemy-unit .unit-figure-wrap.sprite-stage-unit {
+  height: min(38dvh, calc(100% - 96px));
+  max-height: calc(100% - 96px);
+}
+
+.combat-viewport.fullbleed-combat .enemy-unit .unit-figure-wrap.sprite-stage-unit.is-boss-sprite {
+  height: min(43dvh, calc(100% - 88px));
+  max-height: calc(100% - 88px);
+}
+
+.combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots .combat-sprite-img,
+.combat-viewport.fullbleed-combat .unit-figure-wrap.modular-stage-unit .modular-char-host {
+  max-width: clamp(118px, 20vw, 290px);
+}
+
+.combat-viewport.fullbleed-combat .sprite-ground-shadow {
+  bottom: -4px;
+  width: clamp(68px, 60%, 158px);
+  height: clamp(12px, 2.5vh, 22px);
+}
+
+.combat-viewport.fullbleed-combat .stage-unit > .unit-foot-hud {
+  top: calc(100% + 2px);
+  width: min(148px, 104%);
+}
+
+.combat-viewport.fullbleed-combat .unit-status-strip {
+  margin-top: 2px;
+  gap: 2px;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+
+.combat-viewport.fullbleed-combat .c-st-chip {
+  font-size: 0.56rem;
+  padding: 0 4px;
+  line-height: 1.25;
+}
+
+/* 4) 모바일 가로 화면 (<= 520px 높이): 배경 상향(80%) + 아담한 캐릭터(34~36% dvh) + 의도/표적/버프 완벽 여유 */
+@media (max-height: 520px) {
+  .combat-viewport.fullbleed-combat > .combat-bg-stage .combat-bg-img {
+    object-position: center 88%;
+  }
+
+  .combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots {
+    height: 59%;
+  }
+
+  .combat-viewport.fullbleed-combat .player-unit .unit-figure-wrap.sprite-stage-unit {
+    height: min(37dvh, calc(100% - 50px));
+    max-height: calc(100% - 50px);
+  }
+
+  .combat-viewport.fullbleed-combat .enemy-unit .unit-figure-wrap.sprite-stage-unit {
+    height: min(34.5dvh, calc(100% - 74px));
+    max-height: calc(100% - 74px);
+  }
+
+  .combat-viewport.fullbleed-combat .enemy-unit .unit-figure-wrap.sprite-stage-unit.is-boss-sprite {
+    height: min(39dvh, calc(100% - 66px));
+    max-height: calc(100% - 66px);
+  }
+
+  .combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots .combat-sprite-img,
+  .combat-viewport.fullbleed-combat .unit-figure-wrap.modular-stage-unit .modular-char-host {
+    max-width: clamp(98px, 17vw, 188px);
+  }
+
+  /* 캐릭터 축소로 상단 여유가 충분해졌으므로 표적 태그를 적 머리 위 의도 바로 위에 정상 배치! */
+  .combat-viewport.fullbleed-combat .enemy-target-tag {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    font-size: 0.52rem;
+    padding: 0 6px;
+    margin-bottom: 1px;
+    z-index: 13;
+  }
+
+  .combat-viewport.fullbleed-combat .enemy-unit .intent-overhead {
+    padding: 1px 6px;
+    margin-bottom: 1px;
+  }
+
+  .combat-viewport.fullbleed-combat .stage-unit > .unit-foot-hud {
+    top: calc(100% - 2px);
+    width: min(126px, 102%);
+  }
+
+  .combat-viewport.fullbleed-combat .tile-cluster-huds {
+    top: calc(100% - 2px);
+    width: min(134px, 106%);
+  }
+
+  .combat-viewport.fullbleed-combat .unit-status-strip {
+    margin-top: 1px;
+  }
+
+  .combat-viewport.fullbleed-combat .c-st-chip {
+    font-size: 0.48rem;
+    padding: 0 3px;
+    line-height: 1.2;
+  }
+
+  .combat-viewport.fullbleed-combat .card-rarity-gem {
+    top: -6px;
+    width: 14px;
+    height: 14px;
+  }
+
+  /* 카드 높이 미세 조정 (HP바 + 버프 1줄이 떠도 카드 상단 보석과 절대 겹치지 않도록) */
+  .combat-viewport.fullbleed-combat .gothic-card {
+    height: clamp(96px, 26.8dvh, 120px);
+    width: auto;
+    aspect-ratio: 3 / 4;
+  }
+}
+
+@media (max-height: 375px) {
+  .combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots {
+    height: 59%;
+  }
+  .combat-viewport.fullbleed-combat .player-unit .unit-figure-wrap.sprite-stage-unit {
+    height: min(35dvh, calc(100% - 46px));
+    max-height: calc(100% - 46px);
+  }
+  .combat-viewport.fullbleed-combat .enemy-unit .unit-figure-wrap.sprite-stage-unit {
+    height: min(32.5dvh, calc(100% - 70px));
+    max-height: calc(100% - 70px);
+  }
+  .combat-viewport.fullbleed-combat .gothic-card {
+    height: 94px;
+    width: auto;
+    aspect-ratio: 3 / 4;
+  }
+  .combat-viewport.fullbleed-combat .card-rarity-gem {
+    top: -5px;
+    width: 12px;
+    height: 12px;
   }
 }

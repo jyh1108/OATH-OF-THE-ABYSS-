@@ -415,6 +415,44 @@ export function renderEnemyCombatSvg(enemyId) {
 // ==========================================================
 // 카드 일러스트 윈도우 SVG 생성기 (카드 성격별 다크 판타지 미니 일러스트)
 // ==========================================================
+/**
+ * 카드 등급 보석(Gemstone) SVG 렌더러 (v0.51)
+ * - 텍스트 배지("고급"/"희귀")가 카드 일러스트와 사거리 표시를 가리던 문제를 없애고,
+ *   카드 상단 프레임 중앙에 박힌 다면체 보석 색상으로 등급을 직관적으로 표현합니다.
+ *   · starter / common : 백은 수정 (일반)
+ *   · uncommon         : 사파이어 청옥 (고급)
+ *   · rare             : 황금 호박석 (희귀)
+ *   · curse            : 흑요석 암자주 (방해)
+ */
+const RARITY_GEM_PALETTE = {
+  starter:  { label: "기본", hi: "#f8fafc", mid: "#cbd5e1", low: "#475569", rim: "#94a3b8", frame: "#6b5a42" },
+  common:   { label: "일반", hi: "#ffffff", mid: "#dbe4ee", low: "#64748b", rim: "#cbd5e1", frame: "#8c7450" },
+  uncommon: { label: "고급", hi: "#e0f2fe", mid: "#38bdf8", low: "#0369a1", rim: "#7dd3fc", frame: "#d4af62" },
+  rare:     { label: "희귀", hi: "#fefce8", mid: "#facc15", low: "#b45309", rim: "#fde047", frame: "#f5cf70" },
+  curse:    { label: "방해", hi: "#d8b4fe", mid: "#6b21a8", low: "#1e1030", rim: "#9333ea", frame: "#52525b" }
+};
+
+export function renderCardRarityGemSvg(rarity = "common") {
+  const key = RARITY_GEM_PALETTE[rarity] ? rarity : "common";
+  const p = RARITY_GEM_PALETTE[key];
+  return `
+    <span class="card-rarity-gem rarity-${key}" title="등급: ${p.label}" aria-label="등급 ${p.label}">
+      <svg class="rarity-gem-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <!-- 금속 보석 받침(베젤) -->
+        <polygon points="12,1 22,12 12,23 2,12" fill="#18120e" stroke="${p.frame}" stroke-width="2" />
+        <!-- 다면체 보석 컷팅 -->
+        <polygon points="12,3.5 19.5,12 12,20.5 4.5,12" fill="${p.mid}" stroke="${p.rim}" stroke-width="0.9" />
+        <polygon points="12,3.5 19.5,12 12,12" fill="${p.hi}" opacity="0.72" />
+        <polygon points="12,20.5 4.5,12 12,12" fill="${p.low}" opacity="0.82" />
+        <polygon points="12,20.5 19.5,12 12,12" fill="${p.low}" opacity="0.48" />
+        <!-- 중앙 반짝임 하이라이트 -->
+        <polygon points="12,7.5 15.5,12 12,16.5 8.5,12" fill="${p.hi}" opacity="0.88" />
+        <circle cx="10.2" cy="9.6" r="1.4" fill="#ffffff" />
+      </svg>
+    </span>
+  `;
+}
+
 export function renderCardArtSvg(card) {
   const id = String((card && card.id) || "c").replace(/[^a-zA-Z0-9_]/g, "");
   const uid = `${id}_${Math.floor(Math.random() * 9999)}`;

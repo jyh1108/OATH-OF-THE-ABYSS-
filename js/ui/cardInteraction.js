@@ -7,7 +7,7 @@
  *   · 자가/이동/방어 카드: 카드가 손가락을 따라 부드럽게 이동 + 전장 드롭 오라 표시
  */
 import { RARITY_META } from "../engine/cardRewards.js";
-import { renderCardArtSvg } from "./combatArt.js";
+import { renderCardArtSvg, renderCardRarityGemSvg } from "./combatArt.js";
 import { soundFx } from "../soundFx.js";
 
 const TYPE_LABELS = {
@@ -60,7 +60,7 @@ function renderZoomCardHtml(card, check) {
       <div class="zoom-card-top">
         <span class="zoom-cost-gem">${card.cost}</span>
         <span class="zoom-type-pill">${card.damageKind === "magic" ? "🔮 마법·스킬" : card.damage ? "⚔️ 물리 공격" : typeLabel}</span>
-        <span class="draft-rarity-pill rarity-${rarity}">${rLabel}</span>
+        <span class="draft-rarity-pill rarity-${rarity} with-gem">${renderCardRarityGemSvg(rarity)} ${rLabel}</span>
       </div>
 
       <div class="zoom-art-box">
