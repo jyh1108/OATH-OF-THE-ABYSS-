@@ -28,18 +28,22 @@ export class Unit {
     this.burn = 0;
     this.mark = 0;
     this.runeCharge = 0;
+    this.retainBlock = false;
   }
 
   gainBlock(amount) {
     this.block += Math.max(0, amount);
   }
 
-  takeDamage(rawDamage, ignoreBlock = false) {
+  takeDamage(rawDamage, ignoreBlock = false, blockPenPct = 0) {
     if (ignoreBlock) {
       this.hp = Math.max(0, this.hp - rawDamage);
       return { blocked: 0, hpLoss: rawDamage, fullyBlocked: false };
     }
-    const blocked = Math.min(this.block, rawDamage);
+    const maxBlockable = blockPenPct > 0
+      ? Math.max(0, Math.floor(rawDamage * (1 - Math.min(1, blockPenPct))))
+      : rawDamage;
+    const blocked = Math.min(this.block, maxBlockable);
     this.block -= blocked;
     const hpLoss = Math.max(0, rawDamage - blocked);
     this.hp = Math.max(0, this.hp - hpLoss);

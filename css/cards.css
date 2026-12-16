@@ -4626,3 +4626,72 @@
   z-index: 4;
   background: rgba(8, 6, 14, 0.9);
 }
+
+/* =========================================================
+   v0.59 0~5코스트 시너지 할인 글로우 · 무기 공명 배지 · 확장 사거리 표시
+   ========================================================= */
+.card-gem-cost.is-discounted,
+.zoom-cost-medal.is-discounted {
+  background: radial-gradient(circle at 35% 30%, #dcfce7 0%, #16a34a 52%, #052e16 100%) !important;
+  border-color: #fde047 !important;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.9), 0 2px 8px rgba(0, 0, 0, 0.9) !important;
+}
+
+.card-range-pill.is-range-boosted,
+.zoom-range-badge.is-range-boosted {
+  color: #fef08a !important;
+  border-color: #facc15 !important;
+  background: rgba(54, 34, 10, 0.92) !important;
+}
+
+.zoom-resonance-notes {
+  margin-top: 3px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #78350f;
+  background: rgba(254, 243, 199, 0.72);
+  border: 1px solid rgba(180, 83, 9, 0.45);
+  border-radius: 5px;
+  padding: 2px 5px;
+  line-height: 1.25;
+}
+
+.cb-weapon-res-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-right: auto;
+  margin-left: 6px;
+}
+
+.cb-wres-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #fef3c7;
+  background: rgba(24, 18, 32, 0.88);
+  border: 1px solid rgba(212, 168, 92, 0.65);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+}
+
+.cb-wres-pill.wres-halberd { border-color: #f59e0b; color: #fde68a; }
+.cb-wres-pill.wres-shield  { border-color: #60a5fa; color: #dbeafe; }
+.cb-wres-pill.wres-heavy2h { border-color: #f87171; color: #fee2e2; }
+.cb-wres-pill.wres-blunt   { border-color: #c084fc; color: #f3e8ff; }
+
+@media (max-height: 520px) {
+  .cb-wres-pill {
+    padding: 2px 6px;
+    font-size: 0.56rem;
+  }
+  .zoom-resonance-notes {
+    font-size: 0.5rem;
+    padding: 1.5px 4px;
+  }
+}

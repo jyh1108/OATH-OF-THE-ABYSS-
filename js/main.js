@@ -38,6 +38,7 @@ import {
 import { getRarityInfo } from "./engine/rarity.js";
 import {
   calcCharacterTotalStats,
+  getActiveWeaponResonances,
   checkDungeonEntry,
   getSlotIcon,
   formatAffixList,
@@ -215,7 +216,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.58";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.59";
       }
     }
   }
@@ -805,6 +806,7 @@ function syncRunEquipmentStats() {
   const diff = app.run.maxHp - prevMaxHp;
   app.run.hp = Math.max(1, Math.min(app.run.maxHp, app.run.hp + Math.max(0, diff)));
   app.run.hasShield = hasShieldEquipped(app.profile, app.data);
+  app.run.weaponResonances = getActiveWeaponResonances(app.profile, app.data);
 
   const packBonus = app.run.perks.includes("perk_pack_mule") ? 4 : 0;
   const hoWeight = (app.run.hideoutBonuses && app.run.hideoutBonuses.bonusWeight) || 0;
@@ -1336,7 +1338,7 @@ function openDungeonMerchant(cell) {
     cell.merchantOffers = rollMerchantClassCards({
       classId: app.run.classId,
       data: app.data,
-      count: 2,
+      count: 3,
       floor: app.run.floor
     });
   }
@@ -1431,6 +1433,20 @@ function openDungeonMerchant(cell) {
           app.run.torch = Math.min(100, app.run.torch + 40);
           cell.boughtOil = true;
           soundFx.playCoin();
+          renderTopStatus();
+          openDungeonMerchant(cell);
+        }
+      },
+      {
+        label: cell.trainedStat ? "⚔️ 전술 훈련 완료" : "⚔️ 전술 훈련: 공격 +1 (35G)",
+        className: "btn-primary",
+        disabled: cell.trainedStat || totalGold < 35,
+        onClick: () => {
+          if (!spendRunGold(35)) return;
+          app.run.trainingAttackBonus = (app.run.trainingAttackBonus || 0) + 1;
+          cell.trainedStat = true;
+          pushRunLog(app.run, "⚔️ 떠돌이 상인에게 전술 훈련을 받았습니다! (이번 탐험 공격 피해 +1)");
+          soundFx.playConfirmOath();
           renderTopStatus();
           openDungeonMerchant(cell);
         }

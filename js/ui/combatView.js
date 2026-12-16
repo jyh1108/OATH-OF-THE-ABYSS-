@@ -127,11 +127,25 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
       key: "block",
       kind: "buff",
       shape: "shield",
-      fill: "#1d4ed8",
-      stroke: "#93c5fd",
+      fill: unit.retainBlock ? "#b45309" : "#1d4ed8",
+      stroke: unit.retainBlock ? "#fde047" : "#93c5fd",
       val: `${unit.block}`,
-      name: `방어도 (${unit.block})`,
-      desc: `다음 적의 공격 피해를 ${unit.block}만큼 대신 흡수합니다. 턴 시작 시 초기화됩니다.`
+      name: unit.retainBlock ? `철옹성 방어도 (${unit.block})` : `방어도 (${unit.block})`,
+      desc: unit.retainBlock
+        ? `다음 적의 공격 피해를 ${unit.block}만큼 흡수합니다. [철옹성] 효과로 턴이 끝나도 유지됩니다!`
+        : `다음 적의 공격 피해를 ${unit.block}만큼 대신 흡수합니다. 턴 시작 시 초기화됩니다.`
+    });
+  }
+  if (isPlayer && unit.retainBlock) {
+    entries.push({
+      key: "retainBlock",
+      kind: "buff",
+      shape: "hex",
+      fill: "#854d0e",
+      stroke: "#fef08a",
+      val: "∞",
+      name: "철옹성 (방어도 유지)",
+      desc: "이번 전투 동안 턴이 끝나도 방어도가 사라지지 않고 계속 누적·유지됩니다."
     });
   }
   if (isPlayer) {
@@ -419,6 +433,20 @@ export function renderCombat({
               </div>
             </div>
           </div>
+          ${
+            combat.weaponResonances && combat.weaponResonances.badges && combat.weaponResonances.badges.length > 0
+              ? `<div class="cb-weapon-res-bar">
+                  ${combat.weaponResonances.badges
+                    .map(
+                      (b) => `
+                    <span class="cb-wres-pill wres-${b.key}" title="${escapeAttr(b.desc)}">
+                      ${b.icon} ${b.label}
+                    </span>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
 
 
 
@@ -721,7 +749,14 @@ export function renderCombat({
           ${hand
             .map((card, i) => {
               const check = combat.canPlayCard(card);
-              const rangeText = card.minRange ? `${card.minRange}~${card.maxRange}칸` : "전체";
+              const effCost = combat.getCardEffectiveCost(card);
+              const isDiscounted = effCost < (card.cost || 0);
+              const effRange = combat.getCardEffectiveRange(card);
+              const rangeText = card.aoeAll
+                ? "전장"
+                : effRange.minRange
+                ? `${effRange.minRange}~${effRange.maxRange}칸${card.aoeRange ? "·광역" : ""}`
+                : "전체";
               const rarity = card.rarity || "common";
               const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "";
               const offset = i - midIdx;
@@ -742,12 +777,12 @@ export function renderCombat({
                   data-base-z="${baseZ}"
                   aria-disabled="${check.ok ? "false" : "true"}"
                 >
-                  <span class="card-gem-cost">${card.cost}</span>
+                  <span class="card-gem-cost ${isDiscounted ? "is-discounted" : ""}">${effCost}</span>
                   ${renderCardRarityGemSvg(rarity)}
 
                   <div class="card-art-frame">
                     ${renderCardArtSvg(card)}
-                    <span class="card-range-pill">${card.damageKind === "magic" ? "🔮" : card.damage ? "⚔️" : ""}${rangeText}</span>
+                    <span class="card-range-pill ${effRange.boosted ? "is-range-boosted" : ""}">${card.damageKind === "magic" ? "🔮" : card.damage ? "⚔️" : ""}${rangeText}</span>
                   </div>
 
                   <div class="card-name-ribbon">${card.name}</div>

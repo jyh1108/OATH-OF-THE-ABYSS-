@@ -26,6 +26,7 @@ export function detachCardInteraction() {
 
 export function isTargetedCard(card) {
   if (!card) return false;
+  if (card.aoeAll || card.aoeRange) return false;
   return Boolean(
     card.damage ||
     card.poison ||
@@ -45,24 +46,34 @@ function isTouchEvent(e) {
   return e.pointerType === "touch" || e.pointerType === "pen";
 }
 
-function renderZoomCardHtml(card, check) {
+function renderZoomCardHtml(card, check, combat = null) {
   const rarity = card.rarity || "common";
   const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "일반";
   const typeLabel = TYPE_LABELS[card.type] || "카드";
   const shortTypeLabel =
     card.damageKind === "magic" ? "마법" : card.damage ? "공격" : typeLabel;
-  const rangeText = card.minRange ? `${card.minRange}~${card.maxRange}칸` : "전체";
+  const effCost = combat && combat.getCardEffectiveCost ? combat.getCardEffectiveCost(card) : card.cost;
+  const isDiscounted = effCost < (card.cost || 0);
+  const effRange = combat && combat.getCardEffectiveRange
+    ? combat.getCardEffectiveRange(card)
+    : { minRange: card.minRange || 0, maxRange: card.maxRange || 0, boosted: false };
+  const rangeText = card.aoeAll
+    ? "전장 전체"
+    : effRange.minRange
+    ? `${effRange.minRange}~${effRange.maxRange}칸${card.aoeRange ? " 광역" : ""}`
+    : "전체";
   const rangeIco = card.damageKind === "magic" ? "🔮" : card.damage ? "⚔️" : "";
   const targetKindText = isTargetedCard(card) ? "🎯 적에게 드래그하여 사용" : "✨ 위로 드래그하여 사용";
+  const resNotes = combat && combat.getCardResonanceNotes ? combat.getCardResonanceNotes(card) : [];
 
   return `
     <div class="zoom-card-frame type-${card.type} rarity-${rarity} ${check.ok ? "" : "unplayable"}">
-      <span class="zoom-cost-medal">${card.cost}</span>
+      <span class="zoom-cost-medal ${isDiscounted ? "is-discounted" : ""}">${effCost}</span>
       ${renderCardRarityGemSvg(rarity)}
 
       <div class="zoom-art-box">
         ${renderCardArtSvg(card)}
-        <span class="zoom-range-badge">${rangeIco}${rangeText}${card.exhaust ? " · 소멸" : ""}</span>
+        <span class="zoom-range-badge ${effRange.boosted ? "is-range-boosted" : ""}">${rangeIco}${rangeText}${card.exhaust ? " · 소멸" : ""}</span>
       </div>
 
       <div class="zoom-title-ribbon">${card.name}</div>
@@ -70,6 +81,7 @@ function renderZoomCardHtml(card, check) {
       <div class="zoom-desc-parchment">
         <span class="zoom-meta-sub">${shortTypeLabel} · ${rLabel}</span>
         <p>${card.desc}</p>
+        ${resNotes.length > 0 ? `<div class="zoom-resonance-notes">${resNotes.slice(0, 2).join(" · ")}</div>` : ""}
       </div>
 
       <div class="zoom-status-foot ${check.ok ? "ok" : "warn"}">
@@ -189,7 +201,7 @@ export function bindCombatCardInteractions({
 
   const showZoomPreview = (card, check) => {
     if (!zoomLayer) return;
-    zoomLayer.innerHTML = renderZoomCardHtml(card, check);
+    zoomLayer.innerHTML = renderZoomCardHtml(card, check, combat);
     zoomLayer.classList.remove("hidden");
   };
 

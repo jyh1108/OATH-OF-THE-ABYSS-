@@ -485,3 +485,85 @@ export function checkDungeonEntry(profile, data, modeId = "normal") {
   }
   return { ok: true, stats, reason: "" };
 }
+
+/**
+ * 현재 활성 무기 세트의 무기군 공명(Weapon Resonance) 및 관통(%) 계산 (v0.59)
+ * - 페널티 0, 오직 장착한 무기군에 맞는 직관적 패시브 보너스만 자동 발동
+ *   · halberd  : 할버드 착용 시 1칸 근접 공격 사거리 1~2칸 확장 (미늘창 전용 카드 추가 강화)
+ *   · shield   : 방패 착용 시 모든 방어 카드 방어도 +2, 철옹성 비용 -1
+ *   · heavy2h  : 양손 중무기(장검·배틀액스·할버드) 착용 시 기본 2코스트 이상 공격 피해 +25%
+ *   · blunt    : 둔기(워해머·모닝스타) 착용 시 적 방어도 50% 관통 · 벽 충돌 피해 +4
+ */
+export function getActiveWeaponResonances(profile, data) {
+  const res = {
+    halberd: false,
+    shield: false,
+    heavy2h: false,
+    blunt: false,
+    armorPenPct: 0,
+    weaponName: "",
+    offhandName: "",
+    badges: []
+  };
+  if (!profile || !profile.equipped || !data || !data.itemMap) return res;
+
+  const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
+  const { mainKey, offKey } = getWeaponSetKeys(activeSet);
+  const mainEntry = profile.equipped[mainKey];
+  const offEntry = profile.equipped[offKey];
+  const mainId = mainEntry ? (typeof mainEntry === "string" ? mainEntry : mainEntry.id) : null;
+  const offId = offEntry ? (typeof offEntry === "string" ? offEntry : offEntry.id) : null;
+  const mainDef = mainId ? data.itemMap[mainId] : null;
+  const offDef = offId ? data.itemMap[offId] : null;
+
+  if (mainDef) {
+    res.weaponName = mainDef.name || "";
+    res.armorPenPct += Number(mainDef.armorPen) || 0;
+    const arch = mainDef.visualArchetype || "";
+    if (arch === "polearm_halberd") {
+      res.halberd = true;
+      res.badges.push({
+        key: "halberd",
+        icon: "🪓",
+        label: "할버드 2칸",
+        desc: "모든 1칸 근접 공격 사거리가 1~2칸으로 확장됩니다. (미늘창 휩쓸기 1~3칸 · +2 피해)"
+      });
+    }
+    if (mainDef.twoHanded && (arch === "axe_battle" || arch === "sword_arming" || arch === "polearm_halberd")) {
+      res.heavy2h = true;
+      res.badges.push({
+        key: "heavy2h",
+        icon: "⚔️",
+        label: "양손 +25%",
+        desc: "기본 2코스트 이상 고코스트 공격 카드의 피해가 +25% 증가합니다."
+      });
+    }
+    if (arch === "mace_hammer" || arch === "mace_morning") {
+      res.blunt = true;
+      res.badges.push({
+        key: "blunt",
+        icon: "🔨",
+        label: "둔기 파쇄",
+        desc: "공격이 적 방어도(Block) 50%를 관통하고, 벽 충돌 추가 피해가 +4 증가합니다."
+      });
+    }
+  }
+
+  if (offDef) {
+    res.offhandName = offDef.name || "";
+    res.armorPenPct += Number(offDef.armorPen) || 0;
+    const offArch = offDef.visualArchetype || "";
+    if (offArch === "shield_light" || offArch === "shield_heater" || offDef.id.includes("shield") || offDef.id.includes("aegis")) {
+      res.shield = true;
+      res.badges.push({
+        key: "shield",
+        icon: "🛡️",
+        label: "방패 +2",
+        desc: "모든 방어도 획득 카드가 +2 추가 방어도를 얻고, [철옹성] 비용이 1 감소합니다."
+      });
+    }
+  }
+
+  res.armorPenPct = Math.min(60, res.armorPenPct);
+  return res;
+}

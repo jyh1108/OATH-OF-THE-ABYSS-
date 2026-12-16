@@ -6,6 +6,7 @@ import {
   EQUIP_SLOT_KEYS,
   DUNGEON_MODES,
   calcCharacterTotalStats,
+  getActiveWeaponResonances,
   rollEquipmentInstance,
   getScaledItemValue,
   getSlotIcon
@@ -16,6 +17,7 @@ export function createDungeonRun(profile, data, mode = "normal") {
   const modeDef = DUNGEON_MODES[mode] || DUNGEON_MODES.normal;
   const hideoutBonuses = getHideoutBonuses(profile, data);
   const equipStats = calcCharacterTotalStats(profile, data);
+  const weaponResonances = getActiveWeaponResonances(profile, data);
   const maxHp = calcBaseMaxHp(profile, data);
   const packBonus = profile.selectedPerks.includes("perk_pack_mule") ? 4 : 0;
 
@@ -84,6 +86,8 @@ export function createDungeonRun(profile, data, mode = "normal") {
     skills: [...profile.selectedSkills],
     perks: [...profile.selectedPerks],
     hasShield: hasShieldEquipped(profile, data),
+    weaponResonances,
+    trainingAttackBonus: 0,
     hideoutBonuses,
     equipStats,
     inscriptions: [],
