@@ -114,6 +114,19 @@ function buildStatusShapeSvg(shape, fill, stroke) {
  */
 function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
   const entries = [];
+  // 방어도(Block)도 머리 위 사파이어 방패 도형으로 통합 표시 (클릭 시 설명 표시 · 발밑 HP바 충돌 제거)
+  if (unit.block > 0) {
+    entries.push({
+      key: "block",
+      kind: "buff",
+      shape: "shield",
+      fill: "#1d4ed8",
+      stroke: "#93c5fd",
+      val: `${unit.block}`,
+      name: `방어도 (${unit.block})`,
+      desc: `다음 적의 공격 피해를 ${unit.block}만큼 대신 흡수합니다. 턴 시작 시 초기화됩니다.`
+    });
+  }
   if (isPlayer) {
     if (unit.strength > 0) {
       entries.push({
@@ -492,11 +505,6 @@ export function renderCombat({
                           <div class="metallic-hp-fill" style="width:${pHpPct}%;"></div>
                           <span class="metallic-hp-label">${player.name} · ${player.hp}/${player.maxHp}</span>
                         </div>
-                        ${
-                          player.block > 0
-                            ? `<div class="armor-crest" title="방어도 ${player.block}"><span>🛡️</span><strong>${player.block}</strong></div>`
-                            : ""
-                        }
                       </div>
                     </div>
                   </div>
@@ -541,11 +549,6 @@ export function renderCombat({
                           <div class="metallic-hp-fill" style="width:${eHpPct}%;"></div>
                           <span class="metallic-hp-label">${e.name} · ${e.hp}/${e.maxHp}</span>
                         </div>
-                        ${
-                          e.block > 0
-                            ? `<div class="armor-crest enemy-crest" title="적 방어도 ${e.block}"><span>🛡️</span><strong>${e.block}</strong></div>`
-                            : ""
-                        }
                       </div>
                     </div>
                   </div>
@@ -635,11 +638,6 @@ export function renderCombat({
                         <div class="metallic-hp-fill" style="width:${actHpPct}%;"></div>
                         <span class="metallic-hp-label">${actIsTarget ? "🎯 " : ""}${activeEnemy.name} · ${activeEnemy.hp}/${activeEnemy.maxHp}</span>
                       </div>
-                      ${
-                        activeEnemy.block > 0
-                          ? `<div class="armor-crest enemy-crest compact-crest" title="적 방어도 ${activeEnemy.block}"><span>🛡️</span><strong>${activeEnemy.block}</strong></div>`
-                          : ""
-                      }
                     </div>
                   </div>
                 `;

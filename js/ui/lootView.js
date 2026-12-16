@@ -557,9 +557,31 @@ export function renderLootScreen({
     detachInventoryDrag();
     onClose();
   };
+  // 전리품창에서 상세정보창(.inv-float-popover)이 열려 있을 때 다른 빈 칸이나 바깥 영역 클릭 시 자동 닫기
+  const lootBoxEl = root.querySelector("#loot-screen-box");
+  if (lootBoxEl && run.selectedInv) {
+    lootBoxEl.addEventListener("click", (e) => {
+      if (
+        e.target.closest(".inv-float-popover") ||
+        e.target.closest("[data-inv-uid]") ||
+        e.target.closest(".loot-card.is-revealed") ||
+        e.target.closest("button")
+      ) {
+        return;
+      }
+      if (onSelectBagItem) onSelectBagItem(null);
+    });
+  }
+
   root.querySelector("#btn-loot-close").addEventListener("click", closeHandler);
   root.onclick = (e) => {
-    if (e.target === root) closeHandler();
+    if (e.target === root) {
+      if (run.selectedInv && onSelectBagItem) {
+        onSelectBagItem(null);
+      } else {
+        closeHandler();
+      }
+    }
   };
 
   if (activeSearchUid) {

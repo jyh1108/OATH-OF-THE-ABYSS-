@@ -1,10 +1,7 @@
 /**
- * 슬레이 더 스파이어 스타일 카드 롱프레스 확대 & 드래그 타겟팅 화살표 컨트롤러
- * - 모바일 롱터치 시 OS 텍스트 선택/복사/번역 팝업 완전 차단
- * - 카드를 꾹 누르면 손가락 위로 선명한 확대 카드 프리뷰 표시 (손을 떼도 오발동 없음)
- * - 카드를 위로 드래그하면:
- *   · 적 대상 카드: 카드 → 포인터 곡선 베지어 타겟팅 화살표 + 적 회전 조준 레티클 반응
- *   · 자가/이동/방어 카드: 카드가 손가락을 따라 부드럽게 이동 + 전장 드롭 오라 표시
+ * 고성능 슬레이 더 스파이어 스타일 카드 확대 & GPU 무렉 드래그 컨트롤러 (v0.54)
+ * - 드래그 시작 시 모든 DOM 좌표 1회 캐싱 + rAF 프레임 병합 + GPU translate3d 이동으로 드래그 렉 완전 제거
+ * - 2:3 세로형 정통 TCG 카드 비율의 꾹 누르기 확대 프리뷰
  */
 import { RARITY_META } from "../engine/cardRewards.js";
 import { renderCardArtSvg, renderCardRarityGemSvg } from "./combatArt.js";
@@ -53,8 +50,9 @@ function renderZoomCardHtml(card, check) {
   const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "일반";
   const typeLabel = TYPE_LABELS[card.type] || "카드";
   const shortTypeLabel =
-    card.damageKind === "magic" ? "🔮 마법" : card.damage ? "⚔️ 물리" : typeLabel;
+    card.damageKind === "magic" ? "마법" : card.damage ? "공격" : typeLabel;
   const rangeText = card.minRange ? `${card.minRange}~${card.maxRange}칸` : "전체";
+  const rangeIco = card.damageKind === "magic" ? "🔮" : card.damage ? "⚔️" : "";
   const targetKindText = isTargetedCard(card) ? "🎯 적에게 드래그하여 사용" : "✨ 위로 드래그하여 사용";
 
   return `
@@ -62,19 +60,15 @@ function renderZoomCardHtml(card, check) {
       <span class="zoom-cost-medal">${card.cost}</span>
       ${renderCardRarityGemSvg(rarity)}
 
-      <div class="zoom-card-top">
-        <span class="zoom-type-pill">${shortTypeLabel}</span>
-        <span class="draft-rarity-pill rarity-${rarity} with-gem">${renderCardRarityGemSvg(rarity)} ${rLabel}</span>
-      </div>
-
       <div class="zoom-art-box">
         ${renderCardArtSvg(card)}
-        <span class="zoom-range-badge">${card.damageKind === "magic" ? "🔮" : card.damage ? "⚔️" : ""}${rangeText}${card.exhaust ? " · 소멸" : ""}</span>
+        <span class="zoom-range-badge">${rangeIco}${rangeText}${card.exhaust ? " · 소멸" : ""}</span>
       </div>
 
       <div class="zoom-title-ribbon">${card.name}</div>
 
       <div class="zoom-desc-parchment">
+        <span class="zoom-meta-sub">${shortTypeLabel} · ${rLabel}</span>
         <p>${card.desc}</p>
       </div>
 
@@ -86,44 +80,28 @@ function renderZoomCardHtml(card, check) {
 }
 
 function buildBezierArrowMarkup({ x1, y1, x2, y2, state }) {
-  // 슬더슬 특유의 위로 휘어지는 2차 베지어 곡선
   const midX = (x1 + x2) * 0.5;
-  const lift = Math.min(180, Math.max(65, Math.hypot(x2 - x1, y2 - y1) * 0.36));
+  const lift = Math.min(160, Math.max(58, Math.hypot(x2 - x1, y2 - y1) * 0.34));
   const ctrlY = Math.min(y1, y2) - lift;
 
-  const steps = 15;
-  const dots = [];
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps;
-    const inv = 1 - t;
-    const px = inv * inv * x1 + 2 * inv * t * midX + t * t * x2;
-    const py = inv * inv * y1 + 2 * inv * t * ctrlY + t * t * y2;
-    // 접선 각도 계산
-    const tx = 2 * inv * (midX - x1) + 2 * t * (x2 - midX);
-    const ty = 2 * inv * (ctrlY - y1) + 2 * t * (y2 - ctrlY);
-    const deg = (Math.atan2(ty, tx) * 180) / Math.PI;
-    const scale = (0.58 + t * 0.52).toFixed(2);
-    dots.push(
-      `<g transform="translate(${px.toFixed(1)},${py.toFixed(1)}) rotate(${deg.toFixed(1)}) scale(${scale})">
-        <polygon points="-7,-5 8,0 -7,5 -3,0" class="oath-arrow-seg state-${state}" />
-      </g>`
-    );
-  }
-
-  // 끝단 화살촉 각도
   const endTx = x2 - midX;
   const endTy = y2 - ctrlY;
   const endDeg = (Math.atan2(endTy, endTx) * 180) / Math.PI;
 
+  // 초경량 단일 베지어 점선 경로 + 화살촉 (모바일 저발열·60fps 무렉)
   return `
     <path
       d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"
       fill="none"
       class="oath-arrow-glow state-${state}"
     />
-    ${dots.join("")}
+    <path
+      d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"
+      fill="none"
+      class="oath-arrow-dash state-${state}"
+    />
     <g transform="translate(${x2.toFixed(1)},${y2.toFixed(1)}) rotate(${endDeg.toFixed(1)})">
-      <polygon points="-14,-11 16,0 -14,11 -6,0" class="oath-arrow-head state-${state}" />
+      <polygon points="-13,-10 15,0 -13,10 -5,0" class="oath-arrow-head state-${state}" />
     </g>
   `;
 }
@@ -152,25 +130,52 @@ export function bindCombatCardInteractions({
   let selectedUid = null;
   let drag = null;
   let toastTimer = null;
+  let dragRafId = null;
+  let pendingX = 0;
+  let pendingY = 0;
 
-  const showHint = (text, kind = "neutral", x = null, y = null) => {
+  // Diff 상태 캐시 (불필요한 DOM/클래스 재적용 방지)
+  let lastHintText = "";
+  let lastHintKind = "";
+  let lastHintVisible = false;
+  let lastDropState = "";
+  let lastLockedEl = null;
+  let lastLockedHudEl = null;
+  let lastLockedOk = null;
+  let lastSelfReady = false;
+  let lastReticleState = "";
+  let cachedPlayerEl = root.querySelector(".player-unit");
+
+  const showHint = (text, kind = "neutral", x = null, y = null, cachedVpRect = null) => {
     if (!hintPillEl) return;
     if (!text) {
-      hintPillEl.classList.add("hidden");
+      if (lastHintVisible) {
+        hintPillEl.classList.add("hidden");
+        lastHintVisible = false;
+        lastHintText = "";
+      }
       return;
     }
-    hintPillEl.textContent = text;
-    hintPillEl.className = `cb-drag-hint kind-${kind}`;
-    if (x !== null && y !== null) {
-      const vpRect = viewport.getBoundingClientRect();
-      const clampedX = Math.max(84, Math.min(vpRect.width - 84, x - vpRect.left));
-      const clampedY = Math.max(46, Math.min(vpRect.height - 46, y - vpRect.top - 42));
-      hintPillEl.style.left = `${clampedX}px`;
-      hintPillEl.style.top = `${clampedY}px`;
-    } else {
-      hintPillEl.style.left = "50%";
-      hintPillEl.style.top = "22%";
+    if (text !== lastHintText) {
+      hintPillEl.textContent = text;
+      lastHintText = text;
     }
+    if (!lastHintVisible || kind !== lastHintKind) {
+      hintPillEl.className = `cb-drag-hint kind-${kind}`;
+      lastHintKind = kind;
+      lastHintVisible = true;
+    }
+    const vpRect = cachedVpRect || viewport.getBoundingClientRect();
+    let tx;
+    let ty;
+    if (x !== null && y !== null) {
+      tx = Math.max(88, Math.min(vpRect.width - 88, x - vpRect.left));
+      ty = Math.max(44, Math.min(vpRect.height - 44, y - vpRect.top - 42));
+    } else {
+      tx = vpRect.width * 0.5;
+      ty = vpRect.height * 0.24;
+    }
+    hintPillEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) translate(-50%, -50%)`;
   };
 
   const flashRejectToast = (reason) => {
@@ -194,15 +199,34 @@ export function bindCombatCardInteractions({
     zoomLayer.innerHTML = "";
   };
 
+  const clearLockedEnemyVisuals = () => {
+    if (lastLockedEl) {
+      lastLockedEl.classList.remove("target-locked", "target-blocked");
+      lastLockedEl = null;
+    }
+    if (lastLockedHudEl) {
+      lastLockedHudEl.classList.remove("target-locked", "target-blocked");
+      lastLockedHudEl = null;
+    }
+    lastLockedOk = null;
+  };
+
   const hideTargetingFx = () => {
     if (arrowSvg) arrowSvg.innerHTML = "";
-    if (reticleEl) reticleEl.classList.add("hidden");
-    if (dropZoneEl) dropZoneEl.classList.add("hidden");
-    root.querySelectorAll(".enemy-unit, [data-enemy-hud-uid]").forEach((el) => {
-      el.classList.remove("target-locked", "target-blocked");
-    });
-    const playerWrap = root.querySelector(".player-unit");
-    if (playerWrap) playerWrap.classList.remove("self-target-ready");
+    if (reticleEl && lastReticleState !== "") {
+      reticleEl.classList.add("hidden");
+      lastReticleState = "";
+    }
+    if (dropZoneEl && lastDropState !== "") {
+      dropZoneEl.classList.add("hidden");
+      dropZoneEl.classList.remove("ready", "invalid");
+      lastDropState = "";
+    }
+    clearLockedEnemyVisuals();
+    if (cachedPlayerEl && lastSelfReady) {
+      cachedPlayerEl.classList.remove("self-target-ready");
+      lastSelfReady = false;
+    }
   };
 
   const clearSelection = () => {
@@ -218,63 +242,76 @@ export function bindCombatCardInteractions({
     clearHighlights();
   };
 
-  const getEnemyHitInfo = (clientX, clientY) => {
+  // 드래그 시작 시 1회만 DOM 좌표 스냅샷 생성 (드래그 중 getBoundingClientRect 호출 0회!)
+  const buildDragHitCache = () => {
+    const vpRect = viewport.getBoundingClientRect();
+    const deckTopY = bottomDeckEl.getBoundingClientRect().top;
+    cachedPlayerEl = root.querySelector(".player-unit");
+
     const enemyEls = Array.from(root.querySelectorAll(".enemy-unit[data-enemy-uid]"));
-    if (enemyEls.length === 0) return { hit: false, uid: null, el: null, hudEl: null };
-
-    const checkRect = (el, pad) => {
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      return (
-        clientX >= r.left - pad &&
-        clientX <= r.right + pad &&
-        clientY >= r.top - pad &&
-        clientY <= r.bottom + pad
-      );
-    };
-
-    // 1) 같은 칸에 겹친 적의 개별 HP바 위에 포인터가 있으면 그 적을 최우선 정확 조준!
-    const hudRows = Array.from(root.querySelectorAll("[data-enemy-hud-uid]"));
-    for (const hudEl of hudRows) {
-      if (checkRect(hudEl, 3)) {
-        const uid = hudEl.dataset.enemyHudUid;
-        const unitEl = enemyEls.find((u) => u.dataset.enemyUid === uid) || null;
-        const fig = (unitEl && (unitEl.querySelector(".unit-figure-wrap") || unitEl)) || hudEl;
-        const fr = fig.getBoundingClientRect();
-        return {
-          hit: true,
-          uid,
-          el: unitEl,
-          hudEl,
-          cx: fr.left + fr.width * 0.5,
-          cy: fr.top + fr.height * 0.48
-        };
-      }
-    }
-
-    // 2) 스프라이트 또는 타일 위 조준 (겹친 칸에서는 포인터와 가장 가까운 스프라이트 중심 선택)
-    let best = null;
-    let bestDist = Infinity;
-
-    for (const el of enemyEls) {
+    const enemies = enemyEls.map((el) => {
       const uid = el.dataset.enemyUid;
       const tile = el.dataset.enemyTile;
       const isClustered = el.classList.contains("in-cluster");
       const slotEl = tile !== undefined ? root.querySelector(`[data-tile="${tile}"]`) : null;
-      const hit = checkRect(el, isClustered ? 8 : 18) || checkRect(slotEl, 4);
-      if (!hit) continue;
       const fig = el.querySelector(".unit-figure-wrap") || el;
       const fr = fig.getBoundingClientRect();
-      const cx = fr.left + fr.width * 0.5;
-      const cy = fr.top + fr.height * 0.48;
-      const d = Math.hypot(clientX - cx, clientY - cy);
-      if (d < bestDist) {
-        bestDist = d;
-        const hudEl = root.querySelector(`.cluster-hud-row[data-enemy-hud-uid="${uid}"]`);
-        best = { hit: true, uid, el, hudEl, cx, cy };
+      const hudEl = root.querySelector(`.cluster-hud-row[data-enemy-hud-uid="${uid}"]`);
+      return {
+        uid,
+        el,
+        hudEl,
+        pad: isClustered ? 8 : 18,
+        rect: el.getBoundingClientRect(),
+        slotRect: slotEl ? slotEl.getBoundingClientRect() : null,
+        cx: fr.left + fr.width * 0.5,
+        cy: fr.top + fr.height * 0.48
+      };
+    });
+
+    const hudTargets = Array.from(root.querySelectorAll("[data-enemy-hud-uid]")).map((hudEl) => {
+      const uid = hudEl.dataset.enemyHudUid;
+      const match = enemies.find((en) => en.uid === uid) || null;
+      const r = hudEl.getBoundingClientRect();
+      return {
+        uid,
+        hudEl,
+        rect: r,
+        el: match ? match.el : null,
+        cx: match ? match.cx : r.left + r.width * 0.5,
+        cy: match ? match.cy : r.top + r.height * 0.5
+      };
+    });
+
+    if (arrowSvg) {
+      arrowSvg.setAttribute("viewBox", `0 0 ${vpRect.width} ${vpRect.height}`);
+    }
+
+    return { vpRect, deckTopY, enemies, hudTargets };
+  };
+
+  const hitRect = (r, x, y, pad) =>
+    Boolean(r && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad);
+
+  const getEnemyHitFromCache = (cache, clientX, clientY) => {
+    if (!cache || cache.enemies.length === 0) return { hit: false, uid: null, el: null, hudEl: null };
+
+    for (const h of cache.hudTargets) {
+      if (hitRect(h.rect, clientX, clientY, 3)) {
+        return { hit: true, uid: h.uid, el: h.el, hudEl: h.hudEl, cx: h.cx, cy: h.cy };
       }
     }
 
+    let best = null;
+    let bestDist = Infinity;
+    for (const en of cache.enemies) {
+      if (!hitRect(en.rect, clientX, clientY, en.pad) && !hitRect(en.slotRect, clientX, clientY, 4)) continue;
+      const d = Math.hypot(clientX - en.cx, clientY - en.cy);
+      if (d < bestDist) {
+        bestDist = d;
+        best = { hit: true, uid: en.uid, el: en.el, hudEl: en.hudEl, cx: en.cx, cy: en.cy };
+      }
+    }
     return best || { hit: false, uid: null, el: null, hudEl: null };
   };
 
@@ -292,19 +329,20 @@ export function bindCombatCardInteractions({
   };
 
   const updateDragVisuals = (clientX, clientY) => {
-    if (!drag) return;
-    const { btn, card, check, targeted, startX, startY, originX, originY } = drag;
-    const vpRect = viewport.getBoundingClientRect();
-    const deckTopY = bottomDeckEl.getBoundingClientRect().top;
+    if (!drag || !drag.cache) return;
+    const { btn, card, check, targeted, startX, startY, originX, originY, cache } = drag;
+    const { vpRect, deckTopY } = cache;
     const isAboveDeck = clientY < deckTopY + 14;
 
     if (targeted) {
-      // 슬더슬 타겟팅 카드: 카드는 하단에서 살짝 올라온 채 고정되고 곡선 화살표가 포인터를 추적
-      btn.classList.add("is-dragging", "is-aiming");
-      btn.style.transform = "translateY(-26px) rotate(0deg) scale(1.08)";
-      btn.style.zIndex = "60";
+      if (!drag.aimInit) {
+        drag.aimInit = true;
+        btn.classList.add("is-dragging", "is-aiming");
+        btn.style.transform = "translate3d(0, -26px, 0) scale(1.08)";
+        btn.style.zIndex = "60";
+      }
 
-      const enemyHit = getEnemyHitInfo(clientX, clientY);
+      const enemyHit = getEnemyHitFromCache(cache, clientX, clientY);
       const targetCheck = enemyHit.hit ? combat.canPlayCard(card, enemyHit.uid) : check;
       const x1 = originX - vpRect.left;
       const y1 = originY - vpRect.top - 48;
@@ -316,67 +354,82 @@ export function bindCombatCardInteractions({
       else if (enemyHit.hit) state = "locked";
 
       if (arrowSvg) {
-        arrowSvg.setAttribute("viewBox", `0 0 ${vpRect.width} ${vpRect.height}`);
         arrowSvg.innerHTML = buildBezierArrowMarkup({ x1, y1, x2, y2, state });
       }
 
-      root.querySelectorAll(".enemy-unit, [data-enemy-hud-uid]").forEach((el) => {
-        el.classList.remove("target-locked", "target-blocked");
-      });
-
       if (enemyHit.hit) {
         if (reticleEl) {
-          reticleEl.style.left = `${enemyHit.cx - vpRect.left}px`;
-          reticleEl.style.top = `${enemyHit.cy - vpRect.top}px`;
-          reticleEl.className = `cb-target-reticle state-${state}`;
+          const rx = enemyHit.cx - vpRect.left;
+          const ry = enemyHit.cy - vpRect.top;
+          reticleEl.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) translate(-50%, -50%)`;
+          if (lastReticleState !== state) {
+            reticleEl.className = `cb-target-reticle state-${state}`;
+            lastReticleState = state;
+          }
         }
-        if (enemyHit.el) {
-          enemyHit.el.classList.toggle("target-locked", targetCheck.ok);
-          enemyHit.el.classList.toggle("target-blocked", !targetCheck.ok);
+        if (lastLockedEl !== enemyHit.el || lastLockedHudEl !== enemyHit.hudEl || lastLockedOk !== targetCheck.ok) {
+          clearLockedEnemyVisuals();
+          const cls = targetCheck.ok ? "target-locked" : "target-blocked";
+          if (enemyHit.el) enemyHit.el.classList.add(cls);
+          if (enemyHit.hudEl) enemyHit.hudEl.classList.add(cls);
+          lastLockedEl = enemyHit.el;
+          lastLockedHudEl = enemyHit.hudEl;
+          lastLockedOk = targetCheck.ok;
         }
-        if (enemyHit.hudEl) {
-          enemyHit.hudEl.classList.toggle("target-locked", targetCheck.ok);
-          enemyHit.hudEl.classList.toggle("target-blocked", !targetCheck.ok);
-        }
+        const te = combat.getEnemyByUid(enemyHit.uid);
+        const hpTag = te ? ` (${te.name} ${te.hp}/${te.maxHp})` : "";
         showHint(
-          (() => { const te = combat.getEnemyByUid(enemyHit.uid); const hpTag = te ? ` (${te.name} ${te.hp}/${te.maxHp})` : ""; return targetCheck.ok ? `⚔️ [${card.name}]${hpTag}` : `⚠️ ${targetCheck.reason}`; })(),
+          targetCheck.ok ? `⚔️ [${card.name}]${hpTag}` : `⚠️ ${targetCheck.reason}`,
           targetCheck.ok ? "ready" : "warn",
           enemyHit.cx,
-          enemyHit.cy - 22
+          enemyHit.cy - 22,
+          vpRect
         );
       } else {
-        if (reticleEl) reticleEl.classList.add("hidden");
+        if (reticleEl && lastReticleState !== "") {
+          reticleEl.classList.add("hidden");
+          lastReticleState = "";
+        }
+        clearLockedEnemyVisuals();
         showHint(
           check.ok
             ? isAboveDeck
-              ? `🎯 적에게 화살표를 조준하세요`
-              : `⬆️ 위로 드래그해 적을 조준`
+              ? "🎯 적에게 화살표를 조준하세요"
+              : "⬆️ 위로 드래그해 적을 조준"
             : `⚠️ ${check.reason}`,
           check.ok ? "neutral" : "warn",
           clientX,
-          clientY
+          clientY,
+          vpRect
         );
       }
       drag.targetUid = enemyHit.hit ? enemyHit.uid : null;
       drag.canDropNow = Boolean(enemyHit.hit && targetCheck.ok);
       drag.dropBlockedReason = enemyHit.hit && !targetCheck.ok ? targetCheck.reason : null;
     } else {
-      // 비타겟 카드(방어/이동/스킬): 카드가 손가락을 따라 기울어지며 부드럽게 비행
+      // 비타겟 카드(방어/이동/스킬): GPU translate3d 전용 이동 (레이아웃 리플로우 0회!)
       const dx = clientX - startX;
       const dy = clientY - startY;
-      const tilt = Math.max(-14, Math.min(14, dx * 0.09)).toFixed(1);
-      btn.classList.add("is-dragging");
-      btn.style.transform = `translate(${dx.toFixed(1)}px, ${(dy - 14).toFixed(1)}px) rotate(${tilt}deg) scale(1.1)`;
-      btn.style.zIndex = "65";
-
-      const playerUnitEl = root.querySelector(".player-unit");
-      if (dropZoneEl) {
-        dropZoneEl.classList.toggle("hidden", !isAboveDeck);
-        dropZoneEl.classList.toggle("ready", Boolean(isAboveDeck && check.ok));
-        dropZoneEl.classList.toggle("invalid", Boolean(isAboveDeck && !check.ok));
+      const tilt = Math.max(-12, Math.min(12, dx * 0.08)).toFixed(1);
+      if (!drag.aimInit) {
+        drag.aimInit = true;
+        btn.classList.add("is-dragging");
+        btn.style.zIndex = "65";
       }
-      if (playerUnitEl) {
-        playerUnitEl.classList.toggle("self-target-ready", Boolean(isAboveDeck && check.ok));
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${(dy - 14).toFixed(1)}px, 0) rotate(${tilt}deg) scale(1.06)`;
+
+      const nextDropState = !isAboveDeck ? "hidden" : check.ok ? "ready" : "invalid";
+      if (dropZoneEl && nextDropState !== lastDropState) {
+        dropZoneEl.classList.toggle("hidden", nextDropState === "hidden");
+        dropZoneEl.classList.toggle("ready", nextDropState === "ready");
+        dropZoneEl.classList.toggle("invalid", nextDropState === "invalid");
+        lastDropState = nextDropState;
+      }
+
+      const nextSelfReady = Boolean(isAboveDeck && check.ok);
+      if (cachedPlayerEl && nextSelfReady !== lastSelfReady) {
+        cachedPlayerEl.classList.toggle("self-target-ready", nextSelfReady);
+        lastSelfReady = nextSelfReady;
       }
 
       if (isAboveDeck) {
@@ -384,24 +437,39 @@ export function bindCombatCardInteractions({
           check.ok ? `✨ 놓아서 [${card.name}] 발동!` : `⚠️ ${check.reason}`,
           check.ok ? "ready" : "warn",
           clientX,
-          clientY - 20
+          clientY - 20,
+          vpRect
         );
       } else {
         showHint(
           check.ok ? "⬆️ 전장 위로 드래그하여 사용" : `⚠️ ${check.reason}`,
           check.ok ? "neutral" : "warn",
           clientX,
-          clientY - 12
+          clientY - 12,
+          vpRect
         );
       }
 
-      drag.canDropNow = Boolean(isAboveDeck && check.ok);
+      drag.canDropNow = nextSelfReady;
       drag.dropBlockedReason = isAboveDeck && !check.ok ? check.reason : null;
     }
   };
 
+  const flushDragFrame = () => {
+    dragRafId = null;
+    if (!drag || drag.mode !== "drag") return;
+    updateDragVisuals(pendingX, pendingY);
+  };
+
   const finishDrag = (e, cancelled = false) => {
     if (!drag) return;
+    if (dragRafId !== null) {
+      cancelAnimationFrame(dragRafId);
+      dragRafId = null;
+      if (!cancelled && drag.mode === "drag" && e) {
+        updateDragVisuals(e.clientX, e.clientY);
+      }
+    }
     const d = drag;
     drag = null;
 
@@ -426,7 +494,6 @@ export function bindCombatCardInteractions({
       return;
     }
 
-    // 1) 드래그 모드였다면 드롭 판정
     if (d.mode === "drag") {
       hideZoomPreview();
       showHint("");
@@ -440,7 +507,6 @@ export function bindCombatCardInteractions({
       return;
     }
 
-    // 2) 꾹 눌러 확대 보기 모드였다면 손을 떼면 안전하게 닫힘 (오발동 방지)
     if (d.mode === "hold") {
       hideZoomPreview();
       showHint("");
@@ -448,9 +514,7 @@ export function bindCombatCardInteractions({
       return;
     }
 
-    // 3) 짧은 클릭/탭 처리
     if (d.wasTouch) {
-      // 모바일 1탭: 확대 카드 표시 + 사거리 미리보기 / 같은 카드 2탭: 사용
       if (selectedUid === d.card.uid) {
         clearSelection();
         executeCard(d.card, d.check);
@@ -464,7 +528,6 @@ export function bindCombatCardInteractions({
         showZoomPreview(d.card, d.check);
       }
     } else {
-      // PC 마우스 빠른 클릭: 즉시 사용 (불가 시 사유 표시)
       clearSelection();
       executeCard(d.card, d.check);
     }
@@ -477,20 +540,24 @@ export function bindCombatCardInteractions({
     const dy = e.clientY - drag.startY;
     const moved = Math.hypot(dx, dy);
 
-    // 16px 이상 움직이면 즉시 드래그(화살표/이동) 모드로 전환!
-    if (drag.mode !== "drag" && (moved > 16 || dy < -18)) {
+    if (drag.mode !== "drag" && (moved > 14 || dy < -16)) {
       if (drag.holdTimer) {
         clearTimeout(drag.holdTimer);
         drag.holdTimer = null;
       }
       drag.mode = "drag";
+      drag.cache = buildDragHitCache();
       drag.btn.classList.remove("is-inspecting");
       hideZoomPreview();
       soundFx.playClick();
     }
 
     if (drag.mode === "drag") {
-      updateDragVisuals(e.clientX, e.clientY);
+      pendingX = e.clientX;
+      pendingY = e.clientY;
+      if (dragRafId === null) {
+        dragRafId = requestAnimationFrame(flushDragFrame);
+      }
     }
   };
 
@@ -508,7 +575,6 @@ export function bindCombatCardInteractions({
   window.addEventListener("pointerup", onWindowPointerUp);
   window.addEventListener("pointercancel", onWindowPointerCancel);
 
-  // 각 손패 카드에 포인터 이벤트 바인딩
   root.querySelectorAll("[data-card-uid]").forEach((btn) => {
     const uid = Number(btn.dataset.cardUid);
     const card = combat.deck.hand.find((c) => c.uid === uid);
@@ -554,13 +620,14 @@ export function bindCombatCardInteractions({
         startY: e.clientY,
         originX: rect.left + rect.width * 0.5,
         originY: rect.top + rect.height * 0.5,
-        mode: "press", // "press" | "hold" | "drag"
+        mode: "press",
+        aimInit: false,
+        cache: null,
         canDropNow: false,
         dropBlockedReason: null,
         holdTimer: null
       };
 
-      // 145ms 이상 꾹 누르면 손가락 위로 선명하게 확대 카드 프리뷰 오픈!
       state.holdTimer = setTimeout(() => {
         if (!drag || drag.pointerId !== state.pointerId || drag.mode !== "press") return;
         drag.mode = "hold";
@@ -573,7 +640,6 @@ export function bindCombatCardInteractions({
     });
   });
 
-  // 적 스프라이트 또는 겹침 HP바 클릭: 카드 선택 중이면 해당 적에게 사용, 미선택 중이면 주 표적 지정
   const bindEnemyTargetClick = (el, targetUid) => {
     el.addEventListener("click", (e) => {
       if (e.target && e.target.closest && e.target.closest(".buff-shape-btn")) return;
@@ -600,12 +666,15 @@ export function bindCombatCardInteractions({
     bindEnemyTargetClick(el, el.dataset.enemyHudUid);
   });
 
-  // 아레나 빈 곳 클릭 시 선택 해제
   arenaEl.addEventListener("click", () => {
     if (selectedUid !== null) clearSelection();
   });
 
   activeCleanup = () => {
+    if (dragRafId !== null) {
+      cancelAnimationFrame(dragRafId);
+      dragRafId = null;
+    }
     if (drag && drag.holdTimer) clearTimeout(drag.holdTimer);
     if (toastTimer) clearTimeout(toastTimer);
     window.removeEventListener("pointermove", onWindowPointerMove);

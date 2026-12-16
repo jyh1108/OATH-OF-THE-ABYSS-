@@ -165,7 +165,7 @@ function hydrateCharacter(rawChar, data) {
       equipped[slotKey] = base.equipped[slotKey] || null;
     }
   });
-  // 구 세이브에서 삭제된 기본 무기였던 경우 현재 직업의 기본 무기 자동 복구
+  // 구 세이브에서 삭제된 기본 무기였던 경우 현재 직업의 기본 무기+방패 자동 복구
   if (!equipped.weapon && !equipped.weapon2 && base.equipped.weapon) {
     equipped.weapon = base.equipped.weapon;
     if (!equipped.offhand && base.equipped.offhand) {
@@ -206,6 +206,19 @@ function hydrateCharacter(rawChar, data) {
     questStats: { ...base.questStats, ...(rawChar.questStats || {}) },
     claimedQuests: Array.isArray(rawChar.claimedQuests) ? rawChar.claimedQuests : []
   };
+  // v0.54 1회 마이그레이션: 이전 버전 사망 버그로 사라진 기본 보조장비(방패/단검) 자동 복구
+  if (!rawChar._v054StarterFixed && base.equipped.offhand && !merged.equipped.offhand) {
+    const curW = merged.equipped.weapon && data && data.itemMap ? data.itemMap[merged.equipped.weapon.id] : null;
+    const starterOffId = base.equipped.offhand.id;
+    const hasOffElsewhere =
+      (merged.equipped.offhand2 && merged.equipped.offhand2.id === starterOffId) ||
+      merged.stash.some((it) => it && it.id === starterOffId) ||
+      merged.lobbyBag.some((it) => it && it.id === starterOffId);
+    if (!(curW && curW.twoHanded) && !hasOffElsewhere) {
+      merged.equipped.offhand = base.equipped.offhand;
+    }
+  }
+  merged._v054StarterFixed = true;
   return ensureHideoutFields(merged);
 }
 

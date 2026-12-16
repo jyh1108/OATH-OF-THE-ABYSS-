@@ -65,12 +65,21 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
 
   const starterChestId = curClass.starter.chest || curClass.starter.armor;
   const starterIds = [curClass.starter.weapon, curClass.starter.offhand, starterChestId].filter(Boolean);
+  const hasItemInStorage = (itemId) =>
+    bagGrid.items.some((x) => x.id === itemId) || stashGrid.items.some((x) => x.id === itemId);
   const unequippedStarters = starterIds
     .map((id) => data.itemMap[id])
     .filter((it) => {
       if (!it) return false;
       const cur = getEquippedSlotInstance(profile, it.slot, data);
-      return !cur || cur.id !== it.id;
+      if (cur && cur.id === it.id) return false;
+      const curAlt = it.slot === "weapon"
+        ? getEquippedSlotInstance(profile, "weapon2", data)
+        : it.slot === "offhand"
+        ? getEquippedSlotInstance(profile, "offhand2", data)
+        : null;
+      if (curAlt && curAlt.id === it.id) return false;
+      return !hasItemInStorage(it.id);
     });
 
   const renderGridItemsHtml = (grid, zone) =>
@@ -124,7 +133,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
             <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
             ${gs > 0 ? `<span class="badge">${gs} GS</span>` : `<span class="badge">기본</span>`}
             <div style="margin-left:auto;display:flex;gap:5px;">
-              ${!eq.freeBasic ? `<button class="btn-inv-tool" data-lobby-action="unequip">📦 ${isBagView ? "가방" : "창고"} 해제</button>` : ""}
+              <button class="btn-inv-tool" data-lobby-action="unequip">📦 ${isBagView ? "가방" : "창고"} 해제</button>
               <button class="btn-inv-tool" data-lobby-action="close-insp">✕</button>
             </div>
           </div>
@@ -162,6 +171,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
             }
             <button class="btn-inv-tool" data-lobby-action="transfer-zone">${otherZoneLabel}</button>
             ${item.w !== item.h ? `<button class="btn-inv-tool" data-lobby-action="rotate">🔄 회전</button>` : ""}
+            ${item.freeBasic ? `<button class="btn-danger btn-inv-tool" data-lobby-action="discard-basic">버리기</button>` : ""}
             <button class="btn-inv-tool" data-lobby-action="close-insp">✕</button>
           </div>
         </div>
@@ -183,7 +193,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
           selected: lobbyInvSelection,
           activeLeftTab,
           readOnly: false,
-          allowStarterDrag: false,
+          allowStarterDrag: true,
           onShowDeckBtn: true
         })}
       </section>
@@ -292,7 +302,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
   };
 
   const returnInstToGrid = (targetGrid, inst) => {
-    if (!inst || inst.freeBasic) return true;
+    if (!inst) return true;
     const spot = findAutoPlacement(targetGrid, inst.w, inst.h);
     if (!spot) return false;
     targetGrid.items.push({
@@ -309,7 +319,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
   };
 
   const returnInstPreferCurrent = (inst) => {
-    if (!inst || inst.freeBasic) return true;
+    if (!inst) return true;
     const primary = isBagView ? bagGrid : stashGrid;
     const fallback = isBagView ? stashGrid : bagGrid;
     if (returnInstToGrid(primary, inst)) return true;
@@ -434,7 +444,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
 
   const unequipSlotToZone = (slotKey, toZone = currentZone, targetSpot = null) => {
     const eq = getEquippedSlotInstance(profile, slotKey, data);
-    if (!eq || eq.freeBasic) return;
+    if (!eq) return;
     const dstGrid = toZone === "bag" ? bagGrid : stashGrid;
     const spot = targetSpot || findAutoPlacement(dstGrid, eq.w, eq.h);
     if (!spot) {
@@ -619,6 +629,12 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
             syncAll();
             onProfileChange();
           }
+        } else if (act === "discard-basic" && it.freeBasic) {
+          removeItemFromGrid(g, it.uid);
+          lobbyInvSelection = null;
+          soundFx.playClick();
+          syncAll();
+          onProfileChange();
         }
       }
     });
@@ -678,4 +694,21 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       }
     }
   });
+
+  // 상세정보창 바깥의 빈 칸/배경을 누르면 상세정보창 자동 닫기
+  const lobbyInvRoot = root.querySelector("#lobby-inv-root");
+  if (lobbyInvRoot && lobbyInvSelection) {
+    lobbyInvRoot.addEventListener("click", (e) => {
+      if (
+        e.target.closest(".inv-float-popover") ||
+        e.target.closest("[data-inv-uid]") ||
+        e.target.closest("[data-equipped-drag-slot]") ||
+        e.target.closest("button")
+      ) {
+        return;
+      }
+      lobbyInvSelection = null;
+      onProfileChange();
+    });
+  }
 }

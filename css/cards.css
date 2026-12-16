@@ -1230,7 +1230,6 @@
   stroke-width: 10;
   stroke-linecap: round;
   opacity: 0.25;
-  filter: blur(4px);
 }
 .oath-arrow-glow.state-aim     { stroke: #fbbf24; }
 .oath-arrow-glow.state-locked  { stroke: #ef4444; opacity: 0.45; }
@@ -1240,8 +1239,8 @@
 .oath-arrow-seg.state-locked  { fill: #ff4d4d; stroke: #fef08a; stroke-width: 0.9; }
 .oath-arrow-seg.state-invalid { fill: #94a3b8; stroke: #1e293b; stroke-width: 0.8; }
 
-.oath-arrow-head.state-aim     { fill: #fbbf24; stroke: #fffbeb; stroke-width: 1.3; filter: drop-shadow(0 0 8px #f59e0b); }
-.oath-arrow-head.state-locked  { fill: #ff3b3b; stroke: #fef08a; stroke-width: 1.6; filter: drop-shadow(0 0 12px #ef4444); }
+.oath-arrow-head.state-aim     { fill: #fbbf24; stroke: #fffbeb; stroke-width: 1.3; }
+.oath-arrow-head.state-locked  { fill: #ff3b3b; stroke: #fef08a; stroke-width: 1.6; }
 .oath-arrow-head.state-invalid { fill: #64748b; stroke: #e2e8f0; stroke-width: 1.2; }
 
 /* 적에게 조준되었을 때 회전하는 타겟 레티클 */
@@ -1282,7 +1281,7 @@
 }
 
 .enemy-unit.target-locked .unit-figure-wrap {
-  filter: drop-shadow(0 0 20px rgba(255, 65, 65, 0.92)) brightness(1.12);
+  filter: brightness(1.12);
   transform: scale(1.06);
 }
 .enemy-unit.target-locked .unit-figure-wrap.flip-x {
@@ -1290,7 +1289,7 @@
 }
 
 .player-unit.self-target-ready .unit-figure-wrap {
-  filter: drop-shadow(0 0 18px rgba(96, 165, 250, 0.88)) brightness(1.1);
+  filter: brightness(1.1);
 }
 
 /* 비타겟 카드 전장 드롭존 오라 */
@@ -1308,7 +1307,6 @@
 .cb-drop-zone.ready {
   border-color: #4ade80;
   background: radial-gradient(circle at 50% 60%, rgba(74, 222, 128, 0.16), transparent 72%);
-  box-shadow: inset 0 0 28px rgba(74, 222, 128, 0.22);
 }
 
 .cb-drop-zone.invalid {
@@ -3908,5 +3906,256 @@
   .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment p {
     font-size: 0.64rem;
     line-height: 1.24;
+  }
+}
+
+/* =========================================================
+   v0.54 1) 정통 2:3 세로형 카드 & 확대 카드  2) 카드 드래그 무렉 GPU 최적화  3) 머리 위 버프(방어도 통합) 밀착
+   ========================================================= */
+
+/* --- 1) 무렉 GPU 드래그 (transition: none · translate3d · 무블러 경량 화살표) --- */
+.combat-viewport.fullbleed-combat .gothic-card.is-dragging {
+  transition: none !important;
+  will-change: transform;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.78) !important;
+}
+
+.cb-drag-hint {
+  left: 0;
+  top: 0;
+  will-change: transform;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.78);
+}
+
+.cb-target-reticle {
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.oath-arrow-dash {
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 10 8;
+}
+.oath-arrow-dash.state-aim     { stroke: #fde047; }
+.oath-arrow-dash.state-locked  { stroke: #ff4d4d; }
+.oath-arrow-dash.state-invalid { stroke: #94a3b8; }
+
+.cb-drop-zone {
+  background: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+/* --- 2) 머리 위 버프/방어도 도형: 영웅 머리 바로 위에 자연스럽게 밀착 --- */
+.combat-viewport.fullbleed-combat .player-unit > .unit-overhead-buffs {
+  margin-bottom: -4px;
+}
+
+/* --- 3) 손패 카드: 세로로 길쭉한 정통 TCG 2:3 비율 (명시적 width & height로 모든 기기 비율 고정) --- */
+.combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots {
+  height: 62%;
+}
+
+.combat-viewport.fullbleed-combat > .combat-bg-stage .combat-bg-img {
+  object-position: center 100%;
+}
+
+.combat-viewport.fullbleed-combat .gothic-card {
+  height: clamp(148px, 28dvh, 198px);
+  width: clamp(100px, 18.8dvh, 134px);
+  aspect-ratio: auto;
+  padding: 5px;
+  margin: 0 clamp(-14px, -1.2vw, -7px);
+}
+
+.combat-viewport.fullbleed-combat .card-art-frame {
+  height: 39%;
+  min-height: 36px;
+}
+
+.combat-viewport.fullbleed-combat .card-body-parchment p {
+  font-size: clamp(0.55rem, 0.88vw, 0.67rem);
+  line-height: 1.24;
+  -webkit-line-clamp: 5;
+}
+
+/* --- 4) 확대 카드 프리뷰: 납작함 완전 제거 -> 정통 2:3 세로형 카드 (명시적 width & height!) --- */
+.combat-viewport.fullbleed-combat .zoom-card-frame {
+  width: 230px;
+  height: 344px;
+  aspect-ratio: auto;
+  max-height: calc(100dvh - 48px);
+  padding: 10px;
+  gap: 0;
+  border-radius: 14px;
+  border-width: 3px;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-art-box {
+  width: 100%;
+  height: 43%;
+  min-height: 0;
+  border-radius: 7px 7px 0 0;
+  border-bottom: none;
+  flex-shrink: 0;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-title-ribbon {
+  width: 100%;
+  margin-top: 0;
+  padding: 4px 6px;
+  border-radius: 2px;
+  font-size: 0.92rem;
+  flex-shrink: 0;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment {
+  width: 100%;
+  margin-top: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 0 0 7px 7px;
+  border-top: none;
+}
+
+.zoom-meta-sub {
+  font-size: 0.64rem;
+  font-weight: 900;
+  color: #6e451b;
+  letter-spacing: 0.02em;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment p {
+  font-size: 0.82rem;
+  line-height: 1.38;
+  margin: 0;
+}
+
+.combat-viewport.fullbleed-combat .zoom-status-foot {
+  margin-top: 6px;
+  padding: 4px 6px;
+  font-size: 0.68rem;
+  flex-shrink: 0;
+}
+
+/* --- 5) 모바일 가로 화면 (<= 520px): 세로로 시원해진 2:3 손패 카드 + 2:3 확대 카드 + 바닥 접지 유지 --- */
+@media (max-height: 520px) {
+  .combat-viewport.fullbleed-combat > .combat-bg-stage .combat-bg-img {
+    object-position: center 94%;
+  }
+
+  .combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots {
+    height: 55.5%;
+  }
+
+  .combat-viewport.fullbleed-combat .player-unit .unit-figure-wrap.sprite-stage-unit {
+    height: min(35.5dvh, calc(100% - 46px));
+    max-height: calc(100% - 46px);
+  }
+
+  .combat-viewport.fullbleed-combat .enemy-unit .unit-figure-wrap.sprite-stage-unit {
+    height: min(33dvh, calc(100% - 66px));
+    max-height: calc(100% - 66px);
+  }
+
+  .combat-viewport.fullbleed-combat .combat-bottom-deck {
+    padding: 2px 6px 8px;
+  }
+
+  .combat-viewport.fullbleed-combat .hand-fan-zone {
+    --fan-arc-px: 10px;
+    padding: 8px 2px 2px;
+  }
+
+  /* 손패 카드: 844×390 기준 84×125px (정확한 2:3 세로형 카드!) */
+  .combat-viewport.fullbleed-combat .gothic-card {
+    height: clamp(114px, 32dvh, 138px);
+    width: clamp(77px, 21.6dvh, 93px);
+    aspect-ratio: auto;
+    padding: 3.5px;
+    margin: 0 clamp(-10px, -1.0vw, -5px);
+  }
+
+  .combat-viewport.fullbleed-combat .card-art-frame {
+    height: 36%;
+    min-height: 34px;
+  }
+
+  .combat-viewport.fullbleed-combat .card-name-ribbon {
+    padding: 2px 2px;
+    font-size: 0.6rem;
+  }
+
+  .combat-viewport.fullbleed-combat .card-body-parchment {
+    padding: 2px 3px;
+  }
+
+  .combat-viewport.fullbleed-combat .card-body-parchment p {
+    font-size: 0.51rem;
+    line-height: 1.18;
+    -webkit-line-clamp: 5;
+  }
+
+  /* 확대 카드: 844×390 기준 166×248px (정확한 2:3 세로형 · 상하 +54px 여유!) */
+  .combat-viewport.fullbleed-combat .zoom-card-frame {
+    width: clamp(154px, 42.5dvh, 182px);
+    height: clamp(230px, 63.5dvh, 272px);
+    aspect-ratio: auto;
+    padding: 8px;
+    gap: 0;
+    border-radius: 12px;
+    border-width: 2.5px;
+  }
+
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-art-box {
+    height: 41%;
+  }
+
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-title-ribbon {
+    padding: 3px 5px;
+    font-size: 0.82rem;
+  }
+
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment {
+    padding: 5px 7px;
+    gap: 3px;
+  }
+
+  .zoom-meta-sub {
+    font-size: 0.56rem;
+  }
+
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment p {
+    font-size: 0.7rem;
+    line-height: 1.3;
+  }
+
+  .combat-viewport.fullbleed-combat .zoom-status-foot {
+    margin-top: 5px;
+    padding: 3px 5px;
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-height: 375px) {
+  .combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots {
+    height: 55%;
+  }
+  .combat-viewport.fullbleed-combat .gothic-card {
+    height: 110px;
+    width: 74px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame {
+    width: 150px;
+    height: 224px;
+    padding: 7px;
   }
 }

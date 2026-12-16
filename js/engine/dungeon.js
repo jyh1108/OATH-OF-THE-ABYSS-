@@ -302,6 +302,7 @@ export function settleDeath(profile, run, data) {
   const cls = data.classMap[profile.classId] || data.classes[0];
   const lostGear = [];
 
+  // 1) 착용 중인 모든 유료(비-기본) 장비 소실 처리
   EQUIP_SLOT_KEYS.forEach((slot) => {
     const entry = profile.equipped[slot];
     if (!entry) return;
@@ -309,12 +310,29 @@ export function settleDeath(profile, run, data) {
     const eq = data.itemMap[itemId];
     if (eq && !eq.freeBasic) {
       lostGear.push(eq.name);
-      const starterId = slot === "chest" ? (cls.starter.chest || cls.starter.armor) : cls.starter[slot];
-      profile.equipped[slot] = starterId && data.itemMap[starterId]
-        ? rollEquipmentInstance(data.itemMap[starterId])
-        : null;
+      profile.equipped[slot] = null;
     }
   });
+
+  // 2) 사망 후 항상 직업 기본 장비(무기 + 보조 방패/단검 + 방어구)가 빠짐없이 착용되도록 보장
+  const starterMap = {
+    weapon: cls.starter && cls.starter.weapon,
+    offhand: cls.starter && cls.starter.offhand,
+    chest: cls.starter && (cls.starter.chest || cls.starter.armor)
+  };
+  if (starterMap.weapon && data.itemMap[starterMap.weapon] && !profile.equipped.weapon) {
+    profile.equipped.weapon = rollEquipmentInstance(data.itemMap[starterMap.weapon]);
+  }
+  const curMain = profile.equipped.weapon
+    ? data.itemMap[typeof profile.equipped.weapon === "string" ? profile.equipped.weapon : profile.equipped.weapon.id]
+    : null;
+  if (starterMap.offhand && data.itemMap[starterMap.offhand] && !profile.equipped.offhand && !(curMain && curMain.twoHanded)) {
+    profile.equipped.offhand = rollEquipmentInstance(data.itemMap[starterMap.offhand]);
+  }
+  if (starterMap.chest && data.itemMap[starterMap.chest] && !profile.equipped.chest) {
+    profile.equipped.chest = rollEquipmentInstance(data.itemMap[starterMap.chest]);
+  }
+  profile.activeWeaponSet = 1;
 
   profile.runsFailed += 1;
   const savedMaterials = Object.entries(savedMatCounts).map(

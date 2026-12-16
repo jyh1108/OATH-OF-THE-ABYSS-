@@ -1,9 +1,11 @@
-# OATH OF THE ABYSS (v0.53)
+# OATH OF THE ABYSS (v0.54)
 
 다크 판타지 익스트랙션 로그라이크 덱빌딩 웹 프로토타입입니다.
 전체 버전별 변경 이력은 **`PATCH_NOTES.md`** 및 인게임 상단 바의 **`📜 패치노트`** 버튼에서 확인할 수 있습니다.
 
-## v0.53 주요 업데이트 (3:4 확대 카드 · 겹친 적 선택 체력바 · 머리 위 도형 버프/클릭 설명)
-- **3:4 세로형 확대 카드 (`css/cards.css`):** 확대 카드 프리뷰를 3:4 세로 비율로 확대해 납작함을 해소하고 상·하단 무잘림을 유지했습니다.
-- **겹친 적 선택형 단일 체력바 (`js/ui/combatView.js`, `js/ui/cardInteraction.js`, `css/cards.css`):** 겹친 적 캐릭터나 `①②③` 탭을 클릭하면 해당 캐릭터의 체력·방어도가 단일 행으로 표시되어 손패 카드 뒤에 가리지 않습니다.
-- **머리 위 기하학 도형 버프 & 클릭 설명 (`js/ui/combatView.js`, `css/cards.css`):** 모든 버프·상태이상을 캐릭터 머리 위 도형 아이콘으로 표시하고 클릭 시 효과 설명 팝오버를 띄웁니다.
+## v0.54 주요 업데이트 (2:3 세로형 카드/확대 카드 · 카드 드래그 무렉 · 머리 위 방어도/버프 · 기본 장비 복구/해제 · 전리품 상세정보 바깥 클릭 닫기)
+- **2:3 정통 세로형 카드 & 확대 카드 (`js/ui/cardInteraction.js`, `css/cards.css`):** 손패 카드와 확대 카드를 명시적 2:3 세로 비율로 키웠습니다.
+- **카드 드래그 렉 제거 (`js/ui/cardInteraction.js`, `css/cards.css`):** 드래그 좌표 1회 캐싱, rAF 병합, GPU `translate3d`, 블러/그림자 제거로 모바일 카드 드래그 렉을 없앴습니다.
+- **머리 위 버프·방어도 통합 (`js/ui/combatView.js`, `css/cards.css`):** 방어도(🛡️)까지 캐릭터 머리 위 클릭형 기하학 도형으로 통합했습니다.
+- **기본 무기/방패 복구 및 해제 (`js/engine/dungeon.js`, `js/state.js`, `js/ui/lobbyInventoryView.js`):** 사망·재생성 시 항상 기본 무기+방패가 착용되며 로비에서 자유롭게 선택·해제할 수 있습니다.
+- **전리품/인벤토리 상세정보 바깥 클릭 닫기 (`js/ui/lootView.js`, `js/ui/inventoryView.js`, `js/ui/lobbyInventoryView.js`):** 상세정보창 바깥 아무 곳이나 누르면 즉시 닫힙니다.
