@@ -359,7 +359,7 @@
         "mat_scrap_iron": 3,
         "mat_ash_timber": 1
       },
-      "desc": "고급 무기 [철제 전투도끼]를 제작해 캐릭터 창고에 보관합니다."
+      "desc": "일반 무기 [배틀액스]를 제작해 캐릭터 창고에 보관합니다."
     },
     {
       "id": "craft_twin_dagger",
@@ -374,7 +374,7 @@
         "mat_scrap_iron": 2,
         "mat_crypt_herb": 1
       },
-      "desc": "고급 보조무기 [쌍수용 보조 단검]을 제작해 창고에 보관합니다."
+      "desc": "일반 보조무기 [단검]을 제작해 창고에 보관합니다."
     },
     {
       "id": "craft_nightfang",
@@ -390,7 +390,7 @@
         "mat_crypt_herb": 3,
         "mat_abyss_shard": 1
       },
-      "desc": "희귀 무기 [밤송곳니 독단검]을 제작해 창고에 보관합니다."
+      "desc": "희귀 무기 [론델 단검]을 제작해 창고에 보관합니다."
     },
     {
       "id": "craft_halberd",
@@ -406,7 +406,7 @@
         "mat_ash_timber": 2,
         "mat_abyss_shard": 1
       },
-      "desc": "희귀 장병기 [강철 미늘창]을 제작해 창고에 보관합니다."
+      "desc": "희귀 장병기 [할버드]를 제작해 창고에 보관합니다."
     },
     {
       "id": "craft_plate_knight",
@@ -422,7 +422,7 @@
         "mat_ember_core": 2,
         "mat_abyss_shard": 1
       },
-      "desc": "희귀 갑옷 [흑철 판금 갑옷]을 제작해 창고에 보관합니다."
+      "desc": "희귀 방어구 [판금갑옷]을 제작해 창고에 보관합니다."
     },
     {
       "id": "craft_sanctum_aegis",
@@ -438,7 +438,7 @@
         "mat_ember_core": 2,
         "mat_abyss_shard": 1
       },
-      "desc": "희귀 방패 [성역의 성서 방패]를 제작해 창고에 보관합니다."
+      "desc": "희귀 방패 [가벼운 방패]를 제작해 창고에 보관합니다."
     },
     {
       "id": "craft_astral_scepter",
@@ -454,7 +454,7 @@
         "mat_ember_core": 2,
         "mat_abyss_shard": 2
       },
-      "desc": "희귀 지팡이 [성좌의 심연 홀]을 제작해 창고에 보관합니다."
+      "desc": "희귀 무기 [지팡이]를 제작해 창고에 보관합니다."
     },
     {
       "id": "craft_obsidian_longbow",
@@ -470,14 +470,14 @@
         "mat_scrap_iron": 2,
         "mat_abyss_shard": 1
       },
-      "desc": "희귀 장궁 [흑요석 장궁]을 제작해 창고에 보관합니다."
+      "desc": "희귀 활 [장궁]을 제작해 창고에 보관합니다."
     },
     {
       "id": "craft_soulreaver_blade",
-      "name": "펄션 제작",
+      "name": "희귀 배틀액스 단조",
       "icon": "🩸",
       "resultKind": "equipment",
-      "resultId": "wpn_soulreaver_blade",
+      "resultId": "wpn_axe_battle_f_rare",
       "reqFacility": "forge",
       "reqLevel": 2,
       "gold": 50,
@@ -486,7 +486,7 @@
         "mat_crypt_herb": 3,
         "mat_abyss_shard": 2
       },
-      "desc": "희귀 혈검 [영혼포식 혈검]을 제작해 창고에 보관합니다."
+      "desc": "희귀 도끼 [배틀액스]를 제작해 창고에 보관합니다."
     },
     {
       "id": "craft_sovereign_greatsword",
@@ -502,7 +502,7 @@
         "mat_ember_core": 3,
         "mat_abyss_shard": 3
       },
-      "desc": "전설 무기 [심연군주의 불멸대검]을 제작해 창고에 보관합니다."
+      "desc": "전설 무기 [장검]을 제작해 창고에 보관합니다."
     },
     {
       "id": "craft_dragonscale_aegis",
@@ -518,7 +518,7 @@
         "mat_ash_timber": 4,
         "mat_abyss_shard": 3
       },
-      "desc": "전설 갑옷 [고룡비늘 심연판금갑]을 제작해 창고에 보관합니다."
+      "desc": "전설 방어구 [판금갑옷]을 제작해 창고에 보관합니다."
     }
   ]
 }

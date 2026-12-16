@@ -173,178 +173,6 @@
       "modularIcon": "arming_sword"
     },
     {
-      "id": "wpn_sword_falchion_poor",
-      "name": "펄션",
-      "slot": "weapon",
-      "rarity": "poor",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 2,
-      "value": 25,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 1
-      },
-      "cards": [
-        "blood_slash",
-        "blood_slash",
-        "crimson_reap",
-        "abyss_execution"
-      ],
-      "desc": "넓은 외날을 가진 베기용 한손 검.",
-      "classId": "blood_oathbound",
-      "visualArchetype": "sword_falchion",
-      "twoHanded": false,
-      "hand": "left",
-      "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
-    },
-    {
-      "id": "wpn_crimson_scythe_basic",
-      "name": "펄션",
-      "slot": "weapon",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 2,
-      "value": 60,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 2
-      },
-      "cards": [
-        "blood_slash",
-        "blood_slash",
-        "crimson_reap",
-        "abyss_execution"
-      ],
-      "desc": "넓은 외날을 가진 베기용 한손 검.",
-      "classId": "blood_oathbound",
-      "visualArchetype": "sword_falchion",
-      "twoHanded": false,
-      "hand": "left",
-      "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
-    },
-    {
-      "id": "wpn_sword_falchion_uncommon",
-      "name": "펄션",
-      "slot": "weapon",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 2,
-      "value": 85,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 2,
-        "vigor": 1
-      },
-      "cards": [
-        "blood_slash",
-        "blood_slash",
-        "crimson_reap",
-        "abyss_execution"
-      ],
-      "desc": "넓은 외날을 가진 베기용 한손 검.",
-      "classId": "blood_oathbound",
-      "visualArchetype": "sword_falchion",
-      "twoHanded": false,
-      "hand": "left",
-      "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
-    },
-    {
-      "id": "wpn_soulreaver_blade",
-      "name": "펄션",
-      "slot": "weapon",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 2,
-      "value": 120,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 3,
-        "vigor": 1
-      },
-      "cards": [
-        "blood_slash",
-        "blood_slash",
-        "crimson_reap",
-        "abyss_execution"
-      ],
-      "desc": "넓은 외날을 가진 베기용 한손 검.",
-      "classId": "blood_oathbound",
-      "visualArchetype": "sword_falchion",
-      "twoHanded": false,
-      "hand": "left",
-      "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
-    },
-    {
-      "id": "wpn_sword_falchion_epic",
-      "name": "펄션",
-      "slot": "weapon",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 2,
-      "value": 180,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 4,
-        "vigor": 2
-      },
-      "cards": [
-        "blood_slash",
-        "blood_slash",
-        "crimson_reap",
-        "abyss_execution"
-      ],
-      "desc": "넓은 외날을 가진 베기용 한손 검.",
-      "classId": "blood_oathbound",
-      "visualArchetype": "sword_falchion",
-      "twoHanded": false,
-      "hand": "left",
-      "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
-    },
-    {
-      "id": "wpn_sword_falchion_legendary",
-      "name": "펄션",
-      "slot": "weapon",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 1,
-      "h": 2,
-      "weight": 2,
-      "value": 300,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 5,
-        "vigor": 3
-      },
-      "cards": [
-        "blood_slash",
-        "blood_slash",
-        "crimson_reap",
-        "abyss_execution"
-      ],
-      "desc": "넓은 외날을 가진 베기용 한손 검.",
-      "classId": "blood_oathbound",
-      "visualArchetype": "sword_falchion",
-      "twoHanded": false,
-      "hand": "left",
-      "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
-    },
-    {
       "id": "wpn_sword_rapier_poor",
       "name": "레이피어",
       "slot": "weapon",
@@ -1400,186 +1228,6 @@
       "hand": "both",
       "modularWeapon": "bow",
       "modularIcon": "bow"
-    },
-    {
-      "id": "wpn_bow_recurve_f_poor",
-      "name": "곡궁",
-      "slot": "weapon",
-      "rarity": "poor",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 30,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 1,
-        "swift": 1
-      },
-      "cards": [
-        "bolt_shot",
-        "rapid_bolts",
-        "trackers_mark",
-        "piercing_snipe"
-      ],
-      "desc": "탄력 있는 양손 곡궁.",
-      "classId": "abyss_hunter",
-      "visualArchetype": "bow_recurve",
-      "twoHanded": true,
-      "hand": "both",
-      "armorPen": 2,
-      "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
-    },
-    {
-      "id": "wpn_bow_recurve_f_common",
-      "name": "곡궁",
-      "slot": "weapon",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 65,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 2,
-        "swift": 1
-      },
-      "cards": [
-        "bolt_shot",
-        "rapid_bolts",
-        "trackers_mark",
-        "piercing_snipe"
-      ],
-      "desc": "탄력 있는 양손 곡궁.",
-      "classId": "abyss_hunter",
-      "visualArchetype": "bow_recurve",
-      "twoHanded": true,
-      "hand": "both",
-      "armorPen": 2,
-      "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
-    },
-    {
-      "id": "wpn_bow_recurve_f_uncommon",
-      "name": "곡궁",
-      "slot": "weapon",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 95,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 2,
-        "swift": 2
-      },
-      "cards": [
-        "bolt_shot",
-        "rapid_bolts",
-        "trackers_mark",
-        "piercing_snipe"
-      ],
-      "desc": "탄력 있는 양손 곡궁.",
-      "classId": "abyss_hunter",
-      "visualArchetype": "bow_recurve",
-      "twoHanded": true,
-      "hand": "both",
-      "armorPen": 2,
-      "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
-    },
-    {
-      "id": "wpn_bow_recurve",
-      "name": "곡궁",
-      "slot": "weapon",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 130,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 3,
-        "swift": 2
-      },
-      "cards": [
-        "bolt_shot",
-        "rapid_bolts",
-        "trackers_mark",
-        "piercing_snipe"
-      ],
-      "desc": "탄력 있는 양손 곡궁.",
-      "classId": "abyss_hunter",
-      "visualArchetype": "bow_recurve",
-      "twoHanded": true,
-      "hand": "both",
-      "armorPen": 2,
-      "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
-    },
-    {
-      "id": "wpn_bow_recurve_f_epic",
-      "name": "곡궁",
-      "slot": "weapon",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 195,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 4,
-        "swift": 3
-      },
-      "cards": [
-        "bolt_shot",
-        "rapid_bolts",
-        "trackers_mark",
-        "piercing_snipe"
-      ],
-      "desc": "탄력 있는 양손 곡궁.",
-      "classId": "abyss_hunter",
-      "visualArchetype": "bow_recurve",
-      "twoHanded": true,
-      "hand": "both",
-      "armorPen": 2,
-      "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
-    },
-    {
-      "id": "wpn_bow_recurve_f_legendary",
-      "name": "곡궁",
-      "slot": "weapon",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 320,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 6,
-        "swift": 4
-      },
-      "cards": [
-        "bolt_shot",
-        "rapid_bolts",
-        "trackers_mark",
-        "piercing_snipe"
-      ],
-      "desc": "탄력 있는 양손 곡궁.",
-      "classId": "abyss_hunter",
-      "visualArchetype": "bow_recurve",
-      "twoHanded": true,
-      "hand": "both",
-      "armorPen": 2,
-      "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
     },
     {
       "id": "wpn_bow_long_f_poor",
@@ -2818,179 +2466,6 @@
       "armorPen": 3,
       "modularWeapon": "dagger",
       "modularIcon": "dagger"
-    },
-    {
-      "id": "off_sword_short_f_poor",
-      "name": "한손검",
-      "slot": "offhand",
-      "rarity": "poor",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 25,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 1
-      },
-      "cards": [
-        "strike_slash",
-        "quick_dagger",
-        "feint_parry"
-      ],
-      "desc": "오른손 보조무기 한손검.",
-      "classId": "neutral",
-      "visualArchetype": "sword_short",
-      "twoHanded": false,
-      "hand": "right",
-      "isShield": false,
-      "modularWeapon": "dagger",
-      "modularIcon": "arming_sword"
-    },
-    {
-      "id": "off_sword_short_f_common",
-      "name": "한손검",
-      "slot": "offhand",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 60,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 1,
-        "swift": 1
-      },
-      "cards": [
-        "strike_slash",
-        "quick_dagger",
-        "feint_parry"
-      ],
-      "desc": "오른손 보조무기 한손검.",
-      "classId": "neutral",
-      "visualArchetype": "sword_short",
-      "twoHanded": false,
-      "hand": "right",
-      "isShield": false,
-      "modularWeapon": "dagger",
-      "modularIcon": "arming_sword"
-    },
-    {
-      "id": "off_sword_short",
-      "name": "한손검",
-      "slot": "offhand",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 85,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 2,
-        "swift": 1
-      },
-      "cards": [
-        "strike_slash",
-        "quick_dagger",
-        "feint_parry"
-      ],
-      "desc": "오른손 보조무기 한손검.",
-      "classId": "neutral",
-      "visualArchetype": "sword_short",
-      "twoHanded": false,
-      "hand": "right",
-      "isShield": false,
-      "modularWeapon": "dagger",
-      "modularIcon": "arming_sword"
-    },
-    {
-      "id": "off_sword_short_f_rare",
-      "name": "한손검",
-      "slot": "offhand",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 115,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 2,
-        "swift": 2
-      },
-      "cards": [
-        "strike_slash",
-        "quick_dagger",
-        "feint_parry"
-      ],
-      "desc": "오른손 보조무기 한손검.",
-      "classId": "neutral",
-      "visualArchetype": "sword_short",
-      "twoHanded": false,
-      "hand": "right",
-      "isShield": false,
-      "modularWeapon": "dagger",
-      "modularIcon": "arming_sword"
-    },
-    {
-      "id": "off_sword_short_f_epic",
-      "name": "한손검",
-      "slot": "offhand",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 175,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 3,
-        "swift": 2
-      },
-      "cards": [
-        "strike_slash",
-        "quick_dagger",
-        "feint_parry"
-      ],
-      "desc": "오른손 보조무기 한손검.",
-      "classId": "neutral",
-      "visualArchetype": "sword_short",
-      "twoHanded": false,
-      "hand": "right",
-      "isShield": false,
-      "modularWeapon": "dagger",
-      "modularIcon": "arming_sword"
-    },
-    {
-      "id": "off_sword_short_f_legendary",
-      "name": "한손검",
-      "slot": "offhand",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 1,
-      "h": 3,
-      "weight": 2,
-      "value": 290,
-      "bonusHp": 0,
-      "baseStats": {
-        "might": 4,
-        "swift": 3
-      },
-      "cards": [
-        "strike_slash",
-        "quick_dagger",
-        "feint_parry"
-      ],
-      "desc": "오른손 보조무기 한손검.",
-      "classId": "neutral",
-      "visualArchetype": "sword_short",
-      "twoHanded": false,
-      "hand": "right",
-      "isShield": false,
-      "modularWeapon": "dagger",
-      "modularIcon": "arming_sword"
     },
     {
       "id": "off_crystal_orb_poor",
@@ -6919,7 +6394,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_might"
     },
     {
       "id": "neck_might_common",
@@ -6939,7 +6414,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_might"
     },
     {
       "id": "neck_might_uncommon",
@@ -6959,7 +6434,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_might"
     },
     {
       "id": "neck_might_rare",
@@ -6979,7 +6454,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_might"
     },
     {
       "id": "neck_might_epic",
@@ -6999,7 +6474,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_might"
     },
     {
       "id": "neck_might_legendary",
@@ -7019,7 +6494,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_might"
     },
     {
       "id": "neck_vigor_poor",
@@ -7038,7 +6513,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_vigor"
     },
     {
       "id": "neck_vigor_common",
@@ -7057,7 +6532,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_vigor"
     },
     {
       "id": "neck_vigor_uncommon",
@@ -7077,7 +6552,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_vigor"
     },
     {
       "id": "neck_vigor_rare",
@@ -7097,7 +6572,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_vigor"
     },
     {
       "id": "neck_vigor_epic",
@@ -7117,7 +6592,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_vigor"
     },
     {
       "id": "neck_heart_of_oath",
@@ -7137,7 +6612,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_vigor"
     },
     {
       "id": "neck_swift_poor",
@@ -7156,7 +6631,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_swift"
     },
     {
       "id": "neck_swift_common",
@@ -7176,7 +6651,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_swift"
     },
     {
       "id": "neck_swift_uncommon",
@@ -7196,7 +6671,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_swift"
     },
     {
       "id": "neck_swift_rare",
@@ -7216,7 +6691,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_swift"
     },
     {
       "id": "neck_swift_epic",
@@ -7236,7 +6711,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_swift"
     },
     {
       "id": "neck_swift_legendary",
@@ -7256,7 +6731,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_swift"
     },
     {
       "id": "neck_spirit_poor",
@@ -7275,7 +6750,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_spirit"
     },
     {
       "id": "neck_spirit_common",
@@ -7295,7 +6770,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_spirit"
     },
     {
       "id": "neck_spirit_uncommon",
@@ -7315,7 +6790,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_spirit"
     },
     {
       "id": "neck_amber_amulet",
@@ -7335,7 +6810,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_spirit"
     },
     {
       "id": "neck_soul_locket",
@@ -7355,7 +6830,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_spirit"
     },
     {
       "id": "neck_spirit_legendary",
@@ -7375,7 +6850,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_spirit"
     },
     {
       "id": "neck_armor_poor",
@@ -7394,7 +6869,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_armor"
     },
     {
       "id": "neck_armor_common",
@@ -7414,7 +6889,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_armor"
     },
     {
       "id": "neck_armor_uncommon",
@@ -7434,7 +6909,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_armor"
     },
     {
       "id": "neck_armor_rare",
@@ -7454,7 +6929,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_armor"
     },
     {
       "id": "neck_armor_epic",
@@ -7474,7 +6949,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_armor"
     },
     {
       "id": "neck_armor_legendary",
@@ -7494,7 +6969,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_armor"
     },
     {
       "id": "neck_ward_poor",
@@ -7513,7 +6988,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_ward"
     },
     {
       "id": "neck_bronze_pendant",
@@ -7533,7 +7008,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_ward"
     },
     {
       "id": "neck_ward_uncommon",
@@ -7553,7 +7028,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_ward"
     },
     {
       "id": "neck_ward_rare",
@@ -7573,7 +7048,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_ward"
     },
     {
       "id": "neck_ward_epic",
@@ -7593,7 +7068,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_ward"
     },
     {
       "id": "neck_ward_legendary",
@@ -7613,7 +7088,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 목걸이.",
       "classId": "neutral",
-      "visualArchetype": "necklace"
+      "visualArchetype": "neck_ward"
     },
     {
       "id": "ring_might_poor",
@@ -7632,7 +7107,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_might"
     },
     {
       "id": "ring_iron_band",
@@ -7652,7 +7127,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_might"
     },
     {
       "id": "ring_might_uncommon",
@@ -7671,7 +7146,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_might"
     },
     {
       "id": "ring_might_rare",
@@ -7691,7 +7166,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_might"
     },
     {
       "id": "ring_might_epic",
@@ -7711,7 +7186,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_might"
     },
     {
       "id": "ring_solaris_band",
@@ -7731,7 +7206,7 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_might"
     },
     {
       "id": "ring_vigor_poor",
@@ -7750,7 +7225,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_vigor"
     },
     {
       "id": "ring_vigor_common",
@@ -7770,7 +7245,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_vigor"
     },
     {
       "id": "ring_vigor_uncommon",
@@ -7789,7 +7264,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_vigor"
     },
     {
       "id": "ring_vigor_rare",
@@ -7809,7 +7284,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_vigor"
     },
     {
       "id": "ring_vigor_epic",
@@ -7829,7 +7304,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_vigor"
     },
     {
       "id": "ring_vigor_legendary",
@@ -7849,7 +7324,7 @@
       "cards": [],
       "desc": "강인(체력) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_vigor"
     },
     {
       "id": "ring_swift_poor",
@@ -7868,7 +7343,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_swift"
     },
     {
       "id": "ring_swift_common",
@@ -7888,7 +7363,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_swift"
     },
     {
       "id": "ring_swift_uncommon",
@@ -7907,7 +7382,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_swift"
     },
     {
       "id": "ring_swift_rare",
@@ -7927,7 +7402,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_swift"
     },
     {
       "id": "ring_swift_epic",
@@ -7947,7 +7422,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_swift"
     },
     {
       "id": "ring_swift_legendary",
@@ -7967,7 +7442,7 @@
       "cards": [],
       "desc": "신속(행동 속도) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_swift"
     },
     {
       "id": "ring_spirit_poor",
@@ -7986,7 +7461,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_spirit"
     },
     {
       "id": "ring_spirit_common",
@@ -8006,7 +7481,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_spirit"
     },
     {
       "id": "ring_spirit_uncommon",
@@ -8025,7 +7500,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_spirit"
     },
     {
       "id": "ring_sapphire_signet",
@@ -8045,7 +7520,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_spirit"
     },
     {
       "id": "ring_spirit_epic",
@@ -8065,7 +7540,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_spirit"
     },
     {
       "id": "ring_spirit_legendary",
@@ -8085,7 +7560,7 @@
       "cards": [],
       "desc": "영력(스킬·마법 공격) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_spirit"
     },
     {
       "id": "ring_armor_poor",
@@ -8104,7 +7579,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_armor"
     },
     {
       "id": "ring_armor_common",
@@ -8123,7 +7598,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_armor"
     },
     {
       "id": "ring_armor_uncommon",
@@ -8142,7 +7617,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_armor"
     },
     {
       "id": "ring_armor_rare",
@@ -8161,7 +7636,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_armor"
     },
     {
       "id": "ring_armor_epic",
@@ -8180,7 +7655,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_armor"
     },
     {
       "id": "ring_armor_legendary",
@@ -8199,7 +7674,7 @@
       "cards": [],
       "desc": "갑주(물리 방어) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_armor"
     },
     {
       "id": "ring_ward_poor",
@@ -8218,7 +7693,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_ward"
     },
     {
       "id": "ring_ward_common",
@@ -8237,7 +7712,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_ward"
     },
     {
       "id": "ring_ward_uncommon",
@@ -8256,7 +7731,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_ward"
     },
     {
       "id": "ring_ward_rare",
@@ -8275,7 +7750,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_ward"
     },
     {
       "id": "ring_amethyst_oath",
@@ -8294,7 +7769,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_ward"
     },
     {
       "id": "ring_ward_legendary",
@@ -8313,7 +7788,7 @@
       "cards": [],
       "desc": "항마(마법 저항) 위주의 반지.",
       "classId": "neutral",
-      "visualArchetype": "ring"
+      "visualArchetype": "ring_ward"
     },
     {
       "id": "off_cleric_shield_basic",

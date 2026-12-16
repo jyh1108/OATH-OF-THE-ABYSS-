@@ -39,8 +39,6 @@ const ITEM_ID_TO_MODULAR_ICON = {
   wpn_hunting_crossbow_basic: "hand_crossbow",
   wpn_repeating_crossbow: "hand_crossbow",
   wpn_obsidian_longbow: "bow_and_arrow",
-  wpn_crimson_scythe_basic: "arming_sword",
-  wpn_soulreaver_blade: "greatsword",
   wpn_abyssal_claymore: "greatsword",
   wpn_phantom_stiletto: "rapier",
   wpn_seraphic_mace: "morningstar",
@@ -49,7 +47,6 @@ const ITEM_ID_TO_MODULAR_ICON = {
   wpn_hemorrhage_reaper: "halberd",
   wpn_sovereign_greatsword: "greatsword",
   wpn_bow_survival: "bow",
-  wpn_bow_recurve: "bow_and_arrow",
   off_shield_basic: "round_buckler",
   off_parry_dagger_basic: "dagger",
   off_dagger_twin: "dagger",
@@ -60,8 +57,7 @@ const ITEM_ID_TO_MODULAR_ICON = {
   off_void_prism: "crystal_orb",
   off_blood_talisman_basic: "round_buckler",
   off_blood_chalice: "crystal_orb",
-  off_eye_of_abyss: "crystal_orb",
-  off_sword_short: "arming_sword"
+  off_eye_of_abyss: "crystal_orb"
 };
 
 const ARCHETYPE_TO_MODULAR_ICON = {
@@ -104,7 +100,10 @@ const VALID_ICON_ARCHETYPES = new Set([
   "cloak", "cloak_black", "cloak_blue", "cloak_burgundy", "cloak_green",
   // 판금 / 악세서리 8종 (+ belt)
   "head_helmet", "chest_armor", "legs_greaves", "hands_gauntlets",
-  "feet_boots", "necklace", "ring", "belt"
+  "feet_boots", "necklace", "ring", "belt",
+  // 속성별 목걸이 6종 & 반지 6종 개별 아이콘
+  "neck_might", "neck_vigor", "neck_swift", "neck_spirit", "neck_armor", "neck_ward",
+  "ring_might", "ring_vigor", "ring_swift", "ring_spirit", "ring_armor", "ring_ward"
 ]);
 
 const SLOT_ICON_FILE_MAP = {
