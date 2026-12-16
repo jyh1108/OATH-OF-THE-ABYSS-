@@ -293,36 +293,41 @@ export function buildLobbyStashGrid(profile, data) {
     const baseItem = resolveStoredItemDef(rawEntry, data);
     if (!baseItem) return;
 
+    const resolveCurrentDims = (entry) => {
+      const rot = Boolean(entry && entry.rotated);
+      const w = rot ? baseItem.h : baseItem.w;
+      const h = rot ? baseItem.w : baseItem.h;
+      return { w, h, rotated: rot && baseItem.w !== baseItem.h };
+    };
+
     let matchIdx = -1;
     if (baseItem.instId) {
-      matchIdx = savedLayout.findIndex(
-        (entry, idx) =>
-          !usedLayoutIndices.has(idx) &&
-          entry.instId &&
-          entry.instId === baseItem.instId &&
-          canPlaceAt(grid, entry.x, entry.y, entry.w || baseItem.w, entry.h || baseItem.h)
-      );
+      matchIdx = savedLayout.findIndex((entry, idx) => {
+        if (usedLayoutIndices.has(idx) || !entry.instId || entry.instId !== baseItem.instId) return false;
+        const dims = resolveCurrentDims(entry);
+        return canPlaceAt(grid, entry.x, entry.y, dims.w, dims.h);
+      });
     }
     if (matchIdx === -1) {
-      matchIdx = savedLayout.findIndex(
-        (entry, idx) =>
-          !usedLayoutIndices.has(idx) &&
-          entry.id === baseItem.id &&
-          canPlaceAt(grid, entry.x, entry.y, entry.w || baseItem.w, entry.h || baseItem.h)
-      );
+      matchIdx = savedLayout.findIndex((entry, idx) => {
+        if (usedLayoutIndices.has(idx) || entry.id !== baseItem.id) return false;
+        const dims = resolveCurrentDims(entry);
+        return canPlaceAt(grid, entry.x, entry.y, dims.w, dims.h);
+      });
     }
 
     if (matchIdx !== -1) {
       usedLayoutIndices.add(matchIdx);
       const entry = savedLayout[matchIdx];
+      const dims = resolveCurrentDims(entry);
       grid.items.push({
         ...baseItem,
         uid: uidCounter++,
         x: entry.x,
         y: entry.y,
-        w: entry.w || baseItem.w,
-        h: entry.h || baseItem.h,
-        rotated: Boolean(entry.rotated)
+        w: dims.w,
+        h: dims.h,
+        rotated: dims.rotated
       });
     } else {
       const spot = findAutoPlacement(grid, baseItem.w, baseItem.h);
@@ -374,8 +379,9 @@ export function buildLobbyBagGrid(profile, data) {
   (profile.lobbyBag || []).forEach((rawEntry) => {
     const baseItem = resolveStoredItemDef(rawEntry, data);
     if (!baseItem) return;
-    const w = rawEntry.w || baseItem.w;
-    const h = rawEntry.h || baseItem.h;
+    const rot = Boolean(rawEntry.rotated) && baseItem.w !== baseItem.h;
+    const w = rot ? baseItem.h : baseItem.w;
+    const h = rot ? baseItem.w : baseItem.h;
     if (
       typeof rawEntry.x === "number" &&
       typeof rawEntry.y === "number" &&
@@ -388,7 +394,7 @@ export function buildLobbyBagGrid(profile, data) {
         y: rawEntry.y,
         w,
         h,
-        rotated: Boolean(rawEntry.rotated)
+        rotated: rot
       });
     } else {
       const spot = findAutoPlacement(grid, baseItem.w, baseItem.h);
