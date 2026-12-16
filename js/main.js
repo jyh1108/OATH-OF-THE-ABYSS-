@@ -45,7 +45,7 @@ import {
   getSlotSetNum,
   canEquipItemToSlot
 } from "./engine/equipmentStats.js";
-import { markRoomVisited, hasUnclaimedLoot, hasReadyTreasureChest } from "./engine/mapGenerator.js";
+import { markRoomVisited, hasUnclaimedLoot, hasReadyTreasureChest, advanceFloorStepAndSpawnPortal } from "./engine/mapGenerator.js";
 import {
   createDungeonRun,
   descendToNextFloor,
@@ -69,7 +69,7 @@ import { renderLobby } from "./ui/lobbyView.js";
 import { renderDungeon, detachDungeonListeners } from "./ui/dungeonView.js";
 import { renderMapOverlay } from "./ui/mapView.js";
 import { renderInventoryOverlay } from "./ui/inventoryView.js";
-import { renderCombat, detachCombatListeners } from "./ui/combatView.js";
+import { renderCombat, detachCombatListeners, toggleCombatLogDrawer } from "./ui/combatView.js";
 import { preloadCombatAssets, ensureCombatBackgroundReady } from "./ui/combatArt.js";
 import { preloadFloor1MoveBackgrounds } from "./ui/dungeonSceneArt.js";
 import { renderLootScreen, stopLootSearchLoop } from "./ui/lootView.js";
@@ -166,6 +166,8 @@ const rootEl = document.getElementById("app-root");
 const topStatusEl = document.getElementById("top-status");
 const topBrandTitleEl = document.getElementById("top-brand-title");
 const topBrandSubEl = document.getElementById("top-brand-sub");
+const topCombatLogBtnEl = document.getElementById("btn-top-combat-log");
+const topBrandFlameEl = document.getElementById("top-brand-flame");
 const invRootEl = document.getElementById("inventory-root");
 const mapRootEl = document.getElementById("map-root");
 const lootRootEl = document.getElementById("loot-root");
@@ -192,6 +194,15 @@ function renderTopStatus() {
     rootEl.classList.remove("combat-fit");
   }
 
+  // 전투 중에는 방 이름 바로 왼쪽에 전투 기록 두루마리(📜) 버튼 표시
+  const inCombatNow = Boolean(app.screen === "combat" && app.combat);
+  if (topCombatLogBtnEl) {
+    topCombatLogBtnEl.classList.toggle("hidden", !inCombatNow);
+  }
+  if (topBrandFlameEl) {
+    topBrandFlameEl.classList.toggle("hidden", inCombatNow);
+  }
+
   // 던전/전투 중에는 왼쪽 맨 위 제목칸에 현재 위치(층·구역명) 표시
   if (topBrandTitleEl) {
     if (app.run && (app.screen === "dungeon" || app.screen === "combat")) {
@@ -204,7 +215,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.56";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.57";
       }
     }
   }
@@ -233,8 +244,14 @@ function renderTopStatus() {
   } else if (app.run) {
     mode = "run";
     const bagStats = getGridStats(app.run.bagGrid);
+    const curHp = inCombatNow ? app.combat.player.hp : app.run.hp;
+    const curMaxHp = inCombatNow ? app.combat.player.maxHp : app.run.maxHp;
+    const swiftPillHtml = inCombatNow
+      ? `<span class="stat-pill stat-swift-pill" title="속도(행동력/민첩) 비교: 나 ${app.combat.player.swift} vs 적 ${app.combat.getMaxEnemySwift()} (도망 성공률에 영향)">⚡ ${app.combat.player.swift} vs ${app.combat.getMaxEnemySwift()}</span>`
+      : "";
     html = `
-      <span class="stat-pill">❤️ ${app.run.hp}/${app.run.maxHp}</span>
+      <span class="stat-pill">❤️ ${curHp}/${curMaxHp}</span>
+      ${swiftPillHtml}
       <span class="stat-pill">🔥 ${app.run.torch}%</span>
       <span class="stat-pill">💰 ${app.run.goldEarned}G</span>
       <button id="btn-top-map" class="btn-top-action">🗺️ 지도</button>
@@ -1450,6 +1467,20 @@ function handleMoveRoom(r, c) {
   app.run.map.playerPos = { r, c };
   consumeTorchOnMove(app.run, cell.cleared);
   markRoomVisited(app.run.map, prevPos.r, prevPos.c, r, c);
+  const spawnedPortal = advanceFloorStepAndSpawnPortal(app.run.map);
+  if (spawnedPortal) {
+    if (spawnedPortal.visited) {
+      pushRunLog(
+        app.run,
+        `🌀 탈출 포털(${spawnedPortal.index}/${spawnedPortal.maxPortals})이 지나온 구역에 열렸습니다! (미니맵 즉시 표시)`
+      );
+    } else {
+      pushRunLog(
+        app.run,
+        `🌀 던전 어딘가에 탈출 포털(${spawnedPortal.index}/${spawnedPortal.maxPortals})이 열렸습니다!`
+      );
+    }
+  }
   app.activeRoom = cell;
   app.mapOpen = false;
   triggerRoomEvent(cell);
@@ -1945,6 +1976,14 @@ async function init() {
   initAtmosphereCanvas();
   initPatchNotesButton();
   initSoundButton();
+  if (topCombatLogBtnEl) {
+    topCombatLogBtnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (app.screen !== "combat" || !app.combat) return;
+      soundFx.playClick();
+      toggleCombatLogDrawer(rootEl);
+    });
+  }
   try {
     app.data = await loadGameData();
     preloadCombatAssets(app.data);

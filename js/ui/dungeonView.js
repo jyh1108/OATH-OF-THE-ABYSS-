@@ -1,4 +1,4 @@
-import { ROOM_META, getDirectionChoices, hasUnclaimedLoot, hasReadyTreasureChest } from "../engine/mapGenerator.js";
+import { ROOM_META, getDirectionChoices, hasUnclaimedLoot, hasReadyTreasureChest, getNextPortalStepsRemaining } from "../engine/mapGenerator.js";
 import { getGridStats } from "../engine/gridInventory.js";
 import { renderClassPortraitSvg } from "./heroArt.js";
 import { renderModularPortraitHtml } from "./modularCharacterBridge.js";
@@ -13,6 +13,70 @@ export function detachDungeonListeners() {
     window.removeEventListener("keydown", activeDungeonKeyHandler);
     activeDungeonKeyHandler = null;
   }
+}
+
+
+function renderDungeonMiniMapHtml(mapState) {
+  const { grid, playerPos } = mapState;
+  const rows = mapState.rows || grid.length || 6;
+  const cols = mapState.cols || (grid[0] && grid[0].length) || 10;
+  const portalsSpawned = mapState.portalsSpawned || 0;
+  const maxPortals = mapState.maxPortals || 4;
+  const remainSteps = getNextPortalStepsRemaining(mapState);
+  const portalHint =
+    portalsSpawned >= maxPortals
+      ? `🌀 ${portalsSpawned}/${maxPortals}`
+      : `🌀 ${portalsSpawned}/${maxPortals} (${remainSteps}칸)`;
+
+  const cellsHtml = grid
+    .flatMap((row) =>
+      row.map((cell) => {
+        const isCurrent = playerPos.r === cell.r && playerPos.c === cell.c;
+        if (!cell.visited && !isCurrent) {
+          return `<span class="mm-cell mm-fog"></span>`;
+        }
+        const cls = ["mm-cell", "mm-visited"];
+        let mark = "";
+        if (isCurrent) {
+          cls.push("mm-current");
+        } else if (cell.type === "portal") {
+          cls.push("mm-portal");
+          mark = "🌀";
+        } else if (cell.type === "stairs") {
+          cls.push("mm-stairs");
+        } else if (hasReadyTreasureChest(cell) || hasUnclaimedLoot(cell)) {
+          cls.push("mm-loot");
+        } else if (
+          !cell.cleared &&
+          (cell.type === "combat" || cell.type === "elite" || cell.type === "boss" || cell.chestGuarded)
+        ) {
+          cls.push("mm-danger");
+        }
+        if (isCurrent && cell.type === "portal") {
+          cls.push("mm-portal");
+        }
+        return `<span class="${cls.join(" ")}">${mark}</span>`;
+      })
+    )
+    .join("");
+
+  return `
+    <button
+      type="button"
+      id="btn-scene-minimap"
+      class="dng-minimap-widget"
+      title="미니맵 — 클릭하여 전체 지도 열기 (${portalHint})"
+      aria-label="미니맵 열기"
+    >
+      <div class="mm-head">
+        <span class="mm-title">🗺️ 미니맵</span>
+        <span class="mm-portal-tag ${portalsSpawned > 0 ? "has-portals" : ""}">${portalHint}</span>
+      </div>
+      <div class="mm-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));">
+        ${cellsHtml}
+      </div>
+    </button>
+  `;
 }
 
 export function renderDungeon({
@@ -158,7 +222,7 @@ export function renderDungeon({
         <div class="dng-scene-frame ${didStepMove ? "corridor-step" : ""} ${darkWarn ? "torch-critical" : ""}">
           ${renderDungeonSceneSvg({ floor: run.floor, cell: curCell, torchPct: run.torch, dirs })}
 
-          <!-- 씬 상단 HUD 오버레이 -->
+          <!-- 씬 상단 HUD 오버레이 (좌: 위치 / 우: 실시간 미니맵) -->
           <div class="dng-hud-top">
             <div class="dng-location-pill">
               <span class="dng-floor-tag">${run.floor}F</span>
@@ -168,20 +232,12 @@ export function renderDungeon({
               </div>
             </div>
 
-            <div class="dng-torch-hud ${darkWarn ? "danger" : ""}" title="횃불 30% 이하 시 적 행동 예고 은폐">
-              <div class="dng-torch-head">
-                <span>🔥 횃불 · ${torchStateLabel}</span>
-                <strong>${run.torch}%</strong>
-              </div>
-              <div class="dng-mini-bar">
-                <div class="dng-mini-bar-fill torch" style="width:${run.torch}%;"></div>
-              </div>
-            </div>
+            ${renderDungeonMiniMapHtml(run.map)}
           </div>
 
           ${sceneInteractHtml}
 
-          <!-- 씬 하단 캐릭터 상태 & 현장 자막 오버레이 -->
+          <!-- 씬 하단 캐릭터 상태 & 횃불 HUD (좌하 영웅 ↔ 우하 횃불 대칭 배치) -->
           <div class="dng-hud-bottom">
             <div class="dng-hero-badge">
               <div class="dng-hero-portrait" style="border-color:${cls.themeColor || "var(--accent-torch)"};">
@@ -203,6 +259,16 @@ export function renderDungeon({
             <div class="dng-room-caption">
               <div class="dng-caption-title">${curMeta.icon} ${curMeta.label}</div>
               <p class="dng-caption-desc">${curMeta.desc}</p>
+            </div>
+
+            <div class="dng-torch-hud dng-torch-bottom ${darkWarn ? "danger" : ""}" title="횃불 30% 이하 시 적 행동 예고 은폐">
+              <div class="dng-torch-head">
+                <span>🔥 횃불 · ${torchStateLabel}</span>
+                <strong>${run.torch}%</strong>
+              </div>
+              <div class="dng-mini-bar">
+                <div class="dng-mini-bar-fill torch" style="width:${run.torch}%;"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -322,6 +388,14 @@ export function renderDungeon({
       });
     }
   });
+
+  const sceneMinimapBtn = root.querySelector("#btn-scene-minimap");
+  if (sceneMinimapBtn && onOpenMap) {
+    sceneMinimapBtn.addEventListener("click", () => {
+      soundFx.playClick();
+      onOpenMap();
+    });
+  }
 
   root.querySelector("#btn-open-map-panel").addEventListener("click", () => {
     soundFx.playClick();

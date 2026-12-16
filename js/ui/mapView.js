@@ -4,7 +4,8 @@ import {
   MAP_COLS,
   hasTraversedEdge,
   hasUnclaimedLoot,
-  hasReadyTreasureChest
+  hasReadyTreasureChest,
+  getNextPortalStepsRemaining
 } from "../engine/mapGenerator.js";
 
 export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
@@ -21,6 +22,10 @@ export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
   const totalCells = rows * cols;
   const visitedCount = grid.flat().filter((c) => c.visited).length;
   const unclaimedRooms = grid.flat().filter((c) => c.visited && (hasUnclaimedLoot(c) || hasReadyTreasureChest(c))).length;
+  const portalsSpawned = run.map.portalsSpawned || 0;
+  const maxPortals = run.map.maxPortals || 4;
+  const nextPortalSteps = getNextPortalStepsRemaining(run.map);
+  const portalBadgeText = portalsSpawned >= maxPortals ? `🌀 ${portalsSpawned}/${maxPortals}` : `🌀 ${portalsSpawned}/${maxPortals} (${nextPortalSteps}칸 후)`;
 
   const cellsHtml = grid
     .flatMap((row) =>
@@ -106,6 +111,7 @@ export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
         <div class="map-header-title">
           <strong>🗺️ ${floorDef.name} (${cols}×${rows})</strong>
           <span class="badge">탐험 ${visitedCount}/${totalCells}</span>
+          <span class="badge" style="color:#7dd3fc;">${portalBadgeText}</span>
           <span class="badge" style="color:#fde047;">🎁 ${unclaimedRooms}</span>
           <span class="badge" style="color:${run.torch <= 30 ? "#ff8585" : "var(--accent-torch)"};">🔥 ${run.torch}%</span>
         </div>

@@ -24,6 +24,14 @@ export function detachCombatListeners() {
   detachCardInteraction();
 }
 
+export function toggleCombatLogDrawer(root) {
+  const drawer = root && root.querySelector("#cb-log-drawer");
+  if (!drawer) return false;
+  logDrawerOpen = !logDrawerOpen;
+  drawer.classList.toggle("hidden", !logDrawerOpen);
+  return logDrawerOpen;
+}
+
 const STACK_BADGES = ["①", "②", "③"];
 
 function renderIntentOverhead(intent, enemy, visible, stackIdx = -1) {
@@ -412,17 +420,7 @@ export function renderCombat({
             </div>
           </div>
 
-          <div class="cb-floor-plaque">
-            <div class="cb-plaque-title">
-              <span class="cb-turn-pill">
-                ${combat.turn}턴 · 적 ${livingEnemies.length}마리 · 표적 ${dist}칸 · ⚡${player.swift} vs ${maxEnemySwift}
-              </span>
-              <button id="btn-toggle-clog" class="cb-log-toggle" title="전투 기록 열기/닫기">📜</button>
-            </div>
-            <div class="cb-ticker-row">
-              <span class="cb-ticker-text">${latestLog}</span>
-            </div>
-          </div>
+
 
           <div class="cb-right-hud cb-potion-hud">
             ${
@@ -460,7 +458,7 @@ export function renderCombat({
 
         <div class="cb-log-drawer ${logDrawerOpen ? "" : "hidden"}" id="cb-log-drawer">
           <div class="cb-log-drawer-head">
-            <strong>📜 전투 기록</strong>
+            <strong>📜 전투 기록 · ${combat.turn}턴</strong>
             <button id="btn-close-clog" style="padding:2px 6px;font-size:0.68rem;">✕</button>
           </div>
           <div class="cb-log-drawer-body">
@@ -1039,17 +1037,8 @@ export function renderCombat({
     onEndTurn();
   });
 
-  const toggleLogBtn = root.querySelector("#btn-toggle-clog");
   const closeLogBtn = root.querySelector("#btn-close-clog");
   const logDrawer = root.querySelector("#cb-log-drawer");
-  if (toggleLogBtn && logDrawer) {
-    toggleLogBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      soundFx.playClick();
-      logDrawerOpen = !logDrawerOpen;
-      logDrawer.classList.toggle("hidden", !logDrawerOpen);
-    });
-  }
   if (closeLogBtn && logDrawer) {
     closeLogBtn.addEventListener("click", (e) => {
       e.stopPropagation();

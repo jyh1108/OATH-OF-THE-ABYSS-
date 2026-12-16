@@ -247,3 +247,40 @@ display: flex;
     padding: 0;
   }
 }
+
+/* v0.57 전투 기록 두루마리 버튼(방 이름 왼쪽) & 상단 속도(⚡) 필 */
+.btn-top-clog {
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  background: rgba(34, 27, 44, 0.94);
+  border: 1.5px solid rgba(212, 168, 92, 0.72);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.86rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.btn-top-clog:hover {
+  border-color: #fde047;
+  background: rgba(56, 42, 68, 0.96);
+}
+
+.stat-pill.stat-swift-pill {
+  color: #fde68a;
+  border-color: rgba(234, 179, 8, 0.55);
+  background: rgba(44, 34, 20, 0.9);
+  font-weight: 800;
+}
+
+@media (max-height: 520px) {
+  .btn-top-clog {
+    width: 24px;
+    height: 22px;
+    font-size: 0.76rem;
+  }
+}

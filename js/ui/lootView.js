@@ -29,6 +29,7 @@ let activeSearchStart = 0;
 let activeSearchDuration = 0;
 let activeSearchTickMark = 0;
 let justRevealedUids = new Set();
+let lastRenderedLootSession = null;
 
 const MAT_KO = {
   cloth: "천",
@@ -151,7 +152,7 @@ function renderLootFloatingInspectorHtml({ run, data, lootItems }) {
     const fitsSafe = Boolean(it.safeAllowed && canAddItemToGrid(run.safeGrid, it));
 
     return `
-      <div class="inv-float-popover loot-float-popover fx-enter">
+      <div class="inv-float-popover loot-float-popover">
         <div class="insp-top-line">
           <div class="insp-thumb-box">${renderItemArtSvg(it)}</div>
           <div class="insp-head-meta">
@@ -196,7 +197,7 @@ function renderLootFloatingInspectorHtml({ run, data, lootItems }) {
     const gs = eqDef ? getInstanceGearScore(item, data) : 0;
 
     return `
-      <div class="inv-float-popover loot-float-popover fx-enter">
+      <div class="inv-float-popover loot-float-popover">
         <div class="insp-top-line">
           <div class="insp-thumb-box">${renderItemArtSvg(item)}</div>
           <div class="insp-head-meta">
@@ -250,10 +251,15 @@ export function renderLootScreen({
   if (!lootSession || !lootSession.cell || !lootSession.cell.lootContainer) {
     stopLootSearchLoop();
     detachInventoryDrag();
+    lastRenderedLootSession = null;
     root.classList.add("hidden");
     root.innerHTML = "";
     return;
   }
+  const isFreshLootOpen = lastRenderedLootSession !== lootSession;
+  lastRenderedLootSession = lootSession;
+  const prevCardsScrollEl = root.querySelector(".loot-cards-scroll");
+  const savedLootScrollTop = !isFreshLootOpen && prevCardsScrollEl ? prevCardsScrollEl.scrollTop : 0;
 
   const container = lootSession.cell.lootContainer;
   const items = container.items || [];
@@ -376,7 +382,7 @@ export function renderLootScreen({
 
   root.classList.remove("hidden");
   root.innerHTML = `
-    <div class="loot-split-shell fx-enter" id="loot-screen-box">
+    <div class="loot-split-shell ${isFreshLootOpen ? "fx-enter" : ""}" id="loot-screen-box">
       <section class="loot-left-col">
         <div class="loot-col-header">
           <div class="loot-title-line">
@@ -450,6 +456,10 @@ export function renderLootScreen({
   `;
 
   justRevealedUids.clear();
+  const newCardsScrollEl = root.querySelector(".loot-cards-scroll");
+  if (newCardsScrollEl && savedLootScrollTop > 0) {
+    newCardsScrollEl.scrollTop = savedLootScrollTop;
+  }
 
   const triggerRerender = () => {
     renderLootScreen({

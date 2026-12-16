@@ -4565,3 +4565,18 @@
   .act-pop-desc { font-size: 0.68rem; margin-bottom: 8px; }
   .act-pop-cancel, .act-pop-go { padding: 5px 10px; font-size: 0.68rem; }
 }
+
+/* v0.57 전투 상단 중앙 알약 제거 후 좌(횃불) ↔ 우(포션) 2단 정렬 */
+.combat-viewport.fullbleed-combat .cb-top-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.combat-viewport.fullbleed-combat .cb-log-drawer {
+  top: 44px;
+  left: 10px;
+  transform: none;
+  width: min(360px, 78vw);
+}

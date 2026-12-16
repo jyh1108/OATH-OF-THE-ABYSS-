@@ -210,11 +210,7 @@ export function generateFloorMap(floor, data) {
     return grid[chosen.r][chosen.c];
   };
 
-  const portalFar = pickRoomFrom(farRooms);
-  portalFar.type = "portal";
-
-  const portalMid = pickRoomFrom(midRooms.length ? midRooms : farRooms);
-  portalMid.type = "portal";
+  // v0.57: 초기 고정 포털 없음 — 5칸 이동 후 랜덤 위치에 1개씩 총 4개 동적 출현!
 
   const eliteRoom = pickRoomFrom(farRooms);
   eliteRoom.type = floor === 3 ? "boss" : "elite";
@@ -267,7 +263,12 @@ export function generateFloorMap(floor, data) {
     playerPos: { r: startR, c: startC },
     prevPos: { r: startR, c: startC },
     traversedEdges: [],
-    visitedOrder: [`${startR},${startC}`]
+    visitedOrder: [`${startR},${startC}`],
+    floorSteps: 0,
+    portalsSpawned: 0,
+    maxPortals: 4,
+    portalSpawnSteps: [5, 8, 11, 14],
+    lastPortalSpawn: null
   };
 }
 
@@ -347,4 +348,76 @@ export function getDirectionChoices(mapState) {
 export function isAdjacentToPlayer(mapState, r, c) {
   const { r: pr, c: pc } = mapState.playerPos;
   return Math.abs(pr - r) + Math.abs(pc - c) === 1;
+}
+
+
+/**
+ * 5칸 이동 후 랜덤 위치에 탈출 포털을 1개씩 총 4개 생성 (5, 8, 11, 14번째 이동 시점)
+ * - 이미 방문한 방에 생성되면 cell.visited === true 이므로 즉시 미니맵과 전체 지도에 파란 포털이 표시됩니다.
+ */
+export function advanceFloorStepAndSpawnPortal(mapState) {
+  if (!mapState || !Array.isArray(mapState.grid)) return null;
+  mapState.floorSteps = (mapState.floorSteps || 0) + 1;
+  const maxPortals = mapState.maxPortals || 4;
+  const schedule = Array.isArray(mapState.portalSpawnSteps)
+    ? mapState.portalSpawnSteps
+    : [5, 8, 11, 14];
+  const spawnedCount = mapState.portalsSpawned || 0;
+
+  if (spawnedCount >= maxPortals) return null;
+  const targetStep = schedule[spawnedCount] ?? (5 + spawnedCount * 3);
+  if (mapState.floorSteps < targetStep) return null;
+
+  const { r: pr, c: pc } = mapState.playerPos || { r: -1, c: -1 };
+  const allCells = mapState.grid.flat();
+
+  // 우선 후보: 벽·포털·계단·보스·강적·미개봉 보물상자·현재 위치가 아닌 열린 방
+  let candidates = allCells.filter((cell) => {
+    if (!cell || cell.type === "wall") return false;
+    if (cell.r === pr && cell.c === pc) return false;
+    if (cell.type === "portal" || cell.type === "stairs" || cell.type === "boss" || cell.type === "elite") {
+      return false;
+    }
+    if (cell.type === "treasure" && !cell.chestOpened) return false;
+    return true;
+  });
+
+  // 예외 폴백: 후보가 없으면 벽·포털·계단·보스가 아닌 임의의 열린 방
+  if (candidates.length === 0) {
+    candidates = allCells.filter(
+      (cell) => cell && cell.type !== "wall" && cell.type !== "portal" && cell.type !== "stairs" && cell.type !== "boss"
+    );
+  }
+  if (candidates.length === 0) return null;
+
+  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+  chosen.type = "portal";
+  chosen.cleared = true;
+  chosen.enemyIds = [];
+  chosen.enemyId = null;
+  chosen.chestGuarded = false;
+  chosen.portalSpawnedStep = mapState.floorSteps;
+
+  mapState.portalsSpawned = spawnedCount + 1;
+  const info = {
+    r: chosen.r,
+    c: chosen.c,
+    visited: Boolean(chosen.visited),
+    index: mapState.portalsSpawned,
+    maxPortals
+  };
+  mapState.lastPortalSpawn = info;
+  return info;
+}
+
+export function getNextPortalStepsRemaining(mapState) {
+  if (!mapState) return null;
+  const maxPortals = mapState.maxPortals || 4;
+  const spawned = mapState.portalsSpawned || 0;
+  if (spawned >= maxPortals) return 0;
+  const schedule = Array.isArray(mapState.portalSpawnSteps)
+    ? mapState.portalSpawnSteps
+    : [5, 8, 11, 14];
+  const nextStep = schedule[spawned] ?? (5 + spawned * 3);
+  return Math.max(1, nextStep - (mapState.floorSteps || 0));
 }

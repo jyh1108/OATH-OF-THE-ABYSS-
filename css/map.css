@@ -1031,3 +1031,150 @@ flex-shrink: 0;
   0%   { transform: scale(1.045); }
   100% { transform: scale(1); }
 }
+
+/* =========================================================
+   v0.57 던전 씬 우상단 실시간 미니맵 & 우하단 횃불 HUD 재배치
+   ========================================================= */
+.dng-minimap-widget {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  background: rgba(11, 9, 18, 0.86);
+  border: 1.5px solid rgba(196, 152, 78, 0.65);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.78);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.dng-minimap-widget:hover {
+  border-color: #fde047;
+  transform: translateY(-1px);
+}
+
+.mm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  line-height: 1;
+}
+
+.mm-title {
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #f3e6cc;
+  white-space: nowrap;
+}
+
+.mm-portal-tag {
+  font-size: 0.56rem;
+  font-weight: 800;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.mm-portal-tag.has-portals {
+  color: #7dd3fc;
+}
+
+.mm-grid {
+  display: grid;
+  gap: 1.5px;
+  width: clamp(114px, 16vw, 152px);
+  aspect-ratio: 10 / 6;
+  padding: 2px;
+  border-radius: 5px;
+  background: rgba(5, 4, 9, 0.9);
+  border: 1px solid rgba(100, 88, 128, 0.35);
+}
+
+.mm-cell {
+  position: relative;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.45rem;
+  line-height: 1;
+}
+
+.mm-cell.mm-fog {
+  background: rgba(30, 26, 40, 0.42);
+}
+
+.mm-cell.mm-visited {
+  background: rgba(148, 130, 108, 0.48);
+  border: 0.5px solid rgba(226, 200, 150, 0.35);
+}
+
+.mm-cell.mm-loot {
+  background: rgba(234, 179, 8, 0.72);
+  border-color: #fef08a;
+}
+
+.mm-cell.mm-danger {
+  background: rgba(220, 38, 38, 0.72);
+  border-color: #fca5a5;
+}
+
+.mm-cell.mm-stairs {
+  background: #be123c;
+  border-color: #fda4af;
+}
+
+.mm-cell.mm-portal {
+  background: #0284c7;
+  border-color: #bae6fd;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.95);
+}
+
+.mm-cell.mm-current {
+  background: #4ade80;
+  border-color: #f0fdf4;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.95);
+  z-index: 2;
+}
+
+/* 씬 하단 3단 균형 (좌하: 영웅 배지 / 중앙: 룸 자막 / 우하: 횃불 HUD) */
+.dng-hud-bottom {
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.dng-torch-hud.dng-torch-bottom {
+  pointer-events: auto;
+  min-width: clamp(112px, 16vw, 156px);
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: rgba(14, 12, 22, 0.84);
+  border: 1.2px solid rgba(227, 150, 62, 0.52);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.72);
+  flex-shrink: 0;
+}
+
+.dng-torch-hud.dng-torch-bottom.danger {
+  border-color: var(--accent-blood);
+  background: rgba(60, 14, 20, 0.88);
+}
+
+@media (max-height: 520px) {
+  .dng-minimap-widget {
+    padding: 3px 5px;
+    gap: 2px;
+  }
+  .mm-grid {
+    width: clamp(98px, 15vw, 126px);
+    gap: 1px;
+  }
+  .mm-title { font-size: 0.54rem; }
+  .mm-portal-tag { font-size: 0.5rem; }
+  .mm-cell { font-size: 0.38rem; }
+  .dng-torch-hud.dng-torch-bottom {
+    min-width: 102px;
+    padding: 4px 7px;
+  }
+}
