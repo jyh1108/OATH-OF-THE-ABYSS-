@@ -2,6 +2,7 @@
  * 슬레이 더 스파이어 스타일 직업 전용 카드 보상 (3택 1) & 현재 덱 확인/제거 모달
  */
 import { RARITY_META } from "../engine/cardRewards.js";
+import { renderCardArtSvg } from "./combatArt.js";
 import { soundFx } from "../soundFx.js";
 
 const TYPE_LABEL = {
@@ -30,7 +31,7 @@ function renderDraftCardHtml(card, idx, accentColor, extraAttr = "") {
         <span class="draft-rarity-pill rarity-${rarity}">${rLabel}</span>
       </div>
 
-      <div class="draft-card-emblem">${card.icon}</div>
+      <div class="draft-card-art-frame">${renderCardArtSvg(card)}</div>
 
       <div class="draft-card-body">
         <div class="draft-card-title">${card.name}</div>

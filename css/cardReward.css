@@ -292,3 +292,21 @@
     line-height: 1.28;
   }
 }
+
+/* v0.48 카드 보상 모달 일러스트 윈도우 */
+.draft-card-art-frame {
+  width: 100%;
+  height: 76px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1.5px solid rgba(212, 168, 92, 0.65);
+  background: #0d0a12;
+  margin: 4px 0;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.72);
+}
+
+.draft-card-art-frame .card-art-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

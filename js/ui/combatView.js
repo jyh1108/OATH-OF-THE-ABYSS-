@@ -152,9 +152,11 @@ export function renderCombat({
       : `전투 개시! 카드를 꾹 눌러 확대 · 위로 드래그하여 사용`);
 
   root.innerHTML = `
-    <div class="combat-viewport ${darkWarn ? "dark-mode" : ""} ${livingEnemies.length >= 3 ? "multi-pack-3" : isMultiEnemy ? "multi-pack-2" : ""}">
+    <div class="combat-viewport fullbleed-combat ${darkWarn ? "dark-mode" : ""} ${livingEnemies.length >= 3 ? "multi-pack-3" : isMultiEnemy ? "multi-pack-2" : ""}">
+      <!-- 풀블리드 다크 판타지 지하 아레나 배경 (하단 카드 손패 뒤까지 100% 확장) -->
+      ${renderCombatArenaBg(run.floor, run.torch, data)}
+
       <div class="combat-arena-layer">
-        ${renderCombatArenaBg(run.floor, run.torch, data)}
 
         <div id="cb-drop-zone" class="cb-drop-zone hidden" aria-hidden="true"></div>
 
@@ -422,14 +424,39 @@ export function renderCombat({
 
       <footer class="combat-bottom-deck">
         <div class="deck-wing left-wing">
-          <div class="pile-badge draw-pile" title="뽑을 카드 더미">
-            <div class="pile-card-icon">🃏</div>
-            <span>덱 ${combat.deck.drawPile.length}</span>
+          <div class="pile-badge draw-pile" title="뽑을 카드 더미 (${combat.deck.drawPile.length}장)">
+            <svg class="pile-svg-icon" viewBox="0 0 40 50" aria-hidden="true">
+              <rect x="6" y="4" width="30" height="42" rx="4" fill="#1b1526" stroke="#8a7248" stroke-width="1.6" />
+              <rect x="3" y="7" width="30" height="40" rx="4" fill="#241c34" stroke="#d4af62" stroke-width="1.8" />
+              <rect x="7" y="11" width="22" height="32" rx="2" fill="none" stroke="#9e7f48" stroke-width="1" stroke-dasharray="3 2" />
+              <polygon points="18,17 24,27 18,37 12,27" fill="#38bdf8" opacity="0.45" stroke="#f3cf7a" stroke-width="1.2" />
+              <circle cx="18" cy="27" r="2.6" fill="#fef08a" />
+            </svg>
+            <span class="pile-count-lbl">덱 ${combat.deck.drawPile.length}</span>
           </div>
-          <div class="energy-orb ${combat.energy === 0 ? "empty" : ""}" title="현재 행동력 ${combat.energy}/${combat.maxEnergy}">
-            <div class="energy-orb-ring"></div>
-            <strong class="energy-orb-val">${combat.energy}/${combat.maxEnergy}</strong>
-            <span class="energy-orb-sub">행동력</span>
+
+          <div class="energy-orb-wrap ${combat.energy === 0 ? "empty" : ""}" title="현재 행동력 ${combat.energy}/${combat.maxEnergy}">
+            <svg class="energy-flame-svg" viewBox="0 0 110 110" aria-hidden="true">
+              <defs>
+                <radialGradient id="ef_glow" cx="50%" cy="56%" r="50%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.88" />
+                  <stop offset="55%" stop-color="#0284c7" stop-opacity="0.48" />
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="ef_flame" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#0369a1" />
+                  <stop offset="55%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#e0f2fe" />
+                </linearGradient>
+              </defs>
+              <circle cx="55" cy="58" r="50" fill="url(#ef_glow)" />
+              <!-- 조각된 푸른 영혼 불꽃 실루엣 -->
+              <path d="M22 66 Q12 44 28 32 Q24 44 34 38 Q40 16 55 4 Q66 20 64 34 Q78 24 84 40 Q96 46 88 68 Q82 92 55 96 Q28 92 22 66 Z" fill="url(#ef_flame)" opacity="0.85" />
+              <path d="M32 66 Q26 48 40 38 Q48 22 55 14 Q62 28 72 38 Q84 48 78 68 Q72 86 55 88 Q38 86 32 66 Z" fill="#bae6fd" opacity="0.55" />
+            </svg>
+            <div class="energy-orb ${combat.energy === 0 ? "empty" : ""}">
+              <strong class="energy-orb-val">${combat.energy}/${combat.maxEnergy}</strong>
+            </div>
           </div>
         </div>
 
@@ -441,8 +468,8 @@ export function renderCombat({
               const rarity = card.rarity || "common";
               const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "";
               const offset = i - midIdx;
-              const rot = (offset * (hand.length > 6 ? 2.4 : 3.4)).toFixed(1);
-              const liftY = (Math.abs(offset) * Math.abs(offset) * 2.2).toFixed(1);
+              const rot = (offset * (hand.length > 6 ? 2.2 : 3.1)).toFixed(1);
+              const liftY = (Math.abs(offset) * Math.abs(offset) * 2.0).toFixed(1);
               const isFresh = !prevHandUids.has(card.uid);
               const baseZ = 10 + i;
 
@@ -479,13 +506,18 @@ export function renderCombat({
         </div>
 
         <div class="deck-wing right-wing">
-          <button id="btn-end-turn" class="btn-end-turn-gothic btn-shine">
+          <button id="btn-end-turn" class="btn-end-turn-gothic">
             <span class="end-turn-main">턴 종료</span>
-            <span class="end-turn-sub">END TURN</span>
           </button>
-          <div class="pile-badge discard-pile" title="버린 카드 더미">
-            <div class="pile-card-icon">🗂️</div>
-            <span>버림 ${combat.deck.discardPile.length}</span>
+          <div class="pile-badge discard-pile" title="버린 카드 더미 (${combat.deck.discardPile.length}장)">
+            <svg class="pile-svg-icon" viewBox="0 0 44 42" aria-hidden="true">
+              <rect x="5" y="14" width="34" height="22" rx="3" fill="#3a2515" stroke="#c89d54" stroke-width="1.8" />
+              <path d="M4 16 Q22 5 40 16 Z" fill="#52341c" stroke="#e3b96c" stroke-width="1.8" />
+              <line x1="15" y1="15" x2="15" y2="35" stroke="#c89d54" stroke-width="1.6" />
+              <line x1="29" y1="15" x2="29" y2="35" stroke="#c89d54" stroke-width="1.6" />
+              <rect x="19" y="18" width="6" height="7" rx="1.5" fill="#f3cf7a" stroke="#451a03" stroke-width="1" />
+            </svg>
+            <span class="pile-count-lbl">버림 ${combat.deck.discardPile.length}</span>
           </div>
         </div>
       </footer>
