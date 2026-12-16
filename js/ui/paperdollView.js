@@ -523,7 +523,9 @@ const CAPE_COLOR_KO = {
   burgundy: "버건디",
   green: "초록",
   blue: "파랑",
-  red: "빨강"
+  red: "빨강",
+  white: "흰색",
+  dark_gray: "회색"
 };
 
 export function renderEquipStatBlockHtml(itemDef, affixes = [], rarityOverride = null) {

@@ -1,5 +1,5 @@
 {
-  "version": "4.0.0",
+  "version": "5.0.0",
   "canvas": {
     "width": 768,
     "height": 1024,
@@ -80,7 +80,9 @@
     "burgundy",
     "green",
     "blue",
-    "red"
+    "red",
+    "white",
+    "dark_gray"
   ],
   "poses": [
     "unarmed",
@@ -343,7 +345,9 @@
       "burgundy": "parts/cape/cape_burgundy.png",
       "green": "parts/cape/cape_green.png",
       "blue": "parts/cape/cape_blue.png",
-      "red": "parts/cape/cape_red.png"
+      "red": "parts/cape/cape_red.png",
+      "white": "parts/cape/cape_white.png",
+      "dark_gray": "parts/cape/cape_dark_gray.png"
     },
     "capeAnim": {
       "burgundy": [
@@ -369,6 +373,18 @@
         "parts/cape_anim/cape_red_f1.png",
         "parts/cape_anim/cape_red_f2.png",
         "parts/cape_anim/cape_red_f3.png"
+      ],
+      "white": [
+        "parts/cape_anim/cape_white_f0.png",
+        "parts/cape_anim/cape_white_f1.png",
+        "parts/cape_anim/cape_white_f2.png",
+        "parts/cape_anim/cape_white_f3.png"
+      ],
+      "dark_gray": [
+        "parts/cape_anim/cape_dark_gray_f0.png",
+        "parts/cape_anim/cape_dark_gray_f1.png",
+        "parts/cape_anim/cape_dark_gray_f2.png",
+        "parts/cape_anim/cape_dark_gray_f3.png"
       ]
     },
     "poses": {

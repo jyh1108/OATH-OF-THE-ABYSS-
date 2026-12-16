@@ -1,7 +1,7 @@
 /**
- * ModularCharacterRenderer v4.0 — Zero-build ES Module for real-time 2D paper-doll rendering.
+ * ModularCharacterRenderer v5.0 — Zero-build ES Module for real-time 2D paper-doll rendering.
  * Supports 6 classes x 2 genders (12 faces + 12 portraits), bare-headed or 4 headgear overlays,
- * 4 armor materials across all slots, 4 animated cape colors, and 20 weapon/shield poses
+ * 4 armor materials across all slots, 6 animated cape colors (burgundy, green, blue, red, white, dark_gray), and 20 weapon/shield poses
  * (including morningstar, rapier, and crystal orb).
  * Canvas coordinate system: 768x1024, bottom-center ground pivot (384, 970).
  */

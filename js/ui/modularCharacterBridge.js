@@ -45,7 +45,9 @@ export const MODULAR_CAPE_LABELS = {
   burgundy: "버건디",
   green: "초록",
   blue: "파랑",
-  red: "빨강"
+  red: "빨강",
+  white: "흰색",
+  dark_gray: "회색"
 };
 
 export const MODULAR_POSE_LABELS = {
@@ -72,7 +74,7 @@ export const MODULAR_POSE_LABELS = {
 };
 
 const VALID_MATERIALS = new Set(["cloth", "leather", "chainmail", "plate"]);
-const VALID_CAPES = new Set(["burgundy", "green", "blue", "red"]);
+const VALID_CAPES = new Set(["burgundy", "green", "blue", "red", "white", "dark_gray"]);
 
 const FALLBACK_WEAPON_MAP = {
   sword_arming: "arming_sword",
@@ -134,6 +136,8 @@ function inferCape(cloakEq) {
   const id = String(cloakEq.id || "").toLowerCase();
   if (arch.includes("green") || id.includes("green")) return "green";
   if (arch.includes("blue") || id.includes("blue") || id.includes("vigilant")) return "blue";
+  if (arch.includes("white") || id.includes("white")) return "white";
+  if (arch.includes("black") || arch.includes("gray") || id.includes("dark_gray")) return "dark_gray";
   if (arch.includes("red") || id.includes("red") || id.includes("sovereign")) return "red";
   return "burgundy";
 }

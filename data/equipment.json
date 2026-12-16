@@ -5769,8 +5769,8 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 망토.",
       "classId": "neutral",
-      "visualArchetype": "cloak_burgundy",
-      "modularCape": "red"
+      "visualArchetype": "cloak_black",
+      "modularCape": "dark_gray"
     },
     {
       "id": "cloak_red_common",
@@ -5790,8 +5790,8 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 망토.",
       "classId": "neutral",
-      "visualArchetype": "cloak_burgundy",
-      "modularCape": "red"
+      "visualArchetype": "cloak_black",
+      "modularCape": "dark_gray"
     },
     {
       "id": "cloak_cloth_red",
@@ -5811,8 +5811,8 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 망토.",
       "classId": "neutral",
-      "visualArchetype": "cloak_burgundy",
-      "modularCape": "red"
+      "visualArchetype": "cloak_black",
+      "modularCape": "dark_gray"
     },
     {
       "id": "cloak_red_rare",
@@ -5832,8 +5832,8 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 망토.",
       "classId": "neutral",
-      "visualArchetype": "cloak_burgundy",
-      "modularCape": "red"
+      "visualArchetype": "cloak_black",
+      "modularCape": "dark_gray"
     },
     {
       "id": "cloak_red_epic",
@@ -5853,8 +5853,8 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 망토.",
       "classId": "neutral",
-      "visualArchetype": "cloak_burgundy",
-      "modularCape": "red"
+      "visualArchetype": "cloak_black",
+      "modularCape": "dark_gray"
     },
     {
       "id": "cloak_sovereign_wings",
@@ -5874,8 +5874,8 @@
       "cards": [],
       "desc": "완력(물리 공격) 위주의 망토.",
       "classId": "neutral",
-      "visualArchetype": "cloak_burgundy",
-      "modularCape": "red"
+      "visualArchetype": "cloak_black",
+      "modularCape": "dark_gray"
     },
     {
       "id": "cloak_green_poor",
@@ -6250,131 +6250,6 @@
       "desc": "강인(체력) 위주의 망토.",
       "classId": "neutral",
       "visualArchetype": "cloak_burgundy",
-      "modularCape": "burgundy"
-    },
-    {
-      "id": "cloak_black_poor",
-      "name": "항마 망토",
-      "slot": "cloak",
-      "rarity": "poor",
-      "freeBasic": false,
-      "w": 2,
-      "h": 3,
-      "weight": 1,
-      "value": 25,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 8
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 망토.",
-      "classId": "neutral",
-      "visualArchetype": "cloak_black",
-      "modularCape": "burgundy"
-    },
-    {
-      "id": "cloak_black_common",
-      "name": "항마 망토",
-      "slot": "cloak",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 2,
-      "h": 3,
-      "weight": 1,
-      "value": 55,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 12,
-        "swift": 1
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 망토.",
-      "classId": "neutral",
-      "visualArchetype": "cloak_black",
-      "modularCape": "burgundy"
-    },
-    {
-      "id": "cloak_cloth_black",
-      "name": "항마 망토",
-      "slot": "cloak",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 2,
-      "h": 3,
-      "weight": 1,
-      "value": 75,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 18,
-        "swift": 1
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 망토.",
-      "classId": "neutral",
-      "visualArchetype": "cloak_black",
-      "modularCape": "burgundy"
-    },
-    {
-      "id": "cloak_black_rare",
-      "name": "항마 망토",
-      "slot": "cloak",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 2,
-      "h": 3,
-      "weight": 1,
-      "value": 110,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 24,
-        "swift": 2
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 망토.",
-      "classId": "neutral",
-      "visualArchetype": "cloak_black",
-      "modularCape": "burgundy"
-    },
-    {
-      "id": "cloak_black_epic",
-      "name": "항마 망토",
-      "slot": "cloak",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 2,
-      "h": 3,
-      "weight": 1,
-      "value": 185,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 32,
-        "swift": 2
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 망토.",
-      "classId": "neutral",
-      "visualArchetype": "cloak_black",
-      "modularCape": "burgundy"
-    },
-    {
-      "id": "cloak_black_legendary",
-      "name": "항마 망토",
-      "slot": "cloak",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 2,
-      "h": 3,
-      "weight": 1,
-      "value": 310,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 42,
-        "swift": 3
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 망토.",
-      "classId": "neutral",
-      "visualArchetype": "cloak_black",
       "modularCape": "burgundy"
     },
     {
@@ -7561,234 +7436,6 @@
       "desc": "영력(스킬·마법 공격) 위주의 반지.",
       "classId": "neutral",
       "visualArchetype": "ring_spirit"
-    },
-    {
-      "id": "ring_armor_poor",
-      "name": "갑주 반지",
-      "slot": "ring",
-      "rarity": "poor",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 20,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 5
-      },
-      "cards": [],
-      "desc": "갑주(물리 방어) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_armor"
-    },
-    {
-      "id": "ring_armor_common",
-      "name": "갑주 반지",
-      "slot": "ring",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 50,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 8
-      },
-      "cards": [],
-      "desc": "갑주(물리 방어) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_armor"
-    },
-    {
-      "id": "ring_armor_uncommon",
-      "name": "갑주 반지",
-      "slot": "ring",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 75,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 12
-      },
-      "cards": [],
-      "desc": "갑주(물리 방어) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_armor"
-    },
-    {
-      "id": "ring_armor_rare",
-      "name": "갑주 반지",
-      "slot": "ring",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 105,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 16
-      },
-      "cards": [],
-      "desc": "갑주(물리 방어) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_armor"
-    },
-    {
-      "id": "ring_armor_epic",
-      "name": "갑주 반지",
-      "slot": "ring",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 175,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 22
-      },
-      "cards": [],
-      "desc": "갑주(물리 방어) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_armor"
-    },
-    {
-      "id": "ring_armor_legendary",
-      "name": "갑주 반지",
-      "slot": "ring",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 300,
-      "bonusHp": 0,
-      "baseStats": {
-        "armorRating": 28
-      },
-      "cards": [],
-      "desc": "갑주(물리 방어) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_armor"
-    },
-    {
-      "id": "ring_ward_poor",
-      "name": "항마 반지",
-      "slot": "ring",
-      "rarity": "poor",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 20,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 5
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_ward"
-    },
-    {
-      "id": "ring_ward_common",
-      "name": "항마 반지",
-      "slot": "ring",
-      "rarity": "common",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 50,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 8
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_ward"
-    },
-    {
-      "id": "ring_ward_uncommon",
-      "name": "항마 반지",
-      "slot": "ring",
-      "rarity": "uncommon",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 75,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 12
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_ward"
-    },
-    {
-      "id": "ring_ward_rare",
-      "name": "항마 반지",
-      "slot": "ring",
-      "rarity": "rare",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 105,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 16
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_ward"
-    },
-    {
-      "id": "ring_amethyst_oath",
-      "name": "항마 반지",
-      "slot": "ring",
-      "rarity": "epic",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 175,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 22
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_ward"
-    },
-    {
-      "id": "ring_ward_legendary",
-      "name": "항마 반지",
-      "slot": "ring",
-      "rarity": "legendary",
-      "freeBasic": false,
-      "w": 1,
-      "h": 1,
-      "weight": 1,
-      "value": 300,
-      "bonusHp": 0,
-      "baseStats": {
-        "wardRating": 28
-      },
-      "cards": [],
-      "desc": "항마(마법 저항) 위주의 반지.",
-      "classId": "neutral",
-      "visualArchetype": "ring_ward"
     },
     {
       "id": "off_cleric_shield_basic",
