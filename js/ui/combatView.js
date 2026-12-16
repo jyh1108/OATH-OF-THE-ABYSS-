@@ -23,14 +23,22 @@ export function detachCombatListeners() {
   detachCardInteraction();
 }
 
-function renderIntentOverhead(intent, enemy, visible) {
+const STACK_BADGES = ["①", "②", "③"];
+
+function renderIntentOverhead(intent, enemy, visible, stackIdx = -1) {
+  const badgeHtml =
+    stackIdx >= 0
+      ? `<span class="stack-num-badge idx-${stackIdx}">${STACK_BADGES[stackIdx] || stackIdx + 1}</span>`
+      : "";
+
   if (!visible) {
     return `
-      <div class="intent-overhead obscured" title="횃불 30% 이하로 적 의도가 숨겨졌습니다">
+      <div class="intent-overhead obscured ${stackIdx >= 0 ? "is-compact-intent" : ""}" title="횃불 30% 이하로 적 의도가 숨겨졌습니다">
+        ${badgeHtml}
         <span class="intent-icon">👁️‍🗨️</span>
         <div class="intent-vals">
           <strong>???</strong>
-          <span class="intent-sub">어둠 은폐</span>
+          <span class="intent-sub">은폐</span>
         </div>
       </div>
     `;
@@ -41,7 +49,8 @@ function renderIntentOverhead(intent, enemy, visible) {
   const rangeStr = `${intent.minRange}~${intent.maxRange}칸`;
 
   return `
-    <div class="intent-overhead" title="${intent.name} (사거리 ${rangeStr})">
+    <div class="intent-overhead ${stackIdx >= 0 ? "is-compact-intent" : ""}" title="${enemy.name} · ${intent.name} (사거리 ${rangeStr})">
+      ${badgeHtml}
       ${
         hasBlock
           ? `
@@ -237,7 +246,8 @@ export function renderCombat({
           ${[0, 1, 2, 3, 4, 5]
             .map((tileIdx) => {
               const isPlayer = player.pos === tileIdx;
-              const enemyAtTile = livingEnemies.find((e) => e.pos === tileIdx) || null;
+              const enemiesAtTile = livingEnemies.filter((e) => e.pos === tileIdx);
+              const isStackedTile = enemiesAtTile.length >= 2;
               const isWall = tileIdx === 0 || tileIdx === 5;
 
               let unitHtml = "";
@@ -272,8 +282,8 @@ export function renderCombat({
                     </div>
                   </div>
                 `;
-              } else if (enemyAtTile) {
-                const e = enemyAtTile;
+              } else if (enemiesAtTile.length === 1) {
+                const e = enemiesAtTile[0];
                 const eIntent = combat.getEnemyIntent(e);
                 const eFacesRight = e.pos < player.pos;
                 const eHpPct = Math.max(0, Math.min(100, Math.round((e.hp / Math.max(1, e.maxHp)) * 100)));
@@ -321,12 +331,86 @@ export function renderCombat({
                     </div>
                   </div>
                 `;
+              } else if (isStackedTile) {
+                const spritesHtml = enemiesAtTile
+                  .map((e, sIdx) => {
+                    const eIntent = combat.getEnemyIntent(e);
+                    const eFacesRight = e.pos < player.pos;
+                    const eFx = (fx && fx.enemyFx && fx.enemyFx[e.uid]) || null;
+                    const lungeCls = eFx && eFx.lunge ? (eFacesRight ? "fx-lunge-right" : "fx-lunge-left") : "";
+                    const hitCls = eFx && eFx.hit ? "fx-hit-shake" : "";
+                    const isSelectedTarget = primaryTarget && primaryTarget.uid === e.uid;
+
+                    return `
+                      <div class="cluster-slot-anchor cluster-pos-${sIdx} ${isSelectedTarget ? "is-front-target" : ""}">
+                        <div
+                          class="stage-unit enemy-unit in-cluster ${lungeCls} ${hitCls} ${isSelectedTarget ? "is-target-selected" : ""}"
+                          data-enemy-uid="${e.uid}"
+                          data-enemy-tile="${tileIdx}"
+                          title="${e.name} (${e.hp}/${e.maxHp}) — 클릭하여 주 표적 지정"
+                        >
+                          ${
+                            isSelectedTarget
+                              ? `<span class="enemy-target-tag compact-tag">🎯</span>`
+                              : ""
+                          }
+                          ${renderIntentOverhead(eIntent, e, intentVisible, sIdx)}
+                          ${
+                            eFx && eFx.popup
+                              ? `<div class="float-popup kind-dmg">${eFx.popup}</div>`
+                              : ""
+                          }
+                          ${renderEnemyCombatArt(e.id, {
+                            faceRight: eFacesRight,
+                            isBoss: Boolean(e.isBoss),
+                            data
+                          })}
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join("");
+
+                const hudsHtml = enemiesAtTile
+                  .map((e, sIdx) => {
+                    const eHpPct = Math.max(0, Math.min(100, Math.round((e.hp / Math.max(1, e.maxHp)) * 100)));
+                    const isSelectedTarget = primaryTarget && primaryTarget.uid === e.uid;
+                    const statusHtml = renderStatusIcons(e, false);
+                    return `
+                      <div
+                        class="cluster-hud-row ${isSelectedTarget ? "is-target-selected" : ""}"
+                        data-enemy-hud-uid="${e.uid}"
+                        data-enemy-tile="${tileIdx}"
+                        title="클릭하여 ${e.name} 표적 지정"
+                      >
+                        <span class="stack-num-badge idx-${sIdx}">${STACK_BADGES[sIdx] || sIdx + 1}</span>
+                        <div class="metallic-hp-bar enemy compact-hp">
+                          <div class="metallic-hp-fill" style="width:${eHpPct}%;"></div>
+                          <span class="metallic-hp-label">${isSelectedTarget ? "🎯" : ""}${e.name} ${e.hp}/${e.maxHp}</span>
+                        </div>
+                        ${
+                          e.block > 0
+                            ? `<div class="armor-crest enemy-crest compact-crest" title="적 방어도 ${e.block}"><span>🛡️</span><strong>${e.block}</strong></div>`
+                            : ""
+                        }
+                        ${statusHtml ? `<div class="cluster-inline-status">${statusHtml}</div>` : ""}
+                      </div>
+                    `;
+                  })
+                  .join("");
+
+                unitHtml = `
+                  <div class="tile-enemy-cluster cluster-size-${enemiesAtTile.length}">
+                    <div class="tile-cluster-sprites">${spritesHtml}</div>
+                    <div class="tile-cluster-huds">${hudsHtml}</div>
+                  </div>
+                `;
               }
 
               return `
-                <div class="floor-slot ${isWall ? "edge-wall" : ""}" data-tile="${tileIdx}">
+                <div class="floor-slot ${isWall ? "edge-wall" : ""} ${isStackedTile ? "has-enemy-stack" : ""}" data-tile="${tileIdx}">
                   <div class="floor-rune-pad">
-                    <span class="floor-pad-num">${tileIdx + 1}${isWall ? "·벽" : ""}</span>
+                    <span class="floor-pad-num">${tileIdx + 1}${isWall ? "·벽" : ""}${isStackedTile ? ` · ×${enemiesAtTile.length}` : ""}</span>
                   </div>
                   ${unitHtml}
                 </div>

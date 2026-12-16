@@ -194,7 +194,7 @@ export function bindCombatCardInteractions({
     if (arrowSvg) arrowSvg.innerHTML = "";
     if (reticleEl) reticleEl.classList.add("hidden");
     if (dropZoneEl) dropZoneEl.classList.add("hidden");
-    root.querySelectorAll(".enemy-unit").forEach((el) => {
+    root.querySelectorAll(".enemy-unit, .cluster-hud-row").forEach((el) => {
       el.classList.remove("target-locked", "target-blocked");
     });
     const playerWrap = root.querySelector(".player-unit");
@@ -216,7 +216,7 @@ export function bindCombatCardInteractions({
 
   const getEnemyHitInfo = (clientX, clientY) => {
     const enemyEls = Array.from(root.querySelectorAll(".enemy-unit[data-enemy-uid]"));
-    if (enemyEls.length === 0) return { hit: false, uid: null, el: null };
+    if (enemyEls.length === 0) return { hit: false, uid: null, el: null, hudEl: null };
 
     const checkRect = (el, pad) => {
       if (!el) return false;
@@ -229,14 +229,35 @@ export function bindCombatCardInteractions({
       );
     };
 
+    // 1) 같은 칸에 겹친 적의 개별 HP바 위에 포인터가 있으면 그 적을 최우선 정확 조준!
+    const hudRows = Array.from(root.querySelectorAll(".cluster-hud-row[data-enemy-hud-uid]"));
+    for (const hudEl of hudRows) {
+      if (checkRect(hudEl, 3)) {
+        const uid = hudEl.dataset.enemyHudUid;
+        const unitEl = enemyEls.find((u) => u.dataset.enemyUid === uid) || null;
+        const fig = (unitEl && (unitEl.querySelector(".unit-figure-wrap") || unitEl)) || hudEl;
+        const fr = fig.getBoundingClientRect();
+        return {
+          hit: true,
+          uid,
+          el: unitEl,
+          hudEl,
+          cx: fr.left + fr.width * 0.5,
+          cy: fr.top + fr.height * 0.48
+        };
+      }
+    }
+
+    // 2) 스프라이트 또는 타일 위 조준 (겹친 칸에서는 포인터와 가장 가까운 스프라이트 중심 선택)
     let best = null;
     let bestDist = Infinity;
 
     for (const el of enemyEls) {
       const uid = el.dataset.enemyUid;
       const tile = el.dataset.enemyTile;
+      const isClustered = el.classList.contains("in-cluster");
       const slotEl = tile !== undefined ? root.querySelector(`[data-tile="${tile}"]`) : null;
-      const hit = checkRect(el, 18) || checkRect(slotEl, 4);
+      const hit = checkRect(el, isClustered ? 8 : 18) || checkRect(slotEl, 4);
       if (!hit) continue;
       const fig = el.querySelector(".unit-figure-wrap") || el;
       const fr = fig.getBoundingClientRect();
@@ -245,11 +266,12 @@ export function bindCombatCardInteractions({
       const d = Math.hypot(clientX - cx, clientY - cy);
       if (d < bestDist) {
         bestDist = d;
-        best = { hit: true, uid, el, cx, cy };
+        const hudEl = root.querySelector(`.cluster-hud-row[data-enemy-hud-uid="${uid}"]`);
+        best = { hit: true, uid, el, hudEl, cx, cy };
       }
     }
 
-    return best || { hit: false, uid: null, el: null };
+    return best || { hit: false, uid: null, el: null, hudEl: null };
   };
 
   const executeCard = (card, check, targetUid = null) => {
@@ -294,7 +316,7 @@ export function bindCombatCardInteractions({
         arrowSvg.innerHTML = buildBezierArrowMarkup({ x1, y1, x2, y2, state });
       }
 
-      root.querySelectorAll(".enemy-unit").forEach((el) => {
+      root.querySelectorAll(".enemy-unit, .cluster-hud-row").forEach((el) => {
         el.classList.remove("target-locked", "target-blocked");
       });
 
@@ -307,6 +329,10 @@ export function bindCombatCardInteractions({
         if (enemyHit.el) {
           enemyHit.el.classList.toggle("target-locked", targetCheck.ok);
           enemyHit.el.classList.toggle("target-blocked", !targetCheck.ok);
+        }
+        if (enemyHit.hudEl) {
+          enemyHit.hudEl.classList.toggle("target-locked", targetCheck.ok);
+          enemyHit.hudEl.classList.toggle("target-blocked", !targetCheck.ok);
         }
         showHint(
           targetCheck.ok ? `⚔️ 놓아서 [${card.name}] 사용!` : `⚠️ ${targetCheck.reason}`,
@@ -543,11 +569,10 @@ export function bindCombatCardInteractions({
     });
   });
 
-  // 적 클릭: 카드 선택 중이면 해당 적에게 즉시 사용, 미선택 중이면 주 표적 지정
-  root.querySelectorAll(".enemy-unit[data-enemy-uid]").forEach((enemyUnitEl) => {
-    enemyUnitEl.addEventListener("click", (e) => {
+  // 적 스프라이트 또는 겹침 HP바 클릭: 카드 선택 중이면 해당 적에게 사용, 미선택 중이면 주 표적 지정
+  const bindEnemyTargetClick = (el, targetUid) => {
+    el.addEventListener("click", (e) => {
       e.stopPropagation();
-      const targetUid = enemyUnitEl.dataset.enemyUid;
       if (selectedUid !== null) {
         const card = combat.deck.hand.find((c) => c.uid === selectedUid);
         if (!card) return;
@@ -561,6 +586,13 @@ export function bindCombatCardInteractions({
         onSelectTarget(targetUid);
       }
     });
+  };
+
+  root.querySelectorAll(".enemy-unit[data-enemy-uid]").forEach((el) => {
+    bindEnemyTargetClick(el, el.dataset.enemyUid);
+  });
+  root.querySelectorAll(".cluster-hud-row[data-enemy-hud-uid]").forEach((el) => {
+    bindEnemyTargetClick(el, el.dataset.enemyHudUid);
   });
 
   // 아레나 빈 곳 클릭 시 선택 해제

@@ -1875,3 +1875,218 @@
     animation: none !important;
   }
 }
+
+/* =========================================================
+   v0.47 같은 칸 다중 적 겹침 대형 (2~3마리 구분 · ①②③ 색상 배지 · 세로 HP바)
+   ========================================================= */
+.floor-slot.has-enemy-stack .floor-pad-num {
+  color: rgba(251, 191, 36, 0.88);
+  font-weight: 800;
+}
+
+.tile-enemy-cluster {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.tile-cluster-sprites {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.cluster-slot-anchor {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 96%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.cluster-slot-anchor .enemy-unit.in-cluster {
+  pointer-events: auto;
+  filter: brightness(0.86);
+  transition: filter 0.14s ease;
+}
+
+.cluster-slot-anchor.is-front-target {
+  z-index: 14 !important;
+}
+
+.cluster-slot-anchor.is-front-target .enemy-unit.in-cluster {
+  filter: brightness(1.06);
+}
+
+/* 2마리 겹침: 좌측 후열(①) + 우측 전열(②) */
+.cluster-size-2 .cluster-pos-0 {
+  z-index: 4;
+  transform: translate(-74%, -10px) scale(0.84);
+}
+
+.cluster-size-2 .cluster-pos-1 {
+  z-index: 6;
+  transform: translate(-26%, 2px) scale(0.88);
+}
+
+/* 3마리 겹침: 중앙 후열(①) + 좌측 중열(②) + 우측 전열(③) */
+.cluster-size-3 .cluster-pos-0 {
+  z-index: 3;
+  transform: translate(-50%, -18px) scale(0.75);
+}
+
+.cluster-size-3 .cluster-pos-1 {
+  z-index: 5;
+  transform: translate(-80%, 0px) scale(0.79);
+}
+
+.cluster-size-3 .cluster-pos-2 {
+  z-index: 7;
+  transform: translate(-20%, 4px) scale(0.81);
+}
+
+/* 겹친 적 전용 컴팩트 의도 & 표적 태그 */
+.enemy-unit.in-cluster .intent-overhead.is-compact-intent {
+  padding: 2px 5px;
+  gap: 3px;
+  margin-bottom: 1px;
+}
+
+.enemy-unit.in-cluster .intent-overhead.is-compact-intent .intent-num-col span,
+.enemy-unit.in-cluster .intent-overhead.is-compact-intent .intent-range-tag {
+  display: none;
+}
+
+.enemy-target-tag.compact-tag {
+  padding: 0 5px;
+  font-size: 0.56rem;
+  margin-bottom: 1px;
+}
+
+/* ① ② ③ 색상 구분 배지 */
+.stack-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.stack-num-badge.idx-0 { color: #fca5a5; }
+.stack-num-badge.idx-1 { color: #fde047; }
+.stack-num-badge.idx-2 { color: #d8b4fe; }
+
+/* 하단 세로 스택 HP바 (겹침 없이 각 몬스터 개별 선택·타겟팅 가능) */
+.tile-cluster-huds {
+  position: relative;
+  z-index: 16;
+  width: min(158px, 114%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 1px;
+  pointer-events: auto;
+}
+
+.cluster-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 3px;
+  border-radius: 5px;
+  background: rgba(12, 10, 18, 0.88);
+  border: 1px solid rgba(120, 104, 142, 0.45);
+  cursor: pointer;
+}
+
+.cluster-hud-row.is-target-selected {
+  border-color: #f87171;
+  background: rgba(58, 16, 22, 0.94);
+  box-shadow: 0 0 8px rgba(248, 113, 113, 0.55);
+}
+
+.cluster-hud-row.target-locked {
+  border-color: #fde047;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
+}
+
+.cluster-hud-row.target-blocked {
+  border-color: #9ca3af;
+  opacity: 0.72;
+}
+
+.metallic-hp-bar.compact-hp {
+  height: 15px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.metallic-hp-bar.compact-hp .metallic-hp-label {
+  font-size: clamp(0.5rem, 0.82vw, 0.6rem);
+  padding: 0 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.armor-crest.compact-crest {
+  padding: 0 4px;
+  font-size: 0.56rem;
+  height: 15px;
+}
+
+.cluster-inline-status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.cluster-inline-status .unit-status-strip {
+  margin-top: 0;
+  gap: 2px;
+}
+
+.cluster-inline-status .c-st-chip {
+  font-size: 0.5rem;
+  padding: 0 3px;
+}
+
+@media (max-height: 520px) {
+  .cluster-size-2 .cluster-pos-0 {
+    transform: translate(-72%, -6px) scale(0.78);
+  }
+  .cluster-size-2 .cluster-pos-1 {
+    transform: translate(-28%, 2px) scale(0.82);
+  }
+  .cluster-size-3 .cluster-pos-0 {
+    transform: translate(-50%, -12px) scale(0.68);
+  }
+  .cluster-size-3 .cluster-pos-1 {
+    transform: translate(-78%, 0px) scale(0.72);
+  }
+  .cluster-size-3 .cluster-pos-2 {
+    transform: translate(-22%, 3px) scale(0.74);
+  }
+  .metallic-hp-bar.compact-hp {
+    height: 13px;
+  }
+  .armor-crest.compact-crest {
+    height: 13px;
+  }
+}

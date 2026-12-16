@@ -214,12 +214,16 @@ export class CombatSession {
     return Math.min(...alive.map((e) => Math.abs(this.player.pos - e.pos)));
   }
 
-  isTileOccupied(tileIdx, ignoreUnit = null) {
+  isTileOccupied(tileIdx, movingUnit = null) {
     if (tileIdx < 0 || tileIdx > this.maxTile) return true;
-    if (ignoreUnit !== this.player && this.player.isAlive() && this.player.pos === tileIdx) {
+    // 적은 플레이어가 서 있는 칸만 진입 불가 — 다른 적과는 같은 칸에 겹쳐 이동·공격 가능!
+    if (movingUnit && movingUnit.team === "enemy") {
+      return this.player.isAlive() && this.player.pos === tileIdx;
+    }
+    if (movingUnit !== this.player && this.player.isAlive() && this.player.pos === tileIdx) {
       return true;
     }
-    return this.enemies.some((e) => e !== ignoreUnit && e.isAlive() && e.pos === tileIdx);
+    return this.enemies.some((e) => e !== movingUnit && e.isAlive() && e.pos === tileIdx);
   }
 
   addLog(msg) {
