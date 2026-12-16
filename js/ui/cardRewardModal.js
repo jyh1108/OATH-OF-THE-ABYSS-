@@ -1,5 +1,6 @@
 /**
- * 슬레이 더 스파이어 스타일 직업 전용 카드 보상 (3택 1) & 현재 덱 확인/제거 모달
+ * 슬레이 더 스파이어 스타일 직업 전용 카드 보상 (3택 1) & 현재 덱 확인/제거 모달 (v0.52)
+ * - 전투 손패와 통일된 3:4 세로형 고딕 수집 카드 디자인 (이중 금테 · 코스트 메달 · 등급 보석 · 일러스트 · 양피지)
  */
 import { RARITY_META } from "../engine/cardRewards.js";
 import { renderCardArtSvg, renderCardRarityGemSvg } from "./combatArt.js";
@@ -16,31 +17,37 @@ const TYPE_LABEL = {
 function renderDraftCardHtml(card, idx, accentColor, extraAttr = "") {
   const rarity = card.rarity || "common";
   const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "일반";
-  const rangeText = card.minRange ? `사거리 ${card.minRange}~${card.maxRange}칸` : "거리 무관";
+  const rangeText = card.minRange ? `${card.minRange}~${card.maxRange}칸` : "전체";
   const typeLabel = TYPE_LABEL[card.type] || "카드";
+  const rangeIco = card.damageKind === "magic" ? "🔮" : card.damage ? "⚔️" : "";
 
   return `
-    <button
-      class="draft-card type-${card.type} rarity-${rarity}"
-      style="--draft-accent:${accentColor};"
-      data-draft-idx="${idx}"
-      ${extraAttr}
-    >
-      <div class="draft-card-top">
-        <span class="card-cost">${card.cost}</span>
-        <span class="draft-rarity-pill rarity-${rarity} with-gem">${renderCardRarityGemSvg(rarity)} ${rLabel}</span>
-      </div>
+    <div class="reward-card-slot">
+      <button
+        type="button"
+        class="draft-card gothic-reward-card type-${card.type} rarity-${rarity}"
+        style="--draft-accent:${accentColor};"
+        data-draft-idx="${idx}"
+        ${extraAttr}
+      >
+        <span class="reward-gem-cost">${card.cost}</span>
+        <span class="reward-top-gem">${renderCardRarityGemSvg(rarity)}</span>
 
-      <div class="draft-card-art-frame">${renderCardArtSvg(card)}</div>
+        <div class="reward-art-frame">
+          ${renderCardArtSvg(card)}
+          <span class="reward-range-pill">${rangeIco}${rangeText}</span>
+        </div>
 
-      <div class="draft-card-body">
-        <div class="draft-card-title">${card.name}</div>
-        <div class="draft-card-meta">${typeLabel} · ${rangeText}${card.exhaust ? " · 소멸" : ""}</div>
-        <div class="draft-card-desc">${card.desc}</div>
-      </div>
+        <div class="reward-name-ribbon">${card.name}</div>
 
-      <div class="draft-card-cta">덱에 추가 ✦</div>
-    </button>
+        <div class="reward-body-parchment">
+          <div class="reward-meta-line">${typeLabel} · ${rLabel}${card.exhaust ? " · 소멸" : ""}</div>
+          <p class="reward-desc-text">${card.desc}</p>
+        </div>
+
+        <div class="reward-card-cta">✦ 덱에 추가</div>
+      </button>
+    </div>
   `;
 }
 
@@ -60,22 +67,22 @@ export function showCardRewardModal({
     ? "👑 보스 토벌 — 희귀 직업 카드 보상!"
     : isElite
     ? "💀 강적 처치 — 고급·희귀 직업 카드 보상!"
-    : `🃏 ${classDef.name} 전용 카드 보상 (3택 1)`;
+    : `🃏 ${classDef.name} 전용 카드 보상`;
 
   root.classList.remove("hidden");
   root.innerHTML = `
     <div class="draft-modal-box fx-enter" style="--draft-accent:${accent};">
       <div class="draft-modal-head">
-        <div>
-          <span class="draft-class-tag">${classDef.icon} ${classDef.name} 전용 카드 풀</span>
+        <div class="draft-head-row">
+          <span class="draft-class-tag">${classDef.icon} ${classDef.name}</span>
           <h2>${tierBanner}</h2>
-          <p class="muted" style="font-size:0.78rem;">
-            <strong>${enemyName}</strong> 처치! 이번 탐험 덱에 합류시킬 전용 카드 1장을 고르세요.
-          </p>
         </div>
+        <p class="muted draft-head-sub">
+          <strong>${enemyName}</strong> 처치! 덱에 합류시킬 카드 1장을 선택하세요.
+        </p>
       </div>
 
-      <div class="draft-card-grid">
+      <div class="draft-card-stage">
         ${choices.map((card, idx) => renderDraftCardHtml(card, idx, accent)).join("")}
       </div>
 
@@ -125,21 +132,26 @@ export function showDeckViewerModal({
       if (!c) return "";
       const rarity = c.rarity || "common";
       const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "일반";
-      const rangeText = c.minRange ? `사거리 ${c.minRange}~${c.maxRange}` : "거리 무관";
+      const rangeText = c.minRange ? `${c.minRange}~${c.maxRange}칸` : "전체";
+      const rangeIco = c.damageKind === "magic" ? "🔮" : c.damage ? "⚔️" : "";
       return `
         <button
-          class="deck-mini-card type-${c.type} rarity-${rarity} ${isRemove ? "removable" : ""}"
+          type="button"
+          class="deck-mini-card gothic-mini-card type-${c.type} rarity-${rarity} ${isRemove ? "removable" : ""}"
           data-deck-idx="${idx}"
           ${isRemove ? "" : "disabled"}
-          title="${c.desc}"
+          title="${c.name} — ${c.desc}"
         >
-          <div class="deck-mini-top">
-            <span class="card-cost" style="width:20px;height:20px;font-size:0.72rem;">${c.cost}</span>
-            <span class="draft-rarity-pill rarity-${rarity} with-gem">${renderCardRarityGemSvg(rarity)} ${rLabel}</span>
+          <span class="reward-gem-cost mini">${c.cost}</span>
+          <span class="reward-top-gem mini">${renderCardRarityGemSvg(rarity)}</span>
+          <div class="deck-mini-art">
+            ${renderCardArtSvg(c)}
+            <span class="reward-range-pill mini">${rangeIco}${rangeText}</span>
           </div>
-          <div class="deck-mini-title">${c.icon} ${c.name}</div>
-          <div class="deck-mini-range">${rangeText}${c.exhaust ? " · 소멸" : ""}</div>
-          <div class="deck-mini-desc">${c.desc}</div>
+          <div class="reward-name-ribbon mini">${c.name}</div>
+          <div class="reward-body-parchment mini">
+            <p class="deck-mini-desc">${c.desc}</p>
+          </div>
           ${isRemove ? `<div class="deck-remove-cta">🗑️ 제거 (-${removeCost}G)</div>` : ""}
         </button>
       `;

@@ -479,8 +479,11 @@ export function renderCombat({
               const rarity = card.rarity || "common";
               const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "";
               const offset = i - midIdx;
-              const rot = (offset * (hand.length > 6 ? 1.1 : 1.6)).toFixed(1);
-              const liftY = Math.min(2.5, Math.abs(offset) * Math.abs(offset) * 0.55).toFixed(1);
+              const maxOff = Math.max(1, midIdx);
+              const norm = hand.length <= 1 ? 1 : offset / maxOff; // -1..+1
+              const arcNorm = hand.length <= 1 ? 1 : norm * norm;  // 중앙 0, 양끝 1
+              const rotStep = hand.length >= 7 ? 3.5 : hand.length >= 6 ? 4.2 : 5.0;
+              const rot = (hand.length <= 1 ? 0 : offset * rotStep).toFixed(1);
               const isFresh = !prevHandUids.has(card.uid);
               const baseZ = 10 + i;
 
@@ -488,7 +491,7 @@ export function renderCombat({
                 <button
                   type="button"
                   class="gothic-card type-${card.type} rarity-${rarity} ${isFresh ? "card-fresh" : ""} ${check.ok ? "" : "card-unplayable"}"
-                  style="--fan-rot:${rot}deg; --fan-y:${liftY}px; z-index:${baseZ};"
+                  style="--fan-rot:${rot}deg; --fan-arc-norm:${arcNorm.toFixed(3)}; z-index:${baseZ};"
                   data-card-uid="${card.uid}"
                   data-base-z="${baseZ}"
                   aria-disabled="${check.ok ? "false" : "true"}"

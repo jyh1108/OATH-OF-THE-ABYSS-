@@ -3321,3 +3321,235 @@
     height: 12px;
   }
 }
+
+/* =========================================================
+   v0.52 1) 확대 카드 무잘림 정비  2) 손에 쥐고 펼친 부채꼴 호(Arc) 손패
+   ========================================================= */
+
+/* --- A) 손에 쥐고 펼친 자연스러운 부채꼴 곡선(Arc) --- */
+.combat-viewport.fullbleed-combat .hand-fan-zone {
+  --fan-arc-px: 18px;
+  padding: 14px 8px 6px;
+}
+
+.combat-viewport.fullbleed-combat .combat-bottom-deck {
+  padding: 6px clamp(10px, 1.8vw, 22px) clamp(12px, 2.2vh, 18px);
+}
+
+.combat-viewport.fullbleed-combat .gothic-card {
+  --fan-arc-norm: 1;
+  --fan-y: calc((var(--fan-arc-norm) - 1) * var(--fan-arc-px));
+  margin: 0 clamp(-14px, -1.2vw, -7px);
+  transform: translateY(var(--fan-y)) rotate(var(--fan-rot));
+  transform-origin: 50% 105%;
+}
+
+.combat-viewport.fullbleed-combat .gothic-card:hover:not(:disabled),
+.combat-viewport.fullbleed-combat .gothic-card.is-selected:not(:disabled) {
+  transform: translateY(calc(var(--fan-y) - 22px)) rotate(0deg) scale(1.13);
+}
+
+.combat-viewport.fullbleed-combat .gothic-card.is-inspecting {
+  transform: translateY(calc(var(--fan-y) - 18px)) rotate(0deg) scale(1.08);
+}
+
+/* --- B) 꾹 누르기 확대 카드 프리뷰: 뷰포트 중앙 안전 배치 + 상/하 무잘림 + 고딕 카드 마감 --- */
+.combat-viewport.fullbleed-combat .cb-card-zoom {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-height: calc(100% - 12px);
+  z-index: 85;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame {
+  position: relative;
+  width: clamp(188px, 24vw, 226px);
+  max-height: calc(100dvh - 54px);
+  padding: 9px 9px 8px;
+  gap: 5px;
+  border-radius: 13px;
+  border: 2.8px solid #b58d4d;
+  overflow: visible;
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.94),
+    0 0 24px rgba(227, 150, 62, 0.42),
+    inset 0 1px 0 rgba(255, 238, 195, 0.42);
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 9px;
+  border: 1px solid rgba(235, 200, 125, 0.34);
+  pointer-events: none;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame.type-attack  { border-color: #c85242; background: linear-gradient(180deg, #5d201d 0%, #2d1112 55%, #16090c 100%); }
+.combat-viewport.fullbleed-combat .zoom-card-frame.type-defense { border-color: #5b9ad6; background: linear-gradient(180deg, #254569 0%, #15283f 55%, #0b1524 100%); }
+.combat-viewport.fullbleed-combat .zoom-card-frame.type-move    { border-color: #4aa86d; background: linear-gradient(180deg, #1f4c31 0%, #122d1e 55%, #091810 100%); }
+.combat-viewport.fullbleed-combat .zoom-card-frame.type-skill   { border-color: #9e6ce3; background: linear-gradient(180deg, #412366 0%, #24133d 55%, #11091f 100%); }
+.combat-viewport.fullbleed-combat .zoom-card-frame.rarity-rare  { border-color: #f3c852; }
+
+.zoom-cost-medal {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #bae6fd 0%, #0284c7 52%, #0c3154 100%);
+  border: 2.2px solid #f3cf7a;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.92);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  z-index: 6;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame > .card-rarity-gem {
+  top: -8px;
+  width: 18px;
+  height: 18px;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-left: 20px;
+  min-height: 22px;
+}
+
+.combat-viewport.fullbleed-combat .zoom-type-pill,
+.combat-viewport.fullbleed-combat .zoom-card-top .draft-rarity-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 0.66rem;
+  padding: 2px 7px;
+  line-height: 1.15;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-art-box {
+  height: clamp(72px, 16dvh, 102px);
+  border-radius: 6px 6px 0 0;
+  border-bottom: none;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-title-ribbon {
+  padding: 3px 6px;
+  border-radius: 2px;
+  font-size: 0.86rem;
+  margin-top: -5px;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment {
+  padding: 6px 8px;
+  border-radius: 0 0 6px 6px;
+  border-top: none;
+  margin-top: -5px;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment p {
+  font-size: 0.76rem;
+  line-height: 1.34;
+}
+
+.combat-viewport.fullbleed-combat .zoom-status-foot {
+  font-size: 0.66rem;
+  padding: 3px 6px;
+  line-height: 1.25;
+}
+
+/* --- C) 모바일 가로 화면(<= 520px): 부채꼴 호 + 컴팩트 무잘림 확대 카드 --- */
+@media (max-height: 520px) {
+  .combat-viewport.fullbleed-combat .combat-bottom-deck {
+    padding: 2px 6px 9px;
+  }
+  .combat-viewport.fullbleed-combat .hand-fan-zone {
+    --fan-arc-px: 11px;
+    padding: 10px 2px 3px;
+  }
+  .combat-viewport.fullbleed-combat .gothic-card {
+    margin: 0 clamp(-10px, -1vw, -5px);
+  }
+  /* 확대 카드: 총 높이 ~220~242px로 상/하 50px+ 안전 여백 확보! */
+  .combat-viewport.fullbleed-combat .zoom-card-frame {
+    width: clamp(172px, 23vw, 198px);
+    padding: 7px 7px 6px;
+    gap: 4px;
+    border-radius: 11px;
+    border-width: 2.4px;
+  }
+  .zoom-cost-medal {
+    top: -6px;
+    left: -6px;
+    width: 24px;
+    height: 24px;
+    font-size: 0.78rem;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame > .card-rarity-gem {
+    top: -7px;
+    width: 16px;
+    height: 16px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-top {
+    padding-left: 16px;
+    min-height: 18px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-type-pill,
+  .combat-viewport.fullbleed-combat .zoom-card-top .draft-rarity-pill {
+    font-size: 0.58rem;
+    padding: 1px 6px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-art-box {
+    height: clamp(54px, 16dvh, 72px);
+  }
+  .combat-viewport.fullbleed-combat .zoom-range-badge {
+    font-size: 0.56rem;
+    padding: 1px 5px;
+    bottom: 3px;
+    right: 3px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-title-ribbon {
+    padding: 2px 5px;
+    font-size: 0.76rem;
+    margin-top: -4px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment {
+    padding: 4px 6px;
+    margin-top: -4px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment p {
+    font-size: 0.66rem;
+    line-height: 1.26;
+  }
+  .combat-viewport.fullbleed-combat .zoom-status-foot {
+    font-size: 0.58rem;
+    padding: 2.5px 5px;
+  }
+}
+
+@media (max-height: 375px) {
+  .combat-viewport.fullbleed-combat .hand-fan-zone {
+    --fan-arc-px: 9px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame {
+    width: 166px;
+    padding: 6px;
+    gap: 3px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-art-box {
+    height: 50px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment p {
+    font-size: 0.62rem;
+    line-height: 1.2;
+  }
+}

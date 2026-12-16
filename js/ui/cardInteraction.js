@@ -52,20 +52,24 @@ function renderZoomCardHtml(card, check) {
   const rarity = card.rarity || "common";
   const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "일반";
   const typeLabel = TYPE_LABELS[card.type] || "카드";
-  const rangeText = card.minRange ? `사거리 ${card.minRange}~${card.maxRange}칸` : "거리 무관";
+  const shortTypeLabel =
+    card.damageKind === "magic" ? "🔮 마법" : card.damage ? "⚔️ 물리" : typeLabel;
+  const rangeText = card.minRange ? `${card.minRange}~${card.maxRange}칸` : "전체";
   const targetKindText = isTargetedCard(card) ? "🎯 적에게 드래그하여 사용" : "✨ 위로 드래그하여 사용";
 
   return `
     <div class="zoom-card-frame type-${card.type} rarity-${rarity} ${check.ok ? "" : "unplayable"}">
+      <span class="zoom-cost-medal">${card.cost}</span>
+      ${renderCardRarityGemSvg(rarity)}
+
       <div class="zoom-card-top">
-        <span class="zoom-cost-gem">${card.cost}</span>
-        <span class="zoom-type-pill">${card.damageKind === "magic" ? "🔮 마법·스킬" : card.damage ? "⚔️ 물리 공격" : typeLabel}</span>
+        <span class="zoom-type-pill">${shortTypeLabel}</span>
         <span class="draft-rarity-pill rarity-${rarity} with-gem">${renderCardRarityGemSvg(rarity)} ${rLabel}</span>
       </div>
 
       <div class="zoom-art-box">
         ${renderCardArtSvg(card)}
-        <span class="zoom-range-badge">${rangeText}${card.exhaust ? " · 소멸" : ""}</span>
+        <span class="zoom-range-badge">${card.damageKind === "magic" ? "🔮" : card.damage ? "⚔️" : ""}${rangeText}${card.exhaust ? " · 소멸" : ""}</span>
       </div>
 
       <div class="zoom-title-ribbon">${card.name}</div>
