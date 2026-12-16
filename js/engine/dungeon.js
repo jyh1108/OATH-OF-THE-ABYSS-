@@ -20,7 +20,9 @@ export function createDungeonRun(profile, data, mode = "normal") {
   const packBonus = profile.selectedPerks.includes("perk_pack_mule") ? 4 : 0;
 
   const bagGrid = createGrid(BAG_COLS, BAG_ROWS);
-  const safeGrid = createGrid(2, 2);
+  const safeCols = Math.max(1, hideoutBonuses.safeCols || 1);
+  const safeRows = Math.max(1, hideoutBonuses.safeRows || 1);
+  const safeGrid = createGrid(safeCols, safeRows);
 
   // 로비 가방(10×5 = 50칸)에 미리 챙겨둔 아이템을 원래 좌표 그대로 던전 가방에 지참
   const preBag = buildLobbyBagGrid(profile, data);

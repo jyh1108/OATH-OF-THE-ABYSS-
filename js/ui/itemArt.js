@@ -132,8 +132,28 @@ function escapeIconAttr(val) {
  * - 무기/방패(weapon, offhand): assets/character/weapons/icons/*.png 최우선 사용
  * - 방어구/장신구: assets/icons/*.png (visualArchetype / 슬롯 기준)
  */
+const NON_EQUIP_PNG_ICONS = new Set([
+  "loot_potion",
+  "loot_torch_oil",
+  "loot_ruby",
+  "loot_ring",
+  "loot_chalice",
+  "loot_crown",
+  "loot_key",
+  "loot_relic_tablet",
+  "loot_dragon_heart",
+  "mat_scrap_iron",
+  "mat_ash_timber",
+  "mat_crypt_herb",
+  "mat_ember_core",
+  "mat_abyss_shard"
+]);
+
 export function resolveEquipmentIconSrc(item) {
   if (!item) return null;
+  if (item.id && NON_EQUIP_PNG_ICONS.has(item.id)) {
+    return `./assets/icons/${item.id}.png`;
+  }
   const isEquip = item.kind === "equipment" || Boolean(item.slot);
   if (!isEquip) return null;
 

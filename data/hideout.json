@@ -314,6 +314,55 @@
           }
         }
       ]
+    },
+    {
+      "id": "safebox",
+      "name": "비밀 안전함",
+      "icon": "🔒",
+      "desc": "사망 시에도 전리품을 지키는 안전 보관함의 크기를 확장합니다. (기본 1×1 · 1칸)",
+      "levels": [
+        {
+          "level": 1,
+          "gold": 50,
+          "materials": {
+            "mat_scrap_iron": 2,
+            "mat_ash_timber": 1
+          },
+          "effectText": "안전 보관함 2×1 확장 (2칸)",
+          "effects": {
+            "safeCols": 2,
+            "safeRows": 1
+          }
+        },
+        {
+          "level": 2,
+          "gold": 120,
+          "materials": {
+            "mat_scrap_iron": 4,
+            "mat_ash_timber": 2,
+            "mat_ember_core": 1
+          },
+          "effectText": "안전 보관함 2×2 확장 (4칸)",
+          "effects": {
+            "safeCols": 2,
+            "safeRows": 2
+          }
+        },
+        {
+          "level": 3,
+          "gold": 240,
+          "materials": {
+            "mat_scrap_iron": 5,
+            "mat_ember_core": 2,
+            "mat_abyss_shard": 2
+          },
+          "effectText": "안전 보관함 3×2 확장 (6칸)",
+          "effects": {
+            "safeCols": 3,
+            "safeRows": 2
+          }
+        }
+      ]
     }
   ],
   "recipes": [

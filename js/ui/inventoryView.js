@@ -19,7 +19,11 @@ function renderGridItems(grid, zone, selected) {
       const rar = normalizeRarity(it.rarity);
       const qty = Math.max(1, it.qty || 1);
       const maxStack = getItemMaxStack(it);
-      const isTiny = zone === "bag" && it.w === 1 && it.h === 1;
+      const isTiny = it.w === 1 && it.h === 1;
+      const isShort = it.h === 1;
+      const isSafeZone = zone === "safe";
+      const showName = !isShort && !isSafeZone;
+      const showSize = !isShort && !isSafeZone;
       const cls = [
         "tetris-item",
         `kind-${it.kind}`,
@@ -27,8 +31,10 @@ function renderGridItems(grid, zone, selected) {
         it.type ? `type-${it.type}` : "",
         it.safeAllowed ? "safe-ok" : "",
         isSel ? "selected" : "",
-        isTiny ? "tiny-cell" : ""
-      ].join(" ");
+        isTiny ? "tiny-cell" : "",
+        isShort && !isTiny ? "short-cell" : "",
+        isSafeZone ? "in-safe" : ""
+      ].filter(Boolean).join(" ");
       const style = `grid-column:${it.x + 1} / span ${it.w}; grid-row:${it.y + 1} / span ${it.h};`;
       return `
         <button
@@ -41,10 +47,10 @@ function renderGridItems(grid, zone, selected) {
         >
           ${it.twoHanded ? '<span class="tetris-2h-pill">양손</span>' : ""}
           <div class="tetris-art-wrap">${renderItemArtSvg(it)}</div>
-          ${!isTiny ? `<span class="tetris-item-name rarity-${rar}">${it.name}</span>` : ""}
-          ${!isTiny ? `<span class="tetris-item-size">${it.w}×${it.h}</span>` : ""}
+          ${showName ? `<span class="tetris-item-name rarity-${rar}">${it.name}</span>` : ""}
+          ${showSize ? `<span class="tetris-item-size">${it.w}×${it.h}</span>` : ""}
           ${
-            maxStack > 1
+            qty > 1
               ? `<span class="tetris-stack-qty ${qty >= maxStack ? "full" : ""}">×${qty}</span>`
               : ""
           }
@@ -195,22 +201,22 @@ export function renderInventoryOverlay({
 
               <div class="safe-bottom-bar">
                 <div class="safe-bar-grid">
-                  <div class="tetris-wrap safe-box-compact">
-                    <div class="tetris-bg-grid safe-2x2">
-                      ${Array.from({ length: 4 }, () => '<div class="tetris-slot"></div>').join("")}
+                  <div class="tetris-wrap safe-box-compact safe-dim-${run.safeGrid.cols}x${run.safeGrid.rows}" style="--safe-cols:${run.safeGrid.cols};--safe-rows:${run.safeGrid.rows};">
+                    <div class="tetris-bg-grid safe-dyn" style="grid-template-columns:repeat(${run.safeGrid.cols},minmax(0,1fr));grid-template-rows:repeat(${run.safeGrid.rows},minmax(0,1fr));">
+                      ${Array.from({ length: run.safeGrid.cols * run.safeGrid.rows }, () => '<div class="tetris-slot"></div>').join("")}
                     </div>
-                    <div class="tetris-items-layer safe-2x2" data-drop-grid="safe">
+                    <div class="tetris-items-layer safe-dyn" data-drop-grid="safe" style="grid-template-columns:repeat(${run.safeGrid.cols},minmax(0,1fr));grid-template-rows:repeat(${run.safeGrid.rows},minmax(0,1fr));">
                       ${renderGridItems(run.safeGrid, "safe", run.selectedInv)}
                     </div>
                   </div>
                 </div>
                 <div class="safe-bar-info">
-                  <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                     <strong style="color:var(--accent-torch);font-size:0.78rem;">🔒 안전 보관함 (${safeStats.usedCells}/${safeStats.totalCells})</strong>
-                    <span class="badge">사망 시 보존</span>
+                    <span class="badge">${run.safeGrid.cols}×${run.safeGrid.rows} · 사망 시 보존</span>
                   </div>
                   <p class="muted" style="font-size:0.68rem;margin-top:3px;">
-                    보석·열쇠·횃불 기름·약초·희귀 재료를 드래그해 안전 보관함에 넣어두면 사망해도 잃지 않습니다.
+                    보석·열쇠·횃불 기름·약초·희귀 재료를 보관합니다. 은신처 하이드아웃 <strong>[🔒 비밀 안전함]</strong>에서 칸수를 늘릴 수 있습니다.
                   </p>
                 </div>
               </div>

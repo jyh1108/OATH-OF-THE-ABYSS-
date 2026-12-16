@@ -470,3 +470,57 @@
     height: 52px;
   }
 }
+
+/* =========================================================
+   v0.46 전리품 화면 플로팅 상세정보창 & 동적 안전함 크기
+   ========================================================= */
+.loot-card.is-revealed {
+  cursor: pointer;
+}
+
+.loot-card.is-revealed.is-selected-loot {
+  box-shadow: 0 0 0 2px #fff1c9, 0 0 14px rgba(250, 204, 21, 0.45) !important;
+}
+
+.loot-inv-grids-wrap {
+  position: relative;
+}
+
+.loot-safe-grid-wrap {
+  width: auto !important;
+  height: auto !important;
+  flex-shrink: 0;
+}
+
+.loot-tetris-safe {
+  --safe-unit: clamp(34px, 7vh, 44px);
+  width: calc(var(--safe-cols, 1) * var(--safe-unit) + 10px) !important;
+  height: calc(var(--safe-rows, 1) * var(--safe-unit) + 10px) !important;
+}
+
+.loot-safe-grid-wrap.safe-dim-1x1 .loot-tetris-safe {
+  --safe-unit: clamp(42px, 8.6vh, 52px);
+}
+
+.loot-float-popover {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  z-index: 30;
+  max-height: 76%;
+  overflow-y: auto;
+}
+
+@media (max-height: 520px) {
+  .loot-tetris-safe {
+    --safe-unit: 30px;
+  }
+  .loot-safe-grid-wrap.safe-dim-1x1 .loot-tetris-safe {
+    --safe-unit: 40px;
+  }
+  .loot-float-popover {
+    padding: 6px 8px;
+    max-height: 86%;
+  }
+}

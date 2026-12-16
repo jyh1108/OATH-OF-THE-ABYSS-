@@ -59,6 +59,7 @@ export function renderLobbyHideout({
   if (bonuses.firstTurnBonusDraw > 0) activeBuffChips.push(`🃏 1턴 드로우 +${bonuses.firstTurnBonusDraw}`);
   if (bonuses.altarHealBonus > 0) activeBuffChips.push(`🔮 제단 회복 +${bonuses.altarHealBonus}`);
   if (bonuses.firstTurnBonusEnergy > 0) activeBuffChips.push(`⚡ 1턴 행동력 +${bonuses.firstTurnBonusEnergy}`);
+  activeBuffChips.push(`🔒 안전함 ${bonuses.safeCols || 1}×${bonuses.safeRows || 1} (${(bonuses.safeCols || 1) * (bonuses.safeRows || 1)}칸)`);
 
   const suppliesCountPot = profile.supplies.loot_potion || 0;
   const suppliesCountOil = profile.supplies.loot_torch_oil || 0;

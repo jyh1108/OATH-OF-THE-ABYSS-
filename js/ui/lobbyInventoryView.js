@@ -84,11 +84,12 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
         const qty = Math.max(1, it.qty || 1);
         const maxStack = getItemMaxStack(it);
         const isTiny = it.w === 1 && it.h === 1;
+        const isShort = it.h === 1;
         const style = `grid-column:${it.x + 1} / span ${it.w}; grid-row:${it.y + 1} / span ${it.h};`;
         return `
           <button
             type="button"
-            class="tetris-item kind-${it.kind || "equipment"} rarity-box-${rar} ${isSel ? "selected" : ""} ${isTiny ? "tiny-cell" : ""}"
+            class="tetris-item kind-${it.kind || "equipment"} rarity-box-${rar} ${it.safeAllowed ? "safe-ok" : ""} ${isSel ? "selected" : ""} ${isTiny ? "tiny-cell" : ""} ${isShort && !isTiny ? "short-cell" : ""}"
             style="${style}"
             data-inv-zone="${zone}"
             data-inv-uid="${it.uid}"
@@ -96,10 +97,10 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
           >
             ${it.twoHanded ? '<span class="tetris-2h-pill">양손</span>' : ""}
             <div class="tetris-art-wrap">${renderItemArtSvg(it)}</div>
-            ${!isTiny ? `<span class="tetris-item-name rarity-${rar}">${it.name}</span>` : ""}
-            ${!isTiny ? `<span class="tetris-item-size">${it.w}×${it.h}</span>` : ""}
+            ${!isShort ? `<span class="tetris-item-name rarity-${rar}">${it.name}</span>` : ""}
+            ${!isShort ? `<span class="tetris-item-size">${it.w}×${it.h}</span>` : ""}
             ${
-              maxStack > 1
+              qty > 1
                 ? `<span class="tetris-stack-qty ${qty >= maxStack ? "full" : ""}">×${qty}</span>`
                 : ""
             }

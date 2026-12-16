@@ -8,7 +8,8 @@ export const DEFAULT_HIDEOUT_STATE = {
   forge: 0,
   alchemy: 0,
   vault: 0,
-  altar: 0
+  altar: 0,
+  safebox: 0
 };
 
 export function ensureHideoutFields(profile) {
@@ -45,7 +46,9 @@ export function getHideoutBonuses(profile, data) {
     goldBonusRate: 0,
     firstTurnBonusDraw: 0,
     altarHealBonus: 0,
-    firstTurnBonusEnergy: 0
+    firstTurnBonusEnergy: 0,
+    safeCols: 1,
+    safeRows: 1
   };
 
   if (!profile || !data || !data.facilities) return bonuses;
@@ -57,7 +60,7 @@ export function getHideoutBonuses(profile, data) {
     const lvDef = fac.levels.find((l) => l.level === lv) || fac.levels[lv - 1];
     if (!lvDef || !lvDef.effects) return;
     Object.entries(lvDef.effects).forEach(([k, val]) => {
-      if (k === "consumableBonusRate") {
+      if (k === "consumableBonusRate" || k === "safeCols" || k === "safeRows") {
         bonuses[k] = Math.max(bonuses[k], val);
       } else {
         bonuses[k] = (bonuses[k] || 0) + val;

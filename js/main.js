@@ -333,6 +333,9 @@ function renderLoot() {
       }
       addItemToGrid(app.run.bagGrid, stripMeta(target));
       container.items.splice(idx, 1);
+      if (app.run.selectedInv && app.run.selectedInv.zone === "loot" && app.run.selectedInv.lootUid === lootUid) {
+        app.run.selectedInv = null;
+      }
       soundFx.playLoot();
       updateBurdenCards(app.run);
       renderTopStatus();
@@ -348,6 +351,9 @@ function renderLoot() {
       }
       addItemToGrid(app.run.safeGrid, stripMeta(target));
       container.items.splice(idx, 1);
+      if (app.run.selectedInv && app.run.selectedInv.zone === "loot" && app.run.selectedInv.lootUid === lootUid) {
+        app.run.selectedInv = null;
+      }
       soundFx.playLoot();
       renderTopStatus();
       renderLoot();
@@ -364,6 +370,9 @@ function renderLoot() {
         }
       });
       container.items = kept;
+      if (app.run.selectedInv && app.run.selectedInv.zone === "loot") {
+        app.run.selectedInv = null;
+      }
       if (addedAny) {
         soundFx.playLoot();
         updateBurdenCards(app.run);
@@ -1130,7 +1139,7 @@ function handleInvAction(action) {
     } else {
       showModal({
         title: "🔒 안전 보관함 공간 부족",
-        bodyHtml: "<p>2×2 안전 보관함에 빈 자리가 부족합니다.</p>",
+        bodyHtml: `<p>${app.run.safeGrid.cols}×${app.run.safeGrid.rows} 안전 보관함에 빈 자리가 부족합니다. 은신처 하이드아웃 [🔒 비밀 안전함]에서 칸수를 확장할 수 있습니다.</p>`,
         actions: [{ label: "확인", className: "btn-primary" }]
       });
     }
