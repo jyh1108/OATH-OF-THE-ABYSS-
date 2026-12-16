@@ -99,11 +99,11 @@ function rollMonsterPack(floor, floorDef, maxCount = 3) {
   const r = Math.random();
   let count = 1;
   if (floor <= 1) {
-    count = r < 0.45 ? 1 : r < 0.83 ? 2 : 3;
+    count = r < 0.35 ? 1 : r < 0.77 ? 2 : 3;
   } else if (floor === 2) {
-    count = r < 0.30 ? 1 : r < 0.75 ? 2 : 3;
+    count = r < 0.22 ? 1 : r < 0.67 ? 2 : 3;
   } else {
-    count = r < 0.20 ? 1 : r < 0.65 ? 2 : 3;
+    count = r < 0.15 ? 1 : r < 0.58 ? 2 : 3;
   }
   count = Math.min(maxCount, count);
   const pool = floorDef.enemies || ["skeleton_swordsman"];
@@ -228,20 +228,22 @@ export function generateFloorMap(floor, data) {
 
   openRooms.sort(() => Math.random() - 0.5);
 
+  // 몬스터 조우 확률 대폭 상향:
+  // 10×6(열린 51방) 중 전투방 ~28곳 + 보물수호 6곳 + 강적/보스 1곳 = 약 70% 이상 몬스터 조우!
   const fixedEvents = [
-    "treasure", "treasure", "treasure", "treasure", "treasure",
-    "salvage", "salvage", "salvage", "salvage", "salvage", "salvage",
-    "campfire", "campfire", "campfire", "campfire",
-    "altar", "altar", "altar",
-    "trap", "trap", "trap", "trap",
-    "merchant", "merchant"
+    "treasure", "treasure", "treasure", "treasure", "treasure", "treasure",
+    "salvage", "salvage", "salvage",
+    "campfire", "campfire",
+    "altar", "altar",
+    "trap", "trap",
+    "merchant"
   ];
 
   openRooms.forEach((pos, idx) => {
     const cell = grid[pos.r][pos.c];
     let t = fixedEvents[idx];
     if (!t) {
-      t = Math.random() < 0.78 ? "combat" : "empty";
+      t = Math.random() < 0.94 ? "combat" : "empty";
     }
     cell.type = t;
 

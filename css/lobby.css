@@ -13,8 +13,7 @@
   border: 1px solid rgba(148, 114, 60, 0.55);
   background:
     radial-gradient(circle at 48% 44%, rgba(227, 150, 62, 0.14) 0%, rgba(20, 16, 28, 0.35) 45%, rgba(9, 8, 13, 0.78) 85%);
-  backdrop-filter: blur(3px);
-  box-shadow: var(--shadow-deep), inset 0 0 40px rgba(0, 0, 0, 0.6);
+box-shadow: var(--shadow-deep), inset 0 0 40px rgba(0, 0, 0, 0.6);
   overflow: hidden;
 }
 

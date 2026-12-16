@@ -233,12 +233,12 @@ export function renderCombat({
           </div>
         </div>
 
-        <div class="battle-stage-5slots" id="arena-5tiles">
-          ${[0, 1, 2, 3, 4]
+        <div class="battle-stage-5slots stage-6slots" id="arena-5tiles">
+          ${[0, 1, 2, 3, 4, 5]
             .map((tileIdx) => {
               const isPlayer = player.pos === tileIdx;
               const enemyAtTile = livingEnemies.find((e) => e.pos === tileIdx) || null;
-              const isWall = tileIdx === 0 || tileIdx === 4;
+              const isWall = tileIdx === 0 || tileIdx === 5;
 
               let unitHtml = "";
               if (isPlayer) {

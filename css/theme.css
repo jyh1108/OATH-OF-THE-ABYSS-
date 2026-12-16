@@ -168,7 +168,6 @@ button:disabled {
 
 .item-grade-legendary {
   filter: brightness(1.18) contrast(1.12) saturate(1.22) drop-shadow(0 0 8px rgba(251, 191, 36, 0.82));
-  animation: legendaryGradeShimmer 2.8s ease-in-out infinite;
 }
 
 @keyframes legendaryGradeShimmer {

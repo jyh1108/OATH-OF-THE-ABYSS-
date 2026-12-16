@@ -73,7 +73,6 @@
   border-radius: 999px 10px 10px 999px;
   background: rgba(16, 13, 24, 0.86);
   border: 1px solid rgba(196, 140, 65, 0.55);
-  backdrop-filter: blur(4px);
 }
 
 .cb-torch-box.danger {
@@ -1845,4 +1844,28 @@
 
 .combat-viewport.multi-pack-3 .enemy-unit .combat-sprite-img {
   max-width: clamp(92px, 18vw, 230px);
+}
+
+/* v0.44 6칸 전투 무대 (1~6번 칸: 2번째 칸 플레이어 고정 + 최소 1칸 간격 + 최대 3마리) */
+.battle-stage-5slots.stage-6slots {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: clamp(50px, 11vh, 66px) clamp(6px, 2vw, 32px) clamp(5px, 1.1vh, 12px);
+}
+
+.battle-stage-5slots.stage-6slots .unit-foot-hud {
+  width: min(144px, 98%);
+}
+
+.battle-stage-5slots.stage-6slots .combat-sprite-img {
+  max-width: clamp(92px, 17vw, 240px);
+}
+
+.battle-stage-5slots.stage-6slots .unit-figure-wrap.modular-stage-unit .modular-char-host {
+  max-width: clamp(92px, 17vw, 240px);
+}
+
+@media (max-height: 520px) {
+  .battle-stage-5slots.stage-6slots {
+    padding: 40px clamp(4px, 1.4vw, 18px) 4px;
+  }
 }

@@ -275,8 +275,15 @@ export function renderModularPortraitHtml({
 }
 
 /**
- * ModularCharacterRenderer용 <canvas width="768" height="1024"> 마크업 생성
+ * ModularCharacterRenderer용 <canvas> 마크업 생성 (v0.44 저발열 최적화)
+ * - 모바일/소형 화면에서는 384×512 (3:4 비율, 여전히 레티나 2배 선명도), 데스크톱은 512×682 사용
+ * - 768×1024 대비 픽셀 연산량 4배 절감!
  */
+function getOptimalCanvasDims() {
+  const small = typeof window !== "undefined" && (window.innerHeight <= 560 || window.innerWidth <= 960);
+  return small ? { w: 384, h: 512 } : { w: 512, h: 682 };
+}
+
 export function renderModularCharacterCanvasHtml({
   profile,
   data,
@@ -288,13 +295,14 @@ export function renderModularCharacterCanvasHtml({
 }) {
   const eq = buildModularEquipmentState(profile, data);
   const eqJson = JSON.stringify(eq);
+  const dims = getOptimalCanvasDims();
 
   return `
     <div class="modular-char-host" data-modular-host="1">
       <canvas
         class="${escapeAttr(className)}"
-        width="768"
-        height="1024"
+        width="${dims.w}"
+        height="${dims.h}"
         role="img"
         aria-label="${escapeAttr(alt)}"
         data-modular-eq="${escapeAttr(eqJson)}"
@@ -307,84 +315,116 @@ export function renderModularCharacterCanvasHtml({
 }
 
 // ==========================================================
-// 싱글턴 RAF 루프 매니저 (180ms cape_anim 4프레임 루프 · 오프스크린 더블버퍼 무깜빡임)
+// 저발열 180ms setInterval 루프 + 정적 몸통(6레이어) 사전 합성 캐시
+// - 60fps RAF를 돌리지 않고 망토 프레임이 바뀌는 180ms마다 딱 1회만 깨어남
+// - 망토 프레임 교체 시 7장 전부 다시 그리지 않고 [망토 1장 + 캐싱된 몸통 1장] 2회만 합성!
 // ==========================================================
 const mountedEntries = new Map();
-let rafId = null;
+let capeIntervalId = null;
 
-function createScratchBuffer() {
+function createOffscreen(w, h) {
   const c = document.createElement("canvas");
-  c.width = 768;
-  c.height = 1024;
+  c.width = w;
+  c.height = h;
   return { canvas: c, ctx: c.getContext("2d") };
 }
 
-async function renderEntry(entry, timeMs) {
-  if (entry.drawing) return;
+function drawFlippedImage(ctx, img, w, h, flipX) {
+  if (!img) return;
+  if (flipX) {
+    ctx.save();
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(img, 0, 0, w, h);
+    ctx.restore();
+  } else {
+    ctx.drawImage(img, 0, 0, w, h);
+  }
+}
+
+async function ensureStaticBodyCached(entry) {
+  const { eq, flipX, w, h } = entry;
+  const bodyKey = `${eq.characterClass}|${eq.gender}|${eq.headgear}|${eq.armor}|${eq.pants}|${eq.boots}|${eq.hands}|${eq.pose}|${flipX}|${w}x${h}`;
+  if (entry.bodyKey === bodyKey && entry.bodyCache) return;
+
+  // 망토를 제외한 정적 6레이어만 1회 합성
+  const noCapeEq = { ...eq, cape: "none" };
+  const paths = modularRenderer.getLayerPaths(noCapeEq, false, 0);
+  const imgs = await Promise.all(paths.map((p) => modularRenderer.loadImage(p)));
+
+  if (!entry.bodyCache) entry.bodyCache = createOffscreen(w, h);
+  entry.bodyCache.ctx.clearRect(0, 0, w, h);
+  for (const img of imgs) {
+    drawFlippedImage(entry.bodyCache.ctx, img, w, h, flipX);
+  }
+  entry.bodyKey = bodyKey;
+}
+
+async function renderEntry(entry, frameIdx) {
+  if (entry.drawing || !entry.canvas.isConnected) return;
   entry.drawing = true;
   try {
-    const { ctx, scratch, eq, flipX, flutter, canvas } = entry;
-    scratch.ctx.clearRect(0, 0, 768, 1024);
-    await modularRenderer.draw(scratch.ctx, eq, {
-      x: 384,
-      y: 970,
-      width: 768,
-      height: 1024,
-      alignToPivot: true,
-      flipX,
-      flutter,
-      timeMs
-    });
+    const { ctx, eq, flipX, flutter, canvas, w, h } = entry;
+    await ensureStaticBodyCached(entry);
 
-    if (!canvas.isConnected) return;
-    ctx.clearRect(0, 0, 768, 1024);
-    ctx.drawImage(scratch.canvas, 0, 0);
-    entry.hasDrawnOnce = true;
+    let capeImg = null;
+    if (eq.cape && eq.cape !== "none") {
+      const capePath = flutter
+        ? `parts/cape_anim/cape_${eq.cape}_f${frameIdx}.png`
+        : `parts/cape/cape_${eq.cape}.png`;
+      capeImg = await modularRenderer.loadImage(capePath);
 
-    if (flutter && eq.cape && eq.cape !== "none" && entry.preloadedCape !== eq.cape) {
-      entry.preloadedCape = eq.cape;
-      for (let f = 0; f < modularRenderer.capeFrames; f++) {
-        modularRenderer.loadImage(`parts/cape_anim/cape_${eq.cape}_f${f}.png`);
+      // 4프레임 백그라운드 1회 프리로드
+      if (flutter && entry.preloadedCape !== eq.cape) {
+        entry.preloadedCape = eq.cape;
+        for (let f = 0; f < modularRenderer.capeFrames; f++) {
+          modularRenderer.loadImage(`parts/cape_anim/cape_${eq.cape}_f${f}.png`);
+        }
       }
     }
+
+    if (!canvas.isConnected) return;
+    ctx.clearRect(0, 0, w, h);
+    if (capeImg) {
+      drawFlippedImage(ctx, capeImg, w, h, flipX);
+    }
+    if (entry.bodyCache) {
+      ctx.drawImage(entry.bodyCache.canvas, 0, 0);
+    }
+    entry.hasDrawnOnce = true;
+    entry.lastFrameIdx = frameIdx;
   } finally {
     entry.drawing = false;
   }
 }
 
-function tickModularLoop(now) {
+let globalCapeFrame = 0;
+
+function tickCapeInterval() {
+  if (document.hidden) return;
   let hasAnimated = false;
+  globalCapeFrame = (globalCapeFrame + 1) % modularRenderer.capeFrames;
+
   for (const [canvas, entry] of mountedEntries.entries()) {
     if (!canvas.isConnected) {
       mountedEntries.delete(canvas);
       continue;
     }
     const isCapeAnimated = entry.flutter && entry.eq.cape && entry.eq.cape !== "none";
-    if (!isCapeAnimated) {
-      if (!entry.hasDrawnOnce) {
-        renderEntry(entry, now);
-      }
-      continue;
-    }
-
+    if (!isCapeAnimated) continue;
     hasAnimated = true;
-    const frameIdx = Math.floor(now / modularRenderer.capeFrameMs) % modularRenderer.capeFrames;
-    if (!entry.hasDrawnOnce || frameIdx !== entry.lastFrameIdx) {
-      entry.lastFrameIdx = frameIdx;
-      renderEntry(entry, now);
-    }
+    renderEntry(entry, globalCapeFrame);
   }
 
-  if (mountedEntries.size > 0 && hasAnimated) {
-    rafId = requestAnimationFrame(tickModularLoop);
-  } else {
-    rafId = null;
+  if (!hasAnimated && capeIntervalId !== null) {
+    clearInterval(capeIntervalId);
+    capeIntervalId = null;
   }
 }
 
-function ensureModularLoopRunning() {
-  if (rafId !== null) return;
-  rafId = requestAnimationFrame(tickModularLoop);
+function ensureCapeIntervalRunning() {
+  if (capeIntervalId !== null) return;
+  capeIntervalId = setInterval(tickCapeInterval, modularRenderer.capeFrameMs);
 }
 
 export function mountModularCanvases(root) {
@@ -396,7 +436,6 @@ export function mountModularCanvases(root) {
   const canvases = root.querySelectorAll("canvas[data-modular-eq]");
   if (canvases.length === 0) return;
 
-  const now = performance.now();
   let needsLoop = false;
 
   canvases.forEach((canvas) => {
@@ -409,6 +448,8 @@ export function mountModularCanvases(root) {
     const flipX = canvas.dataset.modularFlip === "1";
     const flutter = canvas.dataset.modularFlutter !== "0";
     const eqKey = `${canvas.dataset.modularEq}|${flipX}|${flutter}`;
+    const w = canvas.width || 384;
+    const h = canvas.height || 512;
 
     let entry = mountedEntries.get(canvas);
     if (!entry) {
@@ -417,7 +458,10 @@ export function mountModularCanvases(root) {
       entry = {
         canvas,
         ctx,
-        scratch: createScratchBuffer(),
+        w,
+        h,
+        bodyCache: null,
+        bodyKey: "",
         eq,
         eqKey,
         flipX,
@@ -428,15 +472,14 @@ export function mountModularCanvases(root) {
         preloadedCape: null
       };
       mountedEntries.set(canvas, entry);
-      renderEntry(entry, now);
+      renderEntry(entry, globalCapeFrame);
     } else if (entry.eqKey !== eqKey) {
       entry.eq = eq;
       entry.eqKey = eqKey;
       entry.flipX = flipX;
       entry.flutter = flutter;
-      entry.lastFrameIdx = -1;
       entry.hasDrawnOnce = false;
-      renderEntry(entry, now);
+      renderEntry(entry, globalCapeFrame);
     }
 
     if (flutter && eq.cape && eq.cape !== "none") {
@@ -445,6 +488,6 @@ export function mountModularCanvases(root) {
   });
 
   if (needsLoop) {
-    ensureModularLoopRunning();
+    ensureCapeIntervalRunning();
   }
 }

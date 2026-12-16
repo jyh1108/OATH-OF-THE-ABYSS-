@@ -371,13 +371,21 @@ function renderLoot() {
       }
       renderLoot();
     },
-    onOpenInventory: () => {
-      stopLootSearchLoop();
-      app.pendingLootSession = session;
-      app.lootSession = null;
+    onSelectBagItem: (sel) => {
+      app.run.selectedInv = sel;
       renderLoot();
-      app.inventoryOpen = true;
-      renderInventory();
+    },
+    onBagAction: (act) => {
+      handleInvAction(act);
+      renderLoot();
+    },
+    onBagDragMove: (payload) => {
+      handleInvDragMove(payload);
+      renderLoot();
+    },
+    onBagDragMerge: (payload) => {
+      handleInvDragMerge(payload);
+      renderLoot();
     },
     onClose: closeLootSessionAndRender
   });

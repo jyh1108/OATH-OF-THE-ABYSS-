@@ -139,7 +139,7 @@
   overflow: hidden;
   touch-action: none;
   cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  contain: layout style paint;
 }
 
 .oath-slot * {
@@ -162,9 +162,8 @@
 
 .oath-slot.equip-drop-valid {
   border-color: #4ade80 !important;
-  background: rgba(22, 62, 40, 0.9) !important;
-  box-shadow: 0 0 18px rgba(74, 222, 128, 0.65) !important;
-  transform: scale(1.04);
+  background: rgba(22, 62, 40, 0.92) !important;
+  box-shadow: inset 0 0 12px rgba(74, 222, 128, 0.45) !important;
 }
 
 .oath-slot.equip-drop-invalid {
@@ -193,7 +192,6 @@
   max-width: 72px;
   max-height: 72px;
   display: block;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.78));
 }
 
 .oath-twin-weapons .item-art-svg,
@@ -760,7 +758,6 @@
   border: 1.5px solid var(--border-gold);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.88);
   font-size: 0.76rem;
-  backdrop-filter: blur(6px);
 }
 
 .insp-top-line {
@@ -853,6 +850,9 @@
 
 .inv-drag-ghost {
   position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform;
   z-index: 9999;
   pointer-events: none;
   display: inline-flex;
@@ -862,20 +862,15 @@
   padding: 3px 6px 3px 4px;
   border-radius: 8px;
   background: rgba(16, 13, 24, 0.62) !important;
-  backdrop-filter: blur(2px);
-  border: 1.5px solid var(--accent-torch);
+border: 1.5px solid var(--accent-torch);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
   opacity: 0.88;
 }
 
 /* 마우스: 커서 우하단에 소형 칩 배치 → 커서 끝과 아래 칸 100% 가시성 */
-.inv-drag-ghost.is-mouse {
-  transform: translate(14px, 14px);
-}
-
-/* 모바일 터치: 손가락 끝 위로 충분히 띄워서 배치 칸이 전혀 가려지지 않음 */
+.inv-drag-ghost.is-mouse,
 .inv-drag-ghost.is-touch {
-  transform: translate(-50%, -155%);
+  /* GPU translate3d 위치는 gridDragController.js에서 직접 적용 */
 }
 
 .inv-drag-ghost.ghost-valid   { border-color: #4ade80 !important; }

@@ -235,3 +235,10 @@ button:active:not(:disabled) {
   from { opacity: 0; transform: translateY(10px) scale(0.96); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* v0.44 저발열 모드: 모바일 가로 환경에서 불필요한 무한 광택 스윕 비활성화 */
+@media (max-height: 560px) {
+  .btn-shine::after {
+    display: none;
+  }
+}

@@ -140,7 +140,6 @@
   border-radius: 9px;
   background: rgba(14, 12, 22, 0.78);
   border: 1px solid rgba(148, 114, 60, 0.45);
-  backdrop-filter: blur(5px);
 }
 
 .dng-floor-tag {
@@ -175,7 +174,6 @@
   border-radius: 9px;
   background: rgba(14, 12, 22, 0.78);
   border: 1px solid rgba(227, 150, 62, 0.48);
-  backdrop-filter: blur(5px);
 }
 
 .dng-torch-hud.danger {
@@ -237,8 +235,7 @@
   border-radius: 10px;
   background: rgba(14, 12, 22, 0.82);
   border: 1px solid rgba(148, 114, 60, 0.45);
-  backdrop-filter: blur(5px);
-  flex-shrink: 0;
+flex-shrink: 0;
 }
 
 .dng-hero-portrait {
@@ -285,7 +282,6 @@
   border-radius: 9px;
   background: rgba(12, 10, 18, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(4px);
 }
 
 .dng-caption-title {
@@ -741,38 +737,55 @@
    v0.43 10×6 대형 안개 지도 & 씬 내부 클릭형 전리품/보물상자 버튼
    ========================================================= */
 .map-modal-box.map-modal-wide {
-  max-width: min(920px, 96vw);
+  max-width: min(680px, 94vw);
+  padding: clamp(8px, 1.5vh, 14px);
+  overflow: hidden;
+}
+
+.map-modal-box.map-modal-wide .inv-modal-header {
+  margin-bottom: 6px;
+  padding-bottom: 6px;
 }
 
 .map-modal-body.map-body-wide {
-  grid-template-columns: minmax(0, 1fr) 210px;
+  grid-template-columns: auto minmax(150px, 195px);
+  justify-content: center;
+  align-items: center;
   gap: 12px;
 }
 
 .fmap-grid-10x6 {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(10, clamp(24px, 7.6vh, 38px)) !important;
+  gap: 3px;
   background: #09080e;
-  padding: 8px;
-  border-radius: 10px;
-  border: 1px solid rgba(148, 114, 60, 0.38);
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9);
+  padding: 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 114, 60, 0.42);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.88);
 }
 
 .fmap-grid-10x6 .fmap-cell {
-  min-height: 40px;
-  border-radius: 5px;
+  width: clamp(24px, 7.6vh, 38px);
+  height: clamp(24px, 7.6vh, 38px);
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
   padding: 1px;
 }
 
+.fmap-grid-10x6 .fmap-fog-mark {
+  font-size: 0.72rem;
+}
+
 .fmap-grid-10x6 .fmap-icon {
-  font-size: 0.88rem;
+  font-size: clamp(0.66rem, 2vh, 0.85rem);
 }
 
 .fmap-grid-10x6 .fmap-label {
-  font-size: 0.48rem;
+  font-size: 0.44rem;
+  display: none;
 }
 
 .fmap-grid-10x6 .fmap-link.link-n { height: 6px; top: -5px; }
@@ -842,15 +855,30 @@
 }
 
 @media (max-height: 520px) {
+  .map-modal-box.map-modal-wide {
+    padding: 7px 10px;
+  }
   .fmap-grid-10x6 {
-    gap: 3px;
+    grid-template-columns: repeat(10, clamp(22px, 8.2vh, 32px)) !important;
+    gap: 2.5px;
     padding: 5px;
   }
   .fmap-grid-10x6 .fmap-cell {
-    min-height: 28px;
+    width: clamp(22px, 8.2vh, 32px);
+    height: clamp(22px, 8.2vh, 32px);
+    min-height: 0;
   }
-  .fmap-grid-10x6 .fmap-label {
-    display: none;
+  .fmap-stat-card,
+  .fmap-legend-box {
+    padding: 6px 8px;
+  }
+  .fmap-stat-row {
+    font-size: 0.7rem;
+    padding: 1px 0;
+  }
+  .fmap-legend-list {
+    font-size: 0.66rem;
+    gap: 2px;
   }
   .dng-scene-interact-bar {
     bottom: 50px;

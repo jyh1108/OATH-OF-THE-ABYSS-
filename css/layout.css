@@ -19,9 +19,7 @@ body {
   align-items: center;
   padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
   background: rgba(12, 11, 16, 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(148, 114, 60, 0.35);
+border-bottom: 1px solid rgba(148, 114, 60, 0.35);
   gap: 8px;
   min-height: 40px;
 }
@@ -183,8 +181,7 @@ body {
   position: fixed;
   inset: 0;
   background: rgba(5, 4, 8, 0.82);
-  backdrop-filter: blur(4px);
-  display: flex;
+display: flex;
   justify-content: center;
   align-items: center;
   z-index: 60;

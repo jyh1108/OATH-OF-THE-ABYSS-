@@ -1,6 +1,7 @@
 /**
- * 테트리스 인벤토리 공용 손 드래그 · 자동 회전 · 스택 합치기 · 10슬롯 장비 드롭 컨트롤러
- * - v0.18: 드래그 고스트 잔상 버그 완전 수정 (전역 sweep + blur 안전 정리)
+ * 고성능 테트리스 인벤토리 손 드래그 · 자동 회전 · 스택 합치기 · 13슬롯 장비 드롭 컨트롤러 (v0.44)
+ * - 드래그 시작 시 모든 드롭 대상 BoundingRect 1회 캐싱 (pointermove 레이아웃 스래싱 0)
+ * - 장비 슬롯 하이라이트 Diff 갱신 + Ghost GPU translate3d() + rAF 프레임 병합으로 장비창 렉 완전 제거
  */
 import { resolveSmartPlacement, getItemMaxStack } from "../engine/gridInventory.js";
 import { getRarityInfo } from "../engine/rarity.js";
@@ -38,24 +39,64 @@ export function bindTetrisInventoryDrag({
   if (!container) return;
 
   let dragState = null;
+  let moveRafId = null;
+  let pendingX = 0;
+  let pendingY = 0;
 
-  const clearPreviewCells = () => {
-    container.querySelectorAll(".tetris-preview-box").forEach((el) => el.remove());
-    container.querySelectorAll("[data-equip-slot], [data-drop-tab]").forEach((el) => {
-      el.classList.remove("equip-drop-valid", "equip-drop-invalid");
-    });
+  // 현재 하이라이트된 슬롯/탭/그리드 프리뷰 Diff 상태
+  let activeHighlightEl = null;
+  let activeHighlightClass = "";
+  let previewBoxEl = null;
+  let previewParentEl = null;
+  let lastPreviewKey = "";
+
+  const clearHighlight = () => {
+    if (activeHighlightEl && activeHighlightClass) {
+      activeHighlightEl.classList.remove(activeHighlightClass);
+    }
+    activeHighlightEl = null;
+    activeHighlightClass = "";
   };
 
-  const renderGridPreviewBox = (layerEl, spot, valid, tagText = "") => {
-    if (!layerEl || !spot) return;
-    const box = document.createElement("div");
-    box.className = `tetris-preview-box ${valid ? "valid" : "invalid"}`;
-    box.style.gridColumn = `${spot.x + 1} / span ${spot.w}`;
-    box.style.gridRow = `${spot.y + 1} / span ${spot.h}`;
-    if (valid && tagText) {
-      box.innerHTML = `<span class="preview-rot-tag">${tagText}</span>`;
+  const setHighlight = (el, cls) => {
+    if (activeHighlightEl === el && activeHighlightClass === cls) return;
+    clearHighlight();
+    if (el && cls) {
+      el.classList.add(cls);
+      activeHighlightEl = el;
+      activeHighlightClass = cls;
     }
-    layerEl.appendChild(box);
+  };
+
+  const clearGridPreview = () => {
+    if (previewBoxEl && previewBoxEl.parentNode) {
+      previewBoxEl.parentNode.removeChild(previewBoxEl);
+    }
+    previewParentEl = null;
+    lastPreviewKey = "";
+  };
+
+  const updateGridPreviewBox = (layerEl, spot, valid, tagText = "") => {
+    if (!layerEl || !spot) {
+      clearGridPreview();
+      return;
+    }
+    const key = `${spot.x},${spot.y},${spot.w},${spot.h},${valid ? 1 : 0},${tagText}`;
+    if (previewParentEl === layerEl && lastPreviewKey === key) return;
+
+    if (!previewBoxEl) {
+      previewBoxEl = document.createElement("div");
+    }
+    previewBoxEl.className = `tetris-preview-box ${valid ? "valid" : "invalid"}`;
+    previewBoxEl.style.gridColumn = `${spot.x + 1} / span ${spot.w}`;
+    previewBoxEl.style.gridRow = `${spot.y + 1} / span ${spot.h}`;
+    previewBoxEl.innerHTML = valid && tagText ? `<span class="preview-rot-tag">${tagText}</span>` : "";
+
+    if (previewParentEl !== layerEl) {
+      layerEl.appendChild(previewBoxEl);
+      previewParentEl = layerEl;
+    }
+    lastPreviewKey = key;
   };
 
   const createGhostEl = (item, pointerType = "mouse") => {
@@ -68,35 +109,84 @@ export function bindTetrisInventoryDrag({
     ghost.innerHTML = `
       <div class="ghost-art">${renderItemArtSvg(item)}</div>
       ${qtyTag ? `<span class="ghost-qty">${qtyTag}</span>` : ""}
-      <span class="ghost-meta" id="inv-ghost-meta">${item.w}×${item.h}</span>
+      <span class="ghost-meta">${item.w}×${item.h}</span>
     `;
     document.body.appendChild(ghost);
     return ghost;
   };
 
-  const positionGhost = (ghost, clientX, clientY) => {
+  // GPU Compositor-only transform (left/top 레이아웃 재계산 없음!)
+  const positionGhost = (ghost, clientX, clientY, isTouch) => {
     if (!ghost) return;
-    ghost.style.left = `${clientX}px`;
-    ghost.style.top = `${clientY}px`;
+    if (isTouch) {
+      ghost.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -155%)`;
+    } else {
+      ghost.style.transform = `translate3d(${clientX + 14}px, ${clientY + 14}px, 0)`;
+    }
   };
 
-  // 150칸 스크롤 창고에서 드래그 중 상/하단 가장자리 접근 시 자동 스크롤
-  const autoScrollViewport = (clientX, clientY) => {
-    const scrollers = container.querySelectorAll(".tetris-scroll-viewport");
-    scrollers.forEach((sc) => {
-      const r = sc.getBoundingClientRect();
-      if (clientX < r.left - 12 || clientX > r.right + 12) return;
-      const edge = 36;
-      if (clientY >= r.top && clientY <= r.top + edge) {
-        sc.scrollTop -= 14;
-      } else if (clientY <= r.bottom && clientY >= r.bottom - edge) {
-        sc.scrollTop += 14;
-      }
+  const buildTargetCache = () => {
+    const equipSlots = Array.from(container.querySelectorAll("[data-equip-slot]")).map((el) => ({
+      el,
+      rect: el.getBoundingClientRect(),
+      rawSlotKey: el.dataset.equipSlot,
+      mergedSet: Number(el.dataset.mergedSet || 0)
+    }));
+
+    const tabs = Array.from(container.querySelectorAll("[data-drop-tab]")).map((el) => ({
+      el,
+      rect: el.getBoundingClientRect(),
+      toZone: el.dataset.dropTab
+    }));
+
+    const gridEntries = Array.from(container.querySelectorAll("[data-drop-grid]")).map((el) => {
+      const scroller = el.closest(".tetris-scroll-viewport");
+      return {
+        el,
+        scroller,
+        rect: el.getBoundingClientRect(),
+        clipRect: scroller ? scroller.getBoundingClientRect() : null,
+        toZone: el.dataset.dropGrid
+      };
     });
+
+    const scrollers = Array.from(container.querySelectorAll(".tetris-scroll-viewport")).map((el) => ({
+      el,
+      rect: el.getBoundingClientRect()
+    }));
+
+    return { equipSlots, tabs, gridEntries, scrollers };
+  };
+
+  const autoScrollViewport = (cache, clientX, clientY) => {
+    let didScroll = false;
+    for (const sc of cache.scrollers) {
+      const r = sc.rect;
+      if (clientX < r.left - 12 || clientX > r.right + 12) continue;
+      const edge = 36;
+      const prev = sc.el.scrollTop;
+      if (clientY >= r.top && clientY <= r.top + edge) {
+        sc.el.scrollTop -= 14;
+      } else if (clientY <= r.bottom && clientY >= r.bottom - edge) {
+        sc.el.scrollTop += 14;
+      }
+      if (sc.el.scrollTop !== prev) didScroll = true;
+    }
+    if (didScroll) {
+      // 스크롤된 경우에만 그리드 Rect 갱신
+      for (const ge of cache.gridEntries) {
+        ge.rect = ge.el.getBoundingClientRect();
+      }
+    }
   };
 
   const cleanupDragVisuals = (stateRef = dragState) => {
-    clearPreviewCells();
+    if (moveRafId !== null) {
+      cancelAnimationFrame(moveRafId);
+      moveRafId = null;
+    }
+    clearHighlight();
+    clearGridPreview();
     if (stateRef && stateRef.ghost) {
       stateRef.ghost.remove();
       stateRef.ghost = null;
@@ -108,25 +198,20 @@ export function bindTetrisInventoryDrag({
   };
 
   const evaluateDropTarget = (clientX, clientY) => {
-    if (!dragState) return null;
-    const { item, sourceType, fromZone } = dragState;
+    if (!dragState || !dragState.cache) return null;
+    const { item, sourceType, fromZone, cache } = dragState;
 
-    // 1) 13개 장착 장비 슬롯 위 확인 (양손무기 통합 슬롯 포함)
-    const equipSlots = Array.from(container.querySelectorAll("[data-equip-slot]"));
-    for (const slotEl of equipSlots) {
-      const r = slotEl.getBoundingClientRect();
+    // 1) 캐시된 13개 장착 장비 슬롯 히트 판정 (getBoundingClientRect 0회!)
+    for (const slot of cache.equipSlots) {
+      const r = slot.rect;
       if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
-        const rawSlotKey = slotEl.dataset.equipSlot;
-        const mergedSet = Number(slotEl.dataset.mergedSet || 0);
-        let targetSlotKey = rawSlotKey;
-
-        // 양손무기가 점유 중인 통합 슬롯에 보조무기(방패 등)를 드롭하면 해당 세트의 보조칸으로 자동 매핑
-        if (mergedSet > 0 && item.kind === "equipment" && item.slot === "offhand") {
-          targetSlotKey = mergedSet === 2 ? "offhand2" : "offhand";
+        let targetSlotKey = slot.rawSlotKey;
+        if (slot.mergedSet > 0 && item.kind === "equipment" && item.slot === "offhand") {
+          targetSlotKey = slot.mergedSet === 2 ? "offhand2" : "offhand";
         }
-
         const canEquip = canEquipItemToSlot(item, targetSlotKey);
-        slotEl.classList.add(canEquip ? "equip-drop-valid" : "equip-drop-invalid");
+        clearGridPreview();
+        setHighlight(slot.el, canEquip ? "equip-drop-valid" : "equip-drop-invalid");
 
         let label = "✖ 불가";
         if (canEquip) {
@@ -134,47 +219,35 @@ export function bindTetrisInventoryDrag({
             const setN = targetSlotKey === "weapon2" || targetSlotKey === "offhand2" ? 2 : 1;
             label = `⚔️ ${setN}번 양손`;
           } else {
-            label = `⚔️ 장착`;
+            label = "⚔️ 장착";
           }
         }
-
-        return {
-          type: "equip",
-          valid: canEquip,
-          slotKey: targetSlotKey,
-          label
-        };
+        return { type: "equip", valid: canEquip, slotKey: targetSlotKey, label };
       }
     }
 
-    // 1-B) 가방/창고 전환 탭 버튼 위 드롭 확인 (탭 전환 없이 바로 반대 보관소로 전송!)
-    const tabTargets = Array.from(container.querySelectorAll("[data-drop-tab]"));
-    for (const tabEl of tabTargets) {
-      const r = tabEl.getBoundingClientRect();
+    // 1-B) 캐시된 가방/창고 탭 버튼 위 드롭 확인
+    for (const tab of cache.tabs) {
+      const r = tab.rect;
       if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
-        const toZone = tabEl.dataset.dropTab;
-        if (sourceType === "grid" && fromZone === toZone) continue;
-        tabEl.classList.add("equip-drop-valid");
-        const zLabel = toZone === "bag" ? "🎒 가방" : "📦 창고";
-        return {
-          type: "tab",
-          valid: true,
-          toZone,
-          label: zLabel
-        };
+        if (sourceType === "grid" && fromZone === tab.toZone) continue;
+        clearGridPreview();
+        setHighlight(tab.el, "equip-drop-valid");
+        const zLabel = tab.toZone === "bag" ? "🎒 가방" : "📦 창고";
+        return { type: "tab", valid: true, toZone: tab.toZone, label: zLabel };
       }
     }
 
-    // 2) 그리드 영역 (가방 / 안전함 / 창고) 위 확인
-    const gridLayers = Array.from(container.querySelectorAll("[data-drop-grid]"));
-    for (const layerEl of gridLayers) {
-      const scroller = layerEl.closest(".tetris-scroll-viewport");
-      const clipRect = scroller ? scroller.getBoundingClientRect() : null;
-      const r = layerEl.getBoundingClientRect();
+    clearHighlight();
+
+    // 2) 캐시된 그리드 영역 (가방 / 안전함 / 창고)
+    for (const ge of cache.gridEntries) {
+      const r = ge.rect;
+      const clipRect = ge.clipRect;
       const visTop = clipRect ? Math.max(r.top, clipRect.top) : r.top;
       const visBot = clipRect ? Math.min(r.bottom, clipRect.bottom) : r.bottom;
       if (clientX >= r.left - 8 && clientX <= r.right + 8 && clientY >= visTop - 8 && clientY <= visBot + 8) {
-        const toZone = layerEl.dataset.dropGrid;
+        const toZone = ge.toZone;
         const targetGrid = grids[toZone];
         if (!targetGrid) continue;
 
@@ -186,16 +259,10 @@ export function bindTetrisInventoryDrag({
         if (toZone === "safe" && !item.safeAllowed) {
           const cx = Math.max(0, Math.min(targetGrid.cols - item.w, rawCol));
           const cy = Math.max(0, Math.min(targetGrid.rows - item.h, rawRow));
-          renderGridPreviewBox(layerEl, { x: cx, y: cy, w: item.w, h: item.h }, false);
-          return {
-            type: "grid",
-            valid: false,
-            toZone,
-            label: "🔒 불가"
-          };
+          updateGridPreviewBox(ge.el, { x: cx, y: cy, w: item.w, h: item.h }, false);
+          return { type: "grid", valid: false, toZone, label: "🔒 불가" };
         }
 
-        // 2-1) 같은 스택 아이템 위 합치기
         const maxStack = getItemMaxStack(item);
         if (sourceType === "grid" && maxStack > 1) {
           const underItem = targetGrid.items.find(
@@ -210,108 +277,103 @@ export function bindTetrisInventoryDrag({
               (other.qty || 1) < maxStack
           );
           if (underItem) {
-            renderGridPreviewBox(
-              layerEl,
+            updateGridPreviewBox(
+              ge.el,
               { x: underItem.x, y: underItem.y, w: underItem.w, h: underItem.h },
               true,
               "➕ 합치기"
             );
-            return {
-              type: "merge",
-              valid: true,
-              toZone,
-              targetUid: underItem.uid,
-              label: `➕ 합치기`
-            };
+            return { type: "merge", valid: true, toZone, targetUid: underItem.uid, label: "➕ 합치기" };
           }
         }
 
-        // 2-2) 빈 칸 배치 또는 자동 90도 회전 스냅
         const ignoreUid = sourceType === "grid" && fromZone === toZone ? item.uid : null;
-        const smartSpot = resolveSmartPlacement(
-          targetGrid,
-          rawCol,
-          rawRow,
-          item.w,
-          item.h,
-          ignoreUid
-        );
+        const smartSpot = resolveSmartPlacement(targetGrid, rawCol, rawRow, item.w, item.h, ignoreUid);
 
         if (smartSpot) {
-          renderGridPreviewBox(
-            layerEl,
-            smartSpot,
-            true,
-            smartSpot.autoRotated ? "🔄 자동 회전" : ""
-          );
+          updateGridPreviewBox(ge.el, smartSpot, true, smartSpot.autoRotated ? "🔄 자동 회전" : "");
           return {
             type: "grid",
             valid: true,
             toZone,
             spot: smartSpot,
-            label: smartSpot.autoRotated
-              ? `🔄 ${smartSpot.w}×${smartSpot.h}`
-              : `${smartSpot.w}×${smartSpot.h}`
-          };
-        } else {
-          const cx = Math.max(0, Math.min(targetGrid.cols - Math.min(targetGrid.cols, item.w), rawCol));
-          const cy = Math.max(0, Math.min(targetGrid.rows - Math.min(targetGrid.rows, item.h), rawRow));
-          renderGridPreviewBox(
-            layerEl,
-            { x: cx, y: cy, w: Math.min(targetGrid.cols, item.w), h: Math.min(targetGrid.rows, item.h) },
-            false
-          );
-          return {
-            type: "grid",
-            valid: false,
-            toZone,
-            label: "✖ 좁음"
+            label: smartSpot.autoRotated ? `🔄 ${smartSpot.w}×${smartSpot.h}` : `${smartSpot.w}×${smartSpot.h}`
           };
         }
+
+        const cx = Math.max(0, Math.min(targetGrid.cols - Math.min(targetGrid.cols, item.w), rawCol));
+        const cy = Math.max(0, Math.min(targetGrid.rows - Math.min(targetGrid.rows, item.h), rawRow));
+        updateGridPreviewBox(
+          ge.el,
+          { x: cx, y: cy, w: Math.min(targetGrid.cols, item.w), h: Math.min(targetGrid.rows, item.h) },
+          false
+        );
+        return { type: "grid", valid: false, toZone, label: "✖ 좁음" };
       }
     }
 
+    clearGridPreview();
     return null;
+  };
+
+  const flushDragFrame = () => {
+    moveRafId = null;
+    if (!dragState || !dragState.isDragging) return;
+    const x = pendingX;
+    const y = pendingY;
+
+    autoScrollViewport(dragState.cache, x, y);
+    positionGhost(dragState.ghost, x, y, dragState.isTouch);
+    const hit = evaluateDropTarget(x, y);
+    dragState.lastDrop = hit;
+
+    const metaEl = dragState.metaEl;
+    if (metaEl) {
+      const nextLabel = hit ? hit.label : `${dragState.item.w}×${dragState.item.h}`;
+      if (metaEl.textContent !== nextLabel) metaEl.textContent = nextLabel;
+      const validCls = hit ? (hit.valid ? "valid" : "invalid") : "";
+      if (dragState.lastGhostState !== validCls) {
+        dragState.lastGhostState = validCls;
+        dragState.ghost.classList.toggle("ghost-valid", validCls === "valid");
+        dragState.ghost.classList.toggle("ghost-invalid", validCls === "invalid");
+      }
+    }
   };
 
   const onPointerMove = (e) => {
     if (!dragState || e.pointerId !== dragState.pointerId) return;
     const dx = e.clientX - dragState.startX;
     const dy = e.clientY - dragState.startY;
-    const dist = Math.hypot(dx, dy);
 
     if (!dragState.isDragging) {
-      if (readOnly || dist < 8) return;
+      if (readOnly || Math.hypot(dx, dy) < 8) return;
       dragState.isDragging = true;
+      dragState.isTouch = e.pointerType === "touch" || e.pointerType === "pen";
+      dragState.cache = buildTargetCache();
       dragState.sourceEl.classList.add("dragging-source");
       dragState.ghost = createGhostEl(dragState.item, e.pointerType);
+      dragState.metaEl = dragState.ghost.querySelector(".ghost-meta");
+      dragState.lastGhostState = "";
       soundFx.playClick();
     }
 
     e.preventDefault();
-    autoScrollViewport(e.clientX, e.clientY);
-    positionGhost(dragState.ghost, e.clientX, e.clientY);
-    clearPreviewCells();
-    const hit = evaluateDropTarget(e.clientX, e.clientY);
-    dragState.lastDrop = hit;
-
-    const metaEl = dragState.ghost && dragState.ghost.querySelector("#inv-ghost-meta");
-    if (metaEl) {
-      if (hit) {
-        metaEl.textContent = hit.label;
-        dragState.ghost.classList.toggle("ghost-valid", Boolean(hit.valid));
-        dragState.ghost.classList.toggle("ghost-invalid", !hit.valid);
-      } else {
-        metaEl.textContent = `${dragState.item.w}×${dragState.item.h}`;
-        dragState.ghost.classList.remove("ghost-valid", "ghost-invalid");
-      }
+    pendingX = e.clientX;
+    pendingY = e.clientY;
+    if (moveRafId === null) {
+      moveRafId = requestAnimationFrame(flushDragFrame);
     }
   };
 
   const onPointerUp = (e) => {
     if (!dragState || e.pointerId !== dragState.pointerId) return;
+    // 마지막 좌표로 즉시 1회 판정 후 정리
+    if (dragState.isDragging && moveRafId !== null) {
+      cancelAnimationFrame(moveRafId);
+      moveRafId = null;
+      dragState.lastDrop = evaluateDropTarget(e.clientX, e.clientY);
+    }
     const d = dragState;
-    // 반드시 cleanupDragVisuals(d)를 먼저 호출해 고스트를 확실히 제거!
     cleanupDragVisuals(d);
     dragState = null;
 
@@ -436,7 +498,11 @@ export function bindTetrisInventoryDrag({
         startX: e.clientX,
         startY: e.clientY,
         isDragging: false,
+        isTouch: false,
+        cache: null,
         ghost: null,
+        metaEl: null,
+        lastGhostState: "",
         lastDrop: null
       };
     });
@@ -476,7 +542,11 @@ export function bindTetrisInventoryDrag({
         startX: e.clientX,
         startY: e.clientY,
         isDragging: false,
+        isTouch: false,
+        cache: null,
         ghost: null,
+        metaEl: null,
+        lastGhostState: "",
         lastDrop: null
       };
     });

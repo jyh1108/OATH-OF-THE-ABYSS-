@@ -37,8 +37,10 @@ export class CombatSession {
     this.fxSeq = 0;
     this.status = "ongoing"; // "ongoing" | "victory" | "defeat" | "escaped" | "fled"
 
+    this.maxTile = 5; // 6칸 무대 (0..5 -> 1~6번 칸)
     const packCount = rawDefs.length;
-    const playerStartPos = packCount >= 2 ? 0 : 1;
+    // 플레이어는 항상 무조건 2번째 칸(index 1)에서 시작!
+    const playerStartPos = 1;
 
     const cls = data.classMap[run.classId] || data.classes[0];
     this.player = new Unit({
@@ -55,12 +57,13 @@ export class CombatSession {
       wardRating: this.equipStats.wardRating ?? 0
     });
 
+    // 적은 항상 최소 한 칸 떨어져(3번째 칸 index 2를 비우고 index 3~5에) 시작!
     const startSlots =
       packCount === 1
         ? [rawDefs[0].preferredRange >= 3 ? 4 : 3]
         : packCount === 2
-        ? [2, 4]
-        : [2, 3, 4];
+        ? [3, rawDefs[1].preferredRange >= 3 ? 5 : 4]
+        : [3, 4, 5];
 
     const hasBossOrElite = rawDefs.some((d) => d.isBoss || d.isElite);
     const nameCounts = {};
@@ -212,7 +215,7 @@ export class CombatSession {
   }
 
   isTileOccupied(tileIdx, ignoreUnit = null) {
-    if (tileIdx < 0 || tileIdx > 4) return true;
+    if (tileIdx < 0 || tileIdx > this.maxTile) return true;
     if (ignoreUnit !== this.player && this.player.isAlive() && this.player.pos === tileIdx) {
       return true;
     }
@@ -415,19 +418,19 @@ export class CombatSession {
       let cur = p;
       for (let i = 0; i < Math.abs(card.moveSelf); i++) {
         const cand = cur + step;
-        if (cand < 0 || cand > 4 || this.isTileOccupied(cand, this.player)) break;
+        if (cand < 0 || cand > this.maxTile || this.isTileOccupied(cand, this.player)) break;
         cur = cand;
       }
       if (cur !== p) moveTile = cur;
     }
     if (card.flipBehind && target) {
       const behind = ePos + dir;
-      if (behind >= 0 && behind <= 4 && !this.isTileOccupied(behind, this.player)) {
+      if (behind >= 0 && behind <= this.maxTile && !this.isTileOccupied(behind, this.player)) {
         moveTile = behind;
       }
     }
     if (card.minRange && card.maxRange) {
-      for (let t = 0; t <= 4; t++) {
+      for (let t = 0; t <= this.maxTile; t++) {
         const d = Math.abs(t - p);
         if (d >= card.minRange && d <= card.maxRange) rangeTiles.push(t);
       }
@@ -447,7 +450,7 @@ export class CombatSession {
     let moved = 0;
     for (let i = 0; i < Math.abs(deltaTowardTarget); i++) {
       const next = unit.pos + step;
-      if (next < 0 || next > 4 || this.isTileOccupied(next, unit)) break;
+      if (next < 0 || next > this.maxTile || this.isTileOccupied(next, unit)) break;
       unit.pos = next;
       moved++;
     }
@@ -463,7 +466,7 @@ export class CombatSession {
 
     for (let i = 0; i < steps; i++) {
       const next = targetEnemy.pos + step;
-      if (next < 0 || next > 4) {
+      if (next < 0 || next > this.maxTile) {
         wallHit = true;
         break;
       }
@@ -594,7 +597,7 @@ export class CombatSession {
     if (card.flipBehind && target) {
       const dir = target.pos >= this.player.pos ? 1 : -1;
       const behind = target.pos + dir;
-      if (behind >= 0 && behind <= 4 && !this.isTileOccupied(behind, this.player)) {
+      if (behind >= 0 && behind <= this.maxTile && !this.isTileOccupied(behind, this.player)) {
         this.player.pos = behind;
         isBackstab = true;
         this.onPlayerMoved();

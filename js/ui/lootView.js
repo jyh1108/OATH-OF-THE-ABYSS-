@@ -1,12 +1,10 @@
 /**
- * 전리품 수색 & 획득 전용 화면 (v0.43)
- * - 미확인 전리품을 순차/선택 수색하며 등급에 따라 확인 소요 시간이 달라집니다.
- *   (초라한 0.36초 · 일반 0.62초 · 고급 0.98초 · 희귀 1.45초 · 영웅 1.95초 · 전설 2.65초)
- * - 확인 완료 순간 등급별 빛 폭발·광택·전용 효과음이 발동합니다.
- * - 전부 먹지 않고 닫아도 방(cell.lootContainer)에 남은 아이템과 확인 상태가 유지됩니다.
+ * 컴팩트 2단 분할 전리품 수색 & 실시간 인벤토리 화면 (v0.44)
+ * - 왼쪽: 설명 없는 컴팩트 전리품 목록 (등급별 수색 타이머 · 진동/빛 폭발 연출)
+ * - 오른쪽: 실시간 10×5 테트리스 가방 + 2×2 안전 보관함 (즉시 드래그 정리 · 회전 · 사용 · 버리기)
  */
-import { getRarityInfo } from "../engine/rarity.js";
-import { canAddItemToGrid, getGridStats } from "../engine/gridInventory.js";
+import { getRarityInfo, normalizeRarity } from "../engine/rarity.js";
+import { canAddItemToGrid, getGridStats, getItemMaxStack, calcItemStackWeight } from "../engine/gridInventory.js";
 import { getLootRevealDurationMs } from "../engine/dungeon.js";
 import {
   formatAffixList,
@@ -15,6 +13,7 @@ import {
   getSlotIcon
 } from "../engine/equipmentStats.js";
 import { renderItemArtSvg } from "./itemArt.js";
+import { bindTetrisInventoryDrag, detachInventoryDrag } from "./gridDragController.js";
 import { soundFx } from "../soundFx.js";
 
 let activeSearchTimer = null;
@@ -49,7 +48,7 @@ function escapeHtml(val) {
     .replace(/"/g, "&quot;");
 }
 
-function buildItemDetailSummary(item, data) {
+function buildCompactItemStats(item, data) {
   if (item.kind === "equipment") {
     const def = (data && data.itemMap && data.itemMap[item.id]) || item;
     const fixed = formatStatEntries(getBaseFixedStats(def, item.rarity));
@@ -62,26 +61,92 @@ function buildItemDetailSummary(item, data) {
 
     return `
       <div class="loot-meta-tags">
-        ${matLabel ? `<span class="badge">🧵 ${matLabel}</span>` : ""}
-        <span class="badge">${item.w}×${item.h}칸 · 무게 ${item.weight}</span>
-        ${item.armorPen > 0 ? `<span class="badge" style="color:#fca5a5;">방관 ${item.armorPen}%</span>` : ""}
+        ${matLabel ? `<span class="badge">${matLabel}</span>` : ""}
+        <span class="badge">${item.w}×${item.h}</span>
+        ${item.armorPen > 0 ? `<span class="badge" style="color:#fca5a5;">관통${item.armorPen}%</span>` : ""}
         <span class="badge" style="color:var(--accent-torch);">${item.value || 0}G</span>
       </div>
-      ${fixed.length ? `<div class="loot-fixed-stats">${fixed.join(" · ")}</div>` : ""}
+      ${fixed.length ? `<div class="loot-fixed-stats">${fixed.slice(0, 3).join(" · ")}</div>` : ""}
       ${affixes.length ? `<div class="loot-affix-stats">✦ ${affixes.join(" · ")}</div>` : ""}
     `;
   }
 
-  const kindLabel = item.kind === "material" ? "하이드아웃 재료" : item.type === "consumable" ? "소모품" : "보물";
   return `
     <div class="loot-meta-tags">
-      <span class="badge">${kindLabel}</span>
-      <span class="badge">${item.w}×${item.h}칸 · 무게 ${item.weight}</span>
-      ${(item.qty || 1) > 1 ? `<span class="badge">×${item.qty}개</span>` : ""}
-      ${item.safeAllowed ? `<span class="badge" style="color:var(--accent-torch);">🔒 안전함 가능</span>` : ""}
+      <span class="badge">${item.w}×${item.h}</span>
+      ${(item.qty || 1) > 1 ? `<span class="badge">×${item.qty}</span>` : ""}
+      ${item.safeAllowed ? `<span class="badge" style="color:var(--accent-torch);">🔒</span>` : ""}
       <span class="badge" style="color:var(--accent-torch);">${(item.value || 0) * (item.qty || 1)}G</span>
     </div>
-    <p class="loot-item-desc">${escapeHtml(item.desc || "")}</p>
+  `;
+}
+
+function renderLootSideGridItems(grid, zone, selected) {
+  return grid.items
+    .map((it) => {
+      const isSel = selected && selected.zone === zone && selected.uid === it.uid;
+      const rar = normalizeRarity(it.rarity);
+      const qty = Math.max(1, it.qty || 1);
+      const maxStack = getItemMaxStack(it);
+      const isTiny = zone === "bag" && it.w === 1 && it.h === 1;
+      const cls = [
+        "tetris-item",
+        `kind-${it.kind}`,
+        `rarity-box-${rar}`,
+        it.type ? `type-${it.type}` : "",
+        it.safeAllowed ? "safe-ok" : "",
+        isSel ? "selected" : "",
+        isTiny ? "tiny-cell" : ""
+      ].join(" ");
+      const style = `grid-column:${it.x + 1} / span ${it.w}; grid-row:${it.y + 1} / span ${it.h};`;
+      return `
+        <button
+          type="button"
+          class="${cls}"
+          style="${style}"
+          data-inv-zone="${zone}"
+          data-inv-uid="${it.uid}"
+          title="${escapeHtml(it.name)} (${it.w}×${it.h})"
+        >
+          ${it.twoHanded ? '<span class="tetris-2h-pill">양손</span>' : ""}
+          <div class="tetris-art-wrap">${renderItemArtSvg(it)}</div>
+          ${!isTiny ? `<span class="tetris-item-name rarity-${rar}">${escapeHtml(it.name)}</span>` : ""}
+          ${!isTiny ? `<span class="tetris-item-size">${it.w}×${it.h}</span>` : ""}
+          ${
+            maxStack > 1
+              ? `<span class="tetris-stack-qty ${qty >= maxStack ? "full" : ""}">×${qty}</span>`
+              : ""
+          }
+        </button>
+      `;
+    })
+    .join("");
+}
+
+function renderMiniBagActionBar(run) {
+  const sel = run.selectedInv;
+  if (!sel || (sel.zone !== "bag" && sel.zone !== "safe")) return "";
+  const grid = sel.zone === "bag" ? run.bagGrid : run.safeGrid;
+  const item = grid.items.find((i) => i.uid === sel.uid);
+  if (!item) return "";
+  const rarInfo = getRarityInfo(item.rarity);
+  const canRotate = item.w !== item.h;
+
+  return `
+    <div class="loot-mini-selbar">
+      <div class="loot-mini-selinfo">
+        <strong class="rarity-${rarInfo.id}">${escapeHtml(item.name)}</strong>
+        <span class="badge">${item.w}×${item.h} · 무게 ${calcItemStackWeight(item)}</span>
+      </div>
+      <div class="loot-mini-selbtns">
+        ${item.type === "consumable" ? `<button type="button" class="btn-primary btn-inv-tool" data-loot-inv-action="use">사용</button>` : ""}
+        ${canRotate ? `<button type="button" class="btn-inv-tool" data-loot-inv-action="rotate">🔄 회전</button>` : ""}
+        ${sel.zone === "bag" && item.safeAllowed ? `<button type="button" class="btn-portal btn-inv-tool" data-loot-inv-action="to-safe">🔒 보관함</button>` : ""}
+        ${sel.zone === "safe" ? `<button type="button" class="btn-inv-tool" data-loot-inv-action="to-bag">🎒 가방</button>` : ""}
+        <button type="button" class="btn-danger btn-inv-tool" data-loot-inv-action="drop">버리기</button>
+        <button type="button" class="btn-inv-tool" data-loot-inv-action="clear-sel">✕</button>
+      </div>
+    </div>
   `;
 }
 
@@ -93,11 +158,15 @@ export function renderLootScreen({
   onTakeItem,
   onTakeToSafe,
   onTakeAll,
-  onOpenInventory,
+  onSelectBagItem,
+  onBagAction,
+  onBagDragMove,
+  onBagDragMerge,
   onClose
 }) {
   if (!lootSession || !lootSession.cell || !lootSession.cell.lootContainer) {
     stopLootSearchLoop();
+    detachInventoryDrag();
     root.classList.add("hidden");
     root.innerHTML = "";
     return;
@@ -121,16 +190,14 @@ export function renderLootScreen({
     activeSearchTickMark = 0;
   }
 
-  const anyTakeable = revealed.some((it) => canAddItemToGrid(run.bagGrid, it));
-  const anyUnfit = revealed.some((it) => !canAddItemToGrid(run.bagGrid, it));
+  const takeableCount = revealed.filter((it) => canAddItemToGrid(run.bagGrid, it)).length;
 
   const cardsHtml =
     items.length === 0
       ? `
         <div class="loot-empty-state">
           <span class="loot-empty-ico">✨</span>
-          <strong>모든 전리품을 수습했습니다!</strong>
-          <p class="muted">가방에 안전하게 담겼습니다. 탐색을 계속하세요.</p>
+          <strong>전리품을 모두 챙겼습니다</strong>
         </div>
       `
       : items
@@ -141,7 +208,7 @@ export function renderLootScreen({
                 <div
                   class="loot-card is-unrevealed ${isSearching ? "is-searching" : ""}"
                   data-loot-search-uid="${escapeHtml(it.lootUid)}"
-                  title="${isSearching ? "전리품을 확인하는 중..." : "클릭하면 이 전리품을 먼저 확인합니다"}"
+                  title="${isSearching ? "확인 중..." : "클릭하여 우선 확인"}"
                 >
                   <div class="loot-mystery-art">
                     <div class="loot-scan-ring ${isSearching ? "spinning" : ""}"></div>
@@ -149,14 +216,14 @@ export function renderLootScreen({
                   </div>
                   <div class="loot-card-body">
                     <div class="loot-card-head">
-                      <strong class="loot-mystery-title">${isSearching ? "전리품 확인 중..." : "미확인 전리품"}</strong>
-                      <span class="badge">${it.w}×${it.h}칸</span>
+                      <strong class="loot-mystery-title">${isSearching ? "확인 중..." : "미확인 전리품"}</strong>
+                      <span class="badge">${it.w}×${it.h}</span>
                     </div>
                     <div class="loot-search-track">
                       <div class="loot-search-fill" data-search-fill="${escapeHtml(it.lootUid)}" style="width:0%;"></div>
                     </div>
                     <span class="loot-search-hint" data-search-hint="${escapeHtml(it.lootUid)}">
-                      ${isSearching ? "물건을 살펴보는 중..." : "클릭하여 우선 확인"}
+                      ${isSearching ? "수색 중..." : "터치해 우선 확인"}
                     </span>
                   </div>
                 </div>
@@ -178,7 +245,7 @@ export function renderLootScreen({
                 data-loot-uid="${escapeHtml(it.lootUid)}"
               >
                 ${isJustRevealed ? `<div class="loot-reveal-flash flash-${rarInfo.id}" aria-hidden="true"></div>` : ""}
-                <div class="loot-art-box rarity-glow-${rarInfo.id}">
+                <div class="loot-art-box">
                   ${artHtml}
                 </div>
                 <div class="loot-card-body">
@@ -186,7 +253,7 @@ export function renderLootScreen({
                     <strong class="rarity-${rarInfo.id}">${escapeHtml(it.name)}</strong>
                     <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
                   </div>
-                  ${buildItemDetailSummary(it, data)}
+                  ${buildCompactItemStats(it, data)}
                 </div>
                 <div class="loot-card-actions">
                   <button
@@ -195,7 +262,7 @@ export function renderLootScreen({
                     data-take-uid="${escapeHtml(it.lootUid)}"
                     ${fitsBag ? "" : "disabled"}
                   >
-                    ${fitsBag ? "🎒 수납" : "공간 부족"}
+                    ${fitsBag ? "수납" : "가득"}
                   </button>
                   ${
                     it.safeAllowed
@@ -205,7 +272,7 @@ export function renderLootScreen({
                         class="btn-portal loot-safe-btn"
                         data-safe-uid="${escapeHtml(it.lootUid)}"
                         ${fitsSafe ? "" : "disabled"}
-                        title="2×2 안전 보관함에 넣기"
+                        title="안전 보관함 수납"
                       >
                         🔒
                       </button>
@@ -218,61 +285,78 @@ export function renderLootScreen({
           })
           .join("");
 
+  const bagBgCells = Array.from({ length: run.bagGrid.cols * run.bagGrid.rows })
+    .map(() => `<div class="tetris-bg-cell"></div>`)
+    .join("");
+  const safeBgCells = Array.from({ length: run.safeGrid.cols * run.safeGrid.rows })
+    .map(() => `<div class="tetris-bg-cell safe"></div>`)
+    .join("");
+
   root.classList.remove("hidden");
   root.innerHTML = `
-    <div class="loot-screen-box fx-enter" id="loot-screen-box">
-      <div class="loot-screen-header">
-        <div class="loot-header-left">
-          <h2 class="loot-screen-title">${lootSession.title || "🎁 전리품 확인"}</h2>
-          <div class="loot-header-sub">
-            ${lootSession.subtitle ? `<span>${lootSession.subtitle}</span>` : ""}
-            <span class="badge">가방 ${bagStats.usedCells}/${bagStats.totalCells}칸 · 무게 ${bagStats.totalWeight}/${run.maxWeight}</span>
-            <span class="badge">안전함 ${safeStats.usedCells}/${safeStats.totalCells}칸</span>
-            ${unrevealed.length > 0 ? `<span class="badge loot-searching-pill">🔍 미확인 ${unrevealed.length}개</span>` : ""}
+    <div class="loot-split-shell fx-enter" id="loot-screen-box">
+      <!-- 왼쪽: 컴팩트 전리품 수색 영역 -->
+      <section class="loot-left-col">
+        <div class="loot-col-header">
+          <div class="loot-title-line">
+            <h3 class="loot-screen-title">${lootSession.title || "🎁 전리품"}</h3>
+            ${unrevealed.length > 0 ? `<span class="badge loot-searching-pill">🔍 ${unrevealed.length}</span>` : ""}
+          </div>
+          <div class="loot-left-actions">
+            ${
+              takeableCount > 0
+                ? `<button type="button" id="btn-loot-take-all" class="btn-primary btn-inv-tool">모두 수납 (${takeableCount})</button>`
+                : ""
+            }
+            <button type="button" id="btn-loot-close" class="btn-danger btn-inv-tool">
+              ${items.length === 0 ? "닫기" : `돌아가기 (${items.length})`}
+            </button>
           </div>
         </div>
-        <div class="loot-header-actions">
-          <button type="button" id="btn-loot-open-inv" class="btn-inv-tool" title="가방을 열어 아이템 정리 후 다시 전리품 확인">
-            🎒 가방 정리
-          </button>
-          <button type="button" id="btn-loot-close" class="btn-danger">
-            ${items.length === 0 ? "✕ 닫기" : "두고 돌아가기"}
-          </button>
-        </div>
-      </div>
 
-      ${lootSession.extraHtml ? `<div class="loot-extra-banner">${lootSession.extraHtml}</div>` : ""}
+        ${lootSession.extraHtml ? `<div class="loot-extra-banner">${lootSession.extraHtml}</div>` : ""}
 
-      <div class="loot-cards-scroll">
-        <div class="loot-cards-grid">
-          ${cardsHtml}
+        <div class="loot-cards-scroll">
+          <div class="loot-cards-list">
+            ${cardsHtml}
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="loot-screen-footer">
-        <span class="muted loot-footer-note">
-          ${
-            items.length === 0
-              ? "모든 전리품을 챙겼습니다."
-              : "💡 안 먹고 돌아가도 이 구역에 [🎁 전리품]이 남아 언제든 다시 확인할 수 있습니다."
-          }
-        </span>
-        <div class="loot-footer-btns">
-          ${
-            anyUnfit
-              ? `<button type="button" id="btn-loot-inv-foot" class="btn-inv-tool">🎒 공간 비우기</button>`
-              : ""
-          }
-          ${
-            anyTakeable
-              ? `<button type="button" id="btn-loot-take-all" class="btn-primary btn-shine">모두 수납 (${revealed.filter((it) => canAddItemToGrid(run.bagGrid, it)).length})</button>`
-              : ""
-          }
-          <button type="button" id="btn-loot-done" class="${items.length === 0 ? "btn-primary" : ""}">
-            ${items.length === 0 ? "탐색 계속" : `돌아가기 (${items.length}개 남김)`}
-          </button>
+      <!-- 오른쪽: 실시간 인벤토리 (10×5 가방 + 2×2 안전함) -->
+      <section class="loot-right-col">
+        <div class="loot-col-header">
+          <div class="loot-title-line">
+            <strong style="font-size:0.82rem;color:#fff4df;">🎒 가방 (${bagStats.usedCells}/${bagStats.totalCells})</strong>
+            <span class="badge">무게 ${bagStats.totalWeight}/${run.maxWeight}</span>
+            <span class="badge" style="color:var(--accent-torch);">🔒 ${safeStats.usedCells}/${safeStats.totalCells}</span>
+          </div>
+          <button type="button" id="btn-loot-sort-bag" class="btn-inv-tool">✨ 자동정리</button>
         </div>
-      </div>
+
+        <div class="loot-inv-grids-wrap">
+          <div class="loot-bag-box">
+            <div class="tetris-board bag-10x5" style="grid-template-columns:repeat(${run.bagGrid.cols},1fr);grid-template-rows:repeat(${run.bagGrid.rows},1fr);">
+              ${bagBgCells}
+              <div class="tetris-items-layer" data-drop-grid="bag" style="grid-template-columns:repeat(${run.bagGrid.cols},1fr);grid-template-rows:repeat(${run.bagGrid.rows},1fr);">
+                ${renderLootSideGridItems(run.bagGrid, "bag", run.selectedInv)}
+              </div>
+            </div>
+          </div>
+
+          <div class="loot-safe-box">
+            <div class="loot-safe-head">🔒 안전함</div>
+            <div class="tetris-board safe-2x2" style="grid-template-columns:repeat(${run.safeGrid.cols},1fr);grid-template-rows:repeat(${run.safeGrid.rows},1fr);">
+              ${safeBgCells}
+              <div class="tetris-items-layer" data-drop-grid="safe" style="grid-template-columns:repeat(${run.safeGrid.cols},1fr);grid-template-rows:repeat(${run.safeGrid.rows},1fr);">
+                ${renderLootSideGridItems(run.safeGrid, "safe", run.selectedInv)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        ${renderMiniBagActionBar(run)}
+      </section>
     </div>
   `;
 
@@ -287,11 +371,51 @@ export function renderLootScreen({
       onTakeItem,
       onTakeToSafe,
       onTakeAll,
-      onOpenInventory,
+      onSelectBagItem,
+      onBagAction,
+      onBagDragMove,
+      onBagDragMerge,
       onClose
     });
   };
 
+  // 오른쪽 가방/안전함 드래그 & 클릭 바인딩
+  const rightColEl = root.querySelector(".loot-right-col");
+  if (rightColEl) {
+    bindTetrisInventoryDrag({
+      container: rightColEl,
+      grids: { bag: run.bagGrid, safe: run.safeGrid },
+      readOnly: false,
+      onTapGridItem: (zone, uid) => {
+        soundFx.playClick();
+        if (onSelectBagItem) onSelectBagItem({ zone, uid });
+      },
+      onDropToGrid: (payload) => {
+        if (onBagDragMove) onBagDragMove(payload);
+      },
+      onMergeStack: (payload) => {
+        if (onBagDragMerge) onBagDragMerge(payload);
+      }
+    });
+  }
+
+  root.querySelectorAll("[data-loot-inv-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const act = btn.dataset.lootInvAction;
+      if (act === "clear-sel") {
+        if (onSelectBagItem) onSelectBagItem(null);
+      } else if (onBagAction) {
+        onBagAction(act);
+      }
+    });
+  });
+
+  const sortBagBtn = root.querySelector("#btn-loot-sort-bag");
+  if (sortBagBtn && onBagAction) {
+    sortBagBtn.addEventListener("click", () => onBagAction("sort-bag"));
+  }
+
+  // 왼쪽 미확인 카드 우선 수색
   root.querySelectorAll("[data-loot-search-uid]").forEach((cardEl) => {
     cardEl.addEventListener("click", () => {
       const uid = cardEl.dataset.lootSearchUid;
@@ -309,37 +433,30 @@ export function renderLootScreen({
   });
 
   root.querySelectorAll("[data-take-uid]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      onTakeItem(btn.dataset.takeUid);
-    });
+    btn.addEventListener("click", () => onTakeItem(btn.dataset.takeUid));
   });
 
   root.querySelectorAll("[data-safe-uid]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      onTakeToSafe(btn.dataset.safeUid);
-    });
+    btn.addEventListener("click", () => onTakeToSafe(btn.dataset.safeUid));
   });
 
   const takeAllBtn = root.querySelector("#btn-loot-take-all");
   if (takeAllBtn) takeAllBtn.addEventListener("click", () => onTakeAll());
 
-  const invBtn1 = root.querySelector("#btn-loot-open-inv");
-  if (invBtn1) invBtn1.addEventListener("click", () => onOpenInventory());
-  const invBtn2 = root.querySelector("#btn-loot-inv-foot");
-  if (invBtn2) invBtn2.addEventListener("click", () => onOpenInventory());
-
   const closeHandler = () => {
     stopLootSearchLoop();
+    detachInventoryDrag();
     onClose();
   };
   root.querySelector("#btn-loot-close").addEventListener("click", closeHandler);
-  root.querySelector("#btn-loot-done").addEventListener("click", closeHandler);
   root.onclick = (e) => {
     if (e.target === root) closeHandler();
   };
 
+  // 저발열 수색 진행 루프 (50ms 간격 스로틀)
   if (activeSearchUid) {
     if (activeSearchTimer !== null) cancelAnimationFrame(activeSearchTimer);
+    let lastTickUi = 0;
     const stepSearch = (now) => {
       if (!root.isConnected || root.classList.contains("hidden") || !activeSearchUid) {
         activeSearchTimer = null;
@@ -352,32 +469,6 @@ export function renderLootScreen({
       }
 
       const elapsed = now - activeSearchStart;
-      const pct = Math.max(0, Math.min(100, (elapsed / Math.max(1, activeSearchDuration)) * 100));
-
-      const fillEl = root.querySelector(`[data-search-fill="${CSS.escape(activeSearchUid)}"]`);
-      const hintEl = root.querySelector(`[data-search-hint="${CSS.escape(activeSearchUid)}"]`);
-      const cardEl = root.querySelector(`[data-loot-search-uid="${CSS.escape(activeSearchUid)}"]`);
-
-      if (fillEl) fillEl.style.width = `${pct.toFixed(1)}%`;
-
-      if (cardEl) {
-        if (elapsed >= 1750) {
-          cardEl.classList.add("tension-high");
-          if (hintEl) hintEl.textContent = "✨ 엄청난 기운이 느껴집니다...!";
-        } else if (elapsed >= 1150) {
-          cardEl.classList.add("tension-mid");
-          if (hintEl) hintEl.textContent = "🔮 범상치 않은 물건입니다...";
-        } else if (hintEl) {
-          hintEl.textContent = `수색 중... ${(elapsed / 1000).toFixed(1)}s`;
-        }
-      }
-
-      const tickBucket = Math.floor(elapsed / 380);
-      if (tickBucket > activeSearchTickMark && pct < 95) {
-        activeSearchTickMark = tickBucket;
-        soundFx.playSearchTick();
-      }
-
       if (elapsed >= activeSearchDuration) {
         activeSearchTimer = null;
         target.revealed = true;
@@ -388,9 +479,35 @@ export function renderLootScreen({
         return;
       }
 
+      if (now - lastTickUi >= 45) {
+        lastTickUi = now;
+        const pct = Math.max(0, Math.min(100, (elapsed / Math.max(1, activeSearchDuration)) * 100));
+        const fillEl = root.querySelector(`[data-search-fill="${CSS.escape(activeSearchUid)}"]`);
+        const hintEl = root.querySelector(`[data-search-hint="${CSS.escape(activeSearchUid)}"]`);
+        const cardEl = root.querySelector(`[data-loot-search-uid="${CSS.escape(activeSearchUid)}"]`);
+
+        if (fillEl) fillEl.style.width = `${pct.toFixed(1)}%`;
+        if (cardEl) {
+          if (elapsed >= 1750) {
+            cardEl.classList.add("tension-high");
+            if (hintEl) hintEl.textContent = "✨ 엄청난 기운...!";
+          } else if (elapsed >= 1150) {
+            cardEl.classList.add("tension-mid");
+            if (hintEl) hintEl.textContent = "🔮 범상치 않은 물건...";
+          } else if (hintEl) {
+            hintEl.textContent = `수색 중... ${(elapsed / 1000).toFixed(1)}s`;
+          }
+        }
+
+        const tickBucket = Math.floor(elapsed / 380);
+        if (tickBucket > activeSearchTickMark && pct < 95) {
+          activeSearchTickMark = tickBucket;
+          soundFx.playSearchTick();
+        }
+      }
+
       activeSearchTimer = requestAnimationFrame(stepSearch);
     };
-
     activeSearchTimer = requestAnimationFrame(stepSearch);
   }
 }
