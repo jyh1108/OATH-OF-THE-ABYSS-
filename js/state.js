@@ -68,7 +68,7 @@ export function createCharacterFromClass(classId, rawName, data, gender = "male"
     id: "iron_mercenary",
     name: "철갑 용병",
     startingGold: 90,
-    startingStash: ["wpn_greataxe_iron"],
+    startingStash: [],
     startingMaterials: { mat_scrap_iron: 2, mat_ash_timber: 1 },
     starter: {
       weapon: "wpn_longsword_basic",

@@ -1,10 +1,41 @@
 {
-  "currentVersion": "v0.48",
+  "currentVersion": "v0.49",
   "releases": [
+    {
+      "version": "v0.49",
+      "date": "2026-12-16",
+      "tag": "LATEST",
+      "title": "1층 전투 배경 5종 좌표 해시 고정 · 전투 레이아웃/카드 무잘림 정비 · 창고 기본 지급 장비 제거",
+      "summary": "1층 전투 배경 5종(외부 폐허·던전 입구·내부 예배당·내부 지하묘지·외부 회랑 중정)을 현재 방 좌표(floor:r:c) FNV-1a 해시로 고정 배정하고, 캐릭터·적 확대 및 대비 헤일로, 모바일 가로 카드 무잘림 레이아웃, 6직업 창고 기본 여분 장비(startingStash) 제거를 적용했습니다.",
+      "sections": [
+        {
+          "category": "🏞️ 1층 전투 배경 5종 적용 & 좌표 기반 결정론적 선택 (assets/backgrounds/, data/sprites.json, combatArt.js, combatView.js)",
+          "items": [
+            "assets/backgrounds/에 crypt_chapel.jpg 교체 및 floor1_gate.jpg · floor1_chapel_nave.jpg · floor1_crypt.jpg · floor1_cloister.jpg 4종 신규 추가 (1600×900 · 2·3층 배경 기존 구조 유지)",
+            "data/sprites.json의 backgrounds['1']을 5종 목록 배열로 개편",
+            "combatView.js에서 현재 방 좌표(run.map.playerPos의 r, c)와 셀 type을 renderCombatArenaBg로 전달하고, floor:r:c를 FNV-1a 해시해 5종 중 하나를 결정론적으로 선택 (Math.random 미사용 · 리렌더 및 같은 방 재진입 시 항상 동일 배경 유지)"
+          ]
+        },
+        {
+          "category": "📐 전투 레이아웃 · 캐릭터 시인성 · 카드 무잘림 정비 (css/cards.css, combatArt.js, combatView.js)",
+          "items": [
+            "1600×900 배경에 object-fit: cover + object-position: center 고정 적용해 비율 왜곡 방지",
+            "영웅·적 스프라이트 높이 비율(80~92%)과 최대 폭을 확대하고 저발열 정적 대비 헤일로(.sprite-contrast-halo)를 추가해 배경 위에서도 윤곽이 또렷하게 표시",
+            "카드 손패 하단 여백 확보 및 외곽 부채꼴 하강 폭 축소로 폰 가로 화면에서도 비용·이름·설명이 잘리지 않도록 정비 (상단 정보 바·전투 HUD 유지)"
+          ]
+        },
+        {
+          "category": "📦 6직업 창고 기본 지급 여분 장비 제거 (data/classes.json, js/state.js)",
+          "items": [
+            "6직업 전체의 startingStash를 빈 배열([])로 비워 새 캐릭터 생성 시 창고 기본 지급 여분 장비가 들어가지 않도록 변경 (기본 골드 및 시작 재료는 그대로 유지)"
+          ]
+        }
+      ]
+    },
     {
       "version": "v0.48",
       "date": "2026-12-16",
-      "tag": "LATEST",
+      "tag": "VISUAL",
       "title": "풀블리드 전투 배경 위 카드 배치 · 고딕 카드 프레임/일러스트 전면 업그레이드 · 푸른 화염 행동력 오브",
       "summary": "전투 하단의 불투명 카드 트레이를 제거해 지하 아레나 배경 위에 카드가 자연스럽게 놓이도록 개편하고, 고딕 메탈릭·양피지 카드 프레임, 16종 테마별 카드 일러스트, 푸른 화염 행동력 오브, 황금 고딕 턴 종료 버튼을 적용했습니다.",
       "sections": [

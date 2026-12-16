@@ -4,42 +4,42 @@
     "iron_mercenary": {
       "src": "./assets/heroes/iron_mercenary.png",
       "facing": "right",
-      "heightPct": 68,
+      "heightPct": 84,
       "offsetY": 0,
       "alt": "철갑 용병"
     },
     "shadow_raider": {
       "src": "./assets/heroes/shadow_raider.png",
       "facing": "right",
-      "heightPct": 65,
+      "heightPct": 84,
       "offsetY": 0,
       "alt": "그림자 약탈자"
     },
     "sanctum_inquisitor": {
       "src": "./assets/heroes/sanctum_inquisitor.png",
       "facing": "right",
-      "heightPct": 70,
+      "heightPct": 86,
       "offsetY": 0,
       "alt": "성역의 심판관"
     },
     "abyss_runecaster": {
       "src": "./assets/heroes/abyss_runecaster.png",
       "facing": "right",
-      "heightPct": 68,
+      "heightPct": 84,
       "offsetY": 0,
       "alt": "심연의 룬술사"
     },
     "abyss_hunter": {
       "src": "./assets/heroes/abyss_hunter.png",
       "facing": "right",
-      "heightPct": 67,
+      "heightPct": 84,
       "offsetY": 0,
       "alt": "심연 추적자"
     },
     "blood_oathbound": {
       "src": "./assets/heroes/blood_oathbound.png",
       "facing": "right",
-      "heightPct": 70,
+      "heightPct": 86,
       "offsetY": 0,
       "alt": "핏빛 서약자"
     }
@@ -48,51 +48,74 @@
     "skeleton_swordsman": {
       "src": "./assets/enemies/skeleton_swordsman.png",
       "facing": "left",
-      "heightPct": 65,
+      "heightPct": 81,
       "offsetY": 0,
       "alt": "해골 검사"
     },
     "crypt_archer": {
       "src": "./assets/enemies/crypt_archer.png",
       "facing": "left",
-      "heightPct": 65,
+      "heightPct": 81,
       "offsetY": 0,
       "alt": "묘지 해골 궁수"
     },
     "ghoul_stalker": {
       "src": "./assets/enemies/ghoul_stalker.png",
       "facing": "left",
-      "heightPct": 60,
+      "heightPct": 80,
       "offsetY": 0,
       "alt": "어둠 구울"
     },
     "bone_warden": {
       "src": "./assets/enemies/bone_warden.png",
       "facing": "left",
-      "heightPct": 72,
+      "heightPct": 88,
       "offsetY": 0,
       "alt": "납골당 파수꾼"
     },
     "rival_rogue": {
       "src": "./assets/enemies/rival_rogue.png",
       "facing": "left",
-      "heightPct": 65,
+      "heightPct": 81,
       "offsetY": 0,
       "alt": "라이벌 그림자 약탈자"
     },
     "blood_moon_knight": {
       "src": "./assets/enemies/blood_moon_knight.png",
       "facing": "left",
-      "heightPct": 75,
+      "heightPct": 91,
       "offsetY": 0,
       "alt": "혈월의 기사단장"
     }
   },
   "backgrounds": {
-    "1": {
-      "src": "./assets/backgrounds/crypt_chapel.jpg",
-      "alt": "1층 폐허 예배당 전투 배경"
-    },
+    "1": [
+      {
+        "id": "crypt_chapel",
+        "src": "./assets/backgrounds/crypt_chapel.jpg",
+        "alt": "1층 외부 폐허 전경"
+      },
+      {
+        "id": "floor1_gate",
+        "src": "./assets/backgrounds/floor1_gate.jpg",
+        "alt": "1층 외부 던전 입구"
+      },
+      {
+        "id": "floor1_chapel_nave",
+        "src": "./assets/backgrounds/floor1_chapel_nave.jpg",
+        "alt": "1층 내부 예배당"
+      },
+      {
+        "id": "floor1_crypt",
+        "src": "./assets/backgrounds/floor1_crypt.jpg",
+        "alt": "1층 내부 지하묘지"
+      },
+      {
+        "id": "floor1_cloister",
+        "src": "./assets/backgrounds/floor1_cloister.jpg",
+        "alt": "1층 외부 회랑 중정"
+      }
+    ],
     "2": {
       "src": "./assets/backgrounds/arena_floor2.svg",
       "alt": "2층 납골당 전투 배경"

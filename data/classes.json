@@ -19,9 +19,7 @@
       "lore": "무너진 국경 성채의 마지막 생존자. 두꺼운 방패로 적의 맹공을 받아내 반격하고, 묵직한 넉백으로 적을 벽에 몰아붙여 분쇄합니다.",
       "baseHp": 48,
       "startingGold": 90,
-      "startingStash": [
-        "wpn_greataxe_iron"
-      ],
+      "startingStash": [],
       "startingMaterials": {
         "mat_scrap_iron": 2,
         "mat_ash_timber": 1,
@@ -84,9 +82,7 @@
       "lore": "어둠을 두려워하지 않고 역이용하는 지하묘지 도굴꾼. 적의 등 뒤로 파고들어 치명적인 독을 스며들게 하고, 위기 시 연막으로 전장을 이탈합니다.",
       "baseHp": 40,
       "startingGold": 115,
-      "startingStash": [
-        "off_dagger_twin"
-      ],
+      "startingStash": [],
       "startingMaterials": {
         "mat_scrap_iron": 0,
         "mat_ash_timber": 0,
@@ -150,9 +146,7 @@
       "lore": "무너진 성당의 불씨를 지키는 심판관. 잿빛 화염으로 적을 불태우며 횃불과 체력을 스스로 복원하고, 강인한 방어로 장기전을 압도합니다.",
       "baseHp": 52,
       "startingGold": 85,
-      "startingStash": [
-        "wpn_sunforged_flail"
-      ],
+      "startingStash": [],
       "startingMaterials": {
         "mat_scrap_iron": 1,
         "mat_ash_timber": 0,
@@ -215,9 +209,7 @@
       "lore": "심연의 비전 문자를 해독한 마도사. 5칸 전장의 끝에서 룬 충전을 누적한 뒤 한 번에 폭발시키며, 공간 도약으로 적의 접근을 원천 봉쇄합니다.",
       "baseHp": 36,
       "startingGold": 100,
-      "startingStash": [
-        "off_void_prism"
-      ],
+      "startingStash": [],
       "startingMaterials": {
         "mat_scrap_iron": 0,
         "mat_ash_timber": 0,
@@ -280,9 +272,7 @@
       "lore": "괴수를 추적하며 살아남은 베테랑 석궁수. 적에게 표식을 새겨 치명적인 저격을 꽂아 넣고, 덫과 후퇴 사격으로 완벽한 거리를 유지합니다.",
       "baseHp": 42,
       "startingGold": 105,
-      "startingStash": [
-        "wpn_repeating_crossbow"
-      ],
+      "startingStash": [],
       "startingMaterials": {
         "mat_scrap_iron": 1,
         "mat_ash_timber": 2,
@@ -345,9 +335,7 @@
       "lore": "금지된 선혈 의식을 받아들인 서약자. 자신의 체력을 깎아 행동력과 막대한 화력을 끌어낸 뒤, 치명적인 흡혈 참격으로 생명을 되찾습니다.",
       "baseHp": 54,
       "startingGold": 80,
-      "startingStash": [
-        "off_blood_chalice"
-      ],
+      "startingStash": [],
       "startingMaterials": {
         "mat_scrap_iron": 0,
         "mat_ash_timber": 0,

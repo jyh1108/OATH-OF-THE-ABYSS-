@@ -796,7 +796,7 @@ function getEnemyArtDef(enemyId, data, isBoss = false) {
 export function renderHeroCombatArt(classId, { faceLeft = false, data = null, profile = null } = {}) {
   const def = getHeroArtDef(classId, data);
   const needsFlip = (def.facing === "left" && !faceLeft) || (def.facing !== "left" && faceLeft);
-  const heightPct = Math.max(50, Math.min(80, Number(def.heightPct) || 68));
+  const heightPct = Math.max(66, Math.min(94, Number(def.heightPct) || 84));
   const offsetY = Number(def.offsetY) || 0;
 
   // profile + data가 있으면 ModularCharacterRenderer (768x1024, 피벗 384,970, 180ms 망토 루프)로 실시간 렌더링
@@ -823,6 +823,7 @@ export function renderHeroCombatArt(classId, { faceLeft = false, data = null, pr
         class="unit-figure-wrap sprite-stage-unit modular-stage-unit"
         style="--sprite-height:${heightPct}%; --sprite-offset-y:${offsetY}px;"
       >
+        <div class="sprite-contrast-halo hero-halo" aria-hidden="true"></div>
         <div class="sprite-ground-shadow" aria-hidden="true"></div>
         ${modularHtml}
       </div>
@@ -834,6 +835,7 @@ export function renderHeroCombatArt(classId, { faceLeft = false, data = null, pr
       class="unit-figure-wrap sprite-stage-unit ${needsFlip ? "flip-x" : ""}"
       style="--sprite-height:${heightPct}%; --sprite-offset-y:${offsetY}px;"
     >
+      <div class="sprite-contrast-halo hero-halo" aria-hidden="true"></div>
       <div class="sprite-ground-shadow" aria-hidden="true"></div>
       <img
         class="combat-sprite-img sprite-idle-breathe"
@@ -856,7 +858,7 @@ export function renderHeroCombatArt(classId, { faceLeft = false, data = null, pr
 export function renderEnemyCombatArt(enemyId, { faceRight = false, isBoss = false, data = null } = {}) {
   const def = getEnemyArtDef(enemyId, data, isBoss);
   const needsFlip = (def.facing === "right" && !faceRight) || (def.facing !== "right" && faceRight);
-  const heightPct = Math.max(50, Math.min(80, Number(def.heightPct) || (isBoss ? 75 : 65)));
+  const heightPct = Math.max(66, Math.min(94, Number(def.heightPct) || (isBoss ? 92 : 82)));
   const offsetY = Number(def.offsetY) || 0;
 
   return `
@@ -864,6 +866,7 @@ export function renderEnemyCombatArt(enemyId, { faceRight = false, isBoss = fals
       class="unit-figure-wrap sprite-stage-unit ${isBoss ? "is-boss-sprite" : ""} ${needsFlip ? "flip-x" : ""}"
       style="--sprite-height:${heightPct}%; --sprite-offset-y:${offsetY}px;"
     >
+      <div class="sprite-contrast-halo enemy-halo ${isBoss ? "boss-halo" : ""}" aria-hidden="true"></div>
       <div class="sprite-ground-shadow ${isBoss ? "boss-shadow" : ""}" aria-hidden="true"></div>
       <img
         class="combat-sprite-img sprite-idle-breathe enemy-idle-delay"
@@ -879,26 +882,77 @@ export function renderEnemyCombatArt(enemyId, { faceRight = false, isBoss = fals
   `;
 }
 
+const DEFAULT_FLOOR1_BACKGROUNDS = [
+  { id: "crypt_chapel",       src: "./assets/backgrounds/crypt_chapel.jpg",       alt: "1층 외부 폐허 전경" },
+  { id: "floor1_gate",        src: "./assets/backgrounds/floor1_gate.jpg",        alt: "1층 외부 던전 입구" },
+  { id: "floor1_chapel_nave", src: "./assets/backgrounds/floor1_chapel_nave.jpg", alt: "1층 내부 예배당" },
+  { id: "floor1_crypt",       src: "./assets/backgrounds/floor1_crypt.jpg",       alt: "1층 내부 지하묘지" },
+  { id: "floor1_cloister",    src: "./assets/backgrounds/floor1_cloister.jpg",    alt: "1층 외부 회랑 중정" }
+];
+
 /**
- * 전투 배경 렌더링:
- * - 1층 폐허 예배당: ./assets/backgrounds/crypt_chapel.jpg (cover + 어두운 가독성 그라데이션 오버레이)
- * - 2·3층: 층별 배경 적용, 이미지 로드 실패 시 기존 SVG(renderCombatArenaBgSvg) 자동 폴백
+ * 32비트 FNV-1a 결정론적 해시 (Math.random 미사용)
+ * - `floor:r:c` 좌표 문자열을 해시해 같은 방에서는 리렌더/재진입 시에도 항상 동일한 배경을 반환
  */
-export function renderCombatArenaBg(floor = 1, torchPct = 100, data = null) {
+export function hashRoomCoordKey(keyStr) {
+  let hash = 2166136261;
+  const s = String(keyStr || "1:0:0");
+  for (let i = 0; i < s.length; i++) {
+    hash ^= s.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+export function resolveFloorBackground(floor = 1, data = null, room = null) {
   const bgMap = (data && data.sprites && data.sprites.backgrounds) || {};
   const floorKey = String(floor);
-  const fallbackSrc =
-    floor === 1
-      ? "./assets/backgrounds/crypt_chapel.jpg"
-      : `./assets/backgrounds/arena_floor${Math.min(3, Math.max(1, floor))}.svg`;
-  const def = bgMap[floorKey] || bgMap["1"] || { src: fallbackSrc, alt: "전투 배경" };
+  const entry = bgMap[floorKey];
+  const r = room && Number.isFinite(Number(room.r)) ? Number(room.r) : 0;
+  const c = room && Number.isFinite(Number(room.c)) ? Number(room.c) : 0;
+  const coordKey = `${floor}:${r}:${c}`;
+
+  // 1층 등 배열 목록으로 정의된 층: `floor:r:c` 해시로 5종 중 하나 결정론적 고정 선택
+  if (Array.isArray(entry) && entry.length > 0) {
+    const idx = hashRoomCoordKey(coordKey) % entry.length;
+    return { def: entry[idx] || entry[0], coordKey };
+  }
+
+  if (Number(floor) === 1) {
+    const idx = hashRoomCoordKey(coordKey) % DEFAULT_FLOOR1_BACKGROUNDS.length;
+    return { def: DEFAULT_FLOOR1_BACKGROUNDS[idx], coordKey };
+  }
+
+  // 2·3층 단일 배경 구조 그대로 유지
+  const fallbackSrc = `./assets/backgrounds/arena_floor${Math.min(3, Math.max(1, Number(floor) || 2))}.svg`;
+  const def = entry && typeof entry === "object" && entry.src
+    ? entry
+    : { src: fallbackSrc, alt: "전투 배경" };
+  return { def, coordKey };
+}
+
+/**
+ * 전투 배경 렌더링:
+ * - 1층: data/sprites.json의 backgrounds["1"] 5종 목록 중 `floor:r:c` 해시로 고정 선택
+ * - 2·3층: 기존 단일 배경 구조 유지
+ * - 모든 배경은 object-fit: cover, object-position: center로 왜곡 없이 채움
+ */
+export function renderCombatArenaBg(floor = 1, torchPct = 100, data = null, room = null) {
+  const { def, coordKey } = resolveFloorBackground(floor, data, room);
+  const roomType = (room && room.type) || "combat";
 
   const ratio = Math.max(0, Math.min(1, torchPct / 100));
-  const darkOpacity = Math.max(0.05, Math.min(0.74, 0.76 - ratio * 0.7)).toFixed(2);
-  const flickerOpacity = (0.18 + ratio * 0.42).toFixed(2);
+  const darkOpacity = Math.max(0.03, Math.min(0.68, 0.68 - ratio * 0.64)).toFixed(2);
+  const flickerOpacity = (0.14 + ratio * 0.28).toFixed(2);
 
   return `
-    <div class="combat-bg-stage" aria-hidden="true">
+    <div
+      class="combat-bg-stage"
+      data-bg-id="${escapeHtmlAttr(def.id || String(floor))}"
+      data-room-coord="${escapeHtmlAttr(coordKey)}"
+      data-room-type="${escapeHtmlAttr(roomType)}"
+      aria-hidden="true"
+    >
       <img
         class="combat-bg-img"
         src="${escapeHtmlAttr(def.src)}"
@@ -911,7 +965,7 @@ export function renderCombatArenaBg(floor = 1, torchPct = 100, data = null) {
       </div>
       <!-- 거리 칸 표시 · HP · 의도 UI 가독성을 높이는 어두운 그라데이션 오버레이 -->
       <div class="combat-readability-overlay"></div>
-      <!-- 벽면 횃불 미세 일렁임 조명 -->
+      <!-- 벽면 횃불 미세 조명 -->
       <div class="combat-torch-flicker-layer floor-${floor}" style="opacity:${flickerOpacity};"></div>
       <!-- 횃불 밝기(%) 연동 실시간 어둠 장막 -->
       <div class="combat-darkness-veil" style="opacity:${darkOpacity};"></div>

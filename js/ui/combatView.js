@@ -124,6 +124,16 @@ export function renderCombat({
   const primaryTarget = combat.getTargetEnemy();
   const isMultiEnemy = livingEnemies.length > 1;
   const floorDef = data.floors[run.floor - 1] || data.floors[0];
+  const roomPos = run.map && run.map.playerPos ? run.map.playerPos : { r: 0, c: 0 };
+  const roomCell =
+    run.map && run.map.grid && run.map.grid[roomPos.r] && run.map.grid[roomPos.r][roomPos.c]
+      ? run.map.grid[roomPos.r][roomPos.c]
+      : null;
+  const currentRoomInfo = {
+    r: roomPos.r,
+    c: roomPos.c,
+    type: (roomCell && roomCell.type) || "combat"
+  };
   const bagStats = getGridStats(run.bagGrid);
   const dist = primaryTarget ? combat.distance(primaryTarget) : 1;
   const maxEnemySwift = combat.getMaxEnemySwift();
@@ -154,7 +164,7 @@ export function renderCombat({
   root.innerHTML = `
     <div class="combat-viewport fullbleed-combat ${darkWarn ? "dark-mode" : ""} ${livingEnemies.length >= 3 ? "multi-pack-3" : isMultiEnemy ? "multi-pack-2" : ""}">
       <!-- 풀블리드 다크 판타지 지하 아레나 배경 (하단 카드 손패 뒤까지 100% 확장) -->
-      ${renderCombatArenaBg(run.floor, run.torch, data)}
+      ${renderCombatArenaBg(run.floor, run.torch, data, currentRoomInfo)}
 
       <div class="combat-arena-layer">
 
@@ -468,8 +478,8 @@ export function renderCombat({
               const rarity = card.rarity || "common";
               const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "";
               const offset = i - midIdx;
-              const rot = (offset * (hand.length > 6 ? 2.2 : 3.1)).toFixed(1);
-              const liftY = (Math.abs(offset) * Math.abs(offset) * 2.0).toFixed(1);
+              const rot = (offset * (hand.length > 6 ? 1.2 : 1.9)).toFixed(1);
+              const liftY = Math.min(5, Math.abs(offset) * Math.abs(offset) * 0.9).toFixed(1);
               const isFresh = !prevHandUids.has(card.uid);
               const baseZ = 10 + i;
 

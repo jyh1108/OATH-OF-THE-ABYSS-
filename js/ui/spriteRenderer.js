@@ -16,6 +16,6 @@ export function renderEnemyCombatSprite({ enemyId, data, faceRight = false, isBo
   return renderEnemyCombatArt(enemyId, { faceRight, isBoss, data });
 }
 
-export function renderArenaBackgroundLayer({ floor = 1, torchPct = 100, data }) {
-  return renderCombatArenaBg(floor, torchPct, data);
+export function renderArenaBackgroundLayer({ floor = 1, torchPct = 100, data, room = null }) {
+  return renderCombatArenaBg(floor, torchPct, data, room);
 }

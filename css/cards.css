@@ -2460,3 +2460,244 @@
     height: 34px;
   }
 }
+
+/* =========================================================
+   v0.49 1층 5종 전투 배경 · 캐릭터/적 확대 & 시인성 · 카드 하단 무잘림 레이아웃
+   ========================================================= */
+
+/* 1) 배경: 1600×900 비율 왜곡 없이 object-fit: cover + object-position: center */
+.combat-viewport.fullbleed-combat > .combat-bg-stage .combat-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.combat-viewport.fullbleed-combat > .combat-bg-stage .combat-readability-overlay {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(6, 5, 11, 0.50) 0%,
+      rgba(6, 5, 11, 0.04) 22%,
+      rgba(6, 5, 11, 0.04) 56%,
+      rgba(5, 4, 10, 0.42) 76%,
+      rgba(4, 3, 8, 0.80) 100%
+    ),
+    radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 52%, rgba(4, 3, 8, 0.42) 100%);
+}
+
+/* 2) 아레나(상단) vs 카드(하단) 균형 비율 — 캐릭터 공간 극대화 + 카드 무잘림 */
+.combat-viewport.fullbleed-combat {
+  grid-template-rows: minmax(0, 1fr) clamp(168px, 34vh, 224px);
+}
+
+.combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots {
+  padding: clamp(44px, 9.2vh, 58px) clamp(6px, 2vw, 28px) clamp(2px, 0.5vh, 6px);
+}
+
+/* 3) 캐릭터 & 적 크기 대폭 확대 + 배경 위 또렷한 대비 분리(저발열 정적 radial-gradient) */
+.combat-viewport.fullbleed-combat .unit-figure-wrap.sprite-stage-unit {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: var(--sprite-height, 86%);
+  max-height: calc(100% - 22px);
+}
+
+.combat-viewport.fullbleed-combat .enemy-unit .unit-figure-wrap.sprite-stage-unit {
+  max-height: calc(100% - 40px);
+}
+
+.combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots .combat-sprite-img {
+  max-width: clamp(128px, 22vw, 320px);
+  filter: contrast(1.06) saturate(1.05);
+}
+
+.combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots .unit-figure-wrap.modular-stage-unit .modular-char-host {
+  max-width: clamp(128px, 22vw, 320px);
+}
+
+.combat-viewport.fullbleed-combat .modular-char-canvas {
+  filter: contrast(1.06) saturate(1.05);
+}
+
+.sprite-contrast-halo {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  width: clamp(92px, 86%, 220px);
+  height: 92%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sprite-contrast-halo.hero-halo {
+  background: radial-gradient(
+    ellipse at 50% 56%,
+    rgba(254, 240, 185, 0.20) 0%,
+    rgba(12, 10, 18, 0.44) 48%,
+    rgba(12, 10, 18, 0) 76%
+  );
+}
+
+.sprite-contrast-halo.enemy-halo {
+  background: radial-gradient(
+    ellipse at 50% 56%,
+    rgba(248, 113, 113, 0.16) 0%,
+    rgba(12, 8, 14, 0.48) 50%,
+    rgba(12, 8, 14, 0) 76%
+  );
+}
+
+.sprite-contrast-halo.boss-halo {
+  width: clamp(112px, 98%, 260px);
+  background: radial-gradient(
+    ellipse at 50% 54%,
+    rgba(239, 68, 68, 0.28) 0%,
+    rgba(24, 6, 12, 0.56) 52%,
+    rgba(12, 6, 10, 0) 78%
+  );
+}
+
+/* 4) 카드 하단 무잘림 보장 — 충분한 하단 여백 & 전체 텍스트 가독성 확보 */
+.combat-viewport.fullbleed-combat .combat-bottom-deck {
+  align-items: flex-end;
+  padding: 6px clamp(8px, 1.6vw, 20px) clamp(10px, 2vh, 16px);
+}
+
+.combat-viewport.fullbleed-combat .hand-fan-zone {
+  align-items: flex-end;
+  padding: 6px 6px 4px;
+}
+
+.combat-viewport.fullbleed-combat .gothic-card {
+  width: clamp(100px, 13.6vw, 144px);
+  height: clamp(146px, 28.5vh, 196px);
+  padding: 5px;
+}
+
+.combat-viewport.fullbleed-combat .card-art-frame {
+  height: clamp(44px, 10.2vh, 72px);
+}
+
+.combat-viewport.fullbleed-combat .card-body-parchment {
+  padding: 3px 4px;
+}
+
+.combat-viewport.fullbleed-combat .card-body-parchment p {
+  font-size: clamp(0.56rem, 0.88vw, 0.68rem);
+  line-height: 1.2;
+  -webkit-line-clamp: 5;
+}
+
+.combat-viewport.fullbleed-combat .deck-wing {
+  padding-bottom: 4px;
+}
+
+/* 5) 모바일 가로 화면 (<= 520px 높이: 844×390, 915×412, 896×414 등) 정밀 피팅 */
+@media (max-height: 520px) {
+  .combat-viewport.fullbleed-combat {
+    grid-template-rows: minmax(0, 1fr) clamp(134px, 40vh, 162px);
+  }
+  .combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots {
+    padding: 32px clamp(4px, 1.4vw, 16px) 2px;
+  }
+  .combat-viewport.fullbleed-combat .unit-figure-wrap.sprite-stage-unit {
+    height: var(--sprite-height, 88%);
+    max-height: calc(100% - 18px);
+  }
+  .combat-viewport.fullbleed-combat .enemy-unit .unit-figure-wrap.sprite-stage-unit {
+    max-height: calc(100% - 34px);
+  }
+  .combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots .combat-sprite-img,
+  .combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots .unit-figure-wrap.modular-stage-unit .modular-char-host {
+    max-width: clamp(106px, 19vw, 200px);
+  }
+  .combat-viewport.fullbleed-combat .unit-foot-hud {
+    margin-top: 1px;
+  }
+  .combat-viewport.fullbleed-combat .metallic-hp-bar {
+    height: 15px;
+  }
+  .combat-viewport.fullbleed-combat .combat-bottom-deck {
+    grid-template-columns: 98px minmax(0, 1fr) 110px;
+    padding: 4px 6px 9px;
+  }
+  .combat-viewport.fullbleed-combat .hand-fan-zone {
+    padding: 4px 2px 3px;
+  }
+  .combat-viewport.fullbleed-combat .gothic-card {
+    width: clamp(90px, 13.8vw, 120px);
+    height: clamp(114px, 32vh, 138px);
+    margin: 0 clamp(-5px, -0.45vw, -2px);
+    padding: 3.5px;
+  }
+  .combat-viewport.fullbleed-combat .card-gem-cost {
+    width: 20px;
+    height: 20px;
+    top: -4px;
+    left: -4px;
+    font-size: 0.68rem;
+  }
+  .combat-viewport.fullbleed-combat .card-art-frame {
+    height: clamp(32px, 9.2vh, 46px);
+  }
+  .combat-viewport.fullbleed-combat .card-name-ribbon {
+    padding: 1.5px 3px;
+    font-size: clamp(0.58rem, 1.0vw, 0.68rem);
+  }
+  .combat-viewport.fullbleed-combat .card-body-parchment {
+    padding: 2px 3px;
+  }
+  .combat-viewport.fullbleed-combat .card-body-parchment p {
+    font-size: clamp(0.49rem, 0.84vw, 0.57rem);
+    line-height: 1.15;
+    -webkit-line-clamp: 4;
+  }
+  .energy-orb-wrap {
+    width: 54px;
+    height: 54px;
+  }
+  .combat-viewport.fullbleed-combat .energy-orb {
+    width: 42px;
+    height: 42px;
+    margin-top: 3px;
+  }
+  .combat-viewport.fullbleed-combat .energy-orb-val {
+    font-size: 0.88rem;
+  }
+  .pile-svg-icon {
+    width: 24px;
+    height: 28px;
+  }
+  .combat-viewport.fullbleed-combat .btn-end-turn-gothic {
+    padding: 7px 11px;
+  }
+  .combat-viewport.fullbleed-combat .end-turn-main {
+    font-size: 0.72rem;
+  }
+}
+
+/* 초소형 폰 가로 화면 (<= 380px 높이: 800×360 등) */
+@media (max-height: 380px) {
+  .combat-viewport.fullbleed-combat {
+    grid-template-rows: minmax(0, 1fr) 128px;
+  }
+  .combat-viewport.fullbleed-combat .battle-stage-5slots.stage-6slots {
+    padding: 28px 4px 1px;
+  }
+  .combat-viewport.fullbleed-combat .combat-bottom-deck {
+    padding: 2px 5px 8px;
+  }
+  .combat-viewport.fullbleed-combat .gothic-card {
+    height: 112px;
+  }
+  .combat-viewport.fullbleed-combat .card-art-frame {
+    height: 30px;
+  }
+  .combat-viewport.fullbleed-combat .card-body-parchment p {
+    font-size: 0.48rem;
+    line-height: 1.12;
+  }
+}
