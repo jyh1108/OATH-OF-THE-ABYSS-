@@ -242,3 +242,15 @@ button:active:not(:disabled) {
     display: none;
   }
 }
+
+@media (max-height: 560px) {
+  .brand-flame,
+  .altar-brazier,
+  .btn-deploy-pulse,
+  .pill-alert,
+  .hero-rune-ring,
+  .hero-rune-ring-inner,
+  .dng-scene-loot-pill {
+    animation: none !important;
+  }
+}

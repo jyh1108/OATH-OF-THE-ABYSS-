@@ -350,44 +350,61 @@
   font-size: 1.5rem;
 }
 
-/* 오른쪽: 실시간 인벤토리 (10×5 가방 + 2×2 안전함) */
+/* 오른쪽: 실시간 인벤토리 (10×5 가방 + 하단 2×2 안전함, position:relative 격리 보장) */
 .loot-inv-grids-wrap {
   flex: 1 1 auto;
   min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(74px, 12vw, 108px);
-  gap: 8px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   overflow: hidden;
 }
 
 .loot-bag-box {
+  flex: 1 1 auto;
+  min-height: 0;
   width: 100%;
-  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: hidden;
 }
 
-.loot-bag-box .tetris-board.bag-10x5 {
+.loot-tetris-bag {
+  position: relative;
   width: 100%;
-  aspect-ratio: 2 / 1;
+  height: 100%;
   max-height: 100%;
 }
 
-.loot-safe-box {
+.loot-safe-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(18, 15, 28, 0.9);
+  border: 1px solid rgba(148, 114, 60, 0.35);
+}
+
+.loot-safe-grid-wrap {
+  width: clamp(58px, 12vh, 84px);
+  height: clamp(58px, 12vh, 84px);
+  flex-shrink: 0;
+}
+
+.loot-tetris-safe {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.loot-safe-meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-
-.loot-safe-head {
-  font-size: 0.66rem;
-  font-weight: 800;
-  color: var(--accent-torch);
-  text-align: center;
-}
-
-.loot-safe-box .tetris-board.safe-2x2 {
-  width: 100%;
-  aspect-ratio: 1 / 1;
+  gap: 2px;
+  min-width: 0;
 }
 
 .loot-mini-selbar {
@@ -442,7 +459,14 @@
     font-size: 0.7rem;
   }
   .loot-inv-grids-wrap {
-    grid-template-columns: minmax(0, 1fr) 72px;
-    gap: 5px;
+    gap: 4px;
+  }
+  .loot-safe-row {
+    padding: 4px 6px;
+    gap: 6px;
+  }
+  .loot-safe-grid-wrap {
+    width: 52px;
+    height: 52px;
   }
 }

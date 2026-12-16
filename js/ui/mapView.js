@@ -102,62 +102,36 @@ export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
   root.classList.remove("hidden");
   root.innerHTML = `
     <div class="map-modal-box map-modal-wide fx-enter" id="map-modal-box">
-      <div class="inv-modal-header">
-        <div>
-          <h2 style="color:var(--accent-torch);margin:0;">🗺️ ${floorDef.name} — 탐험 지도 (${cols}×${rows})</h2>
-          <span class="muted" style="font-size:0.74rem;">
-            현재 위치와 직접 걸어온 길만 기록됩니다. 남겨둔 전리품(🎁)과 미개봉 상자(🧰)도 지도에 표시됩니다.
-          </span>
+      <div class="map-compact-header">
+        <div class="map-header-title">
+          <strong>🗺️ ${floorDef.name} (${cols}×${rows})</strong>
+          <span class="badge">탐험 ${visitedCount}/${totalCells}</span>
+          <span class="badge" style="color:#fde047;">🎁 ${unclaimedRooms}</span>
+          <span class="badge" style="color:${run.torch <= 30 ? "#ff8585" : "var(--accent-torch)"};">🔥 ${run.torch}%</span>
         </div>
-        <button id="btn-close-map" class="btn-danger">✕ 닫기</button>
+        <button id="btn-close-map" class="btn-danger btn-inv-tool">✕ 닫기</button>
       </div>
 
-      <div class="map-modal-body map-body-wide">
-        <div class="fmap-board-wrap">
-          <div class="fmap-compass-top">▲ 북 (N)</div>
+      <div class="map-center-stage">
+        <div class="fmap-board-wrap fmap-centered">
+          <div class="fmap-compass-top">▲ 북</div>
           <div class="fmap-board-mid">
             <span class="fmap-compass-side">서</span>
-            <div class="fmap-grid-10x6" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${cellsHtml}</div>
+            <div class="fmap-grid-10x6">${cellsHtml}</div>
             <span class="fmap-compass-side">동</span>
           </div>
-          <div class="fmap-compass-bot">▼ 남 (S)</div>
+          <div class="fmap-compass-bot">▼ 남</div>
         </div>
+      </div>
 
-        <div class="fmap-side-info">
-          <div class="fmap-stat-card">
-            <div class="fmap-stat-row">
-              <span>현재 층</span>
-              <strong>${run.floor}층 (${cols}×${rows})</strong>
-            </div>
-            <div class="fmap-stat-row">
-              <span>기록된 구역</span>
-              <strong>${visitedCount}/${totalCells}곳</strong>
-            </div>
-            <div class="fmap-stat-row">
-              <span>남은 전리품 방</span>
-              <strong style="color:#fde047;">🎁 ${unclaimedRooms}곳</strong>
-            </div>
-            <div class="fmap-stat-row">
-              <span>남은 횃불</span>
-              <strong style="color:${run.torch <= 30 ? "#ff8585" : "var(--accent-torch)"};">🔥 ${run.torch}%</strong>
-            </div>
-          </div>
-
-          <div class="fmap-legend-box">
-            <strong style="font-size:0.78rem;color:var(--accent-torch);">지도 범례</strong>
-            <div class="fmap-legend-list">
-              <span>🧭 현재 내 위치</span>
-              <span>━ 내가 지나온 길</span>
-              <span>🎁 남겨둔 전리품</span>
-              <span>🧰 미개봉 보물상자</span>
-              <span>⚠️ 몬스터 생존 구역</span>
-              <span>🌀 탈출 포털 · 🩸 심층 계단</span>
-            </div>
-            <p class="muted" style="font-size:0.7rem;margin-top:6px;">
-              이동은 지도를 닫고 방향 선택지로 진행하세요. (단축키: M)
-            </p>
-          </div>
-        </div>
+      <div class="map-footer-legend">
+        <span>🧭 현재</span>
+        <span>━ 지나온 길</span>
+        <span>🎁 전리품</span>
+        <span>🧰 상자</span>
+        <span>⚠️ 몬스터</span>
+        <span>🌀 탈출</span>
+        <span>🩸 하강</span>
       </div>
     </div>
   `;

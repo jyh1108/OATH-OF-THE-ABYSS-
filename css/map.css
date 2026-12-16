@@ -80,35 +80,14 @@
   100% { transform: scale(1); filter: brightness(1); }
 }
 
-/* 씬 내부 살아있는 SVG 애니메이션 */
-.scene-flame {
-  animation: sceneFlameFlicker 1.5s ease-in-out infinite alternate;
-}
-
-@keyframes sceneFlameFlicker {
-  0%   { opacity: 0.85; filter: drop-shadow(0 0 4px #f59e0b); }
-  50%  { opacity: 1; filter: drop-shadow(0 0 9px #fbbf24); }
-  100% { opacity: 0.88; filter: drop-shadow(0 0 5px #ea580c); }
-}
-
-.scene-spin-slow { animation: runeSpinSlow 16s linear infinite; }
-.scene-spin-rev  { animation: runeSpinReverse 11s linear infinite; }
-
-.scene-float {
-  animation: sceneCrystalFloat 2.8s ease-in-out infinite alternate;
-}
-
-@keyframes sceneCrystalFloat {
-  from { transform: translateY(3px); }
-  to   { transform: translateY(-5px); }
-}
-
-.scene-mote {
-  animation: sceneMoteDrift 4.2s ease-in-out infinite alternate;
-}
-
+/* v0.45 저발열 던전 SVG 정적 최적화 (60fps SVG filter/transform 재래스터화 제거) */
+.scene-flame { opacity: 0.96; }
+.scene-spin-slow,
+.scene-spin-rev,
+.scene-float,
+.scene-mote,
 .scene-mote-slow {
-  animation: sceneMoteDrift 6s ease-in-out infinite alternate-reverse;
+  animation: none;
 }
 
 @keyframes sceneMoteDrift {
@@ -886,5 +865,101 @@ flex-shrink: 0;
   .dng-scene-loot-pill {
     padding: 5px 12px;
     font-size: 0.74rem;
+  }
+}
+
+/* =========================================================
+   v0.45 10×6 미니맵 정중앙 정렬 & 컴팩트 1줄 헤더/범례
+   ========================================================= */
+.map-modal-box.map-modal-wide {
+  width: fit-content;
+  max-width: 96vw;
+  max-height: 94dvh;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: clamp(8px, 1.5vh, 14px) clamp(10px, 2vw, 18px);
+}
+
+.map-compact-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(148, 114, 60, 0.32);
+}
+
+.map-header-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.map-header-title strong {
+  font-size: clamp(0.8rem, 1.5vw, 0.96rem);
+  color: var(--accent-torch);
+  white-space: nowrap;
+}
+
+.map-center-stage {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fmap-board-wrap.fmap-centered {
+  width: auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.fmap-board-wrap.fmap-centered .fmap-board-mid {
+  width: auto;
+  justify-content: center;
+}
+
+.map-footer-legend {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: clamp(0.62rem, 1vw, 0.72rem);
+  color: var(--text-muted);
+}
+
+@media (max-height: 520px) {
+  .map-modal-box.map-modal-wide {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .fmap-compass-top,
+  .fmap-compass-bot {
+    font-size: 0.58rem;
+    line-height: 1;
+  }
+  .fmap-grid-10x6 {
+    grid-template-columns: repeat(10, clamp(22px, 8.6vh, 34px)) !important;
+    gap: 2.5px;
+    padding: 4px;
+  }
+  .fmap-grid-10x6 .fmap-cell {
+    width: clamp(22px, 8.6vh, 34px);
+    height: clamp(22px, 8.6vh, 34px);
+  }
+  .map-footer-legend {
+    gap: 4px 8px;
+    padding-top: 3px;
+    font-size: 0.6rem;
   }
 }

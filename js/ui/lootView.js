@@ -286,10 +286,10 @@ export function renderLootScreen({
           .join("");
 
   const bagBgCells = Array.from({ length: run.bagGrid.cols * run.bagGrid.rows })
-    .map(() => `<div class="tetris-bg-cell"></div>`)
+    .map(() => `<div class="tetris-slot"></div>`)
     .join("");
   const safeBgCells = Array.from({ length: run.safeGrid.cols * run.safeGrid.rows })
-    .map(() => `<div class="tetris-bg-cell safe"></div>`)
+    .map(() => `<div class="tetris-slot"></div>`)
     .join("");
 
   root.classList.remove("hidden");
@@ -336,21 +336,30 @@ export function renderLootScreen({
 
         <div class="loot-inv-grids-wrap">
           <div class="loot-bag-box">
-            <div class="tetris-board bag-10x5" style="grid-template-columns:repeat(${run.bagGrid.cols},1fr);grid-template-rows:repeat(${run.bagGrid.rows},1fr);">
-              ${bagBgCells}
-              <div class="tetris-items-layer" data-drop-grid="bag" style="grid-template-columns:repeat(${run.bagGrid.cols},1fr);grid-template-rows:repeat(${run.bagGrid.rows},1fr);">
+            <div class="tetris-wrap full-stretch loot-tetris-bag">
+              <div class="tetris-bg-grid bag-10x5">
+                ${bagBgCells}
+              </div>
+              <div class="tetris-items-layer bag-10x5" data-drop-grid="bag">
                 ${renderLootSideGridItems(run.bagGrid, "bag", run.selectedInv)}
               </div>
             </div>
           </div>
 
-          <div class="loot-safe-box">
-            <div class="loot-safe-head">🔒 안전함</div>
-            <div class="tetris-board safe-2x2" style="grid-template-columns:repeat(${run.safeGrid.cols},1fr);grid-template-rows:repeat(${run.safeGrid.rows},1fr);">
-              ${safeBgCells}
-              <div class="tetris-items-layer" data-drop-grid="safe" style="grid-template-columns:repeat(${run.safeGrid.cols},1fr);grid-template-rows:repeat(${run.safeGrid.rows},1fr);">
-                ${renderLootSideGridItems(run.safeGrid, "safe", run.selectedInv)}
+          <div class="loot-safe-row">
+            <div class="loot-safe-grid-wrap">
+              <div class="tetris-wrap safe-box-compact loot-tetris-safe">
+                <div class="tetris-bg-grid safe-2x2">
+                  ${safeBgCells}
+                </div>
+                <div class="tetris-items-layer safe-2x2" data-drop-grid="safe">
+                  ${renderLootSideGridItems(run.safeGrid, "safe", run.selectedInv)}
+                </div>
               </div>
+            </div>
+            <div class="loot-safe-meta">
+              <strong style="color:var(--accent-torch);font-size:0.72rem;">🔒 안전 보관함 (${safeStats.usedCells}/${safeStats.totalCells})</strong>
+              <span class="muted" style="font-size:0.64rem;">보석·열쇠·재료 드래그 보관 (사망 시 보존)</span>
             </div>
           </div>
         </div>

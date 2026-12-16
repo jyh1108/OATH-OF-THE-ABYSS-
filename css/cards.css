@@ -1427,8 +1427,7 @@
     radial-gradient(circle at 34% 40%, rgba(245, 158, 11, 0.16) 0%, transparent 26%),
     radial-gradient(circle at 66% 40%, rgba(245, 158, 11, 0.16) 0%, transparent 26%),
     radial-gradient(circle at 94% 42%, rgba(251, 191, 36, 0.18) 0%, transparent 24%);
-  mix-blend-mode: screen;
-  animation: arenaTorchPulse 2.6s ease-in-out infinite alternate;
+  /* v0.45 저발열: 정적 경량 조명 오버레이 (mix-blend-mode 및 filter 애니메이션 제거) */
 }
 
 .combat-torch-flicker-layer.floor-3 {
@@ -1578,7 +1577,6 @@
   max-width: clamp(112px, 22vw, 300px);
   object-fit: contain;
   object-position: bottom center;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
@@ -1755,7 +1753,6 @@
   display: block;
   object-fit: contain;
   object-position: bottom center;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
@@ -1867,5 +1864,14 @@
 @media (max-height: 520px) {
   .battle-stage-5slots.stage-6slots {
     padding: 40px clamp(4px, 1.4vw, 18px) 4px;
+  }
+}
+
+/* v0.45 모바일 초저발열: 전투 중 무한 보조 애니메이션 일괄 정지 (핵심 공격/피격/망토만 유지) */
+@media (max-height: 560px) {
+  .sprite-idle-breathe,
+  .intent-overhead,
+  .energy-orb-ring {
+    animation: none !important;
   }
 }
