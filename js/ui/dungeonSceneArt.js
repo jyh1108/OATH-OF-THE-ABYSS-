@@ -222,7 +222,152 @@ function renderRoomCenterpiece(cell) {
   return "";
 }
 
-export function renderDungeonSceneSvg({ floor = 1, cell, torchPct = 100, dirs = [] }) {
+
+/**
+ * 1층 이동 배경 11종 매핑 (2·3·4방향 8장 + 1방향 막다른 길 3장)
+ * - 북(N): 중앙 먼 곳 아치 / 동(E): 우측 벽 아치 / 서(W): 좌측 벽 아치 / 남(S): 하단 중앙 돌길
+ * - 서쪽 대칭 조합(nw, ws, nws, w)은 동쪽 원본을 배경 이미지에만 좌우 반전(scaleX(-1)) 적용
+ */
+const FLOOR1_MOVE_BG_BASE = "./assets/backgrounds/";
+
+const FLOOR1_MOVE_BG_TABLE = {
+  // 4방향
+  news: { file: "floor1_move_news.jpg", flipX: false, label: "4방향 (북·동·서·남)" },
+  // 3방향
+  new:  { file: "floor1_move_new.jpg",  flipX: false, label: "3방향 (북·동·서)" },
+  nes:  { file: "floor1_move_nes.jpg",  flipX: false, label: "3방향 (북·동·남)" },
+  nws:  { file: "floor1_move_nes.jpg",  flipX: true,  label: "3방향 (북·서·남 · nes 반전)" },
+  ews:  { file: "floor1_move_ews.jpg",  flipX: false, label: "3방향 (동·서·남)" },
+  // 2방향
+  ne:   { file: "floor1_move_ne.jpg",   flipX: false, label: "2방향 (북·동)" },
+  nw:   { file: "floor1_move_ne.jpg",   flipX: true,  label: "2방향 (북·서 · ne 반전)" },
+  ns:   { file: "floor1_move_ns.jpg",   flipX: false, label: "2방향 (북·남)" },
+  ew:   { file: "floor1_move_ew.jpg",   flipX: false, label: "2방향 (동·서)" },
+  es:   { file: "floor1_move_es.jpg",   flipX: false, label: "2방향 (동·남)" },
+  ws:   { file: "floor1_move_es.jpg",   flipX: true,  label: "2방향 (서·남 · es 반전)" },
+  // 1방향 (막다른 길 3종 + 서쪽 좌우 반전)
+  n:    { file: "floor1_move_n.jpg",    flipX: false, label: "1방향 (북)" },
+  s:    { file: "floor1_move_s.jpg",    flipX: false, label: "1방향 (남)" },
+  e:    { file: "floor1_move_e.jpg",    flipX: false, label: "1방향 (동)" },
+  w:    { file: "floor1_move_e.jpg",    flipX: true,  label: "1방향 (서 · e 반전)" }
+};
+
+const ALL_FLOOR1_MOVE_FILES = Array.from(
+  new Set(Object.values(FLOOR1_MOVE_BG_TABLE).map((v) => `${FLOOR1_MOVE_BG_BASE}${v.file}`))
+);
+
+const preloadedMoveBgCache = new Map();
+
+export function preloadFloor1MoveBackgrounds() {
+  return Promise.all(
+    ALL_FLOOR1_MOVE_FILES.map((src) => {
+      if (preloadedMoveBgCache.has(src)) return preloadedMoveBgCache.get(src).promise;
+      const img = new Image();
+      img.decoding = "async";
+      const rec = { img, ready: false, promise: null };
+      rec.promise = new Promise((resolve) => {
+        const done = () => {
+          rec.ready = true;
+          resolve();
+        };
+        img.onload = () => {
+          if (typeof img.decode === "function") img.decode().then(done).catch(done);
+          else done();
+        };
+        img.onerror = done;
+        img.src = src;
+      });
+      preloadedMoveBgCache.set(src, rec);
+      return rec.promise;
+    })
+  );
+}
+
+export function resolveFloor1MoveBackground(dirs = []) {
+  const isOpen = (key) => {
+    const d = dirs.find((item) => item && item.key === key);
+    return Boolean(d && !d.blocked);
+  };
+  const n = isOpen("north");
+  const e = isOpen("east");
+  const w = isOpen("west");
+  const s = isOpen("south");
+  const mask = `${n ? "n" : ""}${e ? "e" : ""}${w ? "w" : ""}${s ? "s" : ""}`;
+  const entry = FLOOR1_MOVE_BG_TABLE[mask] || FLOOR1_MOVE_BG_TABLE.n;
+  return {
+    mask: mask || "n",
+    src: `${FLOOR1_MOVE_BG_BASE}${entry.file}`,
+    file: entry.file,
+    flipX: entry.flipX,
+    label: entry.label
+  };
+}
+
+function renderFloor1PhotoScene({ cell, torchPct = 100, dirs = [], fallbackSvgHtml = "" }) {
+  const bg = resolveFloor1MoveBackground(dirs);
+  const torchRatio = Math.max(0, Math.min(1, torchPct / 100));
+
+  // 새 야외/폐허 배경이 어두운 편이므로 검은 막을 0.05~0.70 범위로 조정 (100% -> 0.10, 0% -> 0.70)
+  const darknessOpacity = Math.max(0.05, Math.min(0.70, 0.70 - torchRatio * 0.60)).toFixed(2);
+  const edgeVignetteOpacity = (0.38 + (1 - torchRatio) * 0.48).toFixed(2);
+  const midShadeOpacity = (0.04 + (1 - torchRatio) * 0.22).toFixed(2);
+
+  const centerGlow =
+    cell.type === "portal"
+      ? `rgba(58, 142, 230, ${(0.24 + torchRatio * 0.16).toFixed(2)})`
+      : cell.type === "stairs"
+      ? `rgba(220, 38, 38, ${(0.22 + torchRatio * 0.16).toFixed(2)})`
+      : cell.type === "altar"
+      ? `rgba(167, 139, 250, ${(0.20 + torchRatio * 0.14).toFixed(2)})`
+      : `rgba(227, 150, 62, ${(0.18 * torchRatio).toFixed(2)})`;
+
+  return `
+    <div
+      class="dng-scene-photo-wrap"
+      data-move-mask="${bg.mask}"
+      data-move-bg="${bg.file}"
+      data-flip-x="${bg.flipX ? "1" : "0"}"
+      aria-hidden="true"
+    >
+      <!-- 1층 이동 배경 이미지 (좌우 반전은 오직 이 이미지 레이어에만 적용) -->
+      <div
+        class="dng-scene-img-layer ${bg.flipX ? "is-flipped" : ""}"
+        style="background-image:url('${bg.src}');"
+      >
+        <img
+          class="dng-scene-bg-img"
+          src="${bg.src}"
+          alt="1층 폐허 이동 배경 (${bg.label})"
+          decoding="sync"
+          fetchpriority="high"
+          draggable="false"
+          onerror="this.closest('.dng-scene-img-layer').classList.add('hidden');const fb=this.closest('.dng-scene-photo-wrap').querySelector('.dng-scene-svg-fallback');if(fb)fb.classList.remove('hidden');"
+        />
+      </div>
+
+      <!-- 이미지 로드 실패 시 자동 폴백 SVG -->
+      <div class="dng-scene-svg-fallback hidden">${fallbackSvgHtml}</div>
+
+      <!-- 중앙 오브젝트(포털·보물상자·모닥불·제단·상인·함정) + 횃불 조명 & 어둠 장막 오버레이 (비반전) -->
+      <svg class="dng-scene-overlay-svg" viewBox="0 0 580 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="ds_photo_torchLight" cx="50%" cy="54%" r="62%">
+            <stop offset="0%" stop-color="${centerGlow}" />
+            <stop offset="54%" stop-color="rgba(10, 8, 16, ${midShadeOpacity})" />
+            <stop offset="100%" stop-color="rgba(4, 3, 7, ${edgeVignetteOpacity})" />
+          </radialGradient>
+        </defs>
+
+        ${renderRoomCenterpiece(cell)}
+
+        <rect width="580" height="260" fill="url(#ds_photo_torchLight)" />
+        <rect width="580" height="260" fill="#040307" opacity="${darknessOpacity}" />
+      </svg>
+    </div>
+  `;
+}
+
+function renderLegacyDungeonSceneSvg({ floor = 1, cell, torchPct = 100, dirs = [] }) {
   const theme = FLOOR_THEMES[floor] || FLOOR_THEMES[1];
   const northDir = dirs.find((d) => d.key === "north");
   const westDir = dirs.find((d) => d.key === "west");
@@ -409,4 +554,14 @@ export function renderDungeonSceneSvg({ floor = 1, cell, torchPct = 100, dirs = 
       <rect width="580" height="260" fill="#040307" opacity="${darknessOpacity}" />
     </svg>
   `;
+}
+
+
+export function renderDungeonSceneSvg({ floor = 1, cell, torchPct = 100, dirs = [] }) {
+  // 2·3층 이동 화면은 기존 SVG 그대로 유지
+  if (Number(floor) !== 1) {
+    return renderLegacyDungeonSceneSvg({ floor, cell, torchPct, dirs });
+  }
+  const fallbackSvgHtml = renderLegacyDungeonSceneSvg({ floor, cell, torchPct, dirs });
+  return renderFloor1PhotoScene({ cell, torchPct, dirs, fallbackSvgHtml });
 }

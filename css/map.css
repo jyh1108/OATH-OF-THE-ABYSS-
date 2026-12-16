@@ -963,3 +963,71 @@ flex-shrink: 0;
     font-size: 0.6rem;
   }
 }
+
+/* =========================================================
+   v0.56 1층 방향별 폐허 이동 배경 이미지 (11종 · object-fit: cover · center 55%)
+   ========================================================= */
+.dng-scene-photo-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.dng-scene-img-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center 55%;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+
+/* 서쪽 대칭 방향(nw, ws, nws, w)은 오직 배경 이미지 레이어에만 좌우 반전 적용 */
+.dng-scene-img-layer.is-flipped {
+  transform: scaleX(-1);
+}
+
+.dng-scene-bg-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 55%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.dng-scene-svg-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* 방 중앙 오브젝트 + 횃불 radialGradient 조명 + 어둠 장막 오버레이 (절대 반전되지 않음) */
+.dng-scene-overlay-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 이동 시 발걸음 전진 줌 모션 (외부 래퍼에 적용해 is-flipped의 scaleX(-1) 보존) */
+.dng-scene-frame.corridor-step .dng-scene-photo-wrap {
+  animation: corridorPhotoStep 0.28s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+@keyframes corridorPhotoStep {
+  0%   { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}

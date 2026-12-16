@@ -189,5 +189,18 @@
       "female"
     ],
     "portraitsRoot": "./assets/character/portraits"
+  },
+  "floor1MoveBackgrounds": {
+    "ne": "./assets/backgrounds/floor1_move_ne.jpg",
+    "ns": "./assets/backgrounds/floor1_move_ns.jpg",
+    "ew": "./assets/backgrounds/floor1_move_ew.jpg",
+    "es": "./assets/backgrounds/floor1_move_es.jpg",
+    "new": "./assets/backgrounds/floor1_move_new.jpg",
+    "nes": "./assets/backgrounds/floor1_move_nes.jpg",
+    "ews": "./assets/backgrounds/floor1_move_ews.jpg",
+    "news": "./assets/backgrounds/floor1_move_news.jpg",
+    "n": "./assets/backgrounds/floor1_move_n.jpg",
+    "s": "./assets/backgrounds/floor1_move_s.jpg",
+    "e": "./assets/backgrounds/floor1_move_e.jpg"
   }
 }
