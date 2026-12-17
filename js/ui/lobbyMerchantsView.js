@@ -73,7 +73,7 @@ export function renderLobbyMerchants({
     const accSlots3 = new Set(["cloak", "neck", "ring"]);
     const isClassWeapon = (i) =>
       (i.slot === "weapon" || i.slot === "offhand") &&
-      (i.classId === profile.classId || i.classId === "neutral");
+      (i.classId === profile.classId || i.classId === "neutral" || (Array.isArray(i.extraClasses) && i.extraClasses.includes(profile.classId)));
 
     const filtered =
       blacksmithFilter === "class"

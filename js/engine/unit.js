@@ -44,6 +44,7 @@ export class Unit {
     this.permSelfHarmBlock = 0;
     this.permSelfHarmNextAtk = 0;
     this.permChaliceDrain = 0;
+    this.permRunePerTurn = 0;
   }
 
   gainBlock(amount) {

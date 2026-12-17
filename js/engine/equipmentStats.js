@@ -509,6 +509,8 @@ export function getActiveWeaponResonances(profile, data) {
     heavyCrossbow: false,
     bloodAxe: false,
     bloodScythe: false,
+    arcaneStaff: false,
+    daggerOrb: false,
     armorPenPct: 0,
     weaponName: "",
     offhandName: "",
@@ -622,13 +624,21 @@ export function getActiveWeaponResonances(profile, data) {
       desc: "1칸 근접 공격 시 신성 추가 피해 +3, 강타 버프 +1턴, 신의 가호 발동 시 방어도 +3."
     });
   }
-  if (mainIsStaff) {
+  if (mainIsStaff && profile.classId === "sanctum_inquisitor") {
     res.holyStaff = true;
     res.badges.push({
       key: "holyStaff",
       icon: "🪄",
       label: "지팡이 성직자",
       desc: "성마법 사거리 +1칸(최대 4칸), 몬스터 대상 성마법 피해 +35%, 치유 카드 회복량 +3, 성역의 대성당 비용 -1."
+    });
+  } else if (mainIsStaff) {
+    res.arcaneStaff = true;
+    res.badges.push({
+      key: "arcaneStaff",
+      icon: "🔮",
+      label: "비전 지팡이",
+      desc: "모든 룬 충전 획득량 +1, 룬 소모·과충전 추가 피해 +25%, 비전 도서관 비용 -1."
     });
   }
 
@@ -673,6 +683,18 @@ export function getActiveWeaponResonances(profile, data) {
       icon: "🩸",
       label: "선혈 대낫",
       desc: "1칸 근접 사거리 1~2칸 확장, 출혈 부여 +1, 흡혈 +20%, 초과 치유량을 방어도(혈막)로 전환, 선혈의 성배 비용 -1."
+    });
+  }
+
+  // 심연의 룬술사 단검+수정구 공명 (비전 마검사)
+  const offIsOrb = Boolean(offDef && (offArch === "magic_crystal_ball" || offDef.modularWeapon === "crystal_orb"));
+  if (mainIsDagger && offIsOrb) {
+    res.daggerOrb = true;
+    res.badges.push({
+      key: "daggerOrb",
+      icon: "🗡️",
+      label: "단검·수정구 마검사",
+      desc: "1~2칸 공격 피해 +2, 0~1코 카드 사용 시 룬 +1(턴당 2회), 룬 소모 공격 시 방어 +3 & 1드로우(턴당 1회), 비전 단검 폭풍 비용 -1."
     });
   }
 

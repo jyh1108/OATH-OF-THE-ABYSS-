@@ -194,7 +194,7 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         stroke: "#7dd3fc",
         val: `${unit.runeCharge}`,
         name: `룬 충전 (${unit.runeCharge})`,
-        desc: `현재 룬 ${unit.runeCharge}스택 보유 중. 룬 소모 카드 사용 시 모든 스택을 소비해 강력한 추가 피해를 줍니다.`
+        desc: `현재 룬 ${unit.runeCharge}스택 보유 중. 룬 소모 및 [과충전] 카드에 소비해 주문을 증폭하거나 고코스트 비용을 할인합니다.`
       });
     }
     if (unit.doubleNextAttack) {
@@ -339,6 +339,18 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         val: `${unit.permChaliceDrain}`,
         name: `선혈의 성배 (매 턴 흡수 ${unit.permChaliceDrain})`,
         desc: `매 턴 시작 시 출혈 상태인 적 1명당 방어 무시 피해 ${unit.permChaliceDrain}을 주고 체력을 ${unit.permChaliceDrain} 흡수합니다.`
+      });
+    }
+    if (unit.permRunePerTurn > 0) {
+      entries.push({
+        key: "arcaneLibrary",
+        kind: "buff",
+        shape: "star",
+        fill: "#0c4a6e",
+        stroke: "#38bdf8",
+        val: `+${unit.permRunePerTurn}`,
+        name: `비전 도서관 (매 턴 룬 +${unit.permRunePerTurn} / 드로우 +${unit.permDrawBonus || 0})`,
+        desc: `매 턴 시작 시 룬 충전 +${unit.permRunePerTurn}을 얻고 카드를 추가로 뽑습니다.`
       });
     }
     if (unit.nextTurnBlock > 0) {
@@ -891,7 +903,7 @@ export function renderCombat({
               return `
                 <button
                   type="button"
-                  class="gothic-card type-${card.type} rarity-${rarity} ${isFresh ? "card-fresh" : ""} ${check.ok ? "" : "card-unplayable"}"
+                  class="gothic-card type-${card.type} rarity-${rarity} ${isFresh ? "card-fresh" : ""} ${check.ok ? "" : "card-unplayable"} ${card.overchargeRunes && combat.player.runeCharge >= card.overchargeRunes ? "is-overcharge-ready" : ""}"
                   style="--fan-rot:${rot}deg; --fan-arc-norm:${arcNorm.toFixed(3)}; z-index:${baseZ};"
                   data-card-uid="${card.uid}"
                   data-base-z="${baseZ}"

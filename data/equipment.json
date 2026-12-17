@@ -545,7 +545,10 @@
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "extraClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "wpn_dirk_basic",
@@ -575,7 +578,10 @@
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "extraClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "wpn_dagger_rondel_uncommon",
@@ -605,7 +611,10 @@
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "extraClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "wpn_nightfang_blade",
@@ -635,7 +644,10 @@
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "extraClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "wpn_dagger_rondel_epic",
@@ -665,7 +677,10 @@
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "extraClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "wpn_dagger_rondel_legendary",
@@ -695,7 +710,10 @@
       "hand": "left",
       "armorPen": 12,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "extraClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "wpn_ash_hammer_basic",
@@ -2148,7 +2166,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "mage_staff",
-      "modularIcon": "mage_staff"
+      "modularIcon": "mage_staff",
+      "extraClasses": [
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_magic_staff_f_common",
@@ -2176,7 +2197,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "mage_staff",
-      "modularIcon": "mage_staff"
+      "modularIcon": "mage_staff",
+      "extraClasses": [
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_magic_staff_f_uncommon",
@@ -2205,7 +2229,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "mage_staff",
-      "modularIcon": "mage_staff"
+      "modularIcon": "mage_staff",
+      "extraClasses": [
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_astral_scepter",
@@ -2234,7 +2261,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "mage_staff",
-      "modularIcon": "mage_staff"
+      "modularIcon": "mage_staff",
+      "extraClasses": [
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_singularity_staff",
@@ -2263,7 +2293,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "mage_staff",
-      "modularIcon": "mage_staff"
+      "modularIcon": "mage_staff",
+      "extraClasses": [
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_magic_staff_f_legendary",
@@ -2292,7 +2325,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "mage_staff",
-      "modularIcon": "mage_staff"
+      "modularIcon": "mage_staff",
+      "extraClasses": [
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_parry_dagger_basic",
@@ -2489,8 +2525,8 @@
         "wardRating": 6
       },
       "cards": [
-        "rune_channel",
-        "rune_channel",
+        "orb_resonance",
+        "arcane_dagger_throw",
         "force_pulse"
       ],
       "desc": "마력을 증폭하는 오른손 보조 수정구.",
@@ -2518,8 +2554,8 @@
         "wardRating": 10
       },
       "cards": [
-        "rune_channel",
-        "rune_channel",
+        "orb_resonance",
+        "arcane_dagger_throw",
         "force_pulse"
       ],
       "desc": "마력을 증폭하는 오른손 보조 수정구.",
@@ -2547,8 +2583,8 @@
         "wardRating": 14
       },
       "cards": [
-        "rune_channel",
-        "rune_channel",
+        "orb_resonance",
+        "arcane_dagger_throw",
         "force_pulse"
       ],
       "desc": "마력을 증폭하는 오른손 보조 수정구.",
@@ -2607,8 +2643,8 @@
         "vigor": 2
       },
       "cards": [
-        "rune_channel",
-        "rune_channel",
+        "orb_resonance",
+        "arcane_dagger_throw",
         "force_pulse"
       ],
       "desc": "마력을 증폭하는 오른손 보조 수정구.",

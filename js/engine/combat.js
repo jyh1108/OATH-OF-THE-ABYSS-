@@ -25,6 +25,8 @@ export class CombatSession {
     this.lowCostPlayedThisTurn = 0;
     this.dualDaggerDrawUsedTurn = false;
     this.bowMoveDrawUsedTurn = false;
+    this.daggerOrbRuneProcsTurn = 0;
+    this.daggerOrbSpendProcUsedTurn = false;
     this.nextAttackRangeBonus = 0;
     this.poisonAppliesThisCombat = 0;
     this.sustainActionsThisCombat = 0;
@@ -34,6 +36,10 @@ export class CombatSession {
     this.bowMoveDrawUsedTurn = false;
     this.selfHarmCountThisCombat = 0;
     this.bloodCycleActionsThisCombat = 0;
+    this.runesGainedThisCombat = 0;
+    this.runesSpentThisCombat = 0;
+    this.daggerOrbRuneProcsTurn = 0;
+    this.daggerOrbSpendProcUsedTurn = false;
     this.pvpTurnDmgDealt = 0;
 
     const rawDefs = Array.isArray(enemyDefs) && enemyDefs.length > 0
@@ -142,6 +148,7 @@ export class CombatSession {
 
     if (this.hasPerk("perk_arcane_resonance")) {
       this.player.runeCharge += 2;
+      this.runesGainedThisCombat += 2;
       this.addLog("비전 공명 발동! 룬 충전 +2");
     }
     if (this.hasInscription("insc_stone_skin")) {
@@ -346,6 +353,39 @@ export class CombatSession {
     return total;
   }
 
+  gainRunes(baseAmount, sourceTag = "") {
+    if (!baseAmount || baseAmount <= 0) return 0;
+    const wr = this.weaponResonances || {};
+    const staffBonus = wr.arcaneStaff ? 1 : 0;
+    const total = baseAmount + staffBonus;
+    this.player.runeCharge += total;
+    this.runesGainedThisCombat += total;
+    const tag = sourceTag ? `${sourceTag} ` : "";
+    this.addLog(`🔮 ${tag}룬 충전 +${total}${staffBonus > 0 ? " (지팡이 +1)" : ""} (현재 ${this.player.runeCharge})`);
+    return total;
+  }
+
+  spendRunes(amount, { fromAttack = false } = {}) {
+    const req = Math.max(0, Math.min(this.player.runeCharge, Number(amount) || 0));
+    if (req <= 0) return 0;
+    this.player.runeCharge -= req;
+    this.runesSpentThisCombat += req;
+    if (this.hasPerk("perk_arcane_resonance")) {
+      this.player.gainBlock(3);
+      this.blockGainCountThisTurn += 1;
+      this.addLog("비전 공명 발동! 방어도 +3");
+    }
+    const wr = this.weaponResonances || {};
+    if (fromAttack && wr.daggerOrb && !this.daggerOrbSpendProcUsedTurn) {
+      this.daggerOrbSpendProcUsedTurn = true;
+      this.player.gainBlock(3);
+      this.blockGainCountThisTurn += 1;
+      this.deck.draw(1);
+      this.addLog("🗡️🔮 마검사 공명! 룬 소모 방어도 +3 · 카드 1장 드로우");
+    }
+    return req;
+  }
+
   applyBleedToEnemy(targetUnit, baseAmount) {
     const target = targetUnit || this.getTargetEnemy();
     if (!baseAmount || !target || !target.isAlive()) return 0;
@@ -428,6 +468,8 @@ export class CombatSession {
     this.lowCostPlayedThisTurn = 0;
     this.dualDaggerDrawUsedTurn = false;
     this.bowMoveDrawUsedTurn = false;
+    this.daggerOrbRuneProcsTurn = 0;
+    this.daggerOrbSpendProcUsedTurn = false;
     this.nextAttackRangeBonus = 0;
     this.pvpTurnDmgDealt = 0;
     this.energy = this.isPvp && this.turn === 1 ? 2 : this.maxEnergy;
@@ -463,8 +505,10 @@ export class CombatSession {
       this.addLog("꺼지지 않는 등불 발동! 방어도 +3");
     }
     if (this.hasInscription("insc_rune_well")) {
-      this.player.runeCharge += 1;
-      this.addLog("비전 샘 각인 발동! 룬 충전 +1");
+      this.gainRunes(1, "비전 샘 각인");
+    }
+    if (this.player.permRunePerTurn > 0) {
+      this.gainRunes(this.player.permRunePerTurn, "📖 비전 도서관");
     }
     if (this.player.permSanctuaryHeal > 0 || this.player.permSanctuaryTorch > 0) {
       const sh = this.player.permSanctuaryHeal > 0 ? this.player.heal(this.player.permSanctuaryHeal) : 0;
@@ -562,6 +606,18 @@ export class CombatSession {
     }
     if (card.discountPerBloodCycle3 && this.bloodCycleActionsThisCombat >= 3) {
       cost -= card.discountPerBloodCycle3 * Math.floor(this.bloodCycleActionsThisCombat / 3);
+    }
+    if (card.arcaneStaffDiscount && wr.arcaneStaff) {
+      cost -= card.arcaneStaffDiscount;
+    }
+    if (card.daggerOrbDiscount && wr.daggerOrb) {
+      cost -= card.daggerOrbDiscount;
+    }
+    if (card.discountPerRunesSpent3 && this.runesSpentThisCombat >= 3) {
+      cost -= card.discountPerRunesSpent3 * Math.floor(this.runesSpentThisCombat / 3);
+    }
+    if (card.discountPerRunesGained4 && this.runesGainedThisCombat >= 4) {
+      cost -= card.discountPerRunesGained4 * Math.floor(this.runesGainedThisCombat / 4);
     }
     const minFloor = Number.isFinite(card.minDiscountCost) ? card.minDiscountCost : 0;
     return Math.max(minFloor, cost);
@@ -718,6 +774,28 @@ export class CombatSession {
     if (wr.bloodScythe && card.bloodScytheDiscount) {
       notes.push(`🩸 선혈 대낫: 비용 -${card.bloodScytheDiscount}`);
     }
+    if (wr.arcaneStaff && card.runeGain) {
+      notes.push("🔮 비전 지팡이: 룬 충전 +1 추가");
+    }
+    if (wr.arcaneStaff && (card.consumeRunes || card.overchargeRunes)) {
+      notes.push("🔮 비전 지팡이: 룬 소모/과충전 피해 +25%");
+    }
+    if (wr.arcaneStaff && card.arcaneStaffDiscount) {
+      notes.push(`🔮 비전 지팡이: 비용 -${card.arcaneStaffDiscount}`);
+    }
+    if (wr.daggerOrb && card.type === "attack" && card.minRange === 1 && (card.maxRange || 0) <= 2) {
+      notes.push("🗡️ 마검사 공명: 1~2칸 피해 +2");
+    }
+    if (wr.daggerOrb && (card.cost || 0) <= 1 && this.daggerOrbRuneProcsTurn < 2) {
+      notes.push("🗡️ 마검사 공명: 0~1코 사용 시 룬 +1");
+    }
+    if (wr.daggerOrb && card.daggerOrbDiscount) {
+      notes.push(`🗡️ 마검사 공명: 비용 -${card.daggerOrbDiscount}`);
+    }
+    if (card.overchargeRunes) {
+      const ready = this.player.runeCharge >= card.overchargeRunes;
+      notes.push(ready ? `⚡ 과충전 준비 완료 (룬 ${card.overchargeRunes} 소모)` : `과충전 필요: 룬 ${card.overchargeRunes} (현재 ${this.player.runeCharge})`);
+    }
     const effCost = this.getCardEffectiveCost(card);
     if (effCost < (card.cost || 0)) {
       notes.push(`✨ 시너지 할인: ${card.cost} → ${effCost}코스트`);
@@ -873,7 +951,7 @@ export class CombatSession {
     return { wallHit, extraDamage: extra };
   }
 
-  calcPlayerDamage(card, targetEnemy, isBackstab = false, hitIdx = 0) {
+  calcPlayerDamage(card, targetEnemy, isBackstab = false, hitIdx = 0, extraRuneDmg = 0, perHitBonus = 0) {
     let dmg = card.damage || 0;
     const wasStealth = this.player.stealth > 0;
     const wasMarked = targetEnemy && targetEnemy.mark > 0;
@@ -916,15 +994,11 @@ export class CombatSession {
       dmg += targetEnemy.burn;
       this.addLog(`화상 심판! 추가 피해 +${targetEnemy.burn}`);
     }
-    if (hitIdx === 0 && card.consumeRunes && this.player.runeCharge > 0) {
-      const spent = this.player.runeCharge;
-      dmg += spent * card.consumeRunes;
-      this.player.runeCharge = 0;
-      this.addLog(`룬 ${spent} 소모! 추가 피해 +${spent * card.consumeRunes}`);
-      if (this.hasPerk("perk_arcane_resonance")) {
-        this.player.gainBlock(3);
-        this.addLog("비전 공명 발동! 방어도 +3");
-      }
+    if (hitIdx === 0 && extraRuneDmg > 0) {
+      dmg += extraRuneDmg;
+    }
+    if (perHitBonus > 0) {
+      dmg += perHitBonus;
     }
     if (this.player.bonusNextAttack > 0) {
       dmg += this.player.bonusNextAttack;
@@ -943,6 +1017,7 @@ export class CombatSession {
     if (wr.dualDaggers && card.type === "attack" && (card.cost || 0) <= 1) dmg += 1;
     if (wr.daggerCrossbow && (dist >= 2 || (card.maxRange || 0) >= 2)) dmg += 2;
     if (wr.maceShield && card.type === "attack" && dist === 1) dmg += 3;
+    if (wr.daggerOrb && card.type === "attack" && dist >= 1 && dist <= 2) dmg += 2;
     if (card.monsterBonus && this.isDungeonMonster(targetEnemy)) dmg += card.monsterBonus;
     const isRangedAtk = card.type === "attack" && (dist >= 2 || (card.maxRange || 0) >= 2 || Boolean(card.aoeAll));
     const isSingleTargetCard = !card.aoeAll && !card.aoeRange;
@@ -1207,9 +1282,16 @@ export class CombatSession {
       this.run.torch = Math.min(100, this.run.torch + card.torchGain);
       this.addLog(`성화의 불빛! 횃불 +${card.torchGain}%`);
     }
-    if (card.runeGain) {
-      this.player.runeCharge += card.runeGain;
-      this.addLog(`룬 충전 +${card.runeGain} (현재 ${this.player.runeCharge})`);
+    if (card.runeGain && !card.overchargeRunes) {
+      this.gainRunes(card.runeGain, card.name);
+    }
+    if (card.permRunePerTurn) {
+      this.player.permRunePerTurn += card.permRunePerTurn;
+      this.addLog(`📖 비전 도서관 개방! 매 턴 시작 시 룬 +${this.player.permRunePerTurn}`);
+    }
+    if (card.drawIfRunes && this.player.runeCharge >= card.drawIfRunes) {
+      this.deck.draw(1);
+      this.addLog(`🔮 수정구 공명(룬 ${this.player.runeCharge})! 카드 1장 드로우`);
     }
     if (card.bonusNextAttack) {
       this.player.bonusNextAttack += card.bonusNextAttack;
@@ -1271,6 +1353,8 @@ export class CombatSession {
     let triggeredStealthOrBackstab = isBackstab;
     let killedAnyEnemy = false;
 
+    let overchargeTriggered = false;
+    let overchargeBonusKnockback = 0;
     if (card.damage && affectedEnemies.length > 0) {
       let hits = Math.max(1, card.hits || 1);
       if (card.bonusHitsPerLowCost && prevLowCostCount > 0) {
@@ -1278,6 +1362,38 @@ export class CombatSession {
         hits += extraHits;
         if (extraHits > 0) this.addLog(`🗡️ 콤보 연타! +${extraHits}타 추가 (총 ${hits}타)`);
       }
+
+      // 과충전(Overcharge) 판정: 룬 충전이 기준 이상이면 소모해 증폭! (부족해도 기본 효과 정상 발동)
+      let extraRuneDmg = 0;
+      let overchargePerHitBonus = 0;
+      let overchargeIgnoreBlock = false;
+      const runeMult = wr.arcaneStaff ? 1.25 : 1.0;
+
+      if (card.overchargeRunes && this.player.runeCharge >= card.overchargeRunes) {
+        this.spendRunes(card.overchargeRunes, { fromAttack: true });
+        overchargeTriggered = true;
+        if (card.overchargeExtraHits) hits += card.overchargeExtraHits;
+        if (card.overchargeDamage) overchargePerHitBonus += Math.round(card.overchargeDamage * runeMult);
+        if (card.overchargeFlatBonus) extraRuneDmg += Math.round(card.overchargeFlatBonus * runeMult);
+        if (card.overchargeIgnoreBlock) overchargeIgnoreBlock = true;
+        if (card.overchargeKnockback) overchargeBonusKnockback += card.overchargeKnockback;
+        if (card.overchargeDraw) this.deck.draw(card.overchargeDraw);
+        this.addLog(`⚡ [과충전 발동] 룬 ${card.overchargeRunes} 소모 → ${card.name} 증폭!`);
+      } else if (card.overchargeRunes && card.runeGain) {
+        this.gainRunes(card.runeGain, card.name);
+      }
+
+      if (overchargeTriggered && card.runeGain) {
+        this.gainRunes(card.runeGain, card.name);
+      }
+
+      if (card.consumeRunes && this.player.runeCharge > 0) {
+        const spent = this.spendRunes(this.player.runeCharge, { fromAttack: true });
+        const rawBonus = spent * card.consumeRunes;
+        extraRuneDmg += Math.round(rawBonus * runeMult);
+        this.addLog(`🔮 룬 ${spent} 전부 소모! 추가 피해 +${extraRuneDmg}${wr.arcaneStaff ? " (지팡이 +25%)" : ""}`);
+      }
+
       const isMagicDmg = card.damageKind === "magic" || card.type === "skill";
       const armorPenFrac = !isMagicDmg ? Math.min(0.6, (wr.armorPenPct || 0) / 100) : 0;
       let hitEnemyCount = 0;
@@ -1291,7 +1407,7 @@ export class CombatSession {
         const isRangedCard = (card.maxRange || 0) >= 2 || Boolean(card.aoeAll) || this.distance(en) >= 2;
         const usedSiegeLoadHere = Boolean(isRangedCard && this.player.siegeLoad > 0);
         const execIgnore = Boolean(card.executeIgnoreBlockPct && en.hp / Math.max(1, en.maxHp) <= card.executeIgnoreBlockPct);
-        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere || execIgnore);
+        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere || execIgnore || overchargeIgnoreBlock);
         const blockPenPct = effIgnoreBlock
           ? 1
           : !isMagicDmg && (wr.blunt || (wr.rapierCrossbow && wasAlreadyPoisoned) || (wr.heavyCrossbow && isRangedCard))
@@ -1299,7 +1415,7 @@ export class CombatSession {
           : 0;
 
         for (let h = 0; h < hits && en.isAlive(); h++) {
-          const { dmg, wasStealth } = this.calcPlayerDamage(card, en, isBackstab, h);
+          const { dmg, wasStealth } = this.calcPlayerDamage(card, en, isBackstab, h, extraRuneDmg, overchargePerHitBonus);
           if (wasStealth) triggeredStealthOrBackstab = true;
           const mit = applyDamageReduction(dmg, effResist);
           const res = en.takeDamage(mit.finalDamage, effIgnoreBlock, blockPenPct);
@@ -1447,10 +1563,15 @@ export class CombatSession {
       }
     }
 
-    if (card.knockback) {
+    const totalKb = (card.knockback || 0) + overchargeBonusKnockback;
+    if (totalKb > 0) {
       affectedEnemies.forEach((en) => {
-        if (en.isAlive()) this.pushOrPullEnemy(en, card.knockback, card);
+        if (en.isAlive()) this.pushOrPullEnemy(en, totalKb, card);
       });
+    }
+    if (wr.daggerOrb && (card.cost || 0) <= 1 && this.daggerOrbRuneProcsTurn < 2) {
+      this.daggerOrbRuneProcsTurn += 1;
+      this.gainRunes(1, "🗡️ 마검사 순환");
     }
     if (card.pull) {
       affectedEnemies.forEach((en) => {
@@ -1701,25 +1822,21 @@ export class CombatSession {
       this.player.gainBlock(4);
       this.addLog(`[정화의 불꽃] ${target.name} 방어 무시 화염 피해 ${mit.finalDamage} (항마 -${mit.reducedPct}%), 방어도 +4!`);
     } else if (skillId === "skill_rune_surge") {
-      this.player.runeCharge += 3;
+      this.gainRunes(3, "[룬 과부하]");
       this.deck.draw(1);
-      this.addLog(`[룬 과부하] 룬 충전 +3 (현재 ${this.player.runeCharge}), 드로우 +1`);
+      this.addLog("[룬 과부하] 카드 1장 드로우");
     } else if (skillId === "skill_blink_shift") {
       const moved = target ? this.moveUnit(this.player, target, -2) : 0;
       this.player.gainBlock(5);
       if (moved > 0) this.onPlayerMoved();
       this.addLog(`[공간 도약] 뒤로 ${moved}칸 이동 + 방어도 5`);
     } else if (skillId === "skill_arcane_detonate" && target) {
-      const stacks = this.player.runeCharge;
-      const rawBurst = (stacks > 0 ? stacks * 4 : 4) + (this.equipStats.skillBonus || 0);
+      const stacks = this.spendRunes(this.player.runeCharge, { fromAttack: true });
+      const staffMult = this.weaponResonances && this.weaponResonances.arcaneStaff ? 1.25 : 1.0;
+      const rawBurst = Math.round((stacks > 0 ? stacks * 4 : 4) * staffMult) + (this.equipStats.skillBonus || 0);
       const mit = applyDamageReduction(rawBurst, target.wardRating);
-      this.player.runeCharge = 0;
       target.takeDamage(mit.finalDamage, true);
       this.addLog(`[비전 폭파] ${target.name}에게 룬 ${stacks} 폭발! 피해 ${mit.finalDamage} (항마 -${mit.reducedPct}%)`);
-      if (stacks > 0 && this.hasPerk("perk_arcane_resonance")) {
-        this.player.gainBlock(3);
-        this.addLog("비전 공명 발동! 방어도 +3");
-      }
     } else if (skillId === "skill_hunters_mark" && target) {
       target.mark += 2;
       this.sniperPrepActionsThisCombat += 1;

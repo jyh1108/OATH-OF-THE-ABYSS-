@@ -4712,3 +4712,11 @@
 /* v0.63 핏빛 서약자 2대 무기 공명 배지 컬러 */
 .cb-wres-pill.wres-bloodAxe    { border-color: #f43f5e; color: #ffe4e6; }
 .cb-wres-pill.wres-bloodScythe { border-color: #e11d48; color: #fecdd3; }
+
+/* v0.64 심연의 룬술사 2대 무기 공명 배지 & 과충전 준비 글로우 */
+.cb-wres-pill.wres-arcaneStaff { border-color: #38bdf8; color: #e0f2fe; }
+.cb-wres-pill.wres-daggerOrb   { border-color: #c084fc; color: #f3e8ff; }
+
+.gothic-card.is-overcharge-ready {
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.72), 0 8px 18px rgba(0, 0, 0, 0.85);
+}
