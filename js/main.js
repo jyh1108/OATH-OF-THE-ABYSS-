@@ -217,7 +217,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.68";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.69";
       }
     }
   }
@@ -1636,18 +1636,19 @@ function triggerRoomEvent(cell) {
 
   if (cell.type === "trap") {
     cell.cleared = true;
-    if (app.run.perks.includes("perk_pack_mule")) {
+    if (app.run.perks.includes("perk_pack_mule") || app.run.perks.includes("ks_rogue_10_dark_eyes")) {
+      const trapPerkLabel = app.run.perks.includes("ks_rogue_10_dark_eyes") ? "어둠의 시야" : "능숙한 도굴꾼";
       const mat = wrapLootEntry(rollMaterialDrop(app.data, app.run.floor, false, app.run.mode));
       app.run.goldEarned += 20;
       cell.lootContainer = {
         title: "⚠️ 바닥 가시 함정 — 해제 전리품",
-        subtitle: "능숙한 도굴꾼 퍽 발동 (+20G)",
+        subtitle: `${trapPerkLabel} 퍽 발동 (+20G)`,
         items: [mat].filter(Boolean)
       };
-      pushRunLog(app.run, "함정을 해제하고 +20G와 부품을 발견했습니다.");
+      pushRunLog(app.run, `${trapPerkLabel} 발동! 함정을 해제하고 +20G와 부품을 발견했습니다.`);
       render();
       openLootScreenForCell(cell, {
-        extraHtml: "<p><strong>능숙한 도굴꾼</strong> 퍽으로 함정을 해제해 동전 +20G와 부품을 챙겼습니다.</p>"
+        extraHtml: `<p><strong>${trapPerkLabel}</strong> 퍽으로 함정을 해제해 동전 +20G와 부품을 챙겼습니다.</p>`
       });
       return;
     }

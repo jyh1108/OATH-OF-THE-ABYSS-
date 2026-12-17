@@ -330,6 +330,195 @@
           }
         ]
       }
+    },
+    "shadow_raider": {
+      "classId": "shadow_raider",
+      "title": "그림자 약탈자 암습 트리",
+      "subtitle": "포인트를 5pt 이상 투자할 때마다 상위 티어가 해금되며, Lv.10 · 20 · 30에 핵심 퍽을 자유롭게 선택할 수 있습니다.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "1티어 · 암흑 기동",
+          "minSpent": 0,
+          "nodes": [
+            {
+              "id": "rogue_t1_swift",
+              "name": "날렵한 발놀림",
+              "icon": "⚡",
+              "maxPoints": 3,
+              "effectKey": "bonusSwift",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "신속(선공 속도) +1 / pt (최대 +3)"
+            },
+            {
+              "id": "rogue_t1_weight",
+              "name": "도굴꾼의 배낭",
+              "icon": "🎒",
+              "maxPoints": 3,
+              "effectKey": "bonusWeight",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "가방 무게 상한 +2 / pt (최대 +6)"
+            },
+            {
+              "id": "rogue_t1_gold",
+              "name": "황금의 눈",
+              "icon": "💰",
+              "maxPoints": 3,
+              "effectKey": "goldBonusPct",
+              "perPointValue": 7,
+              "unit": "%",
+              "desc": "탈출 시 보물 정산 골드 +7% / pt (최대 +21%)"
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "name": "2티어 · 암습 기술",
+          "minSpent": 5,
+          "nodes": [
+            {
+              "id": "rogue_t2_ambush",
+              "name": "급소 감각",
+              "icon": "🗡️",
+              "maxPoints": 3,
+              "effectKey": "ambushBonusDamage",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "은신·배후 공격 추가 피해 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "rogue_t2_start_poison",
+              "name": "맹독 배합",
+              "icon": "☠️",
+              "maxPoints": 3,
+              "effectKey": "startCombatPoison",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "전투 시작 시 모든 적에게 중독 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "rogue_t2_flee",
+              "name": "연막 탈출술",
+              "icon": "🏃",
+              "maxPoints": 3,
+              "effectKey": "fleeBonusPct",
+              "perPointValue": 5,
+              "unit": "%",
+              "desc": "전투 도망 성공률 +5% / pt (최대 +15%)"
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "name": "3티어 · 그림자 숙련",
+          "minSpent": 10,
+          "nodes": [
+            {
+              "id": "rogue_t3_move_block",
+              "name": "유령의 보법",
+              "icon": "🌫️",
+              "maxPoints": 3,
+              "effectKey": "moveBlockBonus",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "이동·후퇴 카드 사용 시 방어도 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "rogue_t3_poison_dmg",
+              "name": "부식성 독",
+              "icon": "🧪",
+              "maxPoints": 3,
+              "effectKey": "poisonBonusDamage",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "중독 상태 적에게 가하는 공격 피해 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "rogue_t3_victory_torch",
+              "name": "암야의 숨결",
+              "icon": "🕯️",
+              "maxPoints": 3,
+              "effectKey": "victoryTorchGain",
+              "perPointValue": 4,
+              "unit": "%",
+              "desc": "전투 승리 시 횃불 +4% / pt 회복 (최대 +12%)"
+            }
+          ]
+        }
+      ],
+      "keystones": {
+        "10": [
+          {
+            "id": "ks_rogue_10_backstab",
+            "name": "배후 습격",
+            "icon": "🗡️",
+            "tag": "쌍수단검 빌드",
+            "desc": "배후 침투 또는 은신 상태에서 공격 시 추가 피해 +4 및 중독 +1 부여."
+          },
+          {
+            "id": "ks_rogue_10_dark_eyes",
+            "name": "어둠의 시야",
+            "icon": "👁️",
+            "tag": "탐험·카이팅 빌드",
+            "desc": "횃불 30% 이하에서도 적 의도 확인 + 공격 피해 +3, 바닥 가시 함정 피해 무효화 및 해제(+20G)."
+          },
+          {
+            "id": "ks_rogue_10_venom_spread",
+            "name": "독니 확산",
+            "icon": "☠️",
+            "tag": "독조합 빌드",
+            "desc": "적에게 처음 중독 부여 시 약화 1턴 부여, 턴 종료 시 중독된 적이 있으면 방어도 +3."
+          }
+        ],
+        "20": [
+          {
+            "id": "ks_rogue_20_first_veil",
+            "name": "그림자 첫걸음",
+            "icon": "🌑",
+            "tag": "쌍수·은신 빌드",
+            "desc": "전투 시작 시 은신 1회 획득. 은신으로 적 공격을 회피하면 다음 턴 행동력 +1 & 드로우 +1."
+          },
+          {
+            "id": "ks_rogue_20_skirmisher",
+            "name": "기동 견제",
+            "icon": "🏹",
+            "tag": "단검·석궁 빌드",
+            "desc": "원거리(2칸+) 공격으로 적을 밀쳐내거나 후퇴하면 방어도 +3 & 카드 1장 드로우 (턴당 1회)."
+          },
+          {
+            "id": "ks_rogue_20_plague_spread",
+            "name": "맹독 전염",
+            "icon": "🧪",
+            "tag": "독조합 빌드",
+            "desc": "중독 상태인 적이 쓰러지면 남은 중독을 다른 살아있는 적 1명에게 전이하고 체력 5 회복."
+          }
+        ],
+        "30": [
+          {
+            "id": "ks_rogue_30_phantom_reaper",
+            "name": "환영 처형자",
+            "icon": "💀",
+            "tag": "쌍수 마스터리",
+            "desc": "한 턴에 카드를 4장 이상 사용하면 즉시 은신 1회 & 다음 공격 피해 +6 획득 (턴당 1회)."
+          },
+          {
+            "id": "ks_rogue_30_shadow_sniper",
+            "name": "그림자 저격수",
+            "icon": "🎯",
+            "tag": "견제 마스터리",
+            "desc": "매 턴 첫 원거리(2칸+) 공격이 적 방어도 완전 무시, 전투 중 첫 3코스트 이상 카드 비용 -1."
+          },
+          {
+            "id": "ks_rogue_30_eternal_venom",
+            "name": "불멸의 맹독",
+            "icon": "🌘",
+            "tag": "독 마스터리",
+            "desc": "적 턴 시작 시 중독 피해가 +25% 증폭되며, 발동 후에도 중독 수치가 감소하지 않습니다."
+          }
+        ]
+      }
     }
   }
 }

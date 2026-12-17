@@ -22,6 +22,7 @@ export class Unit {
     this.weak = 0;
     this.nextTurnBlock = 0;
     this.nextTurnEnergy = 0;
+    this.nextTurnDrawBonus = 0;
     this.stealth = 0;
     this.poison = 0;
     this.poisonCoat = 0;

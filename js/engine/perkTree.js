@@ -198,6 +198,18 @@ export function getActiveKeystoneIds(profile, data = null) {
 /**
  * 현재 캐릭터의 직업 퍽 트리 포인트 보너스 합산 계산
  */
+
+export function getActiveKeystoneObjects(profile, data) {
+  const tree = getClassPerkTree(profile && profile.classId, data);
+  if (!tree) return [];
+  const ids = getActiveKeystoneIds(profile, data);
+  const ksMap = {};
+  Object.values(tree.keystones || {}).forEach((arr) => {
+    (arr || []).forEach((k) => { ksMap[k.id] = k; });
+  });
+  return ids.map((id) => ksMap[id]).filter(Boolean);
+}
+
 export function calcPerkTreeBonuses(profile, data) {
   const b = {
     bonusHp: 0,
@@ -209,6 +221,14 @@ export function calcPerkTreeBonuses(profile, data) {
     startCombatThorns: 0,
     retainBlockCap: 0,
     victoryHeal: 0,
+    bonusSwift: 0,
+    goldBonusPct: 0,
+    ambushBonusDamage: 0,
+    startCombatPoison: 0,
+    fleeBonusPct: 0,
+    moveBlockBonus: 0,
+    poisonBonusDamage: 0,
+    victoryTorchGain: 0,
     activeKeystones: []
   };
   if (!profile || !data) return b;

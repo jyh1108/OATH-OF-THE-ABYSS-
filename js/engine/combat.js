@@ -30,6 +30,9 @@ export class CombatSession {
     this.polearmBlockUsedTurn = false;
     this.steelJudgeUsedTurn = false;
     this.tyrantUsedTurn = false;
+    this.skirmisherUsedTurn = false;
+    this.phantomReaperUsedTurn = false;
+    this.shadowSniperUsedTurn = false;
     this.blockCardsPlayedThisTurn = 0;
     this.nextAttackRangeBonus = 0;
     this.poisonAppliesThisCombat = 0;
@@ -51,6 +54,11 @@ export class CombatSession {
     this.undyingUsedCombat = false;
     this.fortressRetainNextTurn = false;
     this.blockCardsPlayedThisTurn = 0;
+    this.skirmisherUsedTurn = false;
+    this.phantomReaperUsedTurn = false;
+    this.shadowSniperUsedTurn = false;
+    this.shadowSniperDiscountUsedCombat = false;
+    this.venomWeakAppliedUids = new Set();
     this.pvpTurnDmgDealt = 0;
 
     const rawDefs = Array.isArray(enemyDefs) && enemyDefs.length > 0
@@ -96,7 +104,7 @@ export class CombatSession {
       pos: playerStartPos,
       team: "player",
       isShield: run.hasShield,
-      swift: this.equipStats.swift ?? 0,
+      swift: (this.equipStats.swift ?? 0) + (this.perkBonuses.bonusSwift || 0),
       armorRating: this.equipStats.armorRating ?? 0,
       wardRating: this.equipStats.wardRating ?? 0
     });
@@ -166,6 +174,15 @@ export class CombatSession {
     if ((this.perkBonuses.startCombatThorns || 0) > 0) {
       this.player.thorns += this.perkBonuses.startCombatThorns;
       this.addLog(`🌵 전장의 가시 발동! 가시 반격 +${this.perkBonuses.startCombatThorns}`);
+    }
+    if ((this.perkBonuses.startCombatPoison || 0) > 0) {
+      this.enemies.forEach((e) => { e.poison += this.perkBonuses.startCombatPoison; });
+      this.poisonAppliesThisCombat += 1;
+      this.addLog(`☠️ 맹독 배합 발동! 모든 적 중독 +${this.perkBonuses.startCombatPoison}`);
+    }
+    if (this.hasPerk("ks_rogue_20_first_veil")) {
+      this.player.stealth += 1;
+      this.addLog("🌑 그림자 첫걸음 발동! 전투 시작 은신 +1");
     }
     if (this.hasInscription("insc_stone_skin")) {
       this.player.gainBlock(10);
@@ -307,17 +324,18 @@ export class CombatSession {
   }
 
   isIntentVisible() {
-    return this.run.torch > 30 || this.hasPerk("perk_dark_eyes");
+    return this.run.torch > 30 || this.hasPerk("perk_dark_eyes") || this.hasPerk("ks_rogue_10_dark_eyes");
   }
 
   getFleeChance() {
     const maxEnemySwift = this.getMaxEnemySwift();
     const minDist = this.getMinDistanceToAnyEnemy();
     const hasBoss = this.getLivingEnemies().some((e) => e.isBoss);
-    let pct = 55 + (this.player.swift - maxEnemySwift) * 5 + (minDist - 1) * 8;
+    const fleePerk = this.perkBonuses.fleeBonusPct || 0;
+    let pct = 55 + (this.player.swift - maxEnemySwift) * 5 + (minDist - 1) * 8 + fleePerk;
     if (hasBoss) pct -= 20;
     const minCap = hasBoss ? 15 : 25;
-    const maxCap = hasBoss ? 65 : 85;
+    const maxCap = hasBoss ? (65 + Math.min(10, fleePerk)) : (85 + Math.min(10, fleePerk));
     return Math.max(minCap, Math.min(maxCap, Math.round(pct)));
   }
 
@@ -366,7 +384,28 @@ export class CombatSession {
     target.poison += total;
     this.poisonAppliesThisCombat += 1;
     this.addLog(`${target.name} 중독 +${total} 부여${bonus > 0 ? " (독조합 +1)" : ""}! (현재 중독 ${target.poison})`);
+    if (this.hasPerk("ks_rogue_10_venom_spread") && !this.venomWeakAppliedUids.has(target.uid)) {
+      this.venomWeakAppliedUids.add(target.uid);
+      target.weak += 1;
+      this.addLog(`☠️ 독니 확산! ${target.name} 약화 +1턴`);
+    }
     return total;
+  }
+
+  handlePlagueSpreadOnKill(deadEnemy) {
+    if (!deadEnemy || !this.hasPerk("ks_rogue_20_plague_spread") || (deadEnemy.poison || 0) <= 0) return;
+    const carry = deadEnemy.poison;
+    deadEnemy.poison = 0;
+    const healed = this.player.heal(5);
+    const others = this.getLivingEnemies().filter((e) => e !== deadEnemy);
+    if (others.length > 0) {
+      const next = others[Math.floor(Math.random() * others.length)];
+      next.poison += carry;
+      this.poisonAppliesThisCombat += 1;
+      this.addLog(`🧪 맹독 전염! ${deadEnemy.name}의 중독 ${carry} → ${next.name} 전이 & 체력 +${healed}`);
+    } else {
+      this.addLog(`🧪 맹독 전염! 중독 처치 체력 +${healed} 회복`);
+    }
   }
 
   gainRunes(baseAmount, sourceTag = "") {
@@ -508,6 +547,9 @@ export class CombatSession {
     this.polearmBlockUsedTurn = false;
     this.steelJudgeUsedTurn = false;
     this.tyrantUsedTurn = false;
+    this.skirmisherUsedTurn = false;
+    this.phantomReaperUsedTurn = false;
+    this.shadowSniperUsedTurn = false;
     this.blockCardsPlayedThisTurn = 0;
     this.nextAttackRangeBonus = 0;
     this.pvpTurnDmgDealt = 0;
@@ -595,6 +637,11 @@ export class CombatSession {
     }
 
     let drawCount = 5 + (this.hasInscription("insc_swift_boots") ? 1 : 0) + (this.player.permDrawBonus || 0);
+    if ((this.player.nextTurnDrawBonus || 0) > 0) {
+      drawCount += this.player.nextTurnDrawBonus;
+      this.addLog(`예약 드로우 발동! 카드 +${this.player.nextTurnDrawBonus}장`);
+      this.player.nextTurnDrawBonus = 0;
+    }
     if (this.turn === 1 && this.hideout.firstTurnBonusDraw > 0) {
       drawCount += this.hideout.firstTurnBonusDraw;
     }
@@ -667,6 +714,9 @@ export class CombatSession {
       cost -= card.discountPerRunesGained4 * Math.floor(this.runesGainedThisCombat / 4);
     }
     if (this.hasPerk("ks_iron_20_giant_march") && !this.giantMarchDiscountUsedCombat && (card.cost || 0) >= 3) {
+      cost -= 1;
+    }
+    if (this.hasPerk("ks_rogue_30_shadow_sniper") && !this.shadowSniperDiscountUsedCombat && (card.cost || 0) >= 3) {
       cost -= 1;
     }
     const minFloor = Number.isFinite(card.minDiscountCost) ? card.minDiscountCost : 0;
@@ -1100,8 +1150,10 @@ export class CombatSession {
     if (!this.player.isShield && (this.hasPerk("perk_dual_frenzy") || this.hasPerk("ks_iron_20_unshielded_frenzy"))) dmg += 2;
     if (this.hasPerk("perk_weapon_master") && (dist >= 2 || isBackstab)) dmg += 3;
     if (this.hasPerk("ks_iron_10_polearm") && dist >= 2) dmg += 3;
-    if (this.hasPerk("perk_backstab_ambush") && (isBackstab || wasStealth)) dmg += 4;
-    if (this.hasPerk("perk_dark_eyes") && this.run.torch <= 30) dmg += 3;
+    if ((this.hasPerk("perk_backstab_ambush") || this.hasPerk("ks_rogue_10_backstab")) && (isBackstab || wasStealth)) dmg += 4;
+    if ((this.perkBonuses.ambushBonusDamage || 0) > 0 && (isBackstab || wasStealth)) dmg += this.perkBonuses.ambushBonusDamage;
+    if ((this.perkBonuses.poisonBonusDamage || 0) > 0 && targetEnemy && targetEnemy.poison > 0) dmg += this.perkBonuses.poisonBonusDamage;
+    if ((this.hasPerk("perk_dark_eyes") || this.hasPerk("ks_rogue_10_dark_eyes")) && this.run.torch <= 30) dmg += 3;
     if (this.hasPerk("perk_deadeye_range") && dist >= 3) dmg += 4;
     if (this.hasPerk("perk_blood_tithe") && this.player.hp / this.player.maxHp <= 0.6) dmg += 4;
     if (wr.bloodAxe && card.type === "attack" && this.player.hp / Math.max(1, this.player.maxHp) <= 0.6) dmg += 3;
@@ -1179,6 +1231,10 @@ export class CombatSession {
       this.giantMarchDiscountUsedCombat = true;
       this.addLog(`⚔️ 거인의 진격 적용! [${card.name}] 비용 -1`);
     }
+    if (this.hasPerk("ks_rogue_30_shadow_sniper") && !this.shadowSniperDiscountUsedCombat && (card.cost || 0) >= 3) {
+      this.shadowSniperDiscountUsedCombat = true;
+      this.addLog(`🎯 그림자 저격수 적용! [${card.name}] 비용 -1`);
+    }
     this.energy -= effCost;
     this.cardsPlayedThisTurn += 1;
     if ((card.cost || 0) <= 1) {
@@ -1211,6 +1267,11 @@ export class CombatSession {
       this.blockGainCountThisTurn += 1;
       this.nextAttackRangeBonus = Math.max(this.nextAttackRangeBonus, 1);
       this.addLog("🏹 견제 조합 공명! 방어도 +2 · 다음 공격 사거리 +1칸");
+    }
+    if ((this.perkBonuses.moveBlockBonus || 0) > 0 && (card.type === "move" || card.moveSelf)) {
+      this.player.gainBlock(this.perkBonuses.moveBlockBonus);
+      this.blockGainCountThisTurn += 1;
+      this.addLog(`🌫️ 유령의 보법! 방어도 +${this.perkBonuses.moveBlockBonus}`);
     }
     if (this.weaponResonances && this.weaponResonances.bow && (card.type === "move" || card.moveSelf)) {
       this.player.gainBlock(2);
@@ -1468,6 +1529,13 @@ export class CombatSession {
         extraRuneDmg += 6;
         this.addLog("👑 강철의 심판자 발동! 적 방어도 완전 무시 & 피해 +6!");
       }
+      const shadowSniperActive = Boolean(
+        this.hasPerk("ks_rogue_30_shadow_sniper") && !this.shadowSniperUsedTurn && ((card.maxRange || 0) >= 2 || Boolean(card.aoeAll))
+      );
+      if (shadowSniperActive) {
+        this.shadowSniperUsedTurn = true;
+        this.addLog("🎯 그림자 저격수 발동! 첫 원거리 공격 적 방어도 완전 무시!");
+      }
       const isMagicDmg = card.damageKind === "magic" || card.type === "skill";
       const armorPenFrac = !isMagicDmg ? Math.min(0.6, (wr.armorPenPct || 0) / 100) : 0;
       let hitEnemyCount = 0;
@@ -1481,7 +1549,7 @@ export class CombatSession {
         const isRangedCard = (card.maxRange || 0) >= 2 || Boolean(card.aoeAll) || this.distance(en) >= 2;
         const usedSiegeLoadHere = Boolean(isRangedCard && this.player.siegeLoad > 0);
         const execIgnore = Boolean(card.executeIgnoreBlockPct && en.hp / Math.max(1, en.maxHp) <= card.executeIgnoreBlockPct);
-        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere || execIgnore || overchargeIgnoreBlock || steelJudgeActive);
+        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere || execIgnore || overchargeIgnoreBlock || steelJudgeActive || shadowSniperActive);
         const blockPenPct = effIgnoreBlock
           ? 1
           : !isMagicDmg && (wr.blunt || (wr.rapierCrossbow && wasAlreadyPoisoned) || (wr.heavyCrossbow && isRangedCard))
@@ -1508,7 +1576,7 @@ export class CombatSession {
           }
 
           let addPoison = (card.poison || 0) + this.player.poisonCoat + (this.player.permPoisonCoat || 0);
-          if (this.hasPerk("perk_backstab_ambush") && (isBackstab || wasStealth)) addPoison += 1;
+          if ((this.hasPerk("perk_backstab_ambush") || this.hasPerk("ks_rogue_10_backstab")) && (isBackstab || wasStealth)) addPoison += 1;
           if (addPoison > 0 && en.isAlive()) {
             this.applyPoisonToEnemy(en, addPoison);
           }
@@ -1552,6 +1620,7 @@ export class CombatSession {
         if (!en.isAlive()) {
           killedAnyEnemy = true;
           this.addLog(`💀 ${en.name} 처치!`);
+          this.handlePlagueSpreadOnKill(en);
         }
       }
 
@@ -1622,6 +1691,7 @@ export class CombatSession {
           if (!en.isAlive()) {
             killedAnyEnemy = true;
             this.addLog(`💀 ${en.name} 처치!`);
+            this.handlePlagueSpreadOnKill(en);
           }
         }
       });
@@ -1655,6 +1725,20 @@ export class CombatSession {
       affectedEnemies.forEach((en) => {
         if (en.isAlive()) this.pushOrPullEnemy(en, totalKb, card);
       });
+    }
+    const isRangedSkirmish = card.type === "attack" && ((card.maxRange || 0) >= 2 || Boolean(card.aoeAll)) && (totalKb > 0 || (card.moveSelf || 0) < 0);
+    if (this.hasPerk("ks_rogue_20_skirmisher") && !this.skirmisherUsedTurn && isRangedSkirmish) {
+      this.skirmisherUsedTurn = true;
+      this.player.gainBlock(3);
+      this.blockGainCountThisTurn += 1;
+      this.deck.draw(1);
+      this.addLog("🏹 기동 견제 발동! 방어도 +3 & 카드 1장 드로우");
+    }
+    if (this.hasPerk("ks_rogue_30_phantom_reaper") && !this.phantomReaperUsedTurn && this.cardsPlayedThisTurn >= 4) {
+      this.phantomReaperUsedTurn = true;
+      this.player.stealth += 1;
+      this.player.bonusNextAttack += 6;
+      this.addLog("💀 환영 처형자 발동! 은신 +1 & 다음 공격 피해 +6!");
     }
     if (wr.daggerOrb && (card.cost || 0) <= 1 && this.daggerOrbRuneProcsTurn < 2) {
       this.daggerOrbRuneProcsTurn += 1;
@@ -2002,6 +2086,10 @@ export class CombatSession {
       this.player.gainBlock(3);
       this.addLog("정화된 잿불 발동! 화상 적 대응 방어도 +3");
     }
+    if (this.hasPerk("ks_rogue_10_venom_spread") && this.getLivingEnemies().some((e) => e.poison > 0)) {
+      this.player.gainBlock(3);
+      this.addLog("☠️ 독니 확산 발동! 중독 적 대응 방어도 +3");
+    }
     const wrEnd = this.weaponResonances || {};
     if (this.hasPerk("ks_iron_20_fortress") && (wrEnd.shield || this.player.isShield) && this.blockCardsPlayedThisTurn >= 2 && this.player.block > 0) {
       this.fortressRetainNextTurn = true;
@@ -2041,13 +2129,17 @@ export class CombatSession {
       enemy.block = 0;
 
       if (enemy.poison > 0) {
-        const pDmg = enemy.poison;
+        const eternal = this.hasPerk("ks_rogue_30_eternal_venom");
+        const pDmg = eternal ? Math.max(1, Math.round(enemy.poison * 1.25)) : enemy.poison;
         enemy.takeDamage(pDmg, true);
-        enemy.poison = Math.max(0, enemy.poison - 1);
-        this.addLog(`중독 발동! ${enemy.name}에게 방어 무시 피해 ${pDmg}`);
+        if (!eternal) {
+          enemy.poison = Math.max(0, enemy.poison - 1);
+        }
+        this.addLog(`중독 발동! ${enemy.name}에게 방어 무시 피해 ${pDmg}${eternal ? " (불멸의 맹독 유지)" : ""}`);
         if (!enemy.isAlive()) {
           enemyFx[enemy.uid] = { hit: true, popup: `-${Math.max(0, snapEhp - enemy.hp)}` };
           this.addLog(`💀 ${enemy.name} 중독으로 쓰러짐!`);
+          this.handlePlagueSpreadOnKill(enemy);
           continue;
         }
       }
@@ -2093,6 +2185,11 @@ export class CombatSession {
         if (this.player.stealth > 0) {
           this.player.stealth -= 1;
           this.addLog(`은신 회피! ${enemy.name}의 [${intent.name}]을(를) 완전히 흘려냈습니다!`);
+          if (this.hasPerk("ks_rogue_20_first_veil")) {
+            this.player.nextTurnEnergy += 1;
+            this.player.nextTurnDrawBonus = (this.player.nextTurnDrawBonus || 0) + 1;
+            this.addLog("🌑 그림자 첫걸음 반격 준비! 다음 턴 행동력 +1 · 드로우 +1");
+          }
         } else {
           const rawEnemyDmg =
             enemy.weak > 0
@@ -2183,6 +2280,9 @@ export class CombatSession {
       }
       if (this.hideout.victoryTorchGain > 0) {
         this.run.torch = Math.min(100, this.run.torch + this.hideout.victoryTorchGain);
+      }
+      if ((this.perkBonuses.victoryTorchGain || 0) > 0) {
+        this.run.torch = Math.min(100, this.run.torch + this.perkBonuses.victoryTorchGain);
       }
     } else if (!this.player.isAlive()) {
       this.status = "defeat";

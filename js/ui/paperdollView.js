@@ -13,6 +13,7 @@ import {
   getSlotIcon
 } from "../engine/equipmentStats.js";
 import { getHideoutBonuses } from "../engine/hideout.js";
+import { getClassPerkTree, calcPerkTreeBonuses, getActiveKeystoneObjects } from "../engine/perkTree.js";
 import { getEquippedSlotInstance, BASE_MAX_WEIGHT } from "../state.js";
 import { renderClassPortraitSvg } from "./heroArt.js";
 import { renderModularPortraitHtml } from "./modularCharacterBridge.js";
@@ -48,17 +49,22 @@ function renderCharacterDetailTab({
   const normalCheck = checkDungeonEntry(profile, data, "normal");
   const hrCheck = checkDungeonEntry(profile, data, "highroller");
 
+  const perkTreeObj = getClassPerkTree(profile.classId, data);
+  const pb = run && run.perkBonuses ? run.perkBonuses : calcPerkTreeBonuses(profile, data);
   const skills = (profile.selectedSkills || []).map((id) => data.skillMap[id]).filter(Boolean);
-  const perks = (profile.selectedPerks || []).map((id) => data.perkMap[id]).filter(Boolean);
+  const perks = perkTreeObj
+    ? getActiveKeystoneObjects(profile, data)
+    : (profile.selectedPerks || []).map((id) => data.perkMap[id]).filter(Boolean);
   const inscriptions =
     run && Array.isArray(run.inscriptions)
       ? run.inscriptions.map((id) => data.inscriptionMap[id]).filter(Boolean)
       : [];
 
-  const packBonus = (profile.selectedPerks || []).includes("perk_pack_mule") ? 4 : 0;
+  const packBonus = (!perkTreeObj && (profile.selectedPerks || []).includes("perk_pack_mule") ? 4 : 0) + (pb.bonusWeight || 0);
   const totalMaxWeight = run
     ? run.maxWeight
     : BASE_MAX_WEIGHT + packBonus + (ho.bonusWeight || 0) + (total.bonusWeight || 0);
+  const totalSwiftWithPerk = total.swift + (pb.bonusSwift || 0);
 
   const hpDisplay = currentHp !== null ? `${currentHp} / ${maxHp}` : `${maxHp}`;
 
@@ -82,8 +88,8 @@ function renderCharacterDetailTab({
     {
       ico: "⚡",
       name: "신속",
-      val: total.swift,
-      breakdown: `기본 ${cb.swift} + 장비 ${eqOnly.swift}`,
+      val: totalSwiftWithPerk,
+      breakdown: `기본 ${cb.swift} + 장비 ${eqOnly.swift}${pb.bonusSwift ? ` + 퍽 ${pb.bonusSwift}` : ""}`,
       effect: "행동 속도 · 적 이상 시 전투 선공",
       rule: "선공 판정"
     },
