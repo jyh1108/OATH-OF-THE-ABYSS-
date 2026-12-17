@@ -4700,3 +4700,7 @@
 .cb-wres-pill.wres-dualDaggers    { border-color: #a855f7; color: #f3e8ff; }
 .cb-wres-pill.wres-daggerCrossbow { border-color: #38bdf8; color: #e0f2fe; }
 .cb-wres-pill.wres-rapierCrossbow { border-color: #84cc16; color: #ecfccb; }
+
+/* v0.61 성역의 심판관 2대 무기 공명 배지 컬러 */
+.cb-wres-pill.wres-maceShield { border-color: #facc15; color: #fef9c3; }
+.cb-wres-pill.wres-holyStaff  { border-color: #fbbf24; color: #fffbeb; }

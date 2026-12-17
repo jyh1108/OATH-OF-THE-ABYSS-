@@ -31,6 +31,11 @@ export class Unit {
     this.retainBlock = false;
     this.permDrawBonus = 0;
     this.permPoisonCoat = 0;
+    this.smiteBuffTurns = 0;
+    this.smiteBuffBonus = 0;
+    this.divineProtection = 0;
+    this.permSanctuaryHeal = 0;
+    this.permSanctuaryTorch = 0;
   }
 
   gainBlock(amount) {

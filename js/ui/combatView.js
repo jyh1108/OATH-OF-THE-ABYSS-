@@ -245,6 +245,42 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: `이번 전투 동안 매 턴 카드 +${unit.permDrawBonus || 0}장 추가 드로우 및 모든 공격에 중독 +${unit.permPoisonCoat || 0} 부여.`
       });
     }
+    if (unit.smiteBuffTurns > 0 && unit.smiteBuffBonus > 0) {
+      entries.push({
+        key: "smiteBuff",
+        kind: "buff",
+        shape: "tri-up",
+        fill: "#b45309",
+        stroke: "#fef08a",
+        val: `+${unit.smiteBuffBonus}`,
+        name: `강타 (+${unit.smiteBuffBonus} · ${unit.smiteBuffTurns}턴)`,
+        desc: `앞으로 ${unit.smiteBuffTurns}턴 동안 모든 공격 카드의 피해가 +${unit.smiteBuffBonus} 증가합니다. [천벌의 망치] 피해 1.5배 발동!`
+      });
+    }
+    if (unit.divineProtection > 0) {
+      entries.push({
+        key: "divineProtection",
+        kind: "buff",
+        shape: "shield",
+        fill: "#a16207",
+        stroke: "#fef9c3",
+        val: `${unit.divineProtection}`,
+        name: `신의 가호 (${unit.divineProtection}회)`,
+        desc: `앞으로 적의 공격 ${unit.divineProtection}회의 피해를 50% 반감시켜 받아냅니다.`
+      });
+    }
+    if (unit.permSanctuaryHeal > 0 || unit.permSanctuaryTorch > 0) {
+      entries.push({
+        key: "sanctuaryAura",
+        kind: "buff",
+        shape: "hex",
+        fill: "#713f12",
+        stroke: "#fde047",
+        val: `+${unit.permSanctuaryHeal}`,
+        name: `성역의 대성당 (힐 +${unit.permSanctuaryHeal} / 횃불 +${unit.permSanctuaryTorch}%)`,
+        desc: `이번 전투 동안 매 턴 시작 시 체력을 ${unit.permSanctuaryHeal} 회복하고 횃불을 ${unit.permSanctuaryTorch}% 복원합니다.`
+      });
+    }
     if (unit.nextTurnBlock > 0) {
       entries.push({
         key: "nextTurnBlock",

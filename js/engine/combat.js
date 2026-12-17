@@ -26,6 +26,8 @@ export class CombatSession {
     this.dualDaggerDrawUsedTurn = false;
     this.nextAttackRangeBonus = 0;
     this.poisonAppliesThisCombat = 0;
+    this.sustainActionsThisCombat = 0;
+    this.holyActionsThisCombat = 0;
     this.pvpTurnDmgDealt = 0;
 
     const rawDefs = Array.isArray(enemyDefs) && enemyDefs.length > 0
@@ -322,6 +324,7 @@ export class CombatSession {
     if (!baseAmount || !target || !target.isAlive()) return;
     const total = baseAmount + (this.hasPerk("perk_sanctified_ash") ? 1 : 0);
     target.burn += total;
+    this.holyActionsThisCombat += 1;
     this.addLog(`${target.name} 화상 +${total} 부여! (현재 화상 ${target.burn})`);
   }
 
@@ -411,6 +414,13 @@ export class CombatSession {
       this.player.runeCharge += 1;
       this.addLog("비전 샘 각인 발동! 룬 충전 +1");
     }
+    if (this.player.permSanctuaryHeal > 0 || this.player.permSanctuaryTorch > 0) {
+      const sh = this.player.permSanctuaryHeal > 0 ? this.player.heal(this.player.permSanctuaryHeal) : 0;
+      if (this.player.permSanctuaryTorch > 0) {
+        this.run.torch = Math.min(100, this.run.torch + this.player.permSanctuaryTorch);
+      }
+      this.addLog(`⛪ 성역의 대성당 축복! 체력 +${sh}, 횃불 +${this.player.permSanctuaryTorch}%`);
+    }
 
     let drawCount = 5 + (this.hasInscription("insc_swift_boots") ? 1 : 0) + (this.player.permDrawBonus || 0);
     if (this.turn === 1 && this.hideout.firstTurnBonusDraw > 0) {
@@ -442,7 +452,17 @@ export class CombatSession {
     if (card.discountPerPoisonApply2 && this.poisonAppliesThisCombat >= 2) {
       cost -= card.discountPerPoisonApply2 * Math.floor(this.poisonAppliesThisCombat / 2);
     }
-    return Math.max(0, cost);
+    if (card.staffDiscount && wr.holyStaff) {
+      cost -= card.staffDiscount;
+    }
+    if (card.discountPerSustain2 && this.sustainActionsThisCombat >= 2) {
+      cost -= card.discountPerSustain2 * Math.floor(this.sustainActionsThisCombat / 2);
+    }
+    if (card.discountPerHoly2 && this.holyActionsThisCombat >= 2) {
+      cost -= card.discountPerHoly2 * Math.floor(this.holyActionsThisCombat / 2);
+    }
+    const minFloor = Number.isFinite(card.minDiscountCost) ? card.minDiscountCost : 0;
+    return Math.max(minFloor, cost);
   }
 
   getCardEffectiveRange(card) {
@@ -462,6 +482,10 @@ export class CombatSession {
         boosted = true;
       }
     }
+    if (wr.holyStaff && card.type === "attack" && card.damageKind === "magic" && maxRange > 0 && maxRange < 4) {
+      maxRange = Math.min(4, maxRange + 1);
+      boosted = true;
+    }
     if (this.nextAttackRangeBonus > 0 && card.type === "attack" && maxRange > 0) {
       maxRange = Math.min(this.maxTile, maxRange + this.nextAttackRangeBonus);
       boosted = true;
@@ -472,8 +496,21 @@ export class CombatSession {
   getCardEffectiveBlock(card) {
     if (!card || !card.block) return 0;
     const wr = this.weaponResonances || {};
-    const shieldBonus = wr.shield || this.player.isShield ? 2 : 0;
-    return card.block + shieldBonus;
+    let bonus = wr.shield || this.player.isShield ? 2 : 0;
+    if (wr.maceShield && card.divineProtection) bonus += 3;
+    return card.block + bonus;
+  }
+
+  getCardEffectiveHeal(card) {
+    if (!card || !card.heal) return 0;
+    const wr = this.weaponResonances || {};
+    return card.heal + (wr.holyStaff ? 3 : 0);
+  }
+
+  isDungeonMonster(enemyUnit) {
+    if (!enemyUnit || this.isPvp) return false;
+    if (enemyUnit.def && enemyUnit.def.isRival) return false;
+    return true;
   }
 
   getCardResonanceNotes(card) {
@@ -513,6 +550,24 @@ export class CombatSession {
     }
     if (wr.rapierCrossbow && (card.poison || card.doublePoisonAll)) {
       notes.push("☠️ 독 조합: 중독 부여 +1");
+    }
+    if (wr.maceShield && card.type === "attack" && card.minRange === 1 && card.maxRange === 1) {
+      notes.push("⚜️ 성기사 공명: 1칸 근접 신성 +3 피해");
+    }
+    if (wr.maceShield && card.smiteTurns) {
+      notes.push("⚜️ 성기사 공명: 강타 +1턴 지속");
+    }
+    if (wr.maceShield && card.divineProtection) {
+      notes.push("⚜️ 성기사 공명: 신의 가호 방어 +3");
+    }
+    if (wr.holyStaff && card.type === "attack" && card.damageKind === "magic") {
+      notes.push("🪄 성직자 공명: 몬스터 피해 +35%");
+    }
+    if (wr.holyStaff && card.heal) {
+      notes.push("🪄 성직자 공명: 치유 +3");
+    }
+    if (wr.holyStaff && card.staffDiscount) {
+      notes.push(`🪄 성직자 공명: 비용 -${card.staffDiscount}`);
     }
     const effCost = this.getCardEffectiveCost(card);
     if (effCost < (card.cost || 0)) {
@@ -677,6 +732,9 @@ export class CombatSession {
 
     const wr = this.weaponResonances || {};
     if (this.player.strength > 0) dmg += this.player.strength;
+    if (this.player.smiteBuffTurns > 0 && this.player.smiteBuffBonus > 0) {
+      dmg += this.player.smiteBuffBonus;
+    }
     if (hitIdx === 0 && card.blockDamage && this.player.block > 0) {
       dmg += this.player.block;
     }
@@ -722,6 +780,8 @@ export class CombatSession {
     if (wasMarked && card.markBonus) dmg += card.markBonus;
     if (wr.dualDaggers && card.type === "attack" && (card.cost || 0) <= 1) dmg += 1;
     if (wr.daggerCrossbow && (dist >= 2 || (card.maxRange || 0) >= 2)) dmg += 2;
+    if (wr.maceShield && card.type === "attack" && dist === 1) dmg += 3;
+    if (card.monsterBonus && this.isDungeonMonster(targetEnemy)) dmg += card.monsterBonus;
     if (!this.player.isShield && this.hasPerk("perk_dual_frenzy")) dmg += 2;
     if (this.hasPerk("perk_weapon_master") && (dist >= 2 || isBackstab)) dmg += 3;
     if (this.hasPerk("perk_backstab_ambush") && (isBackstab || wasStealth)) dmg += 4;
@@ -746,6 +806,12 @@ export class CombatSession {
     }
     if (wr.heavy2h && card.type === "attack" && (card.cost || 0) >= 2) {
       dmg = Math.round(dmg * 1.25);
+    }
+    if (card.smiteMult && this.player.smiteBuffTurns > 0) {
+      dmg = Math.round(dmg * card.smiteMult);
+    }
+    if (wr.holyStaff && isMagicCard && this.isDungeonMonster(targetEnemy)) {
+      dmg = Math.round(dmg * 1.35);
     }
     if (this.player.doubleNextAttack) {
       dmg *= 2;
@@ -839,6 +905,7 @@ export class CombatSession {
       const effBlk = this.getCardEffectiveBlock(card);
       this.player.gainBlock(effBlk);
       this.blockGainCountThisTurn += 1;
+      this.sustainActionsThisCombat += 1;
     }
     if (card.retainBlock && !this.player.retainBlock) {
       this.player.retainBlock = true;
@@ -873,8 +940,36 @@ export class CombatSession {
       this.addLog(`은신 +${card.stealthGain} 획득!`);
     }
     if (card.heal) {
-      const healed = this.player.heal(card.heal);
-      if (healed > 0) this.addLog(`체력 +${healed} 회복`);
+      const effHeal = this.getCardEffectiveHeal(card);
+      const healed = this.player.heal(effHeal);
+      this.sustainActionsThisCombat += 1;
+      this.holyActionsThisCombat += 1;
+      if (healed > 0) this.addLog(`체력 +${healed} 회복${effHeal > card.heal ? " (지팡이 +3)" : ""}`);
+    }
+    if (card.smiteTurns && card.smiteDamage) {
+      const bonusTurns = this.weaponResonances && this.weaponResonances.maceShield ? 1 : 0;
+      const addTurns = card.smiteTurns + bonusTurns;
+      this.player.smiteBuffTurns += addTurns;
+      this.player.smiteBuffBonus = Math.max(this.player.smiteBuffBonus || 0, card.smiteDamage);
+      this.addLog(`⚡ 강타 발동! ${this.player.smiteBuffTurns}턴간 모든 공격 피해 +${this.player.smiteBuffBonus}${bonusTurns > 0 ? " (성기사 +1턴)" : ""}!`);
+    }
+    if (card.divineProtection) {
+      this.player.divineProtection += card.divineProtection;
+      this.holyActionsThisCombat += 1;
+      this.addLog(`🛡️ 신의 가호 +${card.divineProtection}회 획득! (다음 피격 피해 50% 감소)`);
+    }
+    if (card.permSanctuaryHeal) {
+      this.player.permSanctuaryHeal += card.permSanctuaryHeal;
+    }
+    if (card.permSanctuaryTorch) {
+      this.player.permSanctuaryTorch += card.permSanctuaryTorch;
+    }
+    if (card.permSanctuaryHeal || card.permSanctuaryTorch) {
+      this.addLog(`⛪ 성역의 대성당 선포! 매 턴 체력 +${this.player.permSanctuaryHeal}, 횃불 +${this.player.permSanctuaryTorch}%`);
+    }
+    if (card.drawIfTorch && this.run.torch >= card.drawIfTorch) {
+      this.deck.draw(1);
+      this.addLog(`🔥 성화의 축복(횃불 ${this.run.torch}%)! 카드 1장 드로우`);
     }
     if (card.torchGain) {
       this.run.torch = Math.min(100, this.run.torch + card.torchGain);
@@ -970,6 +1065,14 @@ export class CombatSession {
         if (card.drawIfPoisoned && wasAlreadyPoisoned) {
           this.deck.draw(card.drawIfPoisoned);
           this.addLog(`☠️ 중독 연계! 카드 ${card.drawIfPoisoned}장 드로우`);
+        }
+
+        if (card.holyBonusDamage && en.isAlive()) {
+          let holyExtra = card.holyBonusDamage + (wr.maceShield ? 3 : 0);
+          if (this.isPvp) holyExtra = Math.max(1, Math.round(holyExtra * 0.6));
+          en.takeDamage(holyExtra, true);
+          if (this.isPvp) this.pvpTurnDmgDealt += holyExtra;
+          this.addLog(`⚜️ 신성 추가 강타! ${en.name}에게 방어 무시 신성 피해 ${holyExtra}!`);
         }
 
         if (card.detonatePoison && en.isAlive() && en.poison > 0) {
@@ -1076,7 +1179,14 @@ export class CombatSession {
 
     const playerHealDelta = Math.max(0, this.player.hp - snapPlayerHp);
     const playerBlkGain = Math.max(0, this.player.block - snapPlayerBlock);
-    if (playerBlkGain > 0) this.blockGainCountThisTurn += 1;
+    if (playerBlkGain > 0) {
+      this.blockGainCountThisTurn += 1;
+      this.sustainActionsThisCombat += 1;
+    }
+    if (playerHealDelta > 0) {
+      this.sustainActionsThisCombat += 1;
+      this.holyActionsThisCombat += 1;
+    }
     const enemyFx = {};
     let totalEnemyHpDelta = 0;
     let totalEnemyBlkUsed = 0;
@@ -1362,7 +1472,14 @@ export class CombatSession {
     const enemyHpDelta = target ? Math.max(0, snapEnemyHp - target.hp) : 0;
     const playerHealDelta = Math.max(0, this.player.hp - snapPlayerHp);
     const playerBlkGain = Math.max(0, this.player.block - snapPlayerBlock);
-    if (playerBlkGain > 0) this.blockGainCountThisTurn += 1;
+    if (playerBlkGain > 0) {
+      this.blockGainCountThisTurn += 1;
+      this.sustainActionsThisCombat += 1;
+    }
+    if (playerHealDelta > 0) {
+      this.sustainActionsThisCombat += 1;
+      this.holyActionsThisCombat += 1;
+    }
     const enemyFx = {};
     if (target && enemyHpDelta > 0) {
       enemyFx[target.uid] = { hit: true, popup: `-${enemyHpDelta}` };
@@ -1395,6 +1512,12 @@ export class CombatSession {
     if (this.hasPerk("perk_sanctified_ash") && this.getLivingEnemies().some((e) => e.burn > 0)) {
       this.player.gainBlock(3);
       this.addLog("정화된 잿불 발동! 화상 적 대응 방어도 +3");
+    }
+    if (this.player.smiteBuffTurns > 0) {
+      this.player.smiteBuffTurns -= 1;
+      if (this.player.smiteBuffTurns === 0) {
+        this.player.smiteBuffBonus = 0;
+      }
     }
     this.deck.discardHand();
     this.executeEnemyTurn();
@@ -1472,10 +1595,17 @@ export class CombatSession {
           const isMagicIntent = intent.damageKind === "magic";
           const playerResist = isMagicIntent ? this.player.wardRating : this.player.armorRating;
           const mit = applyDamageReduction(rawEnemyDmg, playerResist);
+          let incomingDmg = mit.finalDamage;
+          let graceTag = "";
+          if (this.player.divineProtection > 0 && incomingDmg > 0) {
+            this.player.divineProtection -= 1;
+            incomingDmg = Math.max(1, Math.floor(incomingDmg * 0.5));
+            graceTag = " · 🛡️신의 가호 -50%";
+          }
           const weakTag = enemy.weak > 0 ? " 약화" : "";
           const mitTag = mit.reducedPct > 0 ? ` · ${isMagicIntent ? "항마" : "갑주"} -${mit.reducedPct}%` : "";
-          const res = this.player.takeDamage(mit.finalDamage);
-          this.addLog(`${enemy.name}의 [${intent.name}]${weakTag}! ${mit.finalDamage} 피해${mitTag} (막음 ${res.blocked}, 체력 -${res.hpLoss})`);
+          const res = this.player.takeDamage(incomingDmg);
+          this.addLog(`${enemy.name}의 [${intent.name}]${weakTag}! ${incomingDmg} 피해${mitTag}${graceTag} (막음 ${res.blocked}, 체력 -${res.hpLoss})`);
 
           if (this.player.thorns > 0 && enemy.isAlive()) {
             enemy.takeDamage(this.player.thorns);

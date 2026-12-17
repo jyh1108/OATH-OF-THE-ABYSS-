@@ -503,6 +503,8 @@ export function getActiveWeaponResonances(profile, data) {
     dualDaggers: false,
     daggerCrossbow: false,
     rapierCrossbow: false,
+    maceShield: false,
+    holyStaff: false,
     armorPenPct: 0,
     weaponName: "",
     offhandName: "",
@@ -602,6 +604,27 @@ export function getActiveWeaponResonances(profile, data) {
       icon: "☠️",
       label: "레이피어·석궁 독",
       desc: "모든 중독 부여량 +1, 중독 상태 적에게 가하는 공격이 적 방어도 50% 관통."
+    });
+  }
+
+  // 성역의 심판관 2대 무기 공명 (둔기+방패 성기사 vs 지팡이 성직자)
+  const mainIsStaff = mainArch === "magic_staff";
+  if (res.blunt && res.shield) {
+    res.maceShield = true;
+    res.badges.push({
+      key: "maceShield",
+      icon: "⚜️",
+      label: "둔기·방패 성기사",
+      desc: "1칸 근접 공격 시 신성 추가 피해 +3, 강타 버프 +1턴, 신의 가호 발동 시 방어도 +3."
+    });
+  }
+  if (mainIsStaff) {
+    res.holyStaff = true;
+    res.badges.push({
+      key: "holyStaff",
+      icon: "🪄",
+      label: "지팡이 성직자",
+      desc: "성마법 사거리 +1칸(최대 4칸), 몬스터 대상 성마법 피해 +35%, 치유 카드 회복량 +3, 성역의 대성당 비용 -1."
     });
   }
 
