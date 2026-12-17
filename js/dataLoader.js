@@ -52,6 +52,7 @@ export async function loadGameData() {
     skillMap,
     lobbyPerks: raw.perks.lobbyPerks,
     perkMap,
+    classPerkTrees: raw.perks.classPerkTrees || {},
     inscriptions: raw.perks.dungeonInscriptions,
     inscriptionMap,
     floors: raw.enemies.floors,

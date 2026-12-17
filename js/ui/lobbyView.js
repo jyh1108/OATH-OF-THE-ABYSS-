@@ -145,6 +145,10 @@ export function renderLobby({
   const maxHp = calcBaseMaxHp(profile, data);
   const claimableCount = countClaimableQuests(profile, data);
   const hideoutLv = getTotalHideoutLevel(profile);
+  const charLv = profile.level || 1;
+  const hasClassPerkTree = Boolean(getClassPerkTree(profile.classId, data));
+  const availPerkPts = hasClassPerkTree ? getAvailablePerkPoints(profile, data) : 0;
+  const spentPerkPts = hasClassPerkTree ? getSpentPerkPoints(profile, data) : 0;
   const upgradeableCount = countUpgradeableFacilities(profile, data);
 
   const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
@@ -158,7 +162,7 @@ export function renderLobby({
   const eqSig = Object.entries(profile.equipped || {})
     .map(([k, v]) => `${k}:${v ? `${v.id || v}:${v.rarity || ""}` : ""}`)
     .join(",");
-  const hubKey = `${profile.id}|${profile.classId}|g:${profile.gender || "male"}|s${activeSet}|${eqSig}|${hideoutLv}|${claimableCount}|${upgradeableCount}|${profile.stash.length}`;
+  const hubKey = `${profile.id}|${profile.classId}|lv${charLv}|pt${availPerkPts}/${spentPerkPts}|g:${profile.gender || "male"}|s${activeSet}|${eqSig}|${hideoutLv}|${claimableCount}|${upgradeableCount}|${profile.stash.length}`;
 
   if (existingHub && existingHub.dataset.hubKey === hubKey) {
     existingHub.querySelectorAll(".hub-nav-btn[data-select-menu]").forEach((btn) => {
@@ -247,7 +251,11 @@ export function renderLobby({
               <div class="hub-nav-sub">빌드 · 특성</div>
             </div>
           </div>
-          <span class="pill-soon">준비중</span>
+          ${
+            availPerkPts > 0
+              ? `<span class="pill-alert">포인트 +${availPerkPts}</span>`
+              : `<span class="badge" style="color:#fde047;flex-shrink:0;">Lv.${charLv}</span>`
+          }
         </button>
 
         <button class="hub-nav-btn ${selectedMenu === "inventory" ? "active" : ""}" data-select-menu="inventory">
@@ -270,7 +278,7 @@ export function renderLobby({
               🔄 캐릭터 변경
             </button>
           </div>
-          <span class="badge stage-stat-badge">❤️ ${maxHp} · ⚖️ ${eqStats.gearScore}GS · 🃏 ${deckIds.length}장</span>
+          <span class="badge stage-stat-badge">⭐ Lv.${charLv} · ❤️ ${maxHp} · ⚖️ ${eqStats.gearScore}GS · 🃏 ${deckIds.length}장</span>
         </div>
 
         <div class="hero-altar">

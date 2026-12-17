@@ -1,4 +1,20 @@
 import { saveProfile } from "../state.js";
+import {
+  MAX_CHAR_LEVEL,
+  KEYSTONE_LEVELS,
+  getXpForNextLevel,
+  getTotalPerkPointsForLevel,
+  getClassPerkTree,
+  ensurePerkTreeFields,
+  getSpentPerkPoints,
+  getAvailablePerkPoints,
+  canInvestPerkNode,
+  investPerkNode,
+  refundPerkNode,
+  resetClassPerkPoints,
+  selectKeystonePerk,
+  setCharacterLevelForTest
+} from "../engine/perkTree.js";
 
 export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnter = false, onBack, onProfileChange }) {
   if (tab === "pvp") {
@@ -104,29 +120,196 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
     return;
   }
 
-  // tab === "skills" (스킬·퍽 준비중 + 임시 프로토타입 테스트 슬롯)
+  // tab === "skills" (직업 출정 스킬 + Lv.1~30 퍽 트리 & Lv.10/20/30 핵심 퍽 + 테스트 버튼)
+  ensurePerkTreeFields(profile, data);
   const curClass = data.classMap[profile.classId] || data.classes[0];
   const classSkills = data.skills.filter((s) => s.classId === curClass.id);
+  const classTree = getClassPerkTree(curClass.id, data);
+  const lv = profile.level || 1;
+  const needXp = getXpForNextLevel(lv);
+  const xpPct = lv >= MAX_CHAR_LEVEL ? 100 : Math.min(100, Math.round(((profile.xp || 0) / Math.max(1, needXp)) * 100));
+  const totalPts = getTotalPerkPointsForLevel(lv);
+  const spentPts = getSpentPerkPoints(profile, data);
+  const availPts = getAvailablePerkPoints(profile, data);
+
+  const testBarHtml = `
+    <div class="perk-test-bar">
+      <span class="perk-test-label">🧪 레벨 테스트</span>
+      <button type="button" class="perk-test-btn" data-test-lv-add="1">+1 Lv</button>
+      <button type="button" class="perk-test-btn" data-test-lv-add="5">+5 Lv</button>
+      <button type="button" class="perk-test-btn" data-test-lv-add="10">+10 Lv</button>
+      <button type="button" class="perk-test-btn accent" data-test-lv-set="30">Lv.30 만렙</button>
+      <button type="button" class="perk-test-btn danger" data-test-lv-set="1">↺ Lv.1 초기화</button>
+    </div>
+  `;
+
+  let perkSectionHtml = "";
+  if (classTree) {
+    const tiersHtml = (classTree.tiers || [])
+      .map((tier) => {
+        const unlocked = spentPts >= (tier.minSpent || 0);
+        const needMore = Math.max(0, (tier.minSpent || 0) - spentPts);
+        return `
+          <div class="perk-tier-row ${unlocked ? "is-unlocked" : "is-locked"}">
+            <div class="perk-tier-head">
+              <strong>${tier.name}</strong>
+              ${
+                unlocked
+                  ? `<span class="badge perk-tier-badge open">🔓 해금됨</span>`
+                  : `<span class="badge perk-tier-badge locked">🔒 누적 ${tier.minSpent}pt 필요 (${needMore}pt 더 투자)</span>`
+              }
+            </div>
+            <div class="perk-node-grid">
+              ${(tier.nodes || [])
+                .map((node) => {
+                  const cur = Math.max(0, Math.floor(Number((profile.perkPointsSpent && profile.perkPointsSpent[node.id]) || 0)));
+                  const maxP = node.maxPoints || 3;
+                  const canAdd = canInvestPerkNode(profile, node.id, data).ok;
+                  const isMax = cur >= maxP;
+                  const curBonus = cur * (Number(node.perPointValue) || 0);
+                  return `
+                    <div class="perk-node-card ${cur > 0 ? "has-pts" : ""} ${isMax ? "is-maxed" : ""} ${unlocked ? "" : "is-locked"}">
+                      <div class="perk-node-top">
+                        <span class="perk-node-ico">${node.icon}</span>
+                        <div class="perk-node-title-wrap">
+                          <strong>${node.name}</strong>
+                          <span class="perk-node-rank ${isMax ? "max" : ""}">${cur} / ${maxP}</span>
+                        </div>
+                      </div>
+                      <p class="perk-node-desc">${node.desc}</p>
+                      <div class="perk-node-foot">
+                        <span class="perk-node-cur">${cur > 0 ? `현재 +${curBonus}` : "미투자"}</span>
+                        <div class="perk-node-btns">
+                          <button type="button" class="perk-step-btn minus" data-perk-refund="${node.id}" ${cur > 0 ? "" : "disabled"} title="1포인트 회수">−</button>
+                          <button type="button" class="perk-step-btn plus" data-perk-invest="${node.id}" ${canAdd ? "" : "disabled"} title="1포인트 투자">+</button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const keystonesHtml = KEYSTONE_LEVELS.map((reqLv) => {
+      const kStr = String(reqLv);
+      const unlocked = lv >= reqLv;
+      const list = (classTree.keystones && classTree.keystones[kStr]) || [];
+      const activeId = (profile.selectedKeystones && profile.selectedKeystones[kStr]) || null;
+      return `
+        <div class="perk-ks-row ${unlocked ? "is-unlocked" : "is-locked"}">
+          <div class="perk-tier-head">
+            <strong>👑 Lv.${reqLv} 핵심 퍽 (3택 1 · 무료 교체)</strong>
+            ${
+              unlocked
+                ? activeId
+                  ? `<span class="badge perk-tier-badge open">✦ 장착 중</span>`
+                  : `<span class="pill-alert">선택 가능</span>`
+                : `<span class="badge perk-tier-badge locked">🔒 Lv.${reqLv} 도달 시 해금</span>`
+            }
+          </div>
+          <div class="perk-ks-grid">
+            ${list
+              .map((ks) => {
+                const isSelected = unlocked && activeId === ks.id;
+                return `
+                  <button
+                    type="button"
+                    class="perk-ks-card ${isSelected ? "selected" : ""} ${unlocked ? "" : "is-locked"}"
+                    data-ks-level="${reqLv}"
+                    data-ks-id="${ks.id}"
+                    ${unlocked ? "" : "disabled"}
+                  >
+                    <div class="perk-ks-top">
+                      <strong>${ks.icon} ${ks.name}</strong>
+                      <span class="badge">${ks.tag}</span>
+                    </div>
+                    <p class="perk-ks-desc">${ks.desc}</p>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    perkSectionHtml = `
+      <div class="perk-tree-shell">
+        <div class="perk-tree-topbar">
+          <div>
+            <h3>🌳 ${curClass.icon} ${classTree.title}</h3>
+            <p class="muted" style="font-size:0.74rem;margin-top:2px;">${classTree.subtitle}</p>
+          </div>
+          <div class="perk-pts-summary">
+            <span class="badge perk-pts-pill ${availPts > 0 ? "has-avail" : ""}">남은 포인트 ${availPts} / ${totalPts}pt (투자 ${spentPts}pt)</span>
+            <button type="button" class="btn-inv-tool" id="btn-reset-perk-pts" ${spentPts > 0 ? "" : "disabled"}>↺ 포인트 초기화 (무료)</button>
+          </div>
+        </div>
+
+        <div class="perk-tiers-stack">${tiersHtml}</div>
+
+        <div class="perk-ks-stack">
+          ${keystonesHtml}
+        </div>
+      </div>
+    `;
+  } else {
+    perkSectionHtml = `
+      <div class="coming-soon-banner" style="margin-top:12px;margin-bottom:10px;">
+        <div>
+          <strong>🔮 ${curClass.name} 전용 퍽 트리는 순차 개편 예정입니다</strong>
+          <p class="muted" style="margin-top:4px;">
+            현재 철갑 용병(파이터) 전용 퍽 트리가 먼저 적용되었으며, 다른 직업은 아래 기존 출정 퍽(최대 3개)을 사용할 수 있습니다.
+          </p>
+        </div>
+        <span class="pill-soon">순차 개편 중</span>
+      </div>
+      <h3 style="margin-top:10px;">✨ 출정 퍽 선택 (${profile.selectedPerks.length} / 3)</h3>
+      <div class="choice-grid">
+        ${data.lobbyPerks
+          .map((p) => {
+            const active = profile.selectedPerks.includes(p.id);
+            return `
+              <button class="choice-btn ${active ? "selected" : ""}" data-perk="${p.id}">
+                <strong>${p.name}</strong>
+                <span class="badge">${p.tag}</span>
+                <span class="muted">${p.desc}</span>
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+  }
 
   root.innerHTML = `
     <div class="lobby-sub-shell ${animateEnter ? "fx-enter" : ""}">
       <div class="sub-topbar">
-        <h2>✨ 스킬 · 퍽 세팅 <span class="pill-soon">정식 개편 준비중</span></h2>
+        <h2>✨ 스킬 · 퍽 <span class="badge" style="color:#fde047;margin-left:6px;">Lv.${lv} / ${MAX_CHAR_LEVEL}</span></h2>
         <button id="btn-back-hub" class="btn-primary">← 로비로 돌아가기</button>
       </div>
 
       <section class="panel">
-        <div class="coming-soon-banner" style="margin-bottom:14px;">
-          <div>
-            <strong>🔮 스킬 트리 · 전용 퍽 해금 시스템은 준비 중입니다</strong>
-            <p class="muted" style="margin-top:4px;">
-              아래 임시 프로토타입 슬롯에서 PvE 테스트용 출정 스킬(2개)과 퍽(최대 3개)을 미리 변경해 볼 수 있습니다.
-            </p>
+        <div class="perk-lv-banner">
+          <div class="perk-lv-info">
+            <div class="perk-lv-row">
+              <strong>${curClass.icon} ${profile.name} · Lv.${lv}</strong>
+              <span class="muted" style="font-size:0.74rem;">
+                ${lv >= MAX_CHAR_LEVEL ? "만렙 달성 (MAX)" : `경험치 ${profile.xp || 0} / ${needXp} XP · 다음 퍽 포인트: Lv.${lv % 2 === 0 ? lv + 1 : Math.min(MAX_CHAR_LEVEL, lv + 2)}`}
+              </span>
+            </div>
+            <div class="perk-xp-bar-bg">
+              <div class="perk-xp-bar-fill" style="width:${xpPct}%;"></div>
+            </div>
           </div>
-          <span class="pill-soon">임시 테스트 지원</span>
+          ${testBarHtml}
         </div>
 
-        <h3>🔥 ${curClass.icon} ${curClass.name} 출정 스킬 (${profile.selectedSkills.length} / 2)</h3>
+        <h3 style="margin-top:12px;">🔥 ${curClass.icon} ${curClass.name} 출정 스킬 (${profile.selectedSkills.length} / 2)</h3>
         <div class="choice-grid">
           ${classSkills
             .map((s) => {
@@ -141,27 +324,36 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
             .join("")}
         </div>
 
-        <h3 style="margin-top:12px;">✨ 출정 퍽 선택 (${profile.selectedPerks.length} / 3)</h3>
-        <div class="choice-grid">
-          ${data.lobbyPerks
-            .map((p) => {
-              const active = profile.selectedPerks.includes(p.id);
-              return `
-                <button class="choice-btn ${active ? "selected" : ""}" data-perk="${p.id}">
-                  <strong>${p.name}</strong>
-                  <span class="badge">${p.tag}</span>
-                  <span class="muted">${p.desc}</span>
-                </button>
-              `;
-            })
-            .join("")}
-        </div>
+        ${perkSectionHtml}
       </section>
     </div>
   `;
 
   root.querySelector("#btn-back-hub").addEventListener("click", onBack);
 
+  // 테스트 레벨 버튼 이벤트
+  root.querySelectorAll("[data-test-lv-add]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const delta = Number(btn.dataset.testLvAdd) || 1;
+      setCharacterLevelForTest(profile, (profile.level || 1) + delta, data);
+      saveProfile(profile);
+      onProfileChange();
+    });
+  });
+  root.querySelectorAll("[data-test-lv-set]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = Number(btn.dataset.testLvSet) || 1;
+      setCharacterLevelForTest(profile, target, data);
+      if (target === 1) {
+        profile.perkPointsSpent = {};
+        profile.selectedKeystones = { "10": null, "20": null, "30": null };
+      }
+      saveProfile(profile);
+      onProfileChange();
+    });
+  });
+
+  // 출정 스킬 선택
   root.querySelectorAll("[data-skill]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const sid = btn.dataset.skill;
@@ -176,6 +368,45 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
     });
   });
 
+  // 직업 퍽 트리 포인트 투자 / 회수 / 초기화
+  root.querySelectorAll("[data-perk-invest]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (investPerkNode(profile, btn.dataset.perkInvest, data)) {
+        saveProfile(profile);
+        onProfileChange();
+      }
+    });
+  });
+  root.querySelectorAll("[data-perk-refund]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (refundPerkNode(profile, btn.dataset.perkRefund, data)) {
+        saveProfile(profile);
+        onProfileChange();
+      }
+    });
+  });
+  const resetBtn = root.querySelector("#btn-reset-perk-pts");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      resetClassPerkPoints(profile, data);
+      saveProfile(profile);
+      onProfileChange();
+    });
+  }
+
+  // Lv.10 / 20 / 30 핵심 퍽 (3택 1)
+  root.querySelectorAll("[data-ks-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const reqLv = Number(btn.dataset.ksLevel);
+      const ksId = btn.dataset.ksId;
+      if (selectKeystonePerk(profile, reqLv, ksId, data)) {
+        saveProfile(profile);
+        onProfileChange();
+      }
+    });
+  });
+
+  // 타 직업 기존 임시 퍽 선택
   root.querySelectorAll("[data-perk]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const pid = btn.dataset.perk;

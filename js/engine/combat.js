@@ -27,6 +27,10 @@ export class CombatSession {
     this.bowMoveDrawUsedTurn = false;
     this.daggerOrbRuneProcsTurn = 0;
     this.daggerOrbSpendProcUsedTurn = false;
+    this.polearmBlockUsedTurn = false;
+    this.steelJudgeUsedTurn = false;
+    this.tyrantUsedTurn = false;
+    this.blockCardsPlayedThisTurn = 0;
     this.nextAttackRangeBonus = 0;
     this.poisonAppliesThisCombat = 0;
     this.sustainActionsThisCombat = 0;
@@ -40,6 +44,13 @@ export class CombatSession {
     this.runesSpentThisCombat = 0;
     this.daggerOrbRuneProcsTurn = 0;
     this.daggerOrbSpendProcUsedTurn = false;
+    this.polearmBlockUsedTurn = false;
+    this.steelJudgeUsedTurn = false;
+    this.tyrantUsedTurn = false;
+    this.giantMarchDiscountUsedCombat = false;
+    this.undyingUsedCombat = false;
+    this.fortressRetainNextTurn = false;
+    this.blockCardsPlayedThisTurn = 0;
     this.pvpTurnDmgDealt = 0;
 
     const rawDefs = Array.isArray(enemyDefs) && enemyDefs.length > 0
@@ -55,6 +66,7 @@ export class CombatSession {
       rawDefs[0];
 
     this.hideout = run.hideoutBonuses || {};
+    this.perkBonuses = run.perkBonuses || {};
     this.equipStats = run.equipStats || {};
     this.modeDef = run.modeDef || { enemyHpMult: 1, enemyDmgMult: 1, goldMult: 1 };
     this.turn = 1;
@@ -150,6 +162,10 @@ export class CombatSession {
       this.player.runeCharge += 2;
       this.runesGainedThisCombat += 2;
       this.addLog("비전 공명 발동! 룬 충전 +2");
+    }
+    if ((this.perkBonuses.startCombatThorns || 0) > 0) {
+      this.player.thorns += this.perkBonuses.startCombatThorns;
+      this.addLog(`🌵 전장의 가시 발동! 가시 반격 +${this.perkBonuses.startCombatThorns}`);
     }
     if (this.hasInscription("insc_stone_skin")) {
       this.player.gainBlock(10);
@@ -452,13 +468,32 @@ export class CombatSession {
       if (this.player.block > 0) {
         this.addLog(`🏰 철옹성 유지! 방어도 ${this.player.block} 보존`);
       }
-    } else if (this.hasInscription("insc_iron_fortitude") && this.player.block > 0) {
-      const kept = Math.min(6, this.player.block);
+    } else if (this.player.block > 0) {
+      let kept = 0;
+      const keepReasons = [];
+      if (this.fortressRetainNextTurn) {
+        const halfKeep = Math.ceil(this.player.block * 0.5);
+        if (halfKeep > kept) {
+          kept = halfKeep;
+          keepReasons.push("불굴의 성채 50%");
+        }
+      }
+      const capTotal = (this.hasInscription("insc_iron_fortitude") ? 6 : 0) + (this.perkBonuses.retainBlockCap || 0);
+      if (capTotal > 0) {
+        const capKeep = Math.min(capTotal, this.player.block);
+        if (capKeep > kept) {
+          kept = capKeep;
+          keepReasons.push(this.perkBonuses.retainBlockCap > 0 ? "강철의 인내" : "강철 의지 각인");
+        }
+      }
       this.player.block = kept;
-      this.addLog(`강철 의지 각인! 방어도 ${kept} 이월`);
+      if (kept > 0) {
+        this.addLog(`🛡️ ${keepReasons.join("·")} 발동! 방어도 ${kept} 이월`);
+      }
     } else {
       this.player.block = 0;
     }
+    this.fortressRetainNextTurn = false;
     this.player.doubleNextAttack = false;
     this.player.bonusNextAttack = 0;
     this.player.poisonCoat = 0;
@@ -470,6 +505,10 @@ export class CombatSession {
     this.bowMoveDrawUsedTurn = false;
     this.daggerOrbRuneProcsTurn = 0;
     this.daggerOrbSpendProcUsedTurn = false;
+    this.polearmBlockUsedTurn = false;
+    this.steelJudgeUsedTurn = false;
+    this.tyrantUsedTurn = false;
+    this.blockCardsPlayedThisTurn = 0;
     this.nextAttackRangeBonus = 0;
     this.pvpTurnDmgDealt = 0;
     this.energy = this.isPvp && this.turn === 1 ? 2 : this.maxEnergy;
@@ -494,6 +533,14 @@ export class CombatSession {
     if (this.turn === 1 && this.hideout.startCombatBlock > 0) {
       this.player.gainBlock(this.hideout.startCombatBlock);
       this.addLog(`암흑 대장간 보강 발동! 방어도 +${this.hideout.startCombatBlock}`);
+    }
+    if (this.turn === 1 && (this.perkBonuses.startCombatBlock || 0) > 0) {
+      this.player.gainBlock(this.perkBonuses.startCombatBlock);
+      this.addLog(`🛡️ 철갑의 숨결 발동! 전투 시작 방어도 +${this.perkBonuses.startCombatBlock}`);
+    }
+    if (this.turn === 1 && this.hasPerk("ks_iron_20_giant_march")) {
+      this.energy += 1;
+      this.addLog("⚔️ 거인의 진격 발동! 1턴 행동력 +1");
     }
 
     if (this.turn === 1 && this.hideout.firstTurnBonusEnergy > 0) {
@@ -619,6 +666,9 @@ export class CombatSession {
     if (card.discountPerRunesGained4 && this.runesGainedThisCombat >= 4) {
       cost -= card.discountPerRunesGained4 * Math.floor(this.runesGainedThisCombat / 4);
     }
+    if (this.hasPerk("ks_iron_20_giant_march") && !this.giantMarchDiscountUsedCombat && (card.cost || 0) >= 3) {
+      cost -= 1;
+    }
     const minFloor = Number.isFinite(card.minDiscountCost) ? card.minDiscountCost : 0;
     return Math.max(minFloor, cost);
   }
@@ -660,6 +710,7 @@ export class CombatSession {
     const wr = this.weaponResonances || {};
     let bonus = wr.shield || this.player.isShield ? 2 : 0;
     if (wr.maceShield && card.divineProtection) bonus += 3;
+    bonus += this.perkBonuses.blockCardBonus || 0;
     return card.block + bonus;
   }
 
@@ -935,12 +986,18 @@ export class CombatSession {
     let extra = 0;
     if (wallHit) {
       const wr = this.weaponResonances || {};
-      const baseWall = 5 + ((card && card.wallBonusDamage) || 0) + (wr.blunt ? 4 : 0);
+      const perkWall = this.perkBonuses.wallCrashBonus || 0;
+      const baseWall = 5 + ((card && card.wallBonusDamage) || 0) + (wr.blunt ? 4 : 0) + perkWall;
       extra += baseWall;
-      this.addLog(`벽 충돌! ${targetEnemy.name}에게 추가 피해 ${baseWall}${wr.blunt ? " (둔기 +4)" : ""}`);
+      this.addLog(`벽 충돌! ${targetEnemy.name}에게 추가 피해 ${baseWall}${wr.blunt ? " (둔기 +4)" : ""}${perkWall > 0 ? ` (퍽 +${perkWall})` : ""}`);
       if (card && card.wallWeak && targetEnemy.isAlive()) {
         targetEnemy.weak += card.wallWeak;
         this.addLog(`벽면 충격! ${targetEnemy.name} 약화 +${card.wallWeak}턴`);
+      }
+      if (this.hasPerk("ks_iron_10_wall_crush")) {
+        this.deck.draw(1);
+        if (targetEnemy.isAlive()) targetEnemy.weak += 1;
+        this.addLog("🔨 파쇄의 일격 발동! 카드 1장 드로우 + 약화 1턴");
       }
     }
     if (this.hasInscription("insc_wall_crusher")) {
@@ -1037,8 +1094,12 @@ export class CombatSession {
       const loadAdd = wr.heavyCrossbow ? 10 : 8;
       dmg += loadAdd;
     }
-    if (!this.player.isShield && this.hasPerk("perk_dual_frenzy")) dmg += 2;
+    if ((this.perkBonuses.heavyAttackBonus || 0) > 0 && card.type === "attack" && (card.cost || 0) >= 2) {
+      dmg += this.perkBonuses.heavyAttackBonus;
+    }
+    if (!this.player.isShield && (this.hasPerk("perk_dual_frenzy") || this.hasPerk("ks_iron_20_unshielded_frenzy"))) dmg += 2;
     if (this.hasPerk("perk_weapon_master") && (dist >= 2 || isBackstab)) dmg += 3;
+    if (this.hasPerk("ks_iron_10_polearm") && dist >= 2) dmg += 3;
     if (this.hasPerk("perk_backstab_ambush") && (isBackstab || wasStealth)) dmg += 4;
     if (this.hasPerk("perk_dark_eyes") && this.run.torch <= 30) dmg += 3;
     if (this.hasPerk("perk_deadeye_range") && dist >= 3) dmg += 4;
@@ -1114,6 +1175,10 @@ export class CombatSession {
     const snapPlayerBlock = this.player.block;
     const effCost = this.getCardEffectiveCost(card);
     const prevLowCostCount = this.lowCostPlayedThisTurn;
+    if (this.hasPerk("ks_iron_20_giant_march") && !this.giantMarchDiscountUsedCombat && (card.cost || 0) >= 3) {
+      this.giantMarchDiscountUsedCombat = true;
+      this.addLog(`⚔️ 거인의 진격 적용! [${card.name}] 비용 -1`);
+    }
     this.energy -= effCost;
     this.cardsPlayedThisTurn += 1;
     if ((card.cost || 0) <= 1) {
@@ -1176,6 +1241,7 @@ export class CombatSession {
       const effBlk = this.getCardEffectiveBlock(card);
       this.player.gainBlock(effBlk);
       this.blockGainCountThisTurn += 1;
+      this.blockCardsPlayedThisTurn += 1;
       this.sustainActionsThisCombat += 1;
     }
     if (card.retainBlock && !this.player.retainBlock) {
@@ -1394,6 +1460,14 @@ export class CombatSession {
         this.addLog(`🔮 룬 ${spent} 전부 소모! 추가 피해 +${extraRuneDmg}${wr.arcaneStaff ? " (지팡이 +25%)" : ""}`);
       }
 
+      const steelJudgeActive = Boolean(
+        this.hasPerk("ks_iron_30_steel_judge") && !this.steelJudgeUsedTurn && this.player.block >= 15
+      );
+      if (steelJudgeActive) {
+        this.steelJudgeUsedTurn = true;
+        extraRuneDmg += 6;
+        this.addLog("👑 강철의 심판자 발동! 적 방어도 완전 무시 & 피해 +6!");
+      }
       const isMagicDmg = card.damageKind === "magic" || card.type === "skill";
       const armorPenFrac = !isMagicDmg ? Math.min(0.6, (wr.armorPenPct || 0) / 100) : 0;
       let hitEnemyCount = 0;
@@ -1407,7 +1481,7 @@ export class CombatSession {
         const isRangedCard = (card.maxRange || 0) >= 2 || Boolean(card.aoeAll) || this.distance(en) >= 2;
         const usedSiegeLoadHere = Boolean(isRangedCard && this.player.siegeLoad > 0);
         const execIgnore = Boolean(card.executeIgnoreBlockPct && en.hp / Math.max(1, en.maxHp) <= card.executeIgnoreBlockPct);
-        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere || execIgnore || overchargeIgnoreBlock);
+        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere || execIgnore || overchargeIgnoreBlock || steelJudgeActive);
         const blockPenPct = effIgnoreBlock
           ? 1
           : !isMagicDmg && (wr.blunt || (wr.rapierCrossbow && wasAlreadyPoisoned) || (wr.heavyCrossbow && isRangedCard))
@@ -1490,6 +1564,19 @@ export class CombatSession {
         this.player.gainBlock(gain);
         this.blockGainCountThisTurn += 1;
         this.addLog(`${card.name} 적중 보너스! 방어도 +${gain}`);
+      }
+      if (this.hasPerk("ks_iron_10_polearm") && !this.polearmBlockUsedTurn && affectedEnemies.some((en) => this.distance(en) >= 2)) {
+        this.polearmBlockUsedTurn = true;
+        this.player.gainBlock(3);
+        this.blockGainCountThisTurn += 1;
+        this.addLog("🪓 창병의 기세 발동! 2칸+ 첫 공격 방어도 +3");
+      }
+      if (this.hasPerk("ks_iron_30_tyrant") && !this.tyrantUsedTurn && isAoeCard && hitEnemyCount >= 2) {
+        this.tyrantUsedTurn = true;
+        this.energy += 1;
+        this.player.gainBlock(6);
+        this.blockGainCountThisTurn += 1;
+        this.addLog("🌋 전장의 폭군 발동! 광역 2인 이상 적중 → 행동력 +1 & 방어도 +6!");
       }
     } else if (card.type === "curse") {
       this.addLog("무거운 짐을 털어내어 소멸시켰습니다.");
@@ -1626,9 +1713,9 @@ export class CombatSession {
   }
 
   onPlayerMoved() {
-    if (!this.movedThisTurn && !this.player.isShield && this.hasPerk("perk_dual_frenzy")) {
+    if (!this.movedThisTurn && !this.player.isShield && (this.hasPerk("perk_dual_frenzy") || this.hasPerk("ks_iron_20_unshielded_frenzy"))) {
       this.deck.draw(1);
-      this.addLog("쌍수 광기 발동! 첫 이동 드로우 +1");
+      this.addLog(this.hasPerk("ks_iron_20_unshielded_frenzy") ? "🔥 무방패 광기 발동! 첫 이동 드로우 +1" : "쌍수 광기 발동! 첫 이동 드로우 +1");
     }
     this.movedThisTurn = true;
   }
@@ -1915,6 +2002,11 @@ export class CombatSession {
       this.player.gainBlock(3);
       this.addLog("정화된 잿불 발동! 화상 적 대응 방어도 +3");
     }
+    const wrEnd = this.weaponResonances || {};
+    if (this.hasPerk("ks_iron_20_fortress") && (wrEnd.shield || this.player.isShield) && this.blockCardsPlayedThisTurn >= 2 && this.player.block > 0) {
+      this.fortressRetainNextTurn = true;
+      this.addLog("🏰 불굴의 성채 예약! 다음 턴 남은 방어도의 50% 유지");
+    }
     if (this.player.smiteBuffTurns > 0) {
       this.player.smiteBuffTurns -= 1;
       if (this.player.smiteBuffTurns === 0) {
@@ -2025,9 +2117,16 @@ export class CombatSession {
             enemy.takeDamage(this.player.thorns);
             this.addLog(`가시 반격! ${enemy.name}에게 ${this.player.thorns} 피해!`);
           }
-          if (res.fullyBlocked && this.hasPerk("perk_iron_counter") && enemy.isAlive()) {
-            enemy.takeDamage(6);
-            this.addLog(`철벽 반격 발동! ${enemy.name}에게 6 반격 피해!`);
+          if (res.fullyBlocked && (this.hasPerk("ks_iron_10_counter") || this.hasPerk("perk_iron_counter")) && enemy.isAlive()) {
+            const cDmg = this.hasPerk("ks_iron_10_counter") ? 8 : 6;
+            enemy.takeDamage(cDmg);
+            this.addLog(`🛡️ 철벽 반격 발동! ${enemy.name}에게 ${cDmg} 반격 피해!`);
+          }
+          if (!this.player.isAlive() && this.hasPerk("ks_iron_30_undying") && !this.undyingUsedCombat) {
+            this.undyingUsedCombat = true;
+            this.player.hp = 1;
+            this.player.gainBlock(20);
+            this.addLog("💀 불사신 용병 발동! 체력 1로 생존 + 즉시 방어도 20 획득!");
           }
           if (intent.knockback && this.player.isAlive()) {
             this.moveUnit(this.player, enemy, -intent.knockback);
@@ -2075,6 +2174,9 @@ export class CombatSession {
       this.status = "victory";
       if (this.hasInscription("insc_vampire_fang")) {
         this.run.hp = Math.min(this.run.maxHp, this.run.hp + 8);
+      }
+      if ((this.perkBonuses.victoryHeal || 0) > 0) {
+        this.run.hp = Math.min(this.run.maxHp, this.run.hp + this.perkBonuses.victoryHeal);
       }
       if (this.hasInscription("insc_ember_heart")) {
         this.run.torch = Math.min(100, this.run.torch + 15);

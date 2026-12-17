@@ -2,6 +2,7 @@ import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile, b
 import { createGrid, addItemToGrid, canPlaceAt, getGridStats } from "./gridInventory.js";
 import { generateFloorMap } from "./mapGenerator.js";
 import { ensureHideoutFields, getHideoutBonuses } from "./hideout.js";
+import { getClassPerkTree, calcPerkTreeBonuses, getActiveKeystoneIds } from "./perkTree.js";
 import {
   EQUIP_SLOT_KEYS,
   DUNGEON_MODES,
@@ -17,10 +18,15 @@ export function createDungeonRun(profile, data, mode = "normal") {
   ensureHideoutFields(profile);
   const modeDef = DUNGEON_MODES[mode] || DUNGEON_MODES.normal;
   const hideoutBonuses = getHideoutBonuses(profile, data);
+  const perkBonuses = calcPerkTreeBonuses(profile, data);
+  const hasClassTree = Boolean(getClassPerkTree(profile.classId, data));
+  const activeRunPerks = hasClassTree
+    ? getActiveKeystoneIds(profile, data)
+    : [...(profile.selectedPerks || [])];
   const equipStats = calcCharacterTotalStats(profile, data);
   const weaponResonances = getActiveWeaponResonances(profile, data);
   const maxHp = calcBaseMaxHp(profile, data);
-  const packBonus = profile.selectedPerks.includes("perk_pack_mule") ? 4 : 0;
+  const packBonus = (activeRunPerks.includes("perk_pack_mule") ? 4 : 0) + (perkBonuses.bonusWeight || 0);
 
   const bagGrid = createGrid(BAG_COLS, BAG_ROWS);
   const safeCols = Math.max(1, hideoutBonuses.safeCols || 1);
@@ -85,7 +91,8 @@ export function createDungeonRun(profile, data, mode = "normal") {
     deckIds: buildEquipmentDeckIds(profile, data),
     draftedCardIds: [],
     skills: [...profile.selectedSkills],
-    perks: [...profile.selectedPerks],
+    perks: activeRunPerks,
+    perkBonuses,
     hasShield: hasShieldEquipped(profile, data),
     weaponResonances,
     trainingAttackBonus: 0,

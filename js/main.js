@@ -14,6 +14,7 @@ import {
   MAX_CHARACTER_SLOTS
 } from "./state.js";
 import { recordQuestEvent } from "./engine/quests.js";
+import { calcPerkTreeBonuses, grantCharacterXp, calcCombatVictoryXp, calcExtractionBonusXp } from "./engine/perkTree.js";
 import {
   rollClassCardChoices,
   rollMerchantClassCards,
@@ -216,7 +217,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.67";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.68";
       }
     }
   }
@@ -810,7 +811,8 @@ function syncRunEquipmentStats() {
   app.run.hasShield = hasShieldEquipped(app.profile, app.data);
   app.run.weaponResonances = getActiveWeaponResonances(app.profile, app.data);
 
-  const packBonus = app.run.perks.includes("perk_pack_mule") ? 4 : 0;
+  app.run.perkBonuses = calcPerkTreeBonuses(app.profile, app.data);
+  const packBonus = (app.run.perks.includes("perk_pack_mule") ? 4 : 0) + (app.run.perkBonuses.bonusWeight || 0);
   const hoWeight = (app.run.hideoutBonuses && app.run.hideoutBonuses.bonusWeight) || 0;
   app.run.maxWeight = BASE_MAX_WEIGHT + packBonus + hoWeight + (app.run.equipStats.bonusWeight || 0);
   saveProfile(app.profile);
@@ -1532,12 +1534,14 @@ function triggerRoomEvent(cell) {
           onClick: () => {
             const draftedCnt = (app.run.draftedCardIds || []).length;
             const res = settleExtraction(app.profile, app.run);
+            const extXp = calcExtractionBonusXp(app.run.floor, app.run.mode);
+            const extXpRes = grantCharacterXp(app.profile, extXp, app.data);
             recordQuestEvent(app.profile, "extract", 1);
             saveProfile(app.profile);
             showModal({
               title: "🌀 탈출 성공!",
               bodyHtml: `
-                <p>💰 정산 골드: <strong>+${res.totalGold}G</strong></p>
+                <p>💰 정산 골드: <strong>+${res.totalGold}G</strong> · ✨ 탐험 경험치: <strong>+${extXpRes.gainedXp} XP</strong>${extXpRes.leveledUp ? ` <span style="color:#fde047;font-weight:800;">(🎉 Lv.${extXpRes.afterLevel} 달성!)</span>` : ""}</p>
                 <p style="margin-top:6px;">🃏 이번 탐험 전용 카드 드래프트: <strong>${draftedCnt}장 획득</strong></p>
                 <p style="margin-top:6px;">🛡️ 창고 보관 장비: ${
                   res.extractedEquip.length ? res.extractedEquip.join(", ") : "없음"
@@ -1831,6 +1835,14 @@ function handleCombatUpdate() {
 
     recordQuestEvent(app.profile, "kill", totalKills);
     if (eliteKills > 0) recordQuestEvent(app.profile, "eliteKill", eliteKills);
+    const combatXp = calcCombatVictoryXp(enemyDefs, app.run.floor, app.run.mode);
+    const xpRes = grantCharacterXp(app.profile, combatXp, app.data);
+    saveProfile(app.profile);
+    const xpLogTag = xpRes.leveledUp
+      ? ` · ✨ +${xpRes.gainedXp} XP (🎉 Lv.${xpRes.afterLevel} 달성!)`
+      : xpRes.gainedXp > 0
+      ? ` · ✨ +${xpRes.gainedXp} XP`
+      : "";
 
     const roomCell = (app.combatContext && app.combatContext.cell) || app.activeRoom;
     const wasTreasureGuard = Boolean(app.combatContext && app.combatContext.isTreasureGuard);
@@ -1847,7 +1859,7 @@ function handleCombatUpdate() {
 
     pushRunLog(
       app.run,
-      `${defeatLabel} 처치! +${totalRewardGold}G 획득.${wasTreasureGuard ? " 이제 보물상자를 열 수 있습니다!" : ""}`
+      `${defeatLabel} 처치! +${totalRewardGold}G${xpLogTag}.${wasTreasureGuard ? " 이제 보물상자를 열 수 있습니다!" : ""}`
     );
 
     // 처치 전리품을 방에 영구 저장 (안 먹고 돌아가도 방에 [🎁 전리품]으로 유지)

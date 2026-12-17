@@ -140,5 +140,196 @@
       "icon": "🏰",
       "desc": "매 턴 종료 시 남은 방어도의 최대 6까지 다음 턴으로 이월 (이번 탐험 한정)"
     }
-  ]
+  ],
+  "classPerkTrees": {
+    "iron_mercenary": {
+      "classId": "iron_mercenary",
+      "title": "철갑 용병 전술 트리",
+      "subtitle": "포인트를 5pt 이상 투자할 때마다 상위 티어가 해금되며, Lv.10 · 20 · 30에 핵심 퍽을 자유롭게 선택할 수 있습니다.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "1티어 · 기초 단련",
+          "minSpent": 0,
+          "nodes": [
+            {
+              "id": "iron_t1_hp",
+              "name": "단련된 체격",
+              "icon": "❤️",
+              "maxPoints": 3,
+              "effectKey": "bonusHp",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "최대 체력 +2 / pt (최대 +6)"
+            },
+            {
+              "id": "iron_t1_weight",
+              "name": "행군 가방",
+              "icon": "🎒",
+              "maxPoints": 3,
+              "effectKey": "bonusWeight",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "가방 무게 상한 +2 / pt (최대 +6)"
+            },
+            {
+              "id": "iron_t1_start_block",
+              "name": "철갑의 숨결",
+              "icon": "🛡️",
+              "maxPoints": 3,
+              "effectKey": "startCombatBlock",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "전투 시작 시 방어도 +2 / pt (최대 +6)"
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "name": "2티어 · 전투 숙련",
+          "minSpent": 5,
+          "nodes": [
+            {
+              "id": "iron_t2_shield_polish",
+              "name": "방패 연마",
+              "icon": "🔰",
+              "maxPoints": 3,
+              "effectKey": "blockCardBonus",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "방어도 카드 사용 시 방어도 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "iron_t2_wall_mastery",
+              "name": "충격파 숙련",
+              "icon": "💥",
+              "maxPoints": 3,
+              "effectKey": "wallCrashBonus",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "벽 충돌 추가 피해 +2 / pt (최대 +6)"
+            },
+            {
+              "id": "iron_t2_heavy_center",
+              "name": "무게 중심",
+              "icon": "⚔️",
+              "maxPoints": 3,
+              "effectKey": "heavyAttackBonus",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "2코스트 이상 공격 피해 +1 / pt (최대 +3)"
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "name": "3티어 · 백전노장",
+          "minSpent": 10,
+          "nodes": [
+            {
+              "id": "iron_t3_thorns",
+              "name": "전장의 가시",
+              "icon": "🌵",
+              "maxPoints": 3,
+              "effectKey": "startCombatThorns",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "전투 시작 시 가시 반격 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "iron_t3_retain_cap",
+              "name": "강철의 인내",
+              "icon": "🏰",
+              "maxPoints": 3,
+              "effectKey": "retainBlockCap",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "턴 종료 시 남은 방어도 최대 2 / pt 이월 (최대 6)"
+            },
+            {
+              "id": "iron_t3_victory_heal",
+              "name": "긴급 재정비",
+              "icon": "🩹",
+              "maxPoints": 3,
+              "effectKey": "victoryHeal",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "전투 승리 시 체력 +2 / pt 회복 (최대 +6)"
+            }
+          ]
+        }
+      ],
+      "keystones": {
+        "10": [
+          {
+            "id": "ks_iron_10_counter",
+            "name": "철벽 반격",
+            "icon": "🛡️",
+            "tag": "방패 빌드",
+            "desc": "방어도로 적 공격 피해를 완전히 막아내면 적에게 8 반격 피해를 줍니다."
+          },
+          {
+            "id": "ks_iron_10_polearm",
+            "name": "창병의 기세",
+            "icon": "🪓",
+            "tag": "할버드 빌드",
+            "desc": "사거리 2칸 이상에서 공격 시 피해 +3, 매 턴 첫 2칸+ 공격 시 방어도 +3."
+          },
+          {
+            "id": "ks_iron_10_wall_crush",
+            "name": "파쇄의 일격",
+            "icon": "🔨",
+            "tag": "둔기·넉백 빌드",
+            "desc": "적을 벽에 충돌시키면 카드 1장 드로우 + 적에게 약화 1턴 부여."
+          }
+        ],
+        "20": [
+          {
+            "id": "ks_iron_20_giant_march",
+            "name": "거인의 진격",
+            "icon": "⚔️",
+            "tag": "고코스트 빌드",
+            "desc": "매 전투 1턴 행동력 +1, 전투 중 첫 3코스트 이상 카드의 비용 -1."
+          },
+          {
+            "id": "ks_iron_20_fortress",
+            "name": "불굴의 성채",
+            "icon": "🏰",
+            "tag": "방패 빌드",
+            "desc": "방패 착용 중 방어 카드를 2장 이상 쓴 턴 종료 시 남은 방어도의 50%를 다음 턴 유지."
+          },
+          {
+            "id": "ks_iron_20_unshielded_frenzy",
+            "name": "무방패 광기",
+            "icon": "🔥",
+            "tag": "양손·기동 빌드",
+            "desc": "방패 미장착 시 모든 공격 피해 +2, 매 턴 첫 이동 시 카드 1장 드로우."
+          }
+        ],
+        "30": [
+          {
+            "id": "ks_iron_30_steel_judge",
+            "name": "강철의 심판자",
+            "icon": "👑",
+            "tag": "철벽 마스터리",
+            "desc": "방어도 15 이상 보유 상태에서 가하는 매 턴 첫 공격이 적 방어도 완전 무시 & 피해 +6."
+          },
+          {
+            "id": "ks_iron_30_tyrant",
+            "name": "전장의 폭군",
+            "icon": "🌋",
+            "tag": "광역 마스터리",
+            "desc": "광역 공격으로 적을 2명 이상 동시 적중 시 행동력 +1 & 방어도 +6 (턴당 1회)."
+          },
+          {
+            "id": "ks_iron_30_undying",
+            "name": "불사신 용병",
+            "icon": "💀",
+            "tag": "생존 마스터리",
+            "desc": "전투당 1회, 치명타로 체력이 0이 될 때 체력 1로 생존하고 즉시 방어도 20 획득."
+          }
+        ]
+      }
+    }
+  }
 }

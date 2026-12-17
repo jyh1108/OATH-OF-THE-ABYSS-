@@ -129,6 +129,10 @@ export function createCharacterFromClass(classId, rawName, data, gender = "male"
     equipped,
     selectedSkills: [...(cls.defaultSkills || [])],
     selectedPerks: [...(cls.defaultPerks || [])],
+    level: 1,
+    xp: 0,
+    perkPointsSpent: {},
+    selectedKeystones: { "10": null, "20": null, "30": null },
     hideout: { ...DEFAULT_HIDEOUT_STATE },
     runsCleared: 0,
     runsFailed: 0,
@@ -233,7 +237,7 @@ function hydrateCharacter(rawChar, data) {
     }
   });
   merged._v054StarterFixed = true;
-  return ensureHideoutFields(merged);
+  return ensurePerkTreeFields(ensureHideoutFields(merged), data);
 }
 
 function resolveStoredItemDef(rawEntry, data) {
@@ -602,7 +606,8 @@ export function calcBaseMaxHp(profile, data) {
   const cls = data.classMap[profile.classId] || data.classes[0];
   const totalStats = calcCharacterTotalStats(profile, data);
   const hideoutBonus = getHideoutBonuses(profile, data).bonusHp || 0;
-  return cls.baseHp + (totalStats.hpBonus || 0) + hideoutBonus;
+  const perkHp = calcPerkTreeBonuses(profile, data).bonusHp || 0;
+  return cls.baseHp + (totalStats.hpBonus || 0) + hideoutBonus + perkHp;
 }
 
 export function hasShieldEquipped(profile, data) {

@@ -1,8 +1,8 @@
-# OATH OF THE ABYSS (v0.67)
+# OATH OF THE ABYSS (v0.68)
 
 다크 판타지 익스트랙션 로그라이크 덱빌딩 웹 프로토타입입니다.
 전체 버전별 변경 이력은 **`PATCH_NOTES.md`** 및 인게임 상단 바의 **`📜 패치노트`** 버튼에서 확인할 수 있습니다.
 
-## v0.67 주요 업데이트 (이미지 로딩 고속화 · 확대 카드 글자 겹침 수정 · 일러스트 가림 제거)
-- **이미지 경량화 & 우선순위 프리로드 (`assets/cards/`, `assets/backgrounds/`, `combatArt.js`, `dungeonSceneArt.js`, `main.js`):** 카드 78종·배경 16종 용량을 약 70% 절감하고 동시 제한 우선순위 큐로 로딩 지연과 깜빡임을 개선했습니다.
-- **카드 UI 가독성 정비 (`combatView.js`, `cardInteraction.js`, `cardRewardModal.js`, `css/cards.css`):** 일러스트 위 배지를 제거하고 설명 상단에 작은 사거리 + `(공명)` 표기로 변경했으며, 확대 카드 텍스트 겹침을 완전히 해소했습니다.
+## v0.68 주요 업데이트 (레벨·퍽 트리 공통 엔진 & 철갑 용병 전용 퍽 · 테스트 버튼)
+- **공통 레벨/퍽 트리 엔진 (`js/engine/perkTree.js`, `js/state.js`, `js/main.js`):** Lv.1~30 경험치 성장, 5pt 누적 티어 해금 트리(15pt 분배), Lv.10/20/30 핵심 퍽(3택 1), 무료 초기화 및 레벨 테스트 버튼을 구현했습니다.
+- **철갑 용병(파이터) 전용 퍽 (`data/perks.json`, `js/engine/combat.js`, `js/ui/lobbyComingSoonView.js`):** 3티어 9개 포인트 노드와 9개 핵심 퍽(철벽 반격·창병의 기세·파쇄의 일격·거인의 진격·불굴의 성채·무방패 광기·강철의 심판자·전장의 폭군·불사신 용병)을 전면 연동했습니다.

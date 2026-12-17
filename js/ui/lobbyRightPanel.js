@@ -294,25 +294,59 @@ function renderSkillsPanel({ profile, data }) {
   const skillNames = (profile.selectedSkills || [])
     .map((sid) => data.skillMap[sid])
     .filter(Boolean);
-  const perkNames = (profile.selectedPerks || [])
-    .map((pid) => data.perkMap[pid])
-    .filter(Boolean);
+  const classTree = getClassPerkTree(profile.classId, data);
+  const charLv = profile.level || 1;
+
+  let perkPreviewHtml = "";
+  let badgeHtml = `<span class="badge" style="color:#fde047;">Lv.${charLv}</span>`;
+
+  if (classTree) {
+    const spent = getSpentPerkPoints(profile, data);
+    const total = getTotalPerkPointsForLevel(charLv);
+    const avail = getAvailablePerkPoints(profile, data);
+    if (avail > 0) badgeHtml = `<span class="pill-alert">포인트 +${avail}</span>`;
+
+    const activeKsIds = getActiveKeystoneIds(profile, data);
+    const ksMap = {};
+    Object.values(classTree.keystones || {}).forEach((arr) => {
+      (arr || []).forEach((k) => { ksMap[k.id] = k; });
+    });
+    const ksObjs = activeKsIds.map((id) => ksMap[id]).filter(Boolean);
+    perkPreviewHtml = `
+      <div class="preview-sub-label" style="margin-top:4px;">퍽 트리 투자 (${spent}/${total}pt)</div>
+      <div class="preview-sub-label" style="margin-top:4px;">핵심 퍽 (${ksObjs.length}/3)</div>
+      <div class="preview-chip-grid">
+        ${
+          ksObjs.length > 0
+            ? ksObjs.map((k) => `<span class="badge">${k.icon} ${k.name}</span>`).join("")
+            : `<span class="muted" style="font-size:0.68rem;">Lv.10 · 20 · 30 도달 시 선택</span>`
+        }
+      </div>
+    `;
+  } else {
+    const perkNames = (profile.selectedPerks || [])
+      .map((pid) => data.perkMap[pid])
+      .filter(Boolean);
+    perkPreviewHtml = `
+      <div class="preview-sub-label" style="margin-top:4px;">장착 출정 퍽 (${perkNames.length}/3)</div>
+      <div class="preview-chip-grid">
+        ${perkNames.map((p) => `<span class="badge">✦ ${p.name}</span>`).join("")}
+      </div>
+    `;
+  }
 
   return `
     <div class="deploy-card">
       <div class="right-card-head">
         <strong class="right-card-title">✨ 스킬 · 퍽</strong>
-        <span class="pill-soon">테스트</span>
+        ${badgeHtml}
       </div>
       <div class="preview-info-list">
         <div class="preview-sub-label">장착 출정 스킬 (${skillNames.length}/2)</div>
         <div class="preview-chip-grid">
           ${skillNames.map((s) => `<span class="badge">${s.icon} ${s.name}</span>`).join("")}
         </div>
-        <div class="preview-sub-label" style="margin-top:4px;">장착 출정 퍽 (${perkNames.length}/3)</div>
-        <div class="preview-chip-grid">
-          ${perkNames.map((p) => `<span class="badge">✦ ${p.name}</span>`).join("")}
-        </div>
+        ${perkPreviewHtml}
       </div>
       <button id="btn-enter-selected" data-action-mode="skills" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">
         ✨ 스킬 · 퍽 입장하기
@@ -321,7 +355,11 @@ function renderSkillsPanel({ profile, data }) {
 
     <div class="quest-mini-card">
       <span class="muted" style="font-size:0.71rem;">
-        출정 전 스킬 2개와 패시브 퍽 최대 3개를 자유롭게 조합할 수 있습니다.
+        ${
+          classTree
+            ? "5pt 투자마다 상위 티어가 열리며, Lv.10·20·30 핵심 퍽과 포인트는 언제든 무료 초기화 가능합니다."
+            : "출정 전 스킬 2개와 패시브 퍽 최대 3개를 자유롭게 조합할 수 있습니다."
+        }
       </span>
     </div>
   `;
