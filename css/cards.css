@@ -4708,3 +4708,7 @@
 /* v0.62 심연 추적자 2대 무기 공명 배지 컬러 */
 .cb-wres-pill.wres-bow           { border-color: #34d399; color: #d1fae5; }
 .cb-wres-pill.wres-heavyCrossbow { border-color: #fb923c; color: #ffedd5; }
+
+/* v0.63 핏빛 서약자 2대 무기 공명 배지 컬러 */
+.cb-wres-pill.wres-bloodAxe    { border-color: #f43f5e; color: #ffe4e6; }
+.cb-wres-pill.wres-bloodScythe { border-color: #e11d48; color: #fecdd3; }

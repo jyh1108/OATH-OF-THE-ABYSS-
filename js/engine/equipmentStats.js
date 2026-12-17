@@ -507,6 +507,8 @@ export function getActiveWeaponResonances(profile, data) {
     holyStaff: false,
     bow: false,
     heavyCrossbow: false,
+    bloodAxe: false,
+    bloodScythe: false,
     armorPenPct: 0,
     weaponName: "",
     offhandName: "",
@@ -649,6 +651,28 @@ export function getActiveWeaponResonances(profile, data) {
       icon: "🎯",
       label: "양손석궁 저격",
       desc: "원거리 공격 방어도 50% 관통, 단일 원거리 피해 +3, 표식 공격 추가 +3, 공성 장전 피해 +2."
+    });
+  }
+
+  // 핏빛 서약자 2대 무기 공명 (배틀액스 광폭 vs 신규 선혈 대낫 흡혈)
+  const mainIsBattleaxe = Boolean(mainDef && mainArch === "axe_battle");
+  const mainIsBloodScythe = Boolean(mainDef && mainArch === "scythe_blood");
+  if (mainIsBattleaxe) {
+    res.bloodAxe = true;
+    res.badges.push({
+      key: "bloodAxe",
+      icon: "🪓",
+      label: "배틀액스 광폭",
+      desc: "자해 시 체력 소모 -1(최소 1) & 광폭 +1(최대 8), 체력 60% 이하 시 공격 피해 +3, 광폭의 화신 비용 -1."
+    });
+  }
+  if (mainIsBloodScythe) {
+    res.bloodScythe = true;
+    res.badges.push({
+      key: "bloodScythe",
+      icon: "🩸",
+      label: "선혈 대낫",
+      desc: "1칸 근접 사거리 1~2칸 확장, 출혈 부여 +1, 흡혈 +20%, 초과 치유량을 방어도(혈막)로 전환, 선혈의 성배 비용 -1."
     });
   }
 

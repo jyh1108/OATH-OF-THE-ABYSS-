@@ -16,7 +16,8 @@ const VALID_MODULAR_WEAPON_ICONS = new Set([
   "crystal_orb",
   "morningstar",
   "rapier",
-  "round_buckler"
+  "round_buckler",
+  "blood_scythe"
 ]);
 
 // 장비 ID / visualArchetype -> assets/character/weapons/icons/*.png 매핑
@@ -75,6 +76,7 @@ const ARCHETYPE_TO_MODULAR_ICON = {
   crossbow: "crossbow",
   axe_battle: "battleaxe",
   polearm_halberd: "halberd",
+  scythe_blood: "blood_scythe",
   magic_staff: "mage_staff",
   magic_crystal_ball: "crystal_orb",
   shield_heater: "kite_shield",
@@ -87,7 +89,7 @@ const VALID_ICON_ARCHETYPES = new Set([
   "dagger_rondel", "dagger_stiletto",
   "mace_morning", "mace_hammer",
   "bow_survival", "bow_recurve", "bow_long",
-  "crossbow", "axe_battle", "polearm_halberd",
+  "crossbow", "axe_battle", "polearm_halberd", "scythe_blood",
   "magic_staff", "magic_crystal_ball",
   "shield_heater", "shield_light",
   // 천 / 가죽 / 사슬 15종

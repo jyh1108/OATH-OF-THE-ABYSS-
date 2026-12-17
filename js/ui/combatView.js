@@ -305,6 +305,42 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: `이번 전투 동안 매 턴 시작 시 무작위 적에게 표식 +${unit.permHawkMark || 0}을 부여하고 모든 원거리 공격 피해가 +${unit.permRangedBonus || 0} 증가합니다.`
       });
     }
+    if (unit.rage > 0) {
+      entries.push({
+        key: "rage",
+        kind: "buff",
+        shape: "tri-up",
+        fill: "#9f1239",
+        stroke: "#fda4af",
+        val: `+${unit.rage}`,
+        name: `광폭 (${unit.rage}/8)`,
+        desc: `이번 전투 동안 모든 공격 카드의 피해가 +${unit.rage} 증가합니다. (최대 8스택)`
+      });
+    }
+    if (unit.permSelfHarmBlock > 0 || unit.permSelfHarmNextAtk > 0) {
+      entries.push({
+        key: "berserkerAvatar",
+        kind: "buff",
+        shape: "star",
+        fill: "#7f1d1d",
+        stroke: "#fb923c",
+        val: `+${unit.permSelfHarmNextAtk || unit.permSelfHarmBlock}`,
+        name: `광폭의 화신 (자해 시 방어 +${unit.permSelfHarmBlock || 0} / 다음 공격 +${unit.permSelfHarmNextAtk || 0})`,
+        desc: `이번 전투 동안 체력을 소모할 때마다 방어도 +${unit.permSelfHarmBlock || 0}와 다음 공격 피해 +${unit.permSelfHarmNextAtk || 0}를 얻습니다.`
+      });
+    }
+    if (unit.permChaliceDrain > 0) {
+      entries.push({
+        key: "bloodChalice",
+        kind: "buff",
+        shape: "hex",
+        fill: "#881337",
+        stroke: "#f43f5e",
+        val: `${unit.permChaliceDrain}`,
+        name: `선혈의 성배 (매 턴 흡수 ${unit.permChaliceDrain})`,
+        desc: `매 턴 시작 시 출혈 상태인 적 1명당 방어 무시 피해 ${unit.permChaliceDrain}을 주고 체력을 ${unit.permChaliceDrain} 흡수합니다.`
+      });
+    }
     if (unit.nextTurnBlock > 0) {
       entries.push({
         key: "nextTurnBlock",
@@ -352,6 +388,18 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         val: `${unit.burn}`,
         name: `화상 (${unit.burn})`,
         desc: `적 턴 시작 시 방어도를 무시하고 ${unit.burn} 화염 피해를 입힌 뒤 수치가 1 감소합니다.`
+      });
+    }
+    if (unit.bleed > 0) {
+      entries.push({
+        key: "bleed",
+        kind: "debuff",
+        shape: "circle",
+        fill: "#881337",
+        stroke: "#fb7185",
+        val: `${unit.bleed}`,
+        name: `출혈 (${unit.bleed})`,
+        desc: `적 턴 시작 시 방어도를 무시하고 ${unit.bleed} 출혈 피해를 입힌 뒤 1 감소합니다. 출혈 적을 공격할 때마다 체력 2를 흡수합니다.`
       });
     }
     if (unit.mark > 0) {

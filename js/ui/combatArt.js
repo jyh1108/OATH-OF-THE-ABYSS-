@@ -579,19 +579,29 @@ const CARD_ART_ID_MAP = {
   abyss_railbolt:     { file: "card_hunter_abyss_railbolt.jpg",   pos: "50% 46%" },
   starfall_barrage:   { file: "card_hunter_starfall_barrage.jpg", pos: "50% 44%" },
 
-  // 핏빛 서약자 (blood_oathbound)
-  blood_slash:      { file: "card_blood_scythe.jpg",  pos: "50% 32%" },
-  crimson_reap:     { file: "card_blood_scythe.jpg",  pos: "52% 36%" },
-  crimson_lunge:    { file: "card_blood_scythe.jpg",  pos: "48% 30%" },
-  crimson_fang:     { file: "card_blood_scythe.jpg",  pos: "50% 34%" },
-  blood_frenzy:     { file: "card_blood_scythe.jpg",  pos: "48% 32%" },
-  vampiric_sweep:   { file: "card_blood_scythe.jpg",  pos: "52% 36%" },
-  sanguine_offering:{ file: "card_blood_execute.jpg", pos: "50% 34%" },
-  clot_armor:       { file: "card_blood_execute.jpg", pos: "46% 32%" },
-  abyss_execution:  { file: "card_blood_execute.jpg", pos: "52% 38%" },
-  hemorrhage_rite:  { file: "card_blood_execute.jpg", pos: "50% 36%" },
-  sanguine_storm:   { file: "card_blood_execute.jpg", pos: "52% 34%" },
-  immortal_oath:    { file: "card_blood_execute.jpg", pos: "48% 34%" }
+  // 핏빛 서약자 (blood_oathbound) — v0.63 0~5코스트 22종 전용 아트워크 매핑
+  blood_slash:         { file: "card_blood_fury_axe.jpg",     pos: "50% 42%" },
+  crimson_reap:        { file: "card_blood_scythe.jpg",       pos: "52% 36%" },
+  crimson_lunge:       { file: "card_blood_execute.jpg",      pos: "48% 32%" },
+  crimson_fang:        { file: "card_blood_scythe.jpg",       pos: "50% 34%" },
+  blood_frenzy:        { file: "card_blood_whirlwind.jpg",    pos: "50% 42%" },
+  vampiric_sweep:      { file: "card_blood_scythe_sweep.jpg", pos: "50% 42%" },
+  sanguine_offering:   { file: "card_blood_thirst.jpg",       pos: "50% 44%" },
+  clot_armor:          { file: "card_blood_barrier.jpg",      pos: "50% 44%" },
+  abyss_execution:     { file: "card_blood_execute.jpg",      pos: "52% 38%" },
+  hemorrhage_rite:     { file: "card_blood_berserker.jpg",    pos: "50% 42%" },
+  sanguine_storm:      { file: "card_blood_whirlwind.jpg",    pos: "50% 46%" },
+  immortal_oath:       { file: "card_blood_chalice.jpg",      pos: "50% 42%" },
+  blood_thirst:        { file: "card_blood_thirst.jpg",       pos: "50% 46%" },
+  fury_axe:            { file: "card_blood_fury_axe.jpg",     pos: "50% 44%" },
+  blood_scythe_sweep:  { file: "card_blood_scythe_sweep.jpg", pos: "50% 44%" },
+  blood_barrier:       { file: "card_blood_barrier.jpg",      pos: "50% 46%" },
+  blood_whirlwind:     { file: "card_blood_whirlwind.jpg",    pos: "50% 46%" },
+  life_drain:          { file: "card_blood_life_drain.jpg",   pos: "50% 44%" },
+  berserker_avatar:    { file: "card_blood_berserker.jpg",    pos: "50% 44%" },
+  blood_chalice_power: { file: "card_blood_chalice.jpg",      pos: "50% 46%" },
+  blood_guillotine:    { file: "card_blood_guillotine.jpg",   pos: "50% 48%" },
+  blood_moon_cleave:   { file: "card_blood_moon_cleave.jpg",  pos: "50% 40%" }
 };
 
 const ALL_CARD_ART_SRCS = Array.from(

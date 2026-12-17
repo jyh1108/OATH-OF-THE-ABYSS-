@@ -91,6 +91,7 @@ const FALLBACK_WEAPON_MAP = {
   crossbow: "crossbow",
   axe_battle: "battleaxe",
   polearm_halberd: "halberd",
+  scythe_blood: "halberd",
   magic_staff: "mage_staff",
   magic_crystal_ball: "crystal_orb",
   shield_heater: "kite_shield",

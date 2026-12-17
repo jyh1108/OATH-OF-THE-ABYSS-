@@ -1818,10 +1818,10 @@
         "vigor": 1
       },
       "cards": [
-        "heavy_cleave",
-        "heavy_cleave",
-        "strike_slash",
-        "throwing_axe"
+        "blood_slash",
+        "fury_axe",
+        "blood_whirlwind",
+        "clot_armor"
       ],
       "desc": "묵직한 양손 전투 도끼.",
       "classId": "blood_oathbound",
@@ -1847,10 +1847,10 @@
         "vigor": 1
       },
       "cards": [
-        "heavy_cleave",
-        "heavy_cleave",
-        "strike_slash",
-        "throwing_axe"
+        "blood_slash",
+        "fury_axe",
+        "blood_whirlwind",
+        "clot_armor"
       ],
       "desc": "묵직한 양손 전투 도끼.",
       "classId": "blood_oathbound",
@@ -1876,10 +1876,10 @@
         "vigor": 2
       },
       "cards": [
-        "heavy_cleave",
-        "heavy_cleave",
-        "strike_slash",
-        "throwing_axe"
+        "blood_slash",
+        "fury_axe",
+        "blood_whirlwind",
+        "clot_armor"
       ],
       "desc": "묵직한 양손 전투 도끼.",
       "classId": "blood_oathbound",
@@ -1905,10 +1905,10 @@
         "vigor": 2
       },
       "cards": [
-        "heavy_cleave",
-        "heavy_cleave",
-        "strike_slash",
-        "throwing_axe"
+        "blood_slash",
+        "fury_axe",
+        "berserker_avatar",
+        "blood_guillotine"
       ],
       "desc": "묵직한 양손 전투 도끼.",
       "classId": "blood_oathbound",
@@ -1934,10 +1934,10 @@
         "vigor": 4
       },
       "cards": [
-        "heavy_cleave",
-        "heavy_cleave",
-        "strike_slash",
-        "throwing_axe"
+        "blood_slash",
+        "fury_axe",
+        "berserker_avatar",
+        "blood_guillotine"
       ],
       "desc": "묵직한 양손 전투 도끼.",
       "classId": "blood_oathbound",
@@ -7471,6 +7471,184 @@
       "visualArchetype": "shield_light",
       "modularWeapon": "round_buckler",
       "modularIcon": "round_buckler"
+    },
+    {
+      "id": "wpn_scythe_blood_poor",
+      "name": "선혈 대낫",
+      "slot": "weapon",
+      "rarity": "poor",
+      "freeBasic": false,
+      "w": 2,
+      "h": 4,
+      "weight": 3,
+      "value": 45,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 2,
+        "spirit": 1
+      },
+      "cards": [
+        "blood_scythe_sweep",
+        "blood_scythe_sweep",
+        "crimson_reap",
+        "blood_barrier"
+      ],
+      "desc": "피의 룬이 새겨진 양손 대낫. 2칸 리치와 출혈·흡혈·초과 치유 혈막에 특화.",
+      "classId": "blood_oathbound",
+      "visualArchetype": "scythe_blood",
+      "twoHanded": true,
+      "hand": "both",
+      "modularWeapon": "halberd",
+      "modularIcon": "blood_scythe"
+    },
+    {
+      "id": "wpn_scythe_blood_common",
+      "name": "선혈 대낫",
+      "slot": "weapon",
+      "rarity": "common",
+      "freeBasic": false,
+      "w": 2,
+      "h": 4,
+      "weight": 3,
+      "value": 65,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 3,
+        "spirit": 1
+      },
+      "cards": [
+        "blood_scythe_sweep",
+        "blood_scythe_sweep",
+        "crimson_reap",
+        "blood_barrier"
+      ],
+      "desc": "피의 룬이 새겨진 양손 대낫. 2칸 리치와 출혈·흡혈·초과 치유 혈막에 특화.",
+      "classId": "blood_oathbound",
+      "visualArchetype": "scythe_blood",
+      "twoHanded": true,
+      "hand": "both",
+      "modularWeapon": "halberd",
+      "modularIcon": "blood_scythe"
+    },
+    {
+      "id": "wpn_scythe_blood_uncommon",
+      "name": "선혈 대낫",
+      "slot": "weapon",
+      "rarity": "uncommon",
+      "freeBasic": false,
+      "w": 2,
+      "h": 4,
+      "weight": 3,
+      "value": 95,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 3,
+        "spirit": 2,
+        "vigor": 1
+      },
+      "cards": [
+        "blood_scythe_sweep",
+        "blood_scythe_sweep",
+        "life_drain",
+        "blood_barrier"
+      ],
+      "desc": "피의 룬이 새겨진 양손 대낫. 2칸 리치와 출혈·흡혈·초과 치유 혈막에 특화.",
+      "classId": "blood_oathbound",
+      "visualArchetype": "scythe_blood",
+      "twoHanded": true,
+      "hand": "both",
+      "modularWeapon": "halberd",
+      "modularIcon": "blood_scythe"
+    },
+    {
+      "id": "wpn_scythe_blood_rare",
+      "name": "선혈 대낫",
+      "slot": "weapon",
+      "rarity": "rare",
+      "freeBasic": false,
+      "w": 2,
+      "h": 4,
+      "weight": 3,
+      "value": 130,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 4,
+        "spirit": 3,
+        "vigor": 1
+      },
+      "cards": [
+        "blood_scythe_sweep",
+        "vampiric_sweep",
+        "life_drain",
+        "blood_barrier"
+      ],
+      "desc": "피의 룬이 새겨진 양손 대낫. 2칸 리치와 출혈·흡혈·초과 치유 혈막에 특화.",
+      "classId": "blood_oathbound",
+      "visualArchetype": "scythe_blood",
+      "twoHanded": true,
+      "hand": "both",
+      "modularWeapon": "halberd",
+      "modularIcon": "blood_scythe"
+    },
+    {
+      "id": "wpn_scythe_blood_epic",
+      "name": "선혈 대낫",
+      "slot": "weapon",
+      "rarity": "epic",
+      "freeBasic": false,
+      "w": 2,
+      "h": 4,
+      "weight": 3,
+      "value": 195,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 5,
+        "spirit": 4,
+        "vigor": 2
+      },
+      "cards": [
+        "blood_scythe_sweep",
+        "life_drain",
+        "blood_chalice_power",
+        "blood_moon_cleave"
+      ],
+      "desc": "피의 룬이 새겨진 양손 대낫. 2칸 리치와 출혈·흡혈·초과 치유 혈막에 특화.",
+      "classId": "blood_oathbound",
+      "visualArchetype": "scythe_blood",
+      "twoHanded": true,
+      "hand": "both",
+      "modularWeapon": "halberd",
+      "modularIcon": "blood_scythe"
+    },
+    {
+      "id": "wpn_scythe_blood_legendary",
+      "name": "선혈 대낫",
+      "slot": "weapon",
+      "rarity": "legendary",
+      "freeBasic": false,
+      "w": 2,
+      "h": 4,
+      "weight": 3,
+      "value": 320,
+      "bonusHp": 0,
+      "baseStats": {
+        "might": 6,
+        "spirit": 5,
+        "vigor": 3
+      },
+      "cards": [
+        "blood_scythe_sweep",
+        "life_drain",
+        "blood_chalice_power",
+        "blood_moon_cleave"
+      ],
+      "desc": "피의 룬이 새겨진 양손 대낫. 2칸 리치와 출혈·흡혈·초과 치유 혈막에 특화.",
+      "classId": "blood_oathbound",
+      "visualArchetype": "scythe_blood",
+      "twoHanded": true,
+      "hand": "both",
+      "modularWeapon": "halberd",
+      "modularIcon": "blood_scythe"
     }
   ],
   "treasures": [
