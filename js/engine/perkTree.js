@@ -238,6 +238,11 @@ export function calcPerkTreeBonuses(profile, data) {
     rangedBonusDamage: 0,
     markBonusDamage: 0,
     siegeLoadBonusDamage: 0,
+    startCombatRage: 0,
+    startCombatBleed: 0,
+    lifestealBonusPct: 0,
+    bleedBonusDamage: 0,
+    selfHarmBlockBonus: 0,
     activeKeystones: []
   };
   if (!profile || !data) return b;

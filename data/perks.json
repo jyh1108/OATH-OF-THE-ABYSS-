@@ -897,6 +897,195 @@
           }
         ]
       }
+    },
+    "blood_oathbound": {
+      "classId": "blood_oathbound",
+      "title": "핏빛 서약자 선혈 트리",
+      "subtitle": "포인트를 5pt 이상 투자할 때마다 상위 티어가 해금되며, Lv.10 · 20 · 30에 핵심 퍽을 자유롭게 선택할 수 있습니다.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "1티어 · 선혈의 기초",
+          "minSpent": 0,
+          "nodes": [
+            {
+              "id": "blood_t1_hp",
+              "name": "강인한 혈통",
+              "icon": "❤️",
+              "maxPoints": 3,
+              "effectKey": "bonusHp",
+              "perPointValue": 3,
+              "unit": "",
+              "desc": "최대 체력 +3 / pt (최대 +9)"
+            },
+            {
+              "id": "blood_t1_weight",
+              "name": "약탈자의 근력",
+              "icon": "🎒",
+              "maxPoints": 3,
+              "effectKey": "bonusWeight",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "가방 무게 상한 +2 / pt (최대 +6)"
+            },
+            {
+              "id": "blood_t1_start_block",
+              "name": "응고된 혈피",
+              "icon": "🛡️",
+              "maxPoints": 3,
+              "effectKey": "startCombatBlock",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "전투 시작 시 방어도 +2 / pt (최대 +6)"
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "name": "2티어 · 광폭과 출혈",
+          "minSpent": 5,
+          "nodes": [
+            {
+              "id": "blood_t2_start_rage",
+              "name": "전투의 광기",
+              "icon": "🔥",
+              "maxPoints": 3,
+              "effectKey": "startCombatRage",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "전투 시작 시 광폭 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "blood_t2_start_bleed",
+              "name": "선혈의 낙인",
+              "icon": "🩸",
+              "maxPoints": 3,
+              "effectKey": "startCombatBleed",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "전투 시작 시 모든 적에게 출혈 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "blood_t2_lifesteal",
+              "name": "갈증의 칼날",
+              "icon": "💉",
+              "maxPoints": 3,
+              "effectKey": "lifestealBonusPct",
+              "perPointValue": 5,
+              "unit": "%",
+              "desc": "흡혈 카드의 흡혈 비율 +5% / pt (최대 +15%)"
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "name": "3티어 · 금기의 숙련",
+          "minSpent": 10,
+          "nodes": [
+            {
+              "id": "blood_t3_bleed_dmg",
+              "name": "선혈 도살",
+              "icon": "⚔️",
+              "maxPoints": 3,
+              "effectKey": "bleedBonusDamage",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "출혈 상태 적에게 가하는 공격 피해 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "blood_t3_selfharm_blk",
+              "name": "고통의 갑옷",
+              "icon": "🧱",
+              "maxPoints": 3,
+              "effectKey": "selfHarmBlockBonus",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "자해(체력 소모) 시 방어도 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "blood_t3_victory_heal",
+              "name": "생명 수확",
+              "icon": "🍷",
+              "maxPoints": 3,
+              "effectKey": "victoryHeal",
+              "perPointValue": 3,
+              "unit": "",
+              "desc": "전투 승리 시 체력 +3 / pt 회복 (최대 +9)"
+            }
+          ]
+        }
+      ],
+      "keystones": {
+        "10": [
+          {
+            "id": "ks_blood_10_blood_tithe",
+            "name": "선혈의 십일조",
+            "icon": "🩸",
+            "tag": "광폭·자해 빌드",
+            "desc": "체력이 60% 이하일 때 모든 공격 피해 +4, 자해 카드 사용 시 방어도 +4."
+          },
+          {
+            "id": "ks_blood_10_reaper_harvest",
+            "name": "수확자의 낫",
+            "icon": "🌙",
+            "tag": "선혈 대낫 빌드",
+            "desc": "출혈 부여 시 출혈 +1 추가, 출혈 적 공격 시 출혈 흡혈량 +2 추가 (2 → 4)."
+          },
+          {
+            "id": "ks_blood_10_berserk_rush",
+            "name": "광전사의 돌격",
+            "icon": "🪓",
+            "tag": "배틀액스·기동 빌드",
+            "desc": "방패 미장착 시 모든 공격 피해 +2, 매 턴 첫 이동 시 카드 1장 드로우."
+          }
+        ],
+        "20": [
+          {
+            "id": "ks_blood_20_blood_momentum",
+            "name": "피의 추진력",
+            "icon": "🔥",
+            "tag": "고코스트·광폭 빌드",
+            "desc": "매 전투 1턴 행동력 +1, 전투 중 첫 3코스트 이상 카드의 비용 -1."
+          },
+          {
+            "id": "ks_blood_20_crimson_barrier",
+            "name": "응고된 혈막",
+            "icon": "🛡️",
+            "tag": "대낫·생존 빌드",
+            "desc": "최대 체력을 초과한 치유량을 방어도로 전환(선혈 대낫과 중첩 시 1.5배 전환), 자해 시 카드 1장 드로우 (턴당 1회)."
+          },
+          {
+            "id": "ks_blood_20_sanguine_feast",
+            "name": "선혈의 만찬",
+            "icon": "🍷",
+            "tag": "출혈·다수전 빌드",
+            "desc": "출혈 상태인 적 처치 시 체력 8 회복 & 광폭 +2 획득."
+          }
+        ],
+        "30": [
+          {
+            "id": "ks_blood_30_rage_unleashed",
+            "name": "광폭 해방",
+            "icon": "👑",
+            "tag": "배틀액스 마스터리",
+            "desc": "광폭 최대치가 8 → 12로 확장되며, 광폭 6 이상일 때 매 턴 첫 공격이 적 방어도 완전 무시 & 피해 +5."
+          },
+          {
+            "id": "ks_blood_30_eternal_hemorrhage",
+            "name": "끝없는 출혈",
+            "icon": "🌘",
+            "tag": "선혈 대낫 마스터리",
+            "desc": "적 턴 시작 시 출혈 피해 +25% 증폭되며 발동 후에도 수치가 감소하지 않고, 출혈 피해의 30%만큼 체력 흡수."
+          },
+          {
+            "id": "ks_blood_30_undying_oath",
+            "name": "불멸의 서약",
+            "icon": "💀",
+            "tag": "생존 마스터리",
+            "desc": "전투당 1회, 치명타로 체력이 0이 될 때 체력 15로 부활 + 광폭 +4 + 즉시 방어도 10 획득."
+          }
+        ]
+      }
     }
   }
 }

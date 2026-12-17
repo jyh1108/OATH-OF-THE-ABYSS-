@@ -313,8 +313,8 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         fill: "#9f1239",
         stroke: "#fda4af",
         val: `+${unit.rage}`,
-        name: `광폭 (${unit.rage}/8)`,
-        desc: `이번 전투 동안 모든 공격 카드의 피해가 +${unit.rage} 증가합니다. (최대 8스택)`
+        name: `광폭 (${unit.rage}/${unit.maxRage || 8})`,
+        desc: `이번 전투 동안 모든 공격 카드의 피해가 +${unit.rage} 증가합니다. (최대 ${unit.maxRage || 8}스택)`
       });
     }
     if (unit.permSelfHarmBlock > 0 || unit.permSelfHarmNextAtk > 0) {

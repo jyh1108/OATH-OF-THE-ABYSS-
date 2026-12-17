@@ -263,7 +263,7 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
         <div>
           <strong>🔮 ${curClass.name} 전용 퍽 트리는 순차 개편 예정입니다</strong>
           <p class="muted" style="margin-top:4px;">
-            현재 철갑 용병 · 그림자 약탈자 · 성역의 심판관 · 심연 추적자(4/6) 전용 퍽 트리가 적용되었으며, 나머지 2직업도 순차적으로 개편됩니다.
+            현재 철갑 용병 · 그림자 약탈자 · 성역의 심판관 · 심연 추적자 · 핏빛 서약자(5/6) 전용 퍽 트리가 적용되었으며, 마지막 심연의 룬술사도 곧 개편됩니다.
           </p>
         </div>
         <span class="pill-soon">순차 개편 중</span>

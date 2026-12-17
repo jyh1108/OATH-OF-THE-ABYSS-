@@ -42,6 +42,7 @@ export class Unit {
     this.permRangedBonus = 0;
     this.bleed = 0;
     this.rage = 0;
+    this.maxRage = 8;
     this.permSelfHarmBlock = 0;
     this.permSelfHarmNextAtk = 0;
     this.permChaliceDrain = 0;
