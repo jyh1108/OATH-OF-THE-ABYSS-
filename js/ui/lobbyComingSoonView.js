@@ -178,7 +178,7 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
                       </div>
                       <p class="perk-node-desc">${node.desc}</p>
                       <div class="perk-node-foot">
-                        <span class="perk-node-cur">${cur > 0 ? `현재 +${curBonus}${node.unit || ""}` : "미투자"}</span>
+                        <span class="perk-node-cur">${cur > 0 ? `현재 ${node.effectKey === "torchSavePct" ? "-" : "+"}${curBonus}${node.unit || ""}` : "미투자"}</span>
                         <div class="perk-node-btns">
                           <button type="button" class="perk-step-btn minus" data-perk-refund="${node.id}" ${cur > 0 ? "" : "disabled"} title="1포인트 회수">−</button>
                           <button type="button" class="perk-step-btn plus" data-perk-invest="${node.id}" ${canAdd ? "" : "disabled"} title="1포인트 투자">+</button>
@@ -263,7 +263,7 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
         <div>
           <strong>🔮 ${curClass.name} 전용 퍽 트리는 순차 개편 예정입니다</strong>
           <p class="muted" style="margin-top:4px;">
-            현재 철갑 용병(파이터) · 그림자 약탈자(도적) 전용 퍽 트리가 적용되었으며, 나머지 직업도 순차적으로 개편됩니다.
+            현재 철갑 용병(파이터) · 그림자 약탈자(도적) · 성역의 심판관(성직자) 전용 퍽 트리가 적용되었으며, 나머지 3직업도 순차적으로 개편됩니다.
           </p>
         </div>
         <span class="pill-soon">순차 개편 중</span>

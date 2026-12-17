@@ -33,6 +33,8 @@ export class CombatSession {
     this.skirmisherUsedTurn = false;
     this.phantomReaperUsedTurn = false;
     this.shadowSniperUsedTurn = false;
+    this.overhealWardDrawUsedTurn = false;
+    this.wrathAvatarUsedTurn = false;
     this.blockCardsPlayedThisTurn = 0;
     this.nextAttackRangeBonus = 0;
     this.poisonAppliesThisCombat = 0;
@@ -59,6 +61,11 @@ export class CombatSession {
     this.shadowSniperUsedTurn = false;
     this.shadowSniperDiscountUsedCombat = false;
     this.venomWeakAppliedUids = new Set();
+    this.overhealWardDrawUsedTurn = false;
+    this.solarZealDiscountUsedCombat = false;
+    this.wrathAvatarUsedTurn = false;
+    this.wrathAvatarExtendCount = 0;
+    this.martyrMiracleUsedCombat = false;
     this.pvpTurnDmgDealt = 0;
 
     const rawDefs = Array.isArray(enemyDefs) && enemyDefs.length > 0
@@ -183,6 +190,16 @@ export class CombatSession {
     if (this.hasPerk("ks_rogue_20_first_veil")) {
       this.player.stealth += 1;
       this.addLog("🌑 그림자 첫걸음 발동! 전투 시작 은신 +1");
+    }
+    if ((this.perkBonuses.startCombatBurn || 0) > 0) {
+      this.enemies.forEach((e) => { e.burn += this.perkBonuses.startCombatBurn; });
+      this.holyActionsThisCombat += 1;
+      this.addLog(`🔥 잿빛 서약 발동! 모든 적 화상 +${this.perkBonuses.startCombatBurn}`);
+    }
+    if (this.hasPerk("ks_inq_20_divine_shield")) {
+      this.player.divineProtection += 1;
+      this.holyActionsThisCombat += 1;
+      this.addLog("🛡️ 천사의 가호 발동! 전투 시작 신의 가호 +1회");
     }
     if (this.hasInscription("insc_stone_skin")) {
       this.player.gainBlock(10);
@@ -369,7 +386,7 @@ export class CombatSession {
   applyBurnToEnemy(targetUnit, baseAmount) {
     const target = targetUnit || this.getTargetEnemy();
     if (!baseAmount || !target || !target.isAlive()) return;
-    const total = baseAmount + (this.hasPerk("perk_sanctified_ash") ? 1 : 0);
+    const total = baseAmount + (this.hasPerk("perk_sanctified_ash") || this.hasPerk("ks_inq_10_sanctified_ash") ? 1 : 0);
     target.burn += total;
     this.holyActionsThisCombat += 1;
     this.addLog(`${target.name} 화상 +${total} 부여! (현재 화상 ${target.burn})`);
@@ -458,11 +475,12 @@ export class CombatSession {
     const over = Math.max(0, amount - healed);
     let overBlock = 0;
     const wr = this.weaponResonances || {};
-    if (wr.bloodScythe && over > 0) {
+    if ((wr.bloodScythe || this.hasPerk("ks_inq_20_overheal_ward")) && over > 0) {
       this.player.gainBlock(over);
       this.blockGainCountThisTurn += 1;
       overBlock = over;
-      this.addLog(`🩸 혈막 전환${sourceTag ? ` (${sourceTag})` : ""}! 초과 치유 → 방어도 +${over}`);
+      const lbl = wr.bloodScythe ? "🩸 혈막 전환" : "💚 넘치는 은총";
+      this.addLog(`${lbl}${sourceTag ? ` (${sourceTag})` : ""}! 초과 치유 → 방어도 +${over}`);
     }
     return { healed, overBlock };
   }
@@ -550,6 +568,8 @@ export class CombatSession {
     this.skirmisherUsedTurn = false;
     this.phantomReaperUsedTurn = false;
     this.shadowSniperUsedTurn = false;
+    this.overhealWardDrawUsedTurn = false;
+    this.wrathAvatarUsedTurn = false;
     this.blockCardsPlayedThisTurn = 0;
     this.nextAttackRangeBonus = 0;
     this.pvpTurnDmgDealt = 0;
@@ -584,12 +604,16 @@ export class CombatSession {
       this.energy += 1;
       this.addLog("⚔️ 거인의 진격 발동! 1턴 행동력 +1");
     }
+    if (this.turn === 1 && this.hasPerk("ks_inq_20_solar_zeal")) {
+      this.energy += 1;
+      this.addLog("☀️ 태양의 열정 발동! 1턴 행동력 +1");
+    }
 
     if (this.turn === 1 && this.hideout.firstTurnBonusEnergy > 0) {
       this.energy += this.hideout.firstTurnBonusEnergy;
       this.addLog(`서약의 제단 축복! 1턴 행동력 +${this.hideout.firstTurnBonusEnergy}`);
     }
-    if (this.hasPerk("perk_torch_bearer") && this.run.torch >= 60) {
+    if ((this.hasPerk("perk_torch_bearer") || this.hasPerk("ks_inq_10_torch_bearer")) && this.run.torch >= 60) {
       this.player.gainBlock(3);
       this.addLog("꺼지지 않는 등불 발동! 방어도 +3");
     }
@@ -719,6 +743,9 @@ export class CombatSession {
     if (this.hasPerk("ks_rogue_30_shadow_sniper") && !this.shadowSniperDiscountUsedCombat && (card.cost || 0) >= 3) {
       cost -= 1;
     }
+    if (this.hasPerk("ks_inq_20_solar_zeal") && !this.solarZealDiscountUsedCombat && (card.cost || 0) >= 3) {
+      cost -= 1;
+    }
     const minFloor = Number.isFinite(card.minDiscountCost) ? card.minDiscountCost : 0;
     return Math.max(minFloor, cost);
   }
@@ -767,7 +794,10 @@ export class CombatSession {
   getCardEffectiveHeal(card) {
     if (!card || !card.heal) return 0;
     const wr = this.weaponResonances || {};
-    return card.heal + (wr.holyStaff ? 3 : 0);
+    let bonus = wr.holyStaff ? 3 : 0;
+    bonus += this.perkBonuses.healCardBonus || 0;
+    if (this.hasPerk("ks_inq_10_torch_bearer") && this.run.torch >= 60) bonus += 1;
+    return card.heal + bonus;
   }
 
   isDungeonMonster(enemyUnit) {
@@ -1067,7 +1097,7 @@ export class CombatSession {
     const wr = this.weaponResonances || {};
     if (this.player.strength > 0) dmg += this.player.strength;
     if (this.player.smiteBuffTurns > 0 && this.player.smiteBuffBonus > 0) {
-      dmg += this.player.smiteBuffBonus;
+      dmg += this.player.smiteBuffBonus + (this.perkBonuses.smiteExtraDamage || 0);
     }
     if (this.player.rage > 0) {
       dmg += this.player.rage;
@@ -1115,6 +1145,7 @@ export class CombatSession {
     const isMagicCard = card.damageKind === "magic" || card.type === "skill";
     if (isMagicCard) {
       if ((this.equipStats.skillBonus || 0) > 0) dmg += this.equipStats.skillBonus;
+      if ((this.perkBonuses.magicDamageBonus || 0) > 0) dmg += this.perkBonuses.magicDamageBonus;
     } else {
       if ((this.equipStats.attackBonus || 0) > 0) dmg += this.equipStats.attackBonus;
     }
@@ -1153,6 +1184,7 @@ export class CombatSession {
     if ((this.hasPerk("perk_backstab_ambush") || this.hasPerk("ks_rogue_10_backstab")) && (isBackstab || wasStealth)) dmg += 4;
     if ((this.perkBonuses.ambushBonusDamage || 0) > 0 && (isBackstab || wasStealth)) dmg += this.perkBonuses.ambushBonusDamage;
     if ((this.perkBonuses.poisonBonusDamage || 0) > 0 && targetEnemy && targetEnemy.poison > 0) dmg += this.perkBonuses.poisonBonusDamage;
+    if ((this.perkBonuses.burnBonusDamage || 0) > 0 && targetEnemy && targetEnemy.burn > 0) dmg += this.perkBonuses.burnBonusDamage;
     if ((this.hasPerk("perk_dark_eyes") || this.hasPerk("ks_rogue_10_dark_eyes")) && this.run.torch <= 30) dmg += 3;
     if (this.hasPerk("perk_deadeye_range") && dist >= 3) dmg += 4;
     if (this.hasPerk("perk_blood_tithe") && this.player.hp / this.player.maxHp <= 0.6) dmg += 4;
@@ -1234,6 +1266,10 @@ export class CombatSession {
     if (this.hasPerk("ks_rogue_30_shadow_sniper") && !this.shadowSniperDiscountUsedCombat && (card.cost || 0) >= 3) {
       this.shadowSniperDiscountUsedCombat = true;
       this.addLog(`🎯 그림자 저격수 적용! [${card.name}] 비용 -1`);
+    }
+    if (this.hasPerk("ks_inq_20_solar_zeal") && !this.solarZealDiscountUsedCombat && (card.cost || 0) >= 3) {
+      this.solarZealDiscountUsedCombat = true;
+      this.addLog(`☀️ 태양의 열정 적용! [${card.name}] 비용 -1`);
     }
     this.energy -= effCost;
     this.cardsPlayedThisTurn += 1;
@@ -1342,7 +1378,12 @@ export class CombatSession {
       const { healed } = this.healPlayerWithOverheal(effHeal, card.name);
       this.sustainActionsThisCombat += 1;
       this.holyActionsThisCombat += 1;
-      if (healed > 0) this.addLog(`체력 +${healed} 회복${effHeal > card.heal ? " (지팡이 +3)" : ""}`);
+      if (healed > 0) this.addLog(`체력 +${healed} 회복${effHeal > card.heal ? ` (+${effHeal - card.heal})` : ""}`);
+      if (this.hasPerk("ks_inq_20_overheal_ward") && !this.overhealWardDrawUsedTurn) {
+        this.overhealWardDrawUsedTurn = true;
+        this.deck.draw(1);
+        this.addLog("💚 넘치는 은총 발동! 치유 카드 1장 드로우");
+      }
     }
     if (card.rageGain) {
       const beforeRage = this.player.rage;
@@ -1536,6 +1577,19 @@ export class CombatSession {
         this.shadowSniperUsedTurn = true;
         this.addLog("🎯 그림자 저격수 발동! 첫 원거리 공격 적 방어도 완전 무시!");
       }
+      const wrathAvatarActive = Boolean(
+        this.hasPerk("ks_inq_30_wrath_avatar") && !this.wrathAvatarUsedTurn && this.player.smiteBuffTurns > 0
+      );
+      if (wrathAvatarActive) {
+        this.wrathAvatarUsedTurn = true;
+        if (this.wrathAvatarExtendCount < 2) {
+          this.wrathAvatarExtendCount += 1;
+          this.player.smiteBuffTurns += 1;
+          this.addLog(`👑 응징의 화신 발동! 적 방어도 완전 무시 & 강타 지속 +1턴 (${this.wrathAvatarExtendCount}/2)`);
+        } else {
+          this.addLog("👑 응징의 화신 발동! 적 방어도 완전 무시!");
+        }
+      }
       const isMagicDmg = card.damageKind === "magic" || card.type === "skill";
       const armorPenFrac = !isMagicDmg ? Math.min(0.6, (wr.armorPenPct || 0) / 100) : 0;
       let hitEnemyCount = 0;
@@ -1549,7 +1603,7 @@ export class CombatSession {
         const isRangedCard = (card.maxRange || 0) >= 2 || Boolean(card.aoeAll) || this.distance(en) >= 2;
         const usedSiegeLoadHere = Boolean(isRangedCard && this.player.siegeLoad > 0);
         const execIgnore = Boolean(card.executeIgnoreBlockPct && en.hp / Math.max(1, en.maxHp) <= card.executeIgnoreBlockPct);
-        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere || execIgnore || overchargeIgnoreBlock || steelJudgeActive || shadowSniperActive);
+        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere || execIgnore || overchargeIgnoreBlock || steelJudgeActive || shadowSniperActive || wrathAvatarActive);
         const blockPenPct = effIgnoreBlock
           ? 1
           : !isMagicDmg && (wr.blunt || (wr.rapierCrossbow && wasAlreadyPoisoned) || (wr.heavyCrossbow && isRangedCard))
@@ -1607,6 +1661,15 @@ export class CombatSession {
           en.takeDamage(holyExtra, true);
           if (this.isPvp) this.pvpTurnDmgDealt += holyExtra;
           this.addLog(`⚜️ 신성 추가 강타! ${en.name}에게 방어 무시 신성 피해 ${holyExtra}!`);
+        }
+        if (this.hasPerk("ks_inq_10_crusader_blow") && this.player.smiteBuffTurns > 0 && this.distance(en) === 1 && en.isAlive()) {
+          let cbExtra = 3;
+          if (this.isPvp) cbExtra = 2;
+          en.takeDamage(cbExtra, true);
+          if (this.isPvp) this.pvpTurnDmgDealt += cbExtra;
+          this.player.gainBlock(2);
+          this.blockGainCountThisTurn += 1;
+          this.addLog(`🔨 성전사의 일격! ${en.name}에게 방어 무시 신성 피해 ${cbExtra} & 방어도 +2`);
         }
 
         if (card.detonatePoison && en.isAlive() && en.poison > 0) {
@@ -2082,7 +2145,7 @@ export class CombatSession {
 
   endPlayerTurn() {
     if (this.status !== "ongoing") return;
-    if (this.hasPerk("perk_sanctified_ash") && this.getLivingEnemies().some((e) => e.burn > 0)) {
+    if ((this.hasPerk("perk_sanctified_ash") || this.hasPerk("ks_inq_10_sanctified_ash")) && this.getLivingEnemies().some((e) => e.burn > 0)) {
       this.player.gainBlock(3);
       this.addLog("정화된 잿불 발동! 화상 적 대응 방어도 +3");
     }
@@ -2145,13 +2208,20 @@ export class CombatSession {
       }
 
       if (enemy.burn > 0) {
-        const bDmg = enemy.burn;
+        const purSun = this.hasPerk("ks_inq_30_purifying_sun");
+        const bDmg = purSun ? Math.max(1, Math.round(enemy.burn * 1.25)) : enemy.burn;
         enemy.takeDamage(bDmg, true);
         enemy.burn = Math.max(0, enemy.burn - 1);
-        this.addLog(`화상 발동! ${enemy.name}에게 방어 무시 화염 피해 ${bDmg}`);
+        this.addLog(`화상 발동! ${enemy.name}에게 방어 무시 화염 피해 ${bDmg}${purSun ? " (정화의 태양)" : ""}`);
         if (!enemy.isAlive()) {
           enemyFx[enemy.uid] = { hit: true, popup: `-${Math.max(0, snapEhp - enemy.hp)}` };
           this.addLog(`💀 ${enemy.name} 화상으로 쓰러짐!`);
+          this.handlePlagueSpreadOnKill(enemy);
+          if (purSun) {
+            const { healed } = this.healPlayerWithOverheal(6, "정화의 태양");
+            this.run.torch = Math.min(100, this.run.torch + 8);
+            this.addLog(`🌟 정화의 태양 처치 보상! 체력 +${healed} · 횃불 +8%`);
+          }
           continue;
         }
       }
@@ -2200,10 +2270,12 @@ export class CombatSession {
           const mit = applyDamageReduction(rawEnemyDmg, playerResist);
           let incomingDmg = mit.finalDamage;
           let graceTag = "";
+          let divineTriggered = false;
           if (this.player.divineProtection > 0 && incomingDmg > 0) {
             this.player.divineProtection -= 1;
             incomingDmg = Math.max(1, Math.floor(incomingDmg * 0.5));
             graceTag = " · 🛡️신의 가호 -50%";
+            divineTriggered = true;
           }
           const weakTag = enemy.weak > 0 ? " 약화" : "";
           const mitTag = mit.reducedPct > 0 ? ` · ${isMagicIntent ? "항마" : "갑주"} -${mit.reducedPct}%` : "";
@@ -2219,11 +2291,23 @@ export class CombatSession {
             enemy.takeDamage(cDmg);
             this.addLog(`🛡️ 철벽 반격 발동! ${enemy.name}에게 ${cDmg} 반격 피해!`);
           }
+          if (divineTriggered && this.hasPerk("ks_inq_20_divine_shield") && enemy.isAlive()) {
+            enemy.takeDamage(6, true);
+            if (enemy.isAlive()) this.applyBurnToEnemy(enemy, 2);
+            this.addLog(`🛡️ 천사의 가호 반격! ${enemy.name}에게 방어 무시 6 피해 & 화상 2!`);
+          }
           if (!this.player.isAlive() && this.hasPerk("ks_iron_30_undying") && !this.undyingUsedCombat) {
             this.undyingUsedCombat = true;
             this.player.hp = 1;
             this.player.gainBlock(20);
             this.addLog("💀 불사신 용병 발동! 체력 1로 생존 + 즉시 방어도 20 획득!");
+          }
+          if (!this.player.isAlive() && this.hasPerk("ks_inq_30_martyr_miracle") && !this.martyrMiracleUsedCombat) {
+            this.martyrMiracleUsedCombat = true;
+            this.player.hp = Math.min(this.player.maxHp, 10);
+            this.player.divineProtection += 1;
+            this.player.gainBlock(12);
+            this.addLog("⛪ 순교자의 기적 발동! 체력 10 부활 + 신의 가호 1회 + 방어도 12 획득!");
           }
           if (intent.knockback && this.player.isAlive()) {
             this.moveUnit(this.player, enemy, -intent.knockback);

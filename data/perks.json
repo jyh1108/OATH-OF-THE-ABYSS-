@@ -519,6 +519,195 @@
           }
         ]
       }
+    },
+    "sanctum_inquisitor": {
+      "classId": "sanctum_inquisitor",
+      "title": "성역의 심판관 성화 트리",
+      "subtitle": "포인트를 5pt 이상 투자할 때마다 상위 티어가 해금되며, Lv.10 · 20 · 30에 핵심 퍽을 자유롭게 선택할 수 있습니다.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "1티어 · 성역의 기초",
+          "minSpent": 0,
+          "nodes": [
+            {
+              "id": "inq_t1_hp",
+              "name": "축성된 육체",
+              "icon": "❤️",
+              "maxPoints": 3,
+              "effectKey": "bonusHp",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "최대 체력 +2 / pt (최대 +6)"
+            },
+            {
+              "id": "inq_t1_heal",
+              "name": "자비의 손길",
+              "icon": "💚",
+              "maxPoints": 3,
+              "effectKey": "healCardBonus",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "치유 카드 회복량 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "inq_t1_torch_save",
+              "name": "성화의 등잔",
+              "icon": "🕯️",
+              "maxPoints": 3,
+              "effectKey": "torchSavePct",
+              "perPointValue": 10,
+              "unit": "%",
+              "desc": "방 이동 횃불 소모 -10% / pt (최대 -30%)"
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "name": "2티어 · 심판의 서약",
+          "minSpent": 5,
+          "nodes": [
+            {
+              "id": "inq_t2_start_burn",
+              "name": "잿빛 서약",
+              "icon": "🔥",
+              "maxPoints": 3,
+              "effectKey": "startCombatBurn",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "전투 시작 시 모든 적에게 화상 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "inq_t2_holy_dmg",
+              "name": "신성 증폭",
+              "icon": "✨",
+              "maxPoints": 3,
+              "effectKey": "magicDamageBonus",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "성마법(마법) 공격 피해 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "inq_t2_block",
+              "name": "성전의 방벽",
+              "icon": "🛡️",
+              "maxPoints": 3,
+              "effectKey": "blockCardBonus",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "방어도 카드 사용 시 방어도 +1 / pt (최대 +3)"
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "name": "3티어 · 불굴의 성도",
+          "minSpent": 10,
+          "nodes": [
+            {
+              "id": "inq_t3_smite_dmg",
+              "name": "응징의 권능",
+              "icon": "⚡",
+              "maxPoints": 3,
+              "effectKey": "smiteExtraDamage",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "강타 버프 중 모든 공격 피해 추가 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "inq_t3_burn_dmg",
+              "name": "정화의 열기",
+              "icon": "🌋",
+              "maxPoints": 3,
+              "effectKey": "burnBonusDamage",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "화상 상태 적에게 가하는 공격 피해 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "inq_t3_victory_heal",
+              "name": "성소의 휴식",
+              "icon": "⛪",
+              "maxPoints": 3,
+              "effectKey": "victoryHeal",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "전투 승리 시 체력 +2 / pt 회복 (최대 +6)"
+            }
+          ]
+        }
+      ],
+      "keystones": {
+        "10": [
+          {
+            "id": "ks_inq_10_sanctified_ash",
+            "name": "정화된 잿불",
+            "icon": "🔥",
+            "tag": "화상·공용 빌드",
+            "desc": "화상 부여 시 화상 +1 추가, 턴 종료 시 화상 상태 적이 있으면 방어도 +3."
+          },
+          {
+            "id": "ks_inq_10_torch_bearer",
+            "name": "꺼지지 않는 등불",
+            "icon": "🕯️",
+            "tag": "성직자·탐험 빌드",
+            "desc": "방 이동 횃불 소모 절반, 횃불 60% 이상에서 매 턴 방어도 +3 & 치유 카드 회복량 +1."
+          },
+          {
+            "id": "ks_inq_10_crusader_blow",
+            "name": "성전사의 일격",
+            "icon": "🔨",
+            "tag": "둔기·방패 빌드",
+            "desc": "강타 버프 중 1칸 근접 공격 시 적 방어도 무시 신성 피해 +3 추가 & 방어도 +2."
+          }
+        ],
+        "20": [
+          {
+            "id": "ks_inq_20_divine_shield",
+            "name": "천사의 가호",
+            "icon": "🛡️",
+            "tag": "둔기·방패 빌드",
+            "desc": "전투 시작 시 신의 가호 1회 획득. 신의 가호로 피해를 반감할 때마다 공격한 적에게 방어 무시 6 피해 & 화상 2."
+          },
+          {
+            "id": "ks_inq_20_overheal_ward",
+            "name": "넘치는 은총",
+            "icon": "💚",
+            "tag": "지팡이 성직자",
+            "desc": "최대 체력을 초과한 치유량을 방어도로 전환하고, 치유 카드 사용 시 카드 1장 드로우 (턴당 1회)."
+          },
+          {
+            "id": "ks_inq_20_solar_zeal",
+            "name": "태양의 열정",
+            "icon": "☀️",
+            "tag": "화상·고코스트 빌드",
+            "desc": "매 전투 1턴 행동력 +1, 전투 중 첫 3코스트 이상 카드의 비용 -1."
+          }
+        ],
+        "30": [
+          {
+            "id": "ks_inq_30_wrath_avatar",
+            "name": "응징의 화신",
+            "icon": "👑",
+            "tag": "성기사 마스터리",
+            "desc": "강타 버프 중 매 턴 첫 공격이 적 방어도 완전 무시 & 강타 지속시간 +1턴 연장 (전투당 최대 2회)."
+          },
+          {
+            "id": "ks_inq_30_purifying_sun",
+            "name": "정화의 태양",
+            "icon": "🌟",
+            "tag": "성직자 마스터리",
+            "desc": "적 턴 시작 시 화상 피해 +25% 증폭, 화상으로 적 처치 시 체력 6 회복 & 횃불 +8%."
+          },
+          {
+            "id": "ks_inq_30_martyr_miracle",
+            "name": "순교자의 기적",
+            "icon": "⛪",
+            "tag": "생존 마스터리",
+            "desc": "전투당 1회, 치명타로 체력이 0이 될 때 체력 10으로 부활 + 신의 가호 1회 + 즉시 방어도 12 획득."
+          }
+        ]
+      }
     }
   }
 }

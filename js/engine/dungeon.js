@@ -124,7 +124,13 @@ export function consumeTorchOnMove(run, isClearedRoom = false) {
   let cost = isClearedRoom ? 2 : 6;
   const modeMult = (run.modeDef && run.modeDef.torchMult) || 1.0;
   cost = Math.round(cost * modeMult);
-  if (run.perks.includes("perk_torch_bearer")) cost = Math.ceil(cost / 2);
+  const savePct = Math.min(50, (run.perkBonuses && run.perkBonuses.torchSavePct) || 0);
+  if (savePct > 0) {
+    cost = Math.max(1, Math.round(cost * (1 - savePct / 100)));
+  }
+  if (run.perks.includes("perk_torch_bearer") || run.perks.includes("ks_inq_10_torch_bearer")) {
+    cost = Math.max(1, Math.ceil(cost / 2));
+  }
 
   run.torch = Math.max(0, run.torch - cost);
 }

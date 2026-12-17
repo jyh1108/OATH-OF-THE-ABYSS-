@@ -229,6 +229,12 @@ export function calcPerkTreeBonuses(profile, data) {
     moveBlockBonus: 0,
     poisonBonusDamage: 0,
     victoryTorchGain: 0,
+    healCardBonus: 0,
+    torchSavePct: 0,
+    startCombatBurn: 0,
+    magicDamageBonus: 0,
+    smiteExtraDamage: 0,
+    burnBonusDamage: 0,
     activeKeystones: []
   };
   if (!profile || !data) return b;
