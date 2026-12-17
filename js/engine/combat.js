@@ -24,10 +24,14 @@ export class CombatSession {
     this.cardsPlayedThisTurn = 0;
     this.lowCostPlayedThisTurn = 0;
     this.dualDaggerDrawUsedTurn = false;
+    this.bowMoveDrawUsedTurn = false;
     this.nextAttackRangeBonus = 0;
     this.poisonAppliesThisCombat = 0;
     this.sustainActionsThisCombat = 0;
     this.holyActionsThisCombat = 0;
+    this.sniperPrepActionsThisCombat = 0;
+    this.rangedAttacksThisCombat = 0;
+    this.bowMoveDrawUsedTurn = false;
     this.pvpTurnDmgDealt = 0;
 
     const rawDefs = Array.isArray(enemyDefs) && enemyDefs.length > 0
@@ -376,6 +380,7 @@ export class CombatSession {
     this.cardsPlayedThisTurn = 0;
     this.lowCostPlayedThisTurn = 0;
     this.dualDaggerDrawUsedTurn = false;
+    this.bowMoveDrawUsedTurn = false;
     this.nextAttackRangeBonus = 0;
     this.pvpTurnDmgDealt = 0;
     this.energy = this.isPvp && this.turn === 1 ? 2 : this.maxEnergy;
@@ -421,6 +426,15 @@ export class CombatSession {
       }
       this.addLog(`⛪ 성역의 대성당 축복! 체력 +${sh}, 횃불 +${this.player.permSanctuaryTorch}%`);
     }
+    if (this.player.permHawkMark > 0) {
+      const aliveForHawk = this.getLivingEnemies();
+      if (aliveForHawk.length > 0) {
+        const chosen = aliveForHawk[Math.floor(Math.random() * aliveForHawk.length)];
+        chosen.mark += this.player.permHawkMark;
+        this.sniperPrepActionsThisCombat += 1;
+        this.addLog(`🦅 매의 눈 발동! ${chosen.name}에게 표식 +${this.player.permHawkMark} 자동 부여`);
+      }
+    }
 
     let drawCount = 5 + (this.hasInscription("insc_swift_boots") ? 1 : 0) + (this.player.permDrawBonus || 0);
     if (this.turn === 1 && this.hideout.firstTurnBonusDraw > 0) {
@@ -460,6 +474,15 @@ export class CombatSession {
     }
     if (card.discountPerHoly2 && this.holyActionsThisCombat >= 2) {
       cost -= card.discountPerHoly2 * Math.floor(this.holyActionsThisCombat / 2);
+    }
+    if (card.bowDiscount && wr.bow) {
+      cost -= card.bowDiscount;
+    }
+    if (card.discountPerSniperPrep2 && this.sniperPrepActionsThisCombat >= 2) {
+      cost -= card.discountPerSniperPrep2 * Math.floor(this.sniperPrepActionsThisCombat / 2);
+    }
+    if (card.discountPerRanged2 && this.rangedAttacksThisCombat >= 2) {
+      cost -= card.discountPerRanged2 * Math.floor(this.rangedAttacksThisCombat / 2);
     }
     const minFloor = Number.isFinite(card.minDiscountCost) ? card.minDiscountCost : 0;
     return Math.max(minFloor, cost);
@@ -568,6 +591,28 @@ export class CombatSession {
     }
     if (wr.holyStaff && card.staffDiscount) {
       notes.push(`🪄 성직자 공명: 비용 -${card.staffDiscount}`);
+    }
+    if (wr.bow && card.type === "attack" && (card.hits || 1) >= 2) {
+      notes.push("🏹 활 공명: 연타 타격당 피해 +1");
+    }
+    if (wr.bow && (card.type === "move" || card.moveSelf)) {
+      notes.push("🏹 활 공명: 방어 +2 & 1드로우");
+    }
+    if (wr.bow && card.bowDiscount) {
+      notes.push(`🏹 활 공명: 비용 -${card.bowDiscount}`);
+    }
+    if (wr.bow && card.drawIfBow) {
+      notes.push(`🏹 활 공명: 추가 드로우 +${card.drawIfBow}`);
+    }
+    if (wr.heavyCrossbow && card.type === "attack" && ((card.maxRange || 0) >= 2 || card.aoeAll)) {
+      if (!card.aoeAll && !card.aoeRange) {
+        notes.push("🎯 양손석궁: 단일 +3 · 방어 50% 관통");
+      } else {
+        notes.push("🎯 양손석궁: 원거리 방어 50% 관통");
+      }
+    }
+    if (wr.heavyCrossbow && card.siegeLoadGain) {
+      notes.push("🎯 양손석궁: 공성 장전 피해 +10");
     }
     const effCost = this.getCardEffectiveCost(card);
     if (effCost < (card.cost || 0)) {
@@ -782,6 +827,24 @@ export class CombatSession {
     if (wr.daggerCrossbow && (dist >= 2 || (card.maxRange || 0) >= 2)) dmg += 2;
     if (wr.maceShield && card.type === "attack" && dist === 1) dmg += 3;
     if (card.monsterBonus && this.isDungeonMonster(targetEnemy)) dmg += card.monsterBonus;
+    const isRangedAtk = card.type === "attack" && (dist >= 2 || (card.maxRange || 0) >= 2 || Boolean(card.aoeAll));
+    const isSingleTargetCard = !card.aoeAll && !card.aoeRange;
+    if (isRangedAtk && (this.player.permRangedBonus || 0) > 0) {
+      dmg += this.player.permRangedBonus;
+    }
+    if (wr.bow && card.type === "attack" && (card.hits || 1) >= 2) {
+      dmg += 1;
+    }
+    if (wr.heavyCrossbow && isRangedAtk && isSingleTargetCard) {
+      dmg += 3;
+    }
+    if (wr.heavyCrossbow && wasMarked) {
+      dmg += 3;
+    }
+    if (hitIdx === 0 && isRangedAtk && this.player.siegeLoad > 0) {
+      const loadAdd = wr.heavyCrossbow ? 10 : 8;
+      dmg += loadAdd;
+    }
     if (!this.player.isShield && this.hasPerk("perk_dual_frenzy")) dmg += 2;
     if (this.hasPerk("perk_weapon_master") && (dist >= 2 || isBackstab)) dmg += 3;
     if (this.hasPerk("perk_backstab_ambush") && (isBackstab || wasStealth)) dmg += 4;
@@ -864,6 +927,9 @@ export class CombatSession {
     }
     if (card.type === "attack") {
       this.attacksPlayedThisCombat += 1;
+      if ((card.maxRange || 0) >= 2 || card.aoeAll) {
+        this.rangedAttacksThisCombat += 1;
+      }
       if (this.nextAttackRangeBonus > 0) this.nextAttackRangeBonus = 0;
     }
     let isBackstab = false;
@@ -886,6 +952,17 @@ export class CombatSession {
       this.blockGainCountThisTurn += 1;
       this.nextAttackRangeBonus = Math.max(this.nextAttackRangeBonus, 1);
       this.addLog("🏹 견제 조합 공명! 방어도 +2 · 다음 공격 사거리 +1칸");
+    }
+    if (this.weaponResonances && this.weaponResonances.bow && (card.type === "move" || card.moveSelf)) {
+      this.player.gainBlock(2);
+      this.blockGainCountThisTurn += 1;
+      if (!this.bowMoveDrawUsedTurn) {
+        this.bowMoveDrawUsedTurn = true;
+        this.deck.draw(1);
+        this.addLog("🏹 활 공명! 카이팅 방어도 +2 · 카드 1장 드로우");
+      } else {
+        this.addLog("🏹 활 공명! 카이팅 방어도 +2");
+      }
     }
 
     if (card.flipBehind && target) {
@@ -979,6 +1056,31 @@ export class CombatSession {
       this.player.runeCharge += card.runeGain;
       this.addLog(`룬 충전 +${card.runeGain} (현재 ${this.player.runeCharge})`);
     }
+    if (card.bonusNextAttack) {
+      this.player.bonusNextAttack += card.bonusNextAttack;
+      this.sniperPrepActionsThisCombat += 1;
+      this.addLog(`🎯 조준 강화! 다음 공격 피해 +${card.bonusNextAttack}`);
+    }
+    if (card.siegeLoadGain) {
+      this.player.siegeLoad += card.siegeLoadGain;
+      this.sniperPrepActionsThisCombat += 1;
+      const loadVal = this.weaponResonances && this.weaponResonances.heavyCrossbow ? 10 : 8;
+      this.addLog(`⚙️ 공성 장전 +${card.siegeLoadGain}! 다음 원거리 공격 피해 +${loadVal} & 방어 무시`);
+    }
+    if (card.permHawkMark) {
+      this.player.permHawkMark += card.permHawkMark;
+      this.sniperPrepActionsThisCombat += 1;
+    }
+    if (card.permRangedBonus) {
+      this.player.permRangedBonus += card.permRangedBonus;
+    }
+    if (card.permHawkMark || card.permRangedBonus) {
+      this.addLog(`🦅 매의 눈 각성! 매 턴 표식 +${this.player.permHawkMark}, 원거리 공격 피해 +${this.player.permRangedBonus}`);
+    }
+    if (card.drawIfBow && this.weaponResonances && this.weaponResonances.bow) {
+      this.deck.draw(card.drawIfBow);
+      this.addLog(`🏹 활 공명! 추가 드로우 +${card.drawIfBow}`);
+    }
 
     // 광역(aoeAll / aoeRange) vs 단일 표적 대상 목록 결정
     const isAoeCard = Boolean(card.aoeAll || card.aoeRange);
@@ -991,12 +1093,15 @@ export class CombatSession {
       : [];
 
     if (card.mark) {
+      let markedAny = false;
       affectedEnemies.forEach((en) => {
         if (en.isAlive()) {
           en.mark += card.mark;
+          markedAny = true;
           this.addLog(`${en.name}에게 표식 +${card.mark} 부여!`);
         }
       });
+      if (markedAny) this.sniperPrepActionsThisCombat += 1;
     }
     if (card.weak) {
       affectedEnemies.forEach((en) => {
@@ -1028,9 +1133,12 @@ export class CombatSession {
         const wasAlreadyPoisoned = en.poison > 0;
         const baseResist = isMagicDmg ? en.wardRating : en.armorRating;
         const effResist = isMagicDmg ? baseResist : Math.round(baseResist * (1 - armorPenFrac));
-        const blockPenPct = card.ignoreBlock
+        const isRangedCard = (card.maxRange || 0) >= 2 || Boolean(card.aoeAll) || this.distance(en) >= 2;
+        const usedSiegeLoadHere = Boolean(isRangedCard && this.player.siegeLoad > 0);
+        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere);
+        const blockPenPct = effIgnoreBlock
           ? 1
-          : !isMagicDmg && (wr.blunt || (wr.rapierCrossbow && wasAlreadyPoisoned))
+          : !isMagicDmg && (wr.blunt || (wr.rapierCrossbow && wasAlreadyPoisoned) || (wr.heavyCrossbow && isRangedCard))
           ? 0.5
           : 0;
 
@@ -1038,11 +1146,11 @@ export class CombatSession {
           const { dmg, wasStealth } = this.calcPlayerDamage(card, en, isBackstab, h);
           if (wasStealth) triggeredStealthOrBackstab = true;
           const mit = applyDamageReduction(dmg, effResist);
-          const res = en.takeDamage(mit.finalDamage, Boolean(card.ignoreBlock), blockPenPct);
+          const res = en.takeDamage(mit.finalDamage, effIgnoreBlock, blockPenPct);
           if (this.isPvp) this.pvpTurnDmgDealt += res.hpLoss;
           const hitLabel = hits > 1 ? ` (${h + 1}/${hits}타)` : "";
           const mitTag = mit.reducedPct > 0 ? ` [${isMagicDmg ? "항마" : "갑주"} -${mit.reducedPct}%]` : "";
-          const penTag = card.ignoreBlock ? " [방어 무시]" : blockPenPct > 0 && res.blocked > 0 ? " [관통]" : "";
+          const penTag = effIgnoreBlock ? (usedSiegeLoadHere ? " [공성 관통]" : " [방어 무시]") : blockPenPct > 0 && res.blocked > 0 ? " [관통]" : "";
           this.addLog(`${card.name}${hitLabel} → ${en.name} ${mit.finalDamage} 피해${mitTag}${penTag} (체력 -${res.hpLoss})`);
 
           if (card.lifesteal && res.hpLoss > 0) {
@@ -1087,6 +1195,10 @@ export class CombatSession {
           killedAnyEnemy = true;
           this.addLog(`💀 ${en.name} 처치!`);
         }
+      }
+
+      if (hitEnemyCount > 0 && this.player.siegeLoad > 0 && ((card.maxRange || 0) >= 2 || Boolean(card.aoeAll))) {
+        this.player.siegeLoad = Math.max(0, this.player.siegeLoad - 1);
       }
 
       if (card.blockPerHit && hitEnemyCount > 0) {
@@ -1439,6 +1551,7 @@ export class CombatSession {
       }
     } else if (skillId === "skill_hunters_mark" && target) {
       target.mark += 2;
+      this.sniperPrepActionsThisCombat += 1;
       this.deck.draw(1);
       this.addLog(`[사냥감 표식] ${target.name}에게 표식 2회 + 드로우 +1`);
     } else if (skillId === "skill_tactical_vault" && target) {
@@ -1450,6 +1563,7 @@ export class CombatSession {
     } else if (skillId === "skill_volley_prep") {
       this.energy += 1;
       this.player.bonusNextAttack += 5;
+      this.sniperPrepActionsThisCombat += 1;
       this.addLog("[속사 장전] 행동력 +1, 다음 공격 피해 +5!");
     } else if (skillId === "skill_blood_pact") {
       this.applySelfHpCost(5);

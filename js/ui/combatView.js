@@ -281,6 +281,30 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: `이번 전투 동안 매 턴 시작 시 체력을 ${unit.permSanctuaryHeal} 회복하고 횃불을 ${unit.permSanctuaryTorch}% 복원합니다.`
       });
     }
+    if (unit.siegeLoad > 0) {
+      entries.push({
+        key: "siegeLoad",
+        kind: "buff",
+        shape: "diamond",
+        fill: "#9a3412",
+        stroke: "#fed7aa",
+        val: `${unit.siegeLoad}`,
+        name: `공성 장전 (${unit.siegeLoad}회)`,
+        desc: `다음 원거리 공격 ${unit.siegeLoad}회의 피해가 크게 증가(+8 / 양손석궁 +10)하고 적 방어도를 완전히 무시합니다.`
+      });
+    }
+    if (unit.permHawkMark > 0 || unit.permRangedBonus > 0) {
+      entries.push({
+        key: "hawkEye",
+        kind: "buff",
+        shape: "target",
+        fill: "#065f46",
+        stroke: "#6ee7b7",
+        val: `+${unit.permRangedBonus || unit.permHawkMark}`,
+        name: `매의 눈 (표식 +${unit.permHawkMark || 0} / 원거리 +${unit.permRangedBonus || 0})`,
+        desc: `이번 전투 동안 매 턴 시작 시 무작위 적에게 표식 +${unit.permHawkMark || 0}을 부여하고 모든 원거리 공격 피해가 +${unit.permRangedBonus || 0} 증가합니다.`
+      });
+    }
     if (unit.nextTurnBlock > 0) {
       entries.push({
         key: "nextTurnBlock",

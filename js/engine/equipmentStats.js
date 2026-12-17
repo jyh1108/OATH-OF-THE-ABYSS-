@@ -505,6 +505,8 @@ export function getActiveWeaponResonances(profile, data) {
     rapierCrossbow: false,
     maceShield: false,
     holyStaff: false,
+    bow: false,
+    heavyCrossbow: false,
     armorPenPct: 0,
     weaponName: "",
     offhandName: "",
@@ -625,6 +627,28 @@ export function getActiveWeaponResonances(profile, data) {
       icon: "🪄",
       label: "지팡이 성직자",
       desc: "성마법 사거리 +1칸(최대 4칸), 몬스터 대상 성마법 피해 +35%, 치유 카드 회복량 +3, 성역의 대성당 비용 -1."
+    });
+  }
+
+  // 심연 추적자 2대 무기 공명 (활 연사·카이팅 vs 양손석궁 장전·관통 저격)
+  const mainIsBow = mainArch === "bow_survival" || mainArch === "bow_long" || mainArch === "bow_recurve";
+  const mainIsHeavyXbow = Boolean(mainDef && mainDef.twoHanded && mainArch === "crossbow");
+  if (mainIsBow) {
+    res.bow = true;
+    res.badges.push({
+      key: "bow",
+      icon: "🏹",
+      label: "활 연사",
+      desc: "2회 이상 연타 타격당 피해 +1, 이동·후퇴 시 방어도 +2 & 1드로우(턴당 1회), 질풍 화살 폭풍 비용 -1."
+    });
+  }
+  if (mainIsHeavyXbow) {
+    res.heavyCrossbow = true;
+    res.badges.push({
+      key: "heavyCrossbow",
+      icon: "🎯",
+      label: "양손석궁 저격",
+      desc: "원거리 공격 방어도 50% 관통, 단일 원거리 피해 +3, 표식 공격 추가 +3, 공성 장전 피해 +2."
     });
   }
 

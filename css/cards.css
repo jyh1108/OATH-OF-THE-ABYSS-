@@ -4704,3 +4704,7 @@
 /* v0.61 성역의 심판관 2대 무기 공명 배지 컬러 */
 .cb-wres-pill.wres-maceShield { border-color: #facc15; color: #fef9c3; }
 .cb-wres-pill.wres-holyStaff  { border-color: #fbbf24; color: #fffbeb; }
+
+/* v0.62 심연 추적자 2대 무기 공명 배지 컬러 */
+.cb-wres-pill.wres-bow           { border-color: #34d399; color: #d1fae5; }
+.cb-wres-pill.wres-heavyCrossbow { border-color: #fb923c; color: #ffedd5; }

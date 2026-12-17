@@ -36,6 +36,9 @@ export class Unit {
     this.divineProtection = 0;
     this.permSanctuaryHeal = 0;
     this.permSanctuaryTorch = 0;
+    this.siegeLoad = 0;
+    this.permHawkMark = 0;
+    this.permRangedBonus = 0;
   }
 
   gainBlock(amount) {
