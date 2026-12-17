@@ -217,7 +217,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.70";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.71";
       }
     }
   }
@@ -1636,8 +1636,12 @@ function triggerRoomEvent(cell) {
 
   if (cell.type === "trap") {
     cell.cleared = true;
-    if (app.run.perks.includes("perk_pack_mule") || app.run.perks.includes("ks_rogue_10_dark_eyes")) {
-      const trapPerkLabel = app.run.perks.includes("ks_rogue_10_dark_eyes") ? "어둠의 시야" : "능숙한 도굴꾼";
+    if (app.run.perks.includes("perk_pack_mule") || app.run.perks.includes("ks_rogue_10_dark_eyes") || app.run.perks.includes("ks_hunter_10_trap_master")) {
+      const trapPerkLabel = app.run.perks.includes("ks_hunter_10_trap_master")
+        ? "덫 전문가"
+        : app.run.perks.includes("ks_rogue_10_dark_eyes")
+        ? "어둠의 시야"
+        : "능숙한 도굴꾼";
       const mat = wrapLootEntry(rollMaterialDrop(app.data, app.run.floor, false, app.run.mode));
       app.run.goldEarned += 20;
       cell.lootContainer = {

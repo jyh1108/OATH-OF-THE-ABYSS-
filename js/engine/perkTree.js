@@ -235,6 +235,9 @@ export function calcPerkTreeBonuses(profile, data) {
     magicDamageBonus: 0,
     smiteExtraDamage: 0,
     burnBonusDamage: 0,
+    rangedBonusDamage: 0,
+    markBonusDamage: 0,
+    siegeLoadBonusDamage: 0,
     activeKeystones: []
   };
   if (!profile || !data) return b;

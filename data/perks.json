@@ -708,6 +708,195 @@
           }
         ]
       }
+    },
+    "abyss_hunter": {
+      "classId": "abyss_hunter",
+      "title": "심연 추적자 사냥 트리",
+      "subtitle": "포인트를 5pt 이상 투자할 때마다 상위 티어가 해금되며, Lv.10 · 20 · 30에 핵심 퍽을 자유롭게 선택할 수 있습니다.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "1티어 · 추적자의 기초",
+          "minSpent": 0,
+          "nodes": [
+            {
+              "id": "hunter_t1_swift",
+              "name": "민첩한 발걸음",
+              "icon": "⚡",
+              "maxPoints": 3,
+              "effectKey": "bonusSwift",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "신속(선공 속도) +1 / pt (최대 +3)"
+            },
+            {
+              "id": "hunter_t1_weight",
+              "name": "사냥꾼의 배낭",
+              "icon": "🎒",
+              "maxPoints": 3,
+              "effectKey": "bonusWeight",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "가방 무게 상한 +2 / pt (최대 +6)"
+            },
+            {
+              "id": "hunter_t1_start_block",
+              "name": "위장 망토",
+              "icon": "🧥",
+              "maxPoints": 3,
+              "effectKey": "startCombatBlock",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "전투 시작 시 방어도 +2 / pt (최대 +6)"
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "name": "2티어 · 정밀 사격",
+          "minSpent": 5,
+          "nodes": [
+            {
+              "id": "hunter_t2_ranged_dmg",
+              "name": "원거리 숙련",
+              "icon": "🏹",
+              "maxPoints": 3,
+              "effectKey": "rangedBonusDamage",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "원거리(2칸+) 공격 피해 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "hunter_t2_mark_dmg",
+              "name": "약점 간파",
+              "icon": "🎯",
+              "maxPoints": 3,
+              "effectKey": "markBonusDamage",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "표식 대상 공격 시 추가 피해 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "hunter_t2_flee",
+              "name": "숲의 퇴로",
+              "icon": "🏃",
+              "maxPoints": 3,
+              "effectKey": "fleeBonusPct",
+              "perPointValue": 5,
+              "unit": "%",
+              "desc": "전투 도망 성공률 +5% / pt (최대 +15%)"
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "name": "3티어 · 사냥의 달인",
+          "minSpent": 10,
+          "nodes": [
+            {
+              "id": "hunter_t3_move_block",
+              "name": "회피 도약",
+              "icon": "💨",
+              "maxPoints": 3,
+              "effectKey": "moveBlockBonus",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "이동·후퇴 카드 사용 시 방어도 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "hunter_t3_siege_dmg",
+              "name": "장전 강화",
+              "icon": "⚙️",
+              "maxPoints": 3,
+              "effectKey": "siegeLoadBonusDamage",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "공성 장전 버프 추가 피해 +2 / pt (최대 +6)"
+            },
+            {
+              "id": "hunter_t3_victory_heal",
+              "name": "야영 정비",
+              "icon": "🍖",
+              "maxPoints": 3,
+              "effectKey": "victoryHeal",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "전투 승리 시 체력 +2 / pt 회복 (최대 +6)"
+            }
+          ]
+        }
+      ],
+      "keystones": {
+        "10": [
+          {
+            "id": "ks_hunter_10_deadeye",
+            "name": "매의 눈",
+            "icon": "🎯",
+            "tag": "원거리·표식 빌드",
+            "desc": "적과의 거리가 3칸 이상일 때 공격 피해 +4, 표식 대상 공격 시 카드 1장 드로우."
+          },
+          {
+            "id": "ks_hunter_10_trap_master",
+            "name": "덫 전문가",
+            "icon": "🪤",
+            "tag": "탐험·제어 빌드",
+            "desc": "바닥 가시 함정 피해 무효화 및 해제(+20G), 적을 밀쳐낼 때마다 추가 피해 +3 & 방어도 +2."
+          },
+          {
+            "id": "ks_hunter_10_wind_volley",
+            "name": "질풍 연사",
+            "icon": "🏹",
+            "tag": "활 연사 빌드",
+            "desc": "2회 이상 연타 공격 카드 사용 시 방어도 +3, 매 턴 첫 연타 카드 사용 시 카드 1장 드로우."
+          }
+        ],
+        "20": [
+          {
+            "id": "ks_hunter_20_first_load",
+            "name": "선제 장전",
+            "icon": "⚙️",
+            "tag": "양손석궁 빌드",
+            "desc": "전투 시작 시 공성 장전 1회 & 가장 가까운 적에게 표식 2회 자동 부여."
+          },
+          {
+            "id": "ks_hunter_20_kiting_master",
+            "name": "카이팅의 달인",
+            "icon": "💨",
+            "tag": "활·기동 빌드",
+            "desc": "매 전투 1턴 행동력 +1, 후퇴 카드 사용 시 다음 공격 피해 +5 & 방어도 +3 (턴당 1회)."
+          },
+          {
+            "id": "ks_hunter_20_bounty_hunt",
+            "name": "현상금 사냥꾼",
+            "icon": "💰",
+            "tag": "표식·파밍 빌드",
+            "desc": "표식 상태인 적 처치 시 체력 6 회복 & 행동력 +1, 탈출 시 보물 정산 골드 +20%."
+          }
+        ],
+        "30": [
+          {
+            "id": "ks_hunter_30_piercing_eye",
+            "name": "심연 저격수",
+            "icon": "👑",
+            "tag": "양손석궁 마스터리",
+            "desc": "거리 3칸 이상에서 가하는 매 턴 첫 단일 원거리 공격이 적 방어도 완전 무시, 첫 3코+ 카드 비용 -1."
+          },
+          {
+            "id": "ks_hunter_30_arrow_tempest",
+            "name": "화살 폭풍의 주인",
+            "icon": "🌪️",
+            "tag": "활 마스터리",
+            "desc": "한 턴에 원거리 공격 카드를 2장 이상 사용하면 전장 모든 적에게 방어 무시 5 추가 사격 & 표식 1회 (턴당 1회)."
+          },
+          {
+            "id": "ks_hunter_30_relentless_mark",
+            "name": "끊이지 않는 표식",
+            "icon": "🦅",
+            "tag": "표식 마스터리",
+            "desc": "매 턴 첫 표식 1.5배 공격 시 표식이 소모되지 않고 유지되며, 대상에게 약화 1턴 부여."
+          }
+        ]
+      }
     }
   }
 }

@@ -263,7 +263,7 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
 
 export function settleExtraction(profile, run) {
   ensureHideoutFields(profile);
-  const perkGoldBonus = (run.perks.includes("perk_pack_mule") ? 0.2 : 0) + (((run.perkBonuses && run.perkBonuses.goldBonusPct) || 0) / 100);
+  const perkGoldBonus = (run.perks.includes("perk_pack_mule") || run.perks.includes("ks_hunter_20_bounty_hunt") ? 0.2 : 0) + (((run.perkBonuses && run.perkBonuses.goldBonusPct) || 0) / 100);
   const hideoutGoldBonus = (run.hideoutBonuses && run.hideoutBonuses.goldBonusRate) || 0;
   const equipGoldBonus = ((run.equipStats && run.equipStats.goldBonus) || 0) / 100;
   const modeGoldMult = (run.modeDef && run.modeDef.goldMult) || 1.0;

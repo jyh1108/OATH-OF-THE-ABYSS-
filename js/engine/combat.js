@@ -35,6 +35,12 @@ export class CombatSession {
     this.shadowSniperUsedTurn = false;
     this.overhealWardDrawUsedTurn = false;
     this.wrathAvatarUsedTurn = false;
+    this.windVolleyDrawUsedTurn = false;
+    this.kitingMasterUsedTurn = false;
+    this.piercingEyeUsedTurn = false;
+    this.rangedAttacksThisTurn = 0;
+    this.arrowTempestUsedTurn = false;
+    this.relentlessMarkUsedTurn = false;
     this.blockCardsPlayedThisTurn = 0;
     this.nextAttackRangeBonus = 0;
     this.poisonAppliesThisCombat = 0;
@@ -66,6 +72,13 @@ export class CombatSession {
     this.wrathAvatarUsedTurn = false;
     this.wrathAvatarExtendCount = 0;
     this.martyrMiracleUsedCombat = false;
+    this.windVolleyDrawUsedTurn = false;
+    this.kitingMasterUsedTurn = false;
+    this.piercingEyeUsedTurn = false;
+    this.piercingEyeDiscountUsedCombat = false;
+    this.rangedAttacksThisTurn = 0;
+    this.arrowTempestUsedTurn = false;
+    this.relentlessMarkUsedTurn = false;
     this.pvpTurnDmgDealt = 0;
 
     const rawDefs = Array.isArray(enemyDefs) && enemyDefs.length > 0
@@ -200,6 +213,18 @@ export class CombatSession {
       this.player.divineProtection += 1;
       this.holyActionsThisCombat += 1;
       this.addLog("🛡️ 천사의 가호 발동! 전투 시작 신의 가호 +1회");
+    }
+    if (this.hasPerk("ks_hunter_20_first_load")) {
+      this.player.siegeLoad += 1;
+      this.sniperPrepActionsThisCombat += 1;
+      const firstT = this.getTargetEnemy();
+      if (firstT && firstT.isAlive()) {
+        firstT.mark += 2;
+        this.sniperPrepActionsThisCombat += 1;
+        this.addLog(`⚙️ 선제 장전 발동! 공성 장전 +1 & ${firstT.name}에게 표식 +2`);
+      } else {
+        this.addLog("⚙️ 선제 장전 발동! 공성 장전 +1");
+      }
     }
     if (this.hasInscription("insc_stone_skin")) {
       this.player.gainBlock(10);
@@ -425,6 +450,14 @@ export class CombatSession {
     }
   }
 
+  handleBountyHuntOnKill(deadEnemy, wasMarkedBeforeKill = false) {
+    if (!deadEnemy || !this.hasPerk("ks_hunter_20_bounty_hunt")) return;
+    if (!wasMarkedBeforeKill && (deadEnemy.mark || 0) <= 0) return;
+    const { healed } = this.healPlayerWithOverheal(6, "현상금 사냥꾼");
+    this.energy += 1;
+    this.addLog(`💰 현상금 사냥꾼 발동! 표식 처치 → 체력 +${healed} & 행동력 +1`);
+  }
+
   gainRunes(baseAmount, sourceTag = "") {
     if (!baseAmount || baseAmount <= 0) return 0;
     const wr = this.weaponResonances || {};
@@ -570,6 +603,12 @@ export class CombatSession {
     this.shadowSniperUsedTurn = false;
     this.overhealWardDrawUsedTurn = false;
     this.wrathAvatarUsedTurn = false;
+    this.windVolleyDrawUsedTurn = false;
+    this.kitingMasterUsedTurn = false;
+    this.piercingEyeUsedTurn = false;
+    this.rangedAttacksThisTurn = 0;
+    this.arrowTempestUsedTurn = false;
+    this.relentlessMarkUsedTurn = false;
     this.blockCardsPlayedThisTurn = 0;
     this.nextAttackRangeBonus = 0;
     this.pvpTurnDmgDealt = 0;
@@ -607,6 +646,10 @@ export class CombatSession {
     if (this.turn === 1 && this.hasPerk("ks_inq_20_solar_zeal")) {
       this.energy += 1;
       this.addLog("☀️ 태양의 열정 발동! 1턴 행동력 +1");
+    }
+    if (this.turn === 1 && this.hasPerk("ks_hunter_20_kiting_master")) {
+      this.energy += 1;
+      this.addLog("💨 카이팅의 달인 발동! 1턴 행동력 +1");
     }
 
     if (this.turn === 1 && this.hideout.firstTurnBonusEnergy > 0) {
@@ -744,6 +787,9 @@ export class CombatSession {
       cost -= 1;
     }
     if (this.hasPerk("ks_inq_20_solar_zeal") && !this.solarZealDiscountUsedCombat && (card.cost || 0) >= 3) {
+      cost -= 1;
+    }
+    if (this.hasPerk("ks_hunter_30_piercing_eye") && !this.piercingEyeDiscountUsedCombat && (card.cost || 0) >= 3) {
       cost -= 1;
     }
     const minFloor = Number.isFinite(card.minDiscountCost) ? card.minDiscountCost : 0;
@@ -1084,6 +1130,12 @@ export class CombatSession {
       extra += 5;
       this.addLog("충격파 각인! 강제 이동 추가 피해 5");
     }
+    if (amountAway > 0 && this.hasPerk("ks_hunter_10_trap_master")) {
+      extra += 3;
+      this.player.gainBlock(2);
+      this.blockGainCountThisTurn += 1;
+      this.addLog("🪤 덫 전문가 발동! 넉백 추가 피해 +3 & 방어도 +2");
+    }
     if (extra > 0) targetEnemy.takeDamage(extra);
     return { wallHit, extraDamage: extra };
   }
@@ -1171,8 +1223,14 @@ export class CombatSession {
     if (wr.heavyCrossbow && wasMarked) {
       dmg += 3;
     }
+    if (isRangedAtk && (this.perkBonuses.rangedBonusDamage || 0) > 0) {
+      dmg += this.perkBonuses.rangedBonusDamage;
+    }
+    if (wasMarked && (this.perkBonuses.markBonusDamage || 0) > 0) {
+      dmg += this.perkBonuses.markBonusDamage;
+    }
     if (hitIdx === 0 && isRangedAtk && this.player.siegeLoad > 0) {
-      const loadAdd = wr.heavyCrossbow ? 10 : 8;
+      const loadAdd = (wr.heavyCrossbow ? 10 : 8) + (this.perkBonuses.siegeLoadBonusDamage || 0);
       dmg += loadAdd;
     }
     if ((this.perkBonuses.heavyAttackBonus || 0) > 0 && card.type === "attack" && (card.cost || 0) >= 2) {
@@ -1186,7 +1244,7 @@ export class CombatSession {
     if ((this.perkBonuses.poisonBonusDamage || 0) > 0 && targetEnemy && targetEnemy.poison > 0) dmg += this.perkBonuses.poisonBonusDamage;
     if ((this.perkBonuses.burnBonusDamage || 0) > 0 && targetEnemy && targetEnemy.burn > 0) dmg += this.perkBonuses.burnBonusDamage;
     if ((this.hasPerk("perk_dark_eyes") || this.hasPerk("ks_rogue_10_dark_eyes")) && this.run.torch <= 30) dmg += 3;
-    if (this.hasPerk("perk_deadeye_range") && dist >= 3) dmg += 4;
+    if ((this.hasPerk("perk_deadeye_range") || this.hasPerk("ks_hunter_10_deadeye")) && dist >= 3) dmg += 4;
     if (this.hasPerk("perk_blood_tithe") && this.player.hp / this.player.maxHp <= 0.6) dmg += 4;
     if (wr.bloodAxe && card.type === "attack" && this.player.hp / Math.max(1, this.player.maxHp) <= 0.6) dmg += 3;
     if (card.bleedTargetBonus && targetEnemy && targetEnemy.bleed > 0) dmg += card.bleedTargetBonus;
@@ -1199,11 +1257,17 @@ export class CombatSession {
     }
     if (wasMarked && targetEnemy) {
       dmg = Math.round(dmg * 1.5);
-      targetEnemy.mark = Math.max(0, targetEnemy.mark - 1);
-      this.addLog("표식 급소 명중! 피해량 1.5배!");
-      if (this.hasPerk("perk_deadeye_range")) {
+      if (this.hasPerk("ks_hunter_30_relentless_mark") && !this.relentlessMarkUsedTurn) {
+        this.relentlessMarkUsedTurn = true;
+        targetEnemy.weak += 1;
+        this.addLog("🦅 끊이지 않는 표식! 피해 1.5배 · 표식 유지 & 약화 +1턴");
+      } else {
+        targetEnemy.mark = Math.max(0, targetEnemy.mark - 1);
+        this.addLog("표식 급소 명중! 피해량 1.5배!");
+      }
+      if (this.hasPerk("perk_deadeye_range") || this.hasPerk("ks_hunter_10_deadeye")) {
         this.deck.draw(1);
-        this.addLog("매의 눈 발동! 표식 명중 드로우 +1");
+        this.addLog("🎯 매의 눈 발동! 표식 명중 드로우 +1");
       }
     }
     if (wr.heavy2h && card.type === "attack" && (card.cost || 0) >= 2) {
@@ -1271,6 +1335,10 @@ export class CombatSession {
       this.solarZealDiscountUsedCombat = true;
       this.addLog(`☀️ 태양의 열정 적용! [${card.name}] 비용 -1`);
     }
+    if (this.hasPerk("ks_hunter_30_piercing_eye") && !this.piercingEyeDiscountUsedCombat && (card.cost || 0) >= 3) {
+      this.piercingEyeDiscountUsedCombat = true;
+      this.addLog(`👑 심연 저격수 적용! [${card.name}] 비용 -1`);
+    }
     this.energy -= effCost;
     this.cardsPlayedThisTurn += 1;
     if ((card.cost || 0) <= 1) {
@@ -1280,6 +1348,7 @@ export class CombatSession {
       this.attacksPlayedThisCombat += 1;
       if ((card.maxRange || 0) >= 2 || card.aoeAll) {
         this.rangedAttacksThisCombat += 1;
+        this.rangedAttacksThisTurn += 1;
       }
       if (this.nextAttackRangeBonus > 0) this.nextAttackRangeBonus = 0;
     }
@@ -1308,6 +1377,13 @@ export class CombatSession {
       this.player.gainBlock(this.perkBonuses.moveBlockBonus);
       this.blockGainCountThisTurn += 1;
       this.addLog(`🌫️ 유령의 보법! 방어도 +${this.perkBonuses.moveBlockBonus}`);
+    }
+    if (this.hasPerk("ks_hunter_20_kiting_master") && !this.kitingMasterUsedTurn && (card.moveSelf || 0) < 0) {
+      this.kitingMasterUsedTurn = true;
+      this.player.bonusNextAttack += 5;
+      this.player.gainBlock(3);
+      this.blockGainCountThisTurn += 1;
+      this.addLog("💨 카이팅의 달인 발동! 방어도 +3 & 다음 공격 피해 +5");
     }
     if (this.weaponResonances && this.weaponResonances.bow && (card.type === "move" || card.moveSelf)) {
       this.player.gainBlock(2);
@@ -1469,7 +1545,7 @@ export class CombatSession {
     if (card.siegeLoadGain) {
       this.player.siegeLoad += card.siegeLoadGain;
       this.sniperPrepActionsThisCombat += 1;
-      const loadVal = this.weaponResonances && this.weaponResonances.heavyCrossbow ? 10 : 8;
+      const loadVal = (this.weaponResonances && this.weaponResonances.heavyCrossbow ? 10 : 8) + (this.perkBonuses.siegeLoadBonusDamage || 0);
       this.addLog(`⚙️ 공성 장전 +${card.siegeLoadGain}! 다음 원거리 공격 피해 +${loadVal} & 방어 무시`);
     }
     if (card.permHawkMark) {
@@ -1577,6 +1653,17 @@ export class CombatSession {
         this.shadowSniperUsedTurn = true;
         this.addLog("🎯 그림자 저격수 발동! 첫 원거리 공격 적 방어도 완전 무시!");
       }
+      const piercingEyeActive = Boolean(
+        this.hasPerk("ks_hunter_30_piercing_eye") &&
+        !this.piercingEyeUsedTurn &&
+        !isAoeCard &&
+        affectedEnemies.length === 1 &&
+        this.distance(affectedEnemies[0]) >= 3
+      );
+      if (piercingEyeActive) {
+        this.piercingEyeUsedTurn = true;
+        this.addLog("👑 심연 저격수 발동! 3칸+ 첫 단일 원거리 공격 적 방어도 완전 무시!");
+      }
       const wrathAvatarActive = Boolean(
         this.hasPerk("ks_inq_30_wrath_avatar") && !this.wrathAvatarUsedTurn && this.player.smiteBuffTurns > 0
       );
@@ -1598,12 +1685,13 @@ export class CombatSession {
         if (!en.isAlive()) continue;
         hitEnemyCount += 1;
         const wasAlreadyPoisoned = en.poison > 0;
+        const wasMarkedAtHitStart = en.mark > 0;
         const baseResist = isMagicDmg ? en.wardRating : en.armorRating;
         const effResist = isMagicDmg ? baseResist : Math.round(baseResist * (1 - armorPenFrac));
         const isRangedCard = (card.maxRange || 0) >= 2 || Boolean(card.aoeAll) || this.distance(en) >= 2;
         const usedSiegeLoadHere = Boolean(isRangedCard && this.player.siegeLoad > 0);
         const execIgnore = Boolean(card.executeIgnoreBlockPct && en.hp / Math.max(1, en.maxHp) <= card.executeIgnoreBlockPct);
-        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere || execIgnore || overchargeIgnoreBlock || steelJudgeActive || shadowSniperActive || wrathAvatarActive);
+        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere || execIgnore || overchargeIgnoreBlock || steelJudgeActive || shadowSniperActive || wrathAvatarActive || piercingEyeActive);
         const blockPenPct = effIgnoreBlock
           ? 1
           : !isMagicDmg && (wr.blunt || (wr.rapierCrossbow && wasAlreadyPoisoned) || (wr.heavyCrossbow && isRangedCard))
@@ -1684,6 +1772,7 @@ export class CombatSession {
           killedAnyEnemy = true;
           this.addLog(`💀 ${en.name} 처치!`);
           this.handlePlagueSpreadOnKill(en);
+          this.handleBountyHuntOnKill(en, wasMarkedAtHitStart);
         }
       }
 
@@ -1709,6 +1798,38 @@ export class CombatSession {
         this.player.gainBlock(6);
         this.blockGainCountThisTurn += 1;
         this.addLog("🌋 전장의 폭군 발동! 광역 2인 이상 적중 → 행동력 +1 & 방어도 +6!");
+      }
+      if (this.hasPerk("ks_hunter_10_wind_volley") && hitEnemyCount > 0 && hits >= 2) {
+        this.player.gainBlock(3);
+        this.blockGainCountThisTurn += 1;
+        if (!this.windVolleyDrawUsedTurn) {
+          this.windVolleyDrawUsedTurn = true;
+          this.deck.draw(1);
+          this.addLog("🏹 질풍 연사 발동! 방어도 +3 & 카드 1장 드로우");
+        } else {
+          this.addLog("🏹 질풍 연사 발동! 방어도 +3");
+        }
+      }
+      if (this.hasPerk("ks_hunter_30_arrow_tempest") && !this.arrowTempestUsedTurn && this.rangedAttacksThisTurn >= 2) {
+        this.arrowTempestUsedTurn = true;
+        const liveTargets = this.getLivingEnemies();
+        if (liveTargets.length > 0) {
+          const tempestDmg = this.isPvp ? 3 : 5;
+          liveTargets.forEach((ten) => {
+            const hadMark = ten.mark > 0;
+            ten.takeDamage(tempestDmg, true);
+            if (this.isPvp) this.pvpTurnDmgDealt += tempestDmg;
+            if (ten.isAlive()) {
+              ten.mark += 1;
+            } else {
+              this.addLog(`💀 ${ten.name} 화살 폭풍에 쓰러짐!`);
+              this.handlePlagueSpreadOnKill(ten);
+              this.handleBountyHuntOnKill(ten, hadMark);
+            }
+          });
+          this.sniperPrepActionsThisCombat += 1;
+          this.addLog(`🌪️ 화살 폭풍의 주인 발동! 전장 모든 적에게 방어 무시 ${tempestDmg} 추가 사격 & 표식 +1!`);
+        }
       }
     } else if (card.type === "curse") {
       this.addLog("무거운 짐을 털어내어 소멸시켰습니다.");
