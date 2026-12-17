@@ -258,29 +258,45 @@ const ALL_FLOOR1_MOVE_FILES = Array.from(
 
 const preloadedMoveBgCache = new Map();
 
-export function preloadFloor1MoveBackgrounds() {
-  return Promise.all(
-    ALL_FLOOR1_MOVE_FILES.map((src) => {
-      if (preloadedMoveBgCache.has(src)) return preloadedMoveBgCache.get(src).promise;
-      const img = new Image();
-      img.decoding = "async";
-      const rec = { img, ready: false, promise: null };
-      rec.promise = new Promise((resolve) => {
-        const done = () => {
-          rec.ready = true;
-          resolve();
-        };
-        img.onload = () => {
-          if (typeof img.decode === "function") img.decode().then(done).catch(done);
-          else done();
-        };
-        img.onerror = done;
-        img.src = src;
-      });
-      preloadedMoveBgCache.set(src, rec);
-      return rec.promise;
-    })
-  );
+function preloadSingleMoveBg(src) {
+  if (!src) return Promise.resolve();
+  if (preloadedMoveBgCache.has(src)) return preloadedMoveBgCache.get(src).promise;
+  const img = new Image();
+  img.decoding = "async";
+  const rec = { img, ready: false, promise: null };
+  rec.promise = new Promise((resolve) => {
+    const done = () => {
+      rec.ready = true;
+      resolve();
+    };
+    img.onload = () => {
+      if (typeof img.decode === "function") img.decode().then(done).catch(done);
+      else done();
+    };
+    img.onerror = done;
+    img.src = src;
+  });
+  preloadedMoveBgCache.set(src, rec);
+  return rec.promise;
+}
+
+let movePreloadStarted = false;
+export function preloadFloor1MoveBackgrounds(priorityDirs = null) {
+  if (priorityDirs) {
+    const pri = resolveFloor1MoveBackground(priorityDirs);
+    if (pri && pri.src) preloadSingleMoveBg(pri.src);
+  }
+  if (movePreloadStarted) return Promise.resolve();
+  movePreloadStarted = true;
+
+  // 2개씩 순차 로드하여 현재 화면·캐릭터·카드 로딩 대역폭을 방해하지 않음
+  const queue = [...ALL_FLOOR1_MOVE_FILES];
+  const runWorker = () => {
+    const next = queue.shift();
+    if (!next) return Promise.resolve();
+    return preloadSingleMoveBg(next).finally(runWorker);
+  };
+  return Promise.all([runWorker(), runWorker()]);
 }
 
 export function resolveFloor1MoveBackground(dirs = []) {

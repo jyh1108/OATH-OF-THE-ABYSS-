@@ -1003,6 +1003,8 @@ export function renderCardArtSvg(card) {
   const safeSrc = escapeHtmlAttr(asset.src);
   const safeAlt = escapeHtmlAttr((card && card.name) || "카드 일러스트");
   const posStyle = `object-position:${asset.pos};`;
+  const cached = preloadedImageCache.get(asset.src);
+  const decMode = cached && cached.ready ? "sync" : "async";
   return `
     <span class="card-art-media">
       <img
@@ -1010,7 +1012,7 @@ export function renderCardArtSvg(card) {
         src="${safeSrc}"
         alt="${safeAlt}"
         style="${posStyle}"
-        decoding="async"
+        decoding="${decMode}"
         draggable="false"
         onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb)fb.classList.remove('hidden');"
       />
@@ -1243,46 +1245,119 @@ function preloadImageSrc(src) {
   return record.promise;
 }
 
-/**
- * 부팅 직후 모든 전투 배경(1층 5종 + 2·3층)과 주요 적 스프라이트를 백그라운드에서 미리 로드·디코딩
- */
-export function preloadCombatAssets(data = null) {
-  const bgMap = (data && data.sprites && data.sprites.backgrounds) || {};
-  const bgSrcs = new Set(DEFAULT_FLOOR1_BACKGROUNDS.map((b) => b.src));
-  Object.values(bgMap).forEach((entry) => {
-    if (Array.isArray(entry)) {
-      entry.forEach((b) => {
-        if (b && b.src) bgSrcs.add(b.src);
-      });
-    } else if (entry && entry.src) {
-      bgSrcs.add(entry.src);
-    }
-  });
+// 동시 다운로드 3개 제한 백그라운드 프리로드 큐 (라이브 화면 이미지 대역폭 독점 방지!)
+const trickleQueue = [];
+const trickleQueuedSet = new Set();
+let trickleActive = 0;
+const TRICKLE_CONCURRENCY = 3;
 
-  const bgPromises = Array.from(bgSrcs).map((src) => preloadImageSrc(src));
-
-  // 배경 로드가 끝나면 적 스프라이트 + 카드 일러스트 18종도 조용히 프리로드
-  Promise.all(bgPromises).then(() => {
-    const enemies = (data && data.sprites && data.sprites.enemies) || {};
-    Object.values(enemies).forEach((e) => {
-      if (e && e.src) preloadImageSrc(e.src);
+function pumpTrickleQueue() {
+  while (trickleActive < TRICKLE_CONCURRENCY && trickleQueue.length > 0) {
+    const nextSrc = trickleQueue.shift();
+    if (!nextSrc) continue;
+    const existing = preloadedImageCache.get(nextSrc);
+    if (existing && existing.ready) continue;
+    trickleActive += 1;
+    preloadImageSrc(nextSrc).finally(() => {
+      trickleActive -= 1;
+      pumpTrickleQueue();
     });
-    ALL_CARD_ART_SRCS.forEach((src) => preloadImageSrc(src));
-  });
+  }
+}
 
-  return Promise.all(bgPromises);
+function enqueueTricklePreload(srcs = []) {
+  srcs.forEach((src) => {
+    if (!src || trickleQueuedSet.has(src)) return;
+    const existing = preloadedImageCache.get(src);
+    if (existing && existing.ready) return;
+    trickleQueuedSet.add(src);
+    trickleQueue.push(src);
+  });
+  pumpTrickleQueue();
 }
 
 /**
- * 전투 진입 직전 해당 방 배경이 디코딩 완료될 때까지 최대 timeoutMs 대기 (프리로드 완료 시 0ms 즉시 반환)
+ * 현재 플레이어 덱(또는 직업) 카드 일러스트를 최우선 즉시 프리로드
  */
-export function ensureCombatBackgroundReady(floor = 1, data = null, room = null, timeoutMs = 450) {
+export function preloadCardArtIds(cardIds = [], data = null) {
+  const cardMap = (data && data.cardMap) || {};
+  const srcs = new Set();
+  (cardIds || []).forEach((cid) => {
+    const card = typeof cid === "string" ? (cardMap[cid] || { id: cid }) : cid;
+    const asset = resolveCardArtAsset(card);
+    if (asset && asset.src) srcs.add(asset.src);
+  });
+  return Promise.all(Array.from(srcs).map((src) => preloadImageSrc(src)));
+}
+
+/**
+ * 부팅 직후 저부하 백그라운드 프리로드: 로그인/로비 렌더링이 끝난 뒤 3개씩 순차 프리로드
+ */
+export function preloadCombatAssets(data = null) {
+  const bgMap = (data && data.sprites && data.sprites.backgrounds) || {};
+  const bgSrcs = [];
+  const seen = new Set();
+  const pushUnique = (src) => {
+    if (src && !seen.has(src)) {
+      seen.add(src);
+      bgSrcs.push(src);
+    }
+  };
+  DEFAULT_FLOOR1_BACKGROUNDS.forEach((b) => pushUnique(b.src));
+  Object.values(bgMap).forEach((entry) => {
+    if (Array.isArray(entry)) {
+      entry.forEach((b) => b && pushUnique(b.src));
+    } else if (entry && entry.src) {
+      pushUnique(entry.src);
+    }
+  });
+
+  const enemySrcs = [];
+  const enemies = (data && data.sprites && data.sprites.enemies) || {};
+  Object.values(enemies).forEach((e) => {
+    if (e && e.src) enemySrcs.push(e.src);
+  });
+
+  // 초기 화면 로딩과 경합하지 않도록 450ms 뒤부터 3개씩 조용히 프리로드
+  setTimeout(() => {
+    enqueueTricklePreload([...bgSrcs, ...enemySrcs, ...ALL_CARD_ART_SRCS]);
+  }, 450);
+
+  return Promise.resolve();
+}
+
+/**
+ * 전투 진입 직전: 현재 방 배경 + 등장 적 스프라이트 + 현재 덱 카드 일러스트를 최우선 준비 (최대 timeoutMs 대기)
+ */
+export function ensureCombatBackgroundReady(
+  floor = 1,
+  data = null,
+  room = null,
+  timeoutMs = 380,
+  extra = null
+) {
+  const tasks = [];
   const { def } = resolveFloorBackground(floor, data, room);
-  if (!def || !def.src) return Promise.resolve();
-  const cached = preloadedImageCache.get(def.src);
-  if (cached && cached.ready) return Promise.resolve();
+  if (def && def.src) {
+    const cached = preloadedImageCache.get(def.src);
+    if (!cached || !cached.ready) tasks.push(preloadImageSrc(def.src));
+  }
+  if (extra && Array.isArray(extra.enemyDefs)) {
+    extra.enemyDefs.forEach((ed) => {
+      if (!ed || !ed.id) return;
+      const eDef = getEnemyArtDef(ed.id, data, Boolean(ed.isBoss));
+      if (eDef && eDef.src) {
+        const cached = preloadedImageCache.get(eDef.src);
+        if (!cached || !cached.ready) tasks.push(preloadImageSrc(eDef.src));
+      }
+    });
+  }
+  if (extra && Array.isArray(extra.deckIds)) {
+    tasks.push(preloadCardArtIds(extra.deckIds, data));
+  }
+  if (tasks.length === 0) return Promise.resolve();
   return Promise.race([
-    preloadImageSrc(def.src),
+    Promise.all(tasks),
     new Promise((resolve) => setTimeout(resolve, timeoutMs))
   ]);
 }

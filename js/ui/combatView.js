@@ -884,10 +884,12 @@ export function renderCombat({
               const effCost = combat.getCardEffectiveCost(card);
               const isDiscounted = effCost < (card.cost || 0);
               const effRange = combat.getCardEffectiveRange(card);
+              const resNotes = combat.getCardResonanceNotes ? combat.getCardResonanceNotes(card) : [];
+              const hasResonance = Boolean(effRange.boosted || resNotes.length > 0);
               const rangeText = card.aoeAll
                 ? "전장"
                 : effRange.minRange
-                ? `${effRange.minRange}~${effRange.maxRange}칸${card.aoeRange ? "·광역" : ""}`
+                ? `${effRange.minRange === effRange.maxRange ? `${effRange.minRange}칸` : `${effRange.minRange}~${effRange.maxRange}칸`}${card.aoeRange ? " 광역" : ""}`
                 : "전체";
               const rarity = card.rarity || "common";
               const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "";
@@ -914,12 +916,14 @@ export function renderCombat({
 
                   <div class="card-art-frame">
                     ${renderCardArtSvg(card)}
-                    <span class="card-range-pill ${effRange.boosted ? "is-range-boosted" : ""}">${card.damageKind === "magic" ? "🔮" : card.damage ? "⚔️" : ""}${rangeText}</span>
                   </div>
 
                   <div class="card-name-ribbon">${card.name}</div>
 
                   <div class="card-body-parchment">
+                    <div class="card-meta-mini ${effRange.boosted ? "is-range-boosted" : ""}">
+                      <span>${rangeText}</span>${hasResonance ? `<span class="card-res-tag">(공명)</span>` : ""}
+                    </div>
                     <p>${card.desc}</p>
                   </div>
                 </button>

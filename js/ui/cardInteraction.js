@@ -60,11 +60,11 @@ function renderZoomCardHtml(card, check, combat = null) {
   const rangeText = card.aoeAll
     ? "전장 전체"
     : effRange.minRange
-    ? `${effRange.minRange}~${effRange.maxRange}칸${card.aoeRange ? " 광역" : ""}`
+    ? `${effRange.minRange === effRange.maxRange ? `${effRange.minRange}칸` : `${effRange.minRange}~${effRange.maxRange}칸`}${card.aoeRange ? " 광역" : ""}`
     : "전체";
-  const rangeIco = card.damageKind === "magic" ? "🔮" : card.damage ? "⚔️" : "";
   const targetKindText = isTargetedCard(card) ? "🎯 적에게 드래그하여 사용" : "✨ 위로 드래그하여 사용";
   const resNotes = combat && combat.getCardResonanceNotes ? combat.getCardResonanceNotes(card) : [];
+  const hasRes = Boolean(effRange.boosted || resNotes.length > 0);
 
   return `
     <div class="zoom-card-frame type-${card.type} rarity-${rarity} ${check.ok ? "" : "unplayable"}">
@@ -73,15 +73,23 @@ function renderZoomCardHtml(card, check, combat = null) {
 
       <div class="zoom-art-box">
         ${renderCardArtSvg(card)}
-        <span class="zoom-range-badge ${effRange.boosted ? "is-range-boosted" : ""}">${rangeIco}${rangeText}${card.exhaust ? " · 소멸" : ""}</span>
       </div>
 
       <div class="zoom-title-ribbon">${card.name}</div>
 
       <div class="zoom-desc-parchment">
-        <span class="zoom-meta-sub">${shortTypeLabel} · ${rLabel}</span>
+        <span class="zoom-meta-sub">
+          ${shortTypeLabel} · ${rLabel} · ${rangeText}${card.exhaust ? " · 소멸" : ""}${hasRes ? ` <em class="zoom-res-tag">(공명)</em>` : ""}
+        </span>
         <p>${card.desc}</p>
-        ${resNotes.length > 0 ? `<div class="zoom-resonance-notes">${resNotes.slice(0, 2).join(" · ")}</div>` : ""}
+        ${
+          resNotes.length > 0
+            ? `<div class="zoom-resonance-notes">${resNotes
+                .slice(0, 2)
+                .map((n) => `<span>${n}</span>`)
+                .join("")}</div>`
+            : ""
+        }
       </div>
 
       <div class="zoom-status-foot ${check.ok ? "ok" : "warn"}">

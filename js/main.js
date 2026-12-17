@@ -71,7 +71,7 @@ import { renderDungeon, detachDungeonListeners } from "./ui/dungeonView.js";
 import { renderMapOverlay } from "./ui/mapView.js";
 import { renderInventoryOverlay } from "./ui/inventoryView.js";
 import { renderCombat, detachCombatListeners, toggleCombatLogDrawer } from "./ui/combatView.js";
-import { preloadCombatAssets, ensureCombatBackgroundReady } from "./ui/combatArt.js";
+import { preloadCombatAssets, preloadCardArtIds, ensureCombatBackgroundReady } from "./ui/combatArt.js";
 import { preloadFloor1MoveBackgrounds } from "./ui/dungeonSceneArt.js";
 import { renderLootScreen, stopLootSearchLoop } from "./ui/lootView.js";
 import { showModal } from "./ui/modalView.js";
@@ -216,7 +216,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.66";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.67";
       }
     }
   }
@@ -784,6 +784,8 @@ function startDungeonRun(mode = "normal") {
     return;
   }
   app.run = createDungeonRun(app.profile, app.data, chosenMode);
+  preloadCardArtIds(app.run.deckIds, app.data);
+  preloadFloor1MoveBackgrounds();
   app.inventoryOpen = false;
   app.mapOpen = false;
   app.lootSession = null;
@@ -1778,7 +1780,7 @@ function startCombat(enemyDefsOrDef, context = null) {
   const roomPos = app.run && app.run.map && app.run.map.playerPos ? app.run.map.playerPos : { r: 0, c: 0 };
   const floorNum = (app.run && app.run.floor) || 1;
 
-  ensureCombatBackgroundReady(floorNum, app.data, roomPos, 450).then(() => {
+  ensureCombatBackgroundReady(floorNum, app.data, roomPos, 380, { enemyDefs, deckIds: app.run ? app.run.deckIds : [] }).then(() => {
     if (mySeq !== combatStartSeq || !app.combat) return;
     app.screen = "combat";
     render();
@@ -2016,7 +2018,6 @@ async function init() {
   try {
     app.data = await loadGameData();
     preloadCombatAssets(app.data);
-    preloadFloor1MoveBackgrounds();
     render();
   } catch (err) {
     rootEl.innerHTML = `

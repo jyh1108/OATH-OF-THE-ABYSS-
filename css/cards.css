@@ -4720,3 +4720,175 @@
 .gothic-card.is-overcharge-ready {
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.72), 0 8px 18px rgba(0, 0, 0, 0.85);
 }
+
+/* =========================================================
+   v0.67 카드 일러스트 가림 제거 (작은 (공명) 표기) · 확대 카드 글자 겹침 완전 해결
+   ========================================================= */
+
+/* 1) 손패 카드: 일러스트 위 배지 제거 -> 설명란 상단에 1줄 초소형 사거리 + (공명) 표기 */
+.combat-viewport.fullbleed-combat .card-body-parchment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.card-meta-mini {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.48rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #5c3b14;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+.card-meta-mini.is-range-boosted {
+  color: #92400e;
+}
+
+.card-res-tag {
+  color: #b45309;
+  font-weight: 900;
+  font-size: 0.46rem;
+}
+
+/* 2) 확대 카드(.zoom-card-frame): 고정 height + center 오버플로우로 글자 겹치던 문제 완전 제거! */
+.combat-viewport.fullbleed-combat .zoom-card-frame {
+  height: auto !important;
+  min-height: 294px;
+  max-height: calc(100dvh - 28px);
+  width: 232px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 9px;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-art-box {
+  height: clamp(82px, 24dvh, 118px) !important;
+  flex-shrink: 0;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-title-ribbon {
+  position: relative;
+  z-index: 2;
+  margin-top: 0 !important;
+  flex-shrink: 0;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment {
+  position: relative;
+  z-index: 1;
+  margin-top: 0 !important;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 4px;
+  padding: 6px 9px 7px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-meta-sub {
+  display: block;
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1.25;
+  color: #6e451b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.zoom-res-tag {
+  font-style: normal;
+  color: #b45309;
+  font-weight: 900;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment p {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  line-height: 1.34;
+  margin: 0;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-resonance-notes {
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 2px;
+  padding: 3px 5px;
+  font-size: 0.56rem;
+  line-height: 1.22;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-status-foot {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+@media (max-height: 520px) {
+  .card-meta-mini {
+    font-size: 0.42rem;
+    line-height: 1.1;
+  }
+  .card-res-tag {
+    font-size: 0.41rem;
+  }
+  .combat-viewport.fullbleed-combat .card-body-parchment p {
+    -webkit-line-clamp: 3;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame {
+    width: clamp(172px, 44dvh, 206px);
+    min-height: 212px;
+    max-height: calc(100dvh - 20px);
+    padding: 7px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-art-box {
+    height: clamp(60px, 21dvh, 84px) !important;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-title-ribbon {
+    padding: 2.5px 5px;
+    font-size: 0.78rem;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment {
+    padding: 4px 6px 5px;
+    gap: 2.5px;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-meta-sub {
+    font-size: 0.54rem;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-desc-parchment p {
+    font-size: 0.66rem;
+    line-height: 1.26;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-resonance-notes {
+    font-size: 0.49rem;
+    padding: 2px 4px;
+    line-height: 1.18;
+  }
+  .combat-viewport.fullbleed-combat .zoom-card-frame .zoom-status-foot {
+    margin-top: 4px;
+    padding: 2.5px 5px;
+    font-size: 0.58rem;
+  }
+}

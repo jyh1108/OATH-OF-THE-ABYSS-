@@ -35,13 +35,12 @@ function renderDraftCardHtml(card, idx, accentColor, extraAttr = "") {
 
         <div class="reward-art-frame">
           ${renderCardArtSvg(card)}
-          <span class="reward-range-pill">${rangeIco}${rangeText}</span>
         </div>
 
         <div class="reward-name-ribbon">${card.name}</div>
 
         <div class="reward-body-parchment">
-          <div class="reward-meta-line">${typeLabel} · ${rLabel}${card.exhaust ? " · 소멸" : ""}</div>
+          <div class="reward-meta-line">${typeLabel} · ${rLabel} · ${rangeText}${card.exhaust ? " · 소멸" : ""}</div>
           <p class="reward-desc-text">${card.desc}</p>
         </div>
 
