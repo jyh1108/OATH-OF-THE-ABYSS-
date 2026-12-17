@@ -16,7 +16,8 @@ import {
   formatAffixList,
   formatStatEntries,
   getBaseFixedStats,
-  getInstanceGearScore
+  getInstanceGearScore,
+  canClassEquipItem
 } from "../engine/equipmentStats.js";
 import { renderEquipStatBlockHtml } from "./paperdollView.js";
 import { renderItemArtSvg } from "./itemArt.js";
@@ -168,7 +169,7 @@ function renderLootFloatingInspectorHtml({ run, data, lootItems }) {
           </div>
           <button type="button" class="btn-inv-tool" style="margin-left:auto;align-self:flex-start;" data-loot-inv-action="clear-sel">✕</button>
         </div>
-        ${eqDef ? renderEquipStatBlockHtml(eqDef, it.affixes, it.rarity) : ""}
+        ${eqDef ? renderEquipStatBlockHtml(eqDef, it.affixes, it.rarity, run.classId) : ""}
         <div class="inv-inspector-actions">
           <button type="button" class="btn-primary" data-take-uid="${escapeHtml(it.lootUid)}" ${fitsBag ? "" : "disabled"}>
             ${fitsBag ? "🎒 가방 수납" : "가방 공간 부족"}
@@ -212,11 +213,15 @@ function renderLootFloatingInspectorHtml({ run, data, lootItems }) {
           </div>
           <button type="button" class="btn-inv-tool" style="margin-left:auto;align-self:flex-start;" data-loot-inv-action="clear-sel">✕</button>
         </div>
-        ${eqDef ? renderEquipStatBlockHtml(eqDef, item.affixes, item.rarity) : ""}
+        ${eqDef ? renderEquipStatBlockHtml(eqDef, item.affixes, item.rarity, run.classId) : ""}
         <div class="inv-inspector-actions">
           ${
             sel.zone === "bag" && item.kind === "equipment"
-              ? item.slot === "weapon" || item.slot === "offhand"
+              ? !canClassEquipItem(eqDef || item, run.classId)
+                ? `<span class="badge equip-class-locked">🚫 현재 직업 착용 불가</span>`
+                : eqDef && eqDef.canOffhand
+                ? `<button type="button" class="btn-primary" data-loot-inv-action="equip-s1">1번 주</button><button type="button" class="btn-primary" data-loot-inv-action="equip-s1-off">1번 보조</button><button type="button" class="btn-primary" data-loot-inv-action="equip-s2">2번 주</button><button type="button" class="btn-primary" data-loot-inv-action="equip-s2-off">2번 보조</button>`
+                : item.slot === "weapon" || item.slot === "offhand"
                 ? `<button type="button" class="btn-primary" data-loot-inv-action="equip-s1">1번 장착</button><button type="button" class="btn-primary" data-loot-inv-action="equip-s2">2번 장착</button>`
                 : `<button type="button" class="btn-primary" data-loot-inv-action="equip">⚔️ 장착</button>`
               : ""
@@ -340,6 +345,7 @@ export function renderLootScreen({
                   <div class="loot-card-head">
                     <strong class="rarity-${rarInfo.id}">${escapeHtml(it.name)}</strong>
                     <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
+                    ${it.kind === "equipment" && !canClassEquipItem(data.itemMap[it.id] || it, run.classId) ? `<span class="badge equip-class-locked" style="font-size:0.58rem;padding:1px 4px;">🚫 타직업</span>` : ""}
                   </div>
                   ${buildCompactItemStats(it, data)}
                 </div>

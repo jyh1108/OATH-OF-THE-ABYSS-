@@ -81,7 +81,7 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
           </div>
         </div>
         <p class="muted" style="margin-top:3px;font-size:0.7rem;">${eq.desc}</p>
-        ${renderEquipStatBlockHtml(eq, eq.affixes, eq.rarity)}
+        ${renderEquipStatBlockHtml(eq, eq.affixes, eq.rarity, profile.classId)}
       </div>
     `;
   }
@@ -108,12 +108,12 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
         <button class="btn-inv-tool" style="margin-left:auto;" data-inv-action="clear-sel">✕</button>
       </div>
       <p class="muted" style="margin-top:3px;font-size:0.7rem;">${selectedItem.desc}</p>
-      ${eqDef ? renderEquipStatBlockHtml(eqDef, selectedItem.affixes, selectedItem.rarity) : ""}
+      ${eqDef ? renderEquipStatBlockHtml(eqDef, selectedItem.affixes, selectedItem.rarity, profile.classId) : ""}
       ${
         !readOnly
           ? `
         <div class="inv-inspector-actions">
-          ${sel.zone === "bag" && selectedItem.kind === "equipment" ? (eqDef && eqDef.canOffhand ? `<button class="btn-primary" data-inv-action="equip-s1">1번 주</button><button class="btn-primary" data-inv-action="equip-s1-off">1번 보조</button><button class="btn-primary" data-inv-action="equip-s2">2번 주</button><button class="btn-primary" data-inv-action="equip-s2-off">2번 보조</button>` : (selectedItem.slot === "weapon" || selectedItem.slot === "offhand" ? `<button class="btn-primary" data-inv-action="equip-s1">1번 장착</button><button class="btn-primary" data-inv-action="equip-s2">2번 장착</button>` : `<button class="btn-primary" data-inv-action="equip">⚔️ 장착</button>`)) : ""}
+          ${sel.zone === "bag" && selectedItem.kind === "equipment" ? (!canClassEquipItem(eqDef || selectedItem, profile.classId) ? `<span class="badge equip-class-locked">🚫 현재 직업 착용 불가</span>` : (eqDef && eqDef.canOffhand ? `<button class="btn-primary" data-inv-action="equip-s1">1번 주</button><button class="btn-primary" data-inv-action="equip-s1-off">1번 보조</button><button class="btn-primary" data-inv-action="equip-s2">2번 주</button><button class="btn-primary" data-inv-action="equip-s2-off">2번 보조</button>` : (selectedItem.slot === "weapon" || selectedItem.slot === "offhand" ? `<button class="btn-primary" data-inv-action="equip-s1">1번 장착</button><button class="btn-primary" data-inv-action="equip-s2">2번 장착</button>` : `<button class="btn-primary" data-inv-action="equip">⚔️ 장착</button>`))) : ""}
           ${selectedItem.type === "consumable" ? `<button class="btn-primary" data-inv-action="use">즉시 사용</button>` : ""}
           ${canRotate ? `<button data-inv-action="rotate">🔄 회전</button>` : ""}
           ${sel.zone === "bag" && selectedItem.safeAllowed ? `<button class="btn-portal" data-inv-action="to-safe">🔒 보관함</button>` : ""}
@@ -299,6 +299,7 @@ export function renderInventoryOverlay({
     container: root.querySelector("#inv-modal-box"),
     grids: { bag: run.bagGrid, safe: run.safeGrid },
     readOnly,
+    classId: profile.classId,
     onTapGridItem: (zone, uid) => {
       if (run.selectedInv && run.selectedInv.zone === zone && run.selectedInv.uid === uid) {
         onSelectInv(null);

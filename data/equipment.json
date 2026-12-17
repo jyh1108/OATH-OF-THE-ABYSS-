@@ -26,7 +26,10 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
+      "modularIcon": "arming_sword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_arming_common",
@@ -54,7 +57,10 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
+      "modularIcon": "arming_sword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_sword_arming_uncommon",
@@ -83,7 +89,10 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
+      "modularIcon": "arming_sword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_sword_arming_rare",
@@ -112,7 +121,10 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
+      "modularIcon": "arming_sword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_sword_arming_epic",
@@ -141,7 +153,10 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
+      "modularIcon": "arming_sword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_sword_arming_legendary",
@@ -170,7 +185,10 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "arming_sword",
-      "modularIcon": "arming_sword"
+      "modularIcon": "arming_sword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_sword_rapier_poor",
@@ -198,7 +216,11 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "rapier",
-      "modularIcon": "rapier"
+      "modularIcon": "rapier",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_rapier_common",
@@ -227,7 +249,11 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "rapier",
-      "modularIcon": "rapier"
+      "modularIcon": "rapier",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_sword_rapier_uncommon",
@@ -256,7 +282,11 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "rapier",
-      "modularIcon": "rapier"
+      "modularIcon": "rapier",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_sword_rapier_rare",
@@ -285,7 +315,11 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "rapier",
-      "modularIcon": "rapier"
+      "modularIcon": "rapier",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_phantom_stiletto",
@@ -314,7 +348,11 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "rapier",
-      "modularIcon": "rapier"
+      "modularIcon": "rapier",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_sword_rapier_legendary",
@@ -343,7 +381,11 @@
       "twoHanded": false,
       "hand": "left",
       "modularWeapon": "rapier",
-      "modularIcon": "rapier"
+      "modularIcon": "rapier",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_longsword_2h_poor",
@@ -371,7 +413,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "greatsword",
-      "modularIcon": "greatsword"
+      "modularIcon": "greatsword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_longsword_2h_common",
@@ -400,7 +445,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "greatsword",
-      "modularIcon": "greatsword"
+      "modularIcon": "greatsword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_longsword_2h_uncommon",
@@ -429,7 +477,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "greatsword",
-      "modularIcon": "greatsword"
+      "modularIcon": "greatsword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_longsword_2h_rare",
@@ -458,7 +509,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "greatsword",
-      "modularIcon": "greatsword"
+      "modularIcon": "greatsword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_abyssal_claymore",
@@ -487,7 +541,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "greatsword",
-      "modularIcon": "greatsword"
+      "modularIcon": "greatsword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_sovereign_greatsword",
@@ -516,7 +573,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "greatsword",
-      "modularIcon": "greatsword"
+      "modularIcon": "greatsword",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_dagger_rondel_poor",
@@ -547,6 +607,11 @@
       "modularWeapon": "dagger",
       "modularIcon": "dagger",
       "extraClasses": [
+        "abyss_runecaster"
+      ],
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
         "abyss_runecaster"
       ]
     },
@@ -581,6 +646,11 @@
       "modularIcon": "dagger",
       "extraClasses": [
         "abyss_runecaster"
+      ],
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
+        "abyss_runecaster"
       ]
     },
     {
@@ -613,6 +683,11 @@
       "modularWeapon": "dagger",
       "modularIcon": "dagger",
       "extraClasses": [
+        "abyss_runecaster"
+      ],
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
         "abyss_runecaster"
       ]
     },
@@ -647,6 +722,11 @@
       "modularIcon": "dagger",
       "extraClasses": [
         "abyss_runecaster"
+      ],
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
+        "abyss_runecaster"
       ]
     },
     {
@@ -679,6 +759,11 @@
       "modularWeapon": "dagger",
       "modularIcon": "dagger",
       "extraClasses": [
+        "abyss_runecaster"
+      ],
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
         "abyss_runecaster"
       ]
     },
@@ -713,6 +798,11 @@
       "modularIcon": "dagger",
       "extraClasses": [
         "abyss_runecaster"
+      ],
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
+        "abyss_runecaster"
       ]
     },
     {
@@ -742,7 +832,11 @@
       "hand": "left",
       "armorPen": 20,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_sunforged_flail",
@@ -771,7 +865,11 @@
       "hand": "left",
       "armorPen": 20,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_mace_morning_uncommon",
@@ -801,7 +899,11 @@
       "hand": "left",
       "armorPen": 20,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_mace_morning_rare",
@@ -831,7 +933,11 @@
       "hand": "left",
       "armorPen": 20,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_seraphic_mace",
@@ -861,7 +967,11 @@
       "hand": "left",
       "armorPen": 20,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_mace_morning_legendary",
@@ -891,7 +1001,11 @@
       "hand": "left",
       "armorPen": 20,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_mace_hammer_poor",
@@ -920,7 +1034,11 @@
       "hand": "left",
       "armorPen": 10,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_mace_hammer_common",
@@ -949,7 +1067,11 @@
       "hand": "left",
       "armorPen": 10,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_warhammer_uncommon",
@@ -979,7 +1101,11 @@
       "hand": "left",
       "armorPen": 10,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_mace_hammer_rare",
@@ -1009,7 +1135,11 @@
       "hand": "left",
       "armorPen": 10,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_mace_hammer_epic",
@@ -1039,7 +1169,11 @@
       "hand": "left",
       "armorPen": 10,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_mace_hammer_legendary",
@@ -1069,7 +1203,11 @@
       "hand": "left",
       "armorPen": 10,
       "modularWeapon": "morningstar",
-      "modularIcon": "morningstar"
+      "modularIcon": "morningstar",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_bow_survival_basic",
@@ -1100,7 +1238,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "bow",
-      "modularIcon": "bow"
+      "modularIcon": "bow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_bow_survival",
@@ -1129,7 +1271,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "bow",
-      "modularIcon": "bow"
+      "modularIcon": "bow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_bow_survival_f_uncommon",
@@ -1158,7 +1304,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "bow",
-      "modularIcon": "bow"
+      "modularIcon": "bow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_bow_survival_f_rare",
@@ -1187,7 +1337,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "bow",
-      "modularIcon": "bow"
+      "modularIcon": "bow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_bow_survival_f_epic",
@@ -1216,7 +1370,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "bow",
-      "modularIcon": "bow"
+      "modularIcon": "bow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_bow_survival_f_legendary",
@@ -1245,7 +1403,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "bow",
-      "modularIcon": "bow"
+      "modularIcon": "bow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_bow_long_f_poor",
@@ -1274,7 +1436,11 @@
       "hand": "both",
       "armorPen": 4,
       "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
+      "modularIcon": "bow_and_arrow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_bow_long_f_common",
@@ -1303,7 +1469,11 @@
       "hand": "both",
       "armorPen": 4,
       "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
+      "modularIcon": "bow_and_arrow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_bow_long_f_uncommon",
@@ -1333,7 +1503,11 @@
       "hand": "both",
       "armorPen": 4,
       "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
+      "modularIcon": "bow_and_arrow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_obsidian_longbow",
@@ -1363,7 +1537,11 @@
       "hand": "both",
       "armorPen": 4,
       "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
+      "modularIcon": "bow_and_arrow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_bow_long_f_epic",
@@ -1393,7 +1571,11 @@
       "hand": "both",
       "armorPen": 4,
       "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
+      "modularIcon": "bow_and_arrow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_bow_long_f_legendary",
@@ -1423,7 +1605,11 @@
       "hand": "both",
       "armorPen": 4,
       "modularWeapon": "bow",
-      "modularIcon": "bow_and_arrow"
+      "modularIcon": "bow_and_arrow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_hunting_crossbow_basic",
@@ -1453,7 +1639,11 @@
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
       "modularIcon": "hand_crossbow",
-      "canOffhand": true
+      "canOffhand": true,
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_repeating_crossbow",
@@ -1484,7 +1674,11 @@
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
       "modularIcon": "hand_crossbow",
-      "canOffhand": true
+      "canOffhand": true,
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_hand_crossbow_uncommon",
@@ -1515,7 +1709,11 @@
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
       "modularIcon": "hand_crossbow",
-      "canOffhand": true
+      "canOffhand": true,
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_hand_crossbow_rare",
@@ -1546,7 +1744,11 @@
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
       "modularIcon": "hand_crossbow",
-      "canOffhand": true
+      "canOffhand": true,
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_hand_crossbow_epic",
@@ -1577,7 +1779,11 @@
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
       "modularIcon": "hand_crossbow",
-      "canOffhand": true
+      "canOffhand": true,
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_hand_crossbow_legendary",
@@ -1608,7 +1814,11 @@
       "armorPen": 12,
       "modularWeapon": "hand_crossbow",
       "modularIcon": "hand_crossbow",
-      "canOffhand": true
+      "canOffhand": true,
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider"
+      ]
     },
     {
       "id": "wpn_heavy_crossbow_poor",
@@ -1638,7 +1848,11 @@
       "hand": "both",
       "armorPen": 12,
       "modularWeapon": "crossbow",
-      "modularIcon": "crossbow"
+      "modularIcon": "crossbow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_heavy_crossbow_common",
@@ -1668,7 +1882,11 @@
       "hand": "both",
       "armorPen": 12,
       "modularWeapon": "crossbow",
-      "modularIcon": "crossbow"
+      "modularIcon": "crossbow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_heavy_crossbow_uncommon",
@@ -1698,7 +1916,11 @@
       "hand": "both",
       "armorPen": 12,
       "modularWeapon": "crossbow",
-      "modularIcon": "crossbow"
+      "modularIcon": "crossbow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_heavy_crossbow_rare",
@@ -1728,7 +1950,11 @@
       "hand": "both",
       "armorPen": 12,
       "modularWeapon": "crossbow",
-      "modularIcon": "crossbow"
+      "modularIcon": "crossbow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_starfall_arbalest",
@@ -1758,7 +1984,11 @@
       "hand": "both",
       "armorPen": 12,
       "modularWeapon": "crossbow",
-      "modularIcon": "crossbow"
+      "modularIcon": "crossbow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_heavy_crossbow_legendary",
@@ -1788,7 +2018,11 @@
       "hand": "both",
       "armorPen": 12,
       "modularWeapon": "crossbow",
-      "modularIcon": "crossbow"
+      "modularIcon": "crossbow",
+      "allowedClasses": [
+        "iron_mercenary",
+        "abyss_hunter"
+      ]
     },
     {
       "id": "wpn_battleaxe_basic",
@@ -1818,7 +2052,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "battleaxe",
-      "modularIcon": "battleaxe"
+      "modularIcon": "battleaxe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     },
     {
       "id": "wpn_greataxe_iron",
@@ -1847,7 +2085,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "battleaxe",
-      "modularIcon": "battleaxe"
+      "modularIcon": "battleaxe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     },
     {
       "id": "wpn_axe_battle_f_uncommon",
@@ -1876,7 +2118,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "battleaxe",
-      "modularIcon": "battleaxe"
+      "modularIcon": "battleaxe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     },
     {
       "id": "wpn_axe_battle_f_rare",
@@ -1905,7 +2151,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "battleaxe",
-      "modularIcon": "battleaxe"
+      "modularIcon": "battleaxe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     },
     {
       "id": "wpn_axe_battle_f_epic",
@@ -1934,7 +2184,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "battleaxe",
-      "modularIcon": "battleaxe"
+      "modularIcon": "battleaxe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     },
     {
       "id": "wpn_axe_battle_f_legendary",
@@ -1963,7 +2217,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "battleaxe",
-      "modularIcon": "battleaxe"
+      "modularIcon": "battleaxe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     },
     {
       "id": "wpn_halberd_f_poor",
@@ -1991,7 +2249,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "halberd"
+      "modularIcon": "halberd",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_halberd_f_common",
@@ -2020,7 +2281,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "halberd"
+      "modularIcon": "halberd",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_halberd_f_uncommon",
@@ -2049,7 +2313,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "halberd"
+      "modularIcon": "halberd",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_halberd_steel",
@@ -2078,7 +2345,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "halberd"
+      "modularIcon": "halberd",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_hemorrhage_reaper",
@@ -2107,7 +2377,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "halberd"
+      "modularIcon": "halberd",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_halberd_f_legendary",
@@ -2136,7 +2409,10 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "halberd"
+      "modularIcon": "halberd",
+      "allowedClasses": [
+        "iron_mercenary"
+      ]
     },
     {
       "id": "wpn_rune_staff_basic",
@@ -2169,6 +2445,10 @@
       "modularIcon": "mage_staff",
       "extraClasses": [
         "sanctum_inquisitor"
+      ],
+      "allowedClasses": [
+        "sanctum_inquisitor",
+        "abyss_runecaster"
       ]
     },
     {
@@ -2200,6 +2480,10 @@
       "modularIcon": "mage_staff",
       "extraClasses": [
         "sanctum_inquisitor"
+      ],
+      "allowedClasses": [
+        "sanctum_inquisitor",
+        "abyss_runecaster"
       ]
     },
     {
@@ -2232,6 +2516,10 @@
       "modularIcon": "mage_staff",
       "extraClasses": [
         "sanctum_inquisitor"
+      ],
+      "allowedClasses": [
+        "sanctum_inquisitor",
+        "abyss_runecaster"
       ]
     },
     {
@@ -2264,6 +2552,10 @@
       "modularIcon": "mage_staff",
       "extraClasses": [
         "sanctum_inquisitor"
+      ],
+      "allowedClasses": [
+        "sanctum_inquisitor",
+        "abyss_runecaster"
       ]
     },
     {
@@ -2296,6 +2588,10 @@
       "modularIcon": "mage_staff",
       "extraClasses": [
         "sanctum_inquisitor"
+      ],
+      "allowedClasses": [
+        "sanctum_inquisitor",
+        "abyss_runecaster"
       ]
     },
     {
@@ -2328,6 +2624,10 @@
       "modularIcon": "mage_staff",
       "extraClasses": [
         "sanctum_inquisitor"
+      ],
+      "allowedClasses": [
+        "sanctum_inquisitor",
+        "abyss_runecaster"
       ]
     },
     {
@@ -2357,7 +2657,12 @@
       "isShield": false,
       "armorPen": 3,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_dagger_twin",
@@ -2387,7 +2692,12 @@
       "isShield": false,
       "armorPen": 3,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_dagger_f_uncommon",
@@ -2417,7 +2727,12 @@
       "isShield": false,
       "armorPen": 3,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_dagger_f_rare",
@@ -2447,7 +2762,12 @@
       "isShield": false,
       "armorPen": 3,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_dagger_f_epic",
@@ -2477,7 +2797,12 @@
       "isShield": false,
       "armorPen": 3,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_dagger_f_legendary",
@@ -2507,7 +2832,12 @@
       "isShield": false,
       "armorPen": 3,
       "modularWeapon": "dagger",
-      "modularIcon": "dagger"
+      "modularIcon": "dagger",
+      "allowedClasses": [
+        "iron_mercenary",
+        "shadow_raider",
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_crystal_orb_poor",
@@ -2536,7 +2866,10 @@
       "hand": "right",
       "isShield": false,
       "modularWeapon": "crystal_orb",
-      "modularIcon": "crystal_orb"
+      "modularIcon": "crystal_orb",
+      "allowedClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_void_prism",
@@ -2565,7 +2898,10 @@
       "hand": "right",
       "isShield": false,
       "modularWeapon": "crystal_orb",
-      "modularIcon": "crystal_orb"
+      "modularIcon": "crystal_orb",
+      "allowedClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_crystal_orb_uncommon",
@@ -2594,7 +2930,10 @@
       "hand": "right",
       "isShield": false,
       "modularWeapon": "crystal_orb",
-      "modularIcon": "crystal_orb"
+      "modularIcon": "crystal_orb",
+      "allowedClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_blood_chalice",
@@ -2624,7 +2963,10 @@
       "hand": "right",
       "isShield": false,
       "modularWeapon": "crystal_orb",
-      "modularIcon": "crystal_orb"
+      "modularIcon": "crystal_orb",
+      "allowedClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_crystal_orb_epic",
@@ -2654,7 +2996,10 @@
       "hand": "right",
       "isShield": false,
       "modularWeapon": "crystal_orb",
-      "modularIcon": "crystal_orb"
+      "modularIcon": "crystal_orb",
+      "allowedClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_eye_of_abyss",
@@ -2684,7 +3029,10 @@
       "hand": "right",
       "isShield": false,
       "modularWeapon": "crystal_orb",
-      "modularIcon": "crystal_orb"
+      "modularIcon": "crystal_orb",
+      "allowedClasses": [
+        "abyss_runecaster"
+      ]
     },
     {
       "id": "off_shield_heater_f_poor",
@@ -2713,7 +3061,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "kite_shield",
-      "modularIcon": "kite_shield"
+      "modularIcon": "kite_shield",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_shield_heater_f_common",
@@ -2742,7 +3094,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "kite_shield",
-      "modularIcon": "kite_shield"
+      "modularIcon": "kite_shield",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_shield_heater_f_uncommon",
@@ -2772,7 +3128,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "kite_shield",
-      "modularIcon": "kite_shield"
+      "modularIcon": "kite_shield",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_tower_shield",
@@ -2802,7 +3162,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "kite_shield",
-      "modularIcon": "kite_shield"
+      "modularIcon": "kite_shield",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_shield_heater_f_epic",
@@ -2832,7 +3196,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "kite_shield",
-      "modularIcon": "kite_shield"
+      "modularIcon": "kite_shield",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_shield_heater_f_legendary",
@@ -2862,7 +3230,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "kite_shield",
-      "modularIcon": "kite_shield"
+      "modularIcon": "kite_shield",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_shield_basic",
@@ -2891,7 +3263,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "round_buckler",
-      "modularIcon": "round_buckler"
+      "modularIcon": "round_buckler",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_shield_light_f_common",
@@ -2921,7 +3297,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "round_buckler",
-      "modularIcon": "round_buckler"
+      "modularIcon": "round_buckler",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_shield_light_f_uncommon",
@@ -2951,7 +3331,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "round_buckler",
-      "modularIcon": "round_buckler"
+      "modularIcon": "round_buckler",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_sanctum_aegis",
@@ -2981,7 +3365,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "round_buckler",
-      "modularIcon": "round_buckler"
+      "modularIcon": "round_buckler",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_shield_light_f_epic",
@@ -3011,7 +3399,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "round_buckler",
-      "modularIcon": "round_buckler"
+      "modularIcon": "round_buckler",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "off_shield_light_f_legendary",
@@ -3041,7 +3433,11 @@
       "hand": "right",
       "isShield": true,
       "modularWeapon": "round_buckler",
-      "modularIcon": "round_buckler"
+      "modularIcon": "round_buckler",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "head_cloth_f_poor",
@@ -7506,7 +7902,11 @@
       "classId": "sanctum_inquisitor",
       "visualArchetype": "shield_light",
       "modularWeapon": "round_buckler",
-      "modularIcon": "round_buckler"
+      "modularIcon": "round_buckler",
+      "allowedClasses": [
+        "iron_mercenary",
+        "sanctum_inquisitor"
+      ]
     },
     {
       "id": "wpn_scythe_blood_poor",
@@ -7535,7 +7935,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "blood_scythe"
+      "modularIcon": "blood_scythe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     },
     {
       "id": "wpn_scythe_blood_common",
@@ -7564,7 +7968,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "blood_scythe"
+      "modularIcon": "blood_scythe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     },
     {
       "id": "wpn_scythe_blood_uncommon",
@@ -7594,7 +8002,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "blood_scythe"
+      "modularIcon": "blood_scythe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     },
     {
       "id": "wpn_scythe_blood_rare",
@@ -7624,7 +8036,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "blood_scythe"
+      "modularIcon": "blood_scythe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     },
     {
       "id": "wpn_scythe_blood_epic",
@@ -7654,7 +8070,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "blood_scythe"
+      "modularIcon": "blood_scythe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     },
     {
       "id": "wpn_scythe_blood_legendary",
@@ -7684,7 +8104,11 @@
       "twoHanded": true,
       "hand": "both",
       "modularWeapon": "halberd",
-      "modularIcon": "blood_scythe"
+      "modularIcon": "blood_scythe",
+      "allowedClasses": [
+        "iron_mercenary",
+        "blood_oathbound"
+      ]
     }
   ],
   "treasures": [

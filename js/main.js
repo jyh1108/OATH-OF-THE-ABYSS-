@@ -216,7 +216,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.64";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.65";
       }
     }
   }
@@ -823,6 +823,8 @@ function makeBagEquipPayload(inst) {
     icon: getSlotIcon(inst.slot),
     slot: inst.slot,
     twoHanded: Boolean(inst.twoHanded),
+    canOffhand: Boolean(inst.canOffhand),
+    allowedClasses: Array.isArray(inst.allowedClasses) ? [...inst.allowedClasses] : null,
     visualArchetype: inst.visualArchetype || null,
     armorPen: inst.armorPen || 0,
     rarity: inst.rarity,
@@ -870,7 +872,7 @@ function equipBagItemInRun(bagUid, preferredSlotKey = null) {
     }
   }
 
-  if (!canEquipItemToSlot({ kind: "equipment", ...newDef }, targetSlot)) return false;
+  if (!canEquipItemToSlot({ kind: "equipment", ...newDef }, targetSlot, app.profile.classId)) { soundFx.playClassSelect("locked"); return false; }
 
   // 교체로 인해 가방으로 돌아올 기존 장착 아이템 목록 수집
   const toReturn = [];
@@ -956,7 +958,7 @@ function equipBagItemInRun(bagUid, preferredSlotKey = null) {
 function moveEquippedInRun(fromSlotKey, toSlotKey) {
   if (!app.run || app.screen === "combat") return false;
   const srcInst = getEquippedSlotInstance(app.profile, fromSlotKey, app.data);
-  if (!srcInst || !canEquipItemToSlot({ kind: "equipment", ...srcInst }, toSlotKey)) return false;
+  if (!srcInst || !canEquipItemToSlot({ kind: "equipment", ...srcInst }, toSlotKey, app.profile.classId)) { soundFx.playClassSelect("locked"); return false; }
 
   if (fromSlotKey === toSlotKey) return false;
   const toSetNum = getSlotSetNum(toSlotKey);

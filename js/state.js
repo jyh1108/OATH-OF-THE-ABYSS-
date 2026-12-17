@@ -16,6 +16,7 @@ import {
   normalizeEquipInstance,
   rollEquipmentInstance,
   calcCharacterTotalStats,
+  canClassEquipItem,
   getSlotIcon
 } from "./engine/equipmentStats.js";
 
@@ -218,6 +219,19 @@ function hydrateCharacter(rawChar, data) {
       merged.equipped.offhand = base.equipped.offhand;
     }
   }
+  // v0.65 직업별 무기 제한 안전 마이그레이션: 기존 세이브에 현재 직업 착용 불가 무기가 장착돼 있으면 창고로 안전 이동
+  ["weapon", "offhand", "weapon2", "offhand2"].forEach((sKey) => {
+    const rawSlot = merged.equipped && merged.equipped[sKey];
+    if (!rawSlot) return;
+    const itemId = typeof rawSlot === "string" ? rawSlot : rawSlot.id;
+    const def = data && data.itemMap ? data.itemMap[itemId] : null;
+    if (def && !canClassEquipItem(def, merged.classId)) {
+      if (!def.freeBasic) {
+        merged.stash.push(normalizeEquipInstance(rawSlot, data));
+      }
+      merged.equipped[sKey] = null;
+    }
+  });
   merged._v054StarterFixed = true;
   return ensureHideoutFields(merged);
 }

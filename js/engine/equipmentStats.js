@@ -143,8 +143,76 @@ export function getSlotSetNum(slotKey) {
   return 0;
 }
 
-export function canEquipItemToSlot(item, targetSlotKey) {
+
+export const CLASS_EQUIP_LABELS = {
+  iron_mercenary: "파이터",
+  shadow_raider: "도적",
+  sanctum_inquisitor: "성직자",
+  abyss_runecaster: "마법사",
+  blood_oathbound: "바바리안",
+  abyss_hunter: "레인저"
+};
+
+/**
+ * 무기/보조무기의 착용 가능 직업 목록 반환 (방어구·장신구는 null -> 전 직업 착용 가능)
+ * - 데이터에 allowedClasses가 있으면 그대로 사용
+ * - 구버전 인벤토리/그리드 페이로드에도 안전하게 적용되도록 visualArchetype 기반 폴백 포함
+ */
+export function getItemAllowedClasses(item) {
+  if (!item) return null;
+  const slot = normalizeSlotKey(item.slot);
+  if (slot !== "weapon" && slot !== "offhand") return null;
+  if (Array.isArray(item.allowedClasses) && item.allowedClasses.length > 0) {
+    return item.allowedClasses;
+  }
+  const arch = item.visualArchetype || "";
+  const twoH = Boolean(item.twoHanded);
+  if (arch === "sword_arming" || arch === "sword_falchion" || arch === "polearm_halberd") {
+    return ["iron_mercenary"];
+  }
+  if (arch === "axe_battle" || arch === "scythe_blood") {
+    return ["iron_mercenary", "blood_oathbound"];
+  }
+  if (arch === "mace_hammer" || arch === "mace_morning" || arch === "shield_light" || arch === "shield_heater") {
+    return ["iron_mercenary", "sanctum_inquisitor"];
+  }
+  if (arch === "dagger_rondel" || arch === "dagger_stiletto" || arch === "sword_short") {
+    return ["iron_mercenary", "shadow_raider", "abyss_runecaster"];
+  }
+  if (arch === "sword_rapier") {
+    return ["iron_mercenary", "shadow_raider"];
+  }
+  if (arch === "crossbow") {
+    return twoH ? ["iron_mercenary", "abyss_hunter"] : ["iron_mercenary", "shadow_raider"];
+  }
+  if (arch === "bow_survival" || arch === "bow_long" || arch === "bow_recurve") {
+    return ["iron_mercenary", "abyss_hunter"];
+  }
+  if (arch === "magic_staff") {
+    return ["sanctum_inquisitor", "abyss_runecaster"];
+  }
+  if (arch === "magic_crystal_ball") {
+    return ["abyss_runecaster"];
+  }
+  return null;
+}
+
+export function canClassEquipItem(item, classId = null) {
+  if (!item || !classId) return true;
+  const allowed = getItemAllowedClasses(item);
+  if (!allowed || allowed.length === 0) return true;
+  return allowed.includes(classId);
+}
+
+export function formatAllowedClasses(item) {
+  const allowed = getItemAllowedClasses(item);
+  if (!allowed || allowed.length === 0) return "";
+  return allowed.map((cid) => CLASS_EQUIP_LABELS[cid] || cid).join(" · ");
+}
+
+export function canEquipItemToSlot(item, targetSlotKey, classId = null) {
   if (!item || item.kind !== "equipment") return false;
+  if (classId && !canClassEquipItem(item, classId)) return false;
   const itemSlot = normalizeSlotKey(item.slot);
   if (itemSlot === "weapon") {
     if (targetSlotKey === "weapon" || targetSlotKey === "weapon2") return true;

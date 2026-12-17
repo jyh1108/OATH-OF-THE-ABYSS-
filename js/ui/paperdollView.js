@@ -6,6 +6,8 @@ import {
   calcProfileEquipmentStats,
   checkDungeonEntry,
   getBaseFixedStats,
+  canClassEquipItem,
+  formatAllowedClasses,
   formatStatEntries,
   formatAffixList,
   getSlotIcon
@@ -528,7 +530,7 @@ const CAPE_COLOR_KO = {
   dark_gray: "회색"
 };
 
-export function renderEquipStatBlockHtml(itemDef, affixes = [], rarityOverride = null) {
+export function renderEquipStatBlockHtml(itemDef, affixes = [], rarityOverride = null, currentClassId = null) {
   const fixedList = formatStatEntries(getBaseFixedStats(itemDef, rarityOverride || (itemDef && itemDef.rarity)));
   const affixList = formatAffixList(affixes);
   const matInfo = itemDef && itemDef.modularMaterial ? MATERIAL_BADGE_MAP[itemDef.modularMaterial] : null;
@@ -551,8 +553,15 @@ export function renderEquipStatBlockHtml(itemDef, affixes = [], rarityOverride =
           itemDef.isShield ? "🛡️ 오른손 방패" : "🗡️ 오른손 보조무기"
         }</span>`
       : "";
+  const allowedClassesText = formatAllowedClasses(itemDef);
+  const classAllowedOk = !currentClassId || canClassEquipItem(itemDef, currentClassId);
+  const classReqBadge = allowedClassesText
+    ? classAllowedOk
+      ? `<span class="badge equip-class-ok" style="margin-bottom:4px;margin-right:4px;">👤 가능 직업: ${allowedClassesText}</span>`
+      : `<span class="badge equip-class-locked" style="margin-bottom:4px;margin-right:4px;">🚫 착용 불가 · 가능 직업: ${allowedClassesText}</span>`
+    : "";
   return `
-    ${matBadge}${handBadge}${penBadge}
+    ${matBadge}${handBadge}${penBadge}${classReqBadge}
     ${
       fixedList.length
         ? `<div class="insp-stat-block fixed">

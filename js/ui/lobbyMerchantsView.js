@@ -2,7 +2,7 @@ import { soundFx } from "../soundFx.js";
 import { renderItemArtSvg } from "./itemArt.js";
 import { saveProfile, buildLobbyStashGrid } from "../state.js";
 import { getRarityInfo } from "../engine/rarity.js";
-import { rollEquipmentInstance, getSlotIcon, getSlotLabel, getBaseFixedStats, formatStatEntries } from "../engine/equipmentStats.js";
+import { rollEquipmentInstance, getSlotIcon, getSlotLabel, getBaseFixedStats, formatStatEntries, canClassEquipItem, formatAllowedClasses } from "../engine/equipmentStats.js";
 import { getQuestProgress, claimQuestReward } from "../engine/quests.js";
 
 let blacksmithFilter = "class"; // "class" | "all"
@@ -73,7 +73,7 @@ export function renderLobbyMerchants({
     const accSlots3 = new Set(["cloak", "neck", "ring"]);
     const isClassWeapon = (i) =>
       (i.slot === "weapon" || i.slot === "offhand") &&
-      (i.classId === profile.classId || i.classId === "neutral" || (Array.isArray(i.extraClasses) && i.extraClasses.includes(profile.classId)));
+      canClassEquipItem(i, profile.classId);
 
     const filtered =
       blacksmithFilter === "class"
@@ -127,8 +127,10 @@ export function renderLobbyMerchants({
             const canBuy = profile.gold >= item.value;
             const rarInfo = getRarityInfo(item.rarity);
             const fixedSummary = formatStatEntries(getBaseFixedStats(item)).slice(0, 2).join(" · ");
+            const allowedLabel = formatAllowedClasses(item);
+            const classCanWear = canClassEquipItem(item, profile.classId);
             return `
-              <button class="stash-item-card rarity-box-${rarInfo.id}" data-buy-item="${item.id}" ${canBuy ? "" : "disabled"}>
+              <button class="stash-item-card rarity-box-${rarInfo.id} ${classCanWear ? "" : "is-class-locked"}" data-buy-item="${item.id}" ${canBuy ? "" : "disabled"}>
                 <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
                   <span class="badge">${getSlotIcon(item.slot)} ${getSlotLabel(item.slot)}</span>
                   ${item.modularMaterial ? `<span class="badge">${{cloth:"천",leather:"가죽",chainmail:"사슬",plate:"판금"}[item.modularMaterial] || item.modularMaterial}</span>` : item.slot === "cloak" ? `<span class="badge">천</span>` : ""}
@@ -142,6 +144,11 @@ export function renderLobbyMerchants({
                     ${item.armorPen > 0 ? `<span style="font-size:0.64rem;color:#fca5a5;">방관 ${item.armorPen}%</span>` : ""}
                   </div>
                 </div>
+                ${
+                  allowedLabel
+                    ? `<span class="shop-class-req ${classCanWear ? "ok" : "locked"}">${classCanWear ? `👤 ${allowedLabel}` : `🚫 착용 불가 (${allowedLabel})`}</span>`
+                    : ""
+                }
                 <span class="muted" style="font-size:0.7rem;">${fixedSummary || item.desc}</span>
                 ${rarInfo.affixCount > 0 ? `<span style="font-size:0.68rem;color:#93c5fd;">✦ 랜덤 옵션 +${rarInfo.affixCount}개</span>` : `<span class="muted" style="font-size:0.66rem;">고정 스탯 전용</span>`}
                 <span style="color:var(--accent-torch);font-size:0.78rem;font-weight:700;">

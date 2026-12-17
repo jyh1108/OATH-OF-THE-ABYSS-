@@ -9,7 +9,8 @@ import {
   getActiveWeaponResonances,
   rollEquipmentInstance,
   getScaledItemValue,
-  getSlotIcon
+  getSlotIcon,
+  canClassEquipItem
 } from "./equipmentStats.js";
 
 export function createDungeonRun(profile, data, mode = "normal") {
@@ -184,7 +185,7 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
     const tierPool = allNonBasic.filter((i) => i.rarity === rolledRarity);
     const baseTierPool = tierPool.length > 0 ? tierPool : allNonBasic;
     const classEquip = classId
-      ? baseTierPool.filter((i) => i.classId === classId || i.classId === "neutral" || (Array.isArray(i.extraClasses) && i.extraClasses.includes(classId)))
+      ? baseTierPool.filter((i) => (i.slot === "weapon" || i.slot === "offhand") ? canClassEquipItem(i, classId) : true)
       : [];
     const sourcePool = classEquip.length > 0 && Math.random() < 0.78 ? classEquip : baseTierPool;
 
@@ -202,6 +203,8 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
       icon: getSlotIcon(chosen.slot),
       slot: chosen.slot,
       twoHanded: Boolean(chosen.twoHanded),
+      canOffhand: Boolean(chosen.canOffhand),
+      allowedClasses: Array.isArray(chosen.allowedClasses) ? [...chosen.allowedClasses] : null,
       visualArchetype: chosen.visualArchetype || null,
       modularMaterial: chosen.modularMaterial || null,
       modularCape: chosen.modularCape || null,

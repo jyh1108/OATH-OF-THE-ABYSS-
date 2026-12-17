@@ -28,6 +28,7 @@ import {
   getWeaponSetKeys,
   getSlotSetNum,
   canEquipItemToSlot,
+  canClassEquipItem,
   getInstanceGearScore,
   getScaledItemValue,
   rollEquipmentInstance,
@@ -138,7 +139,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
             </div>
           </div>
           <p class="muted" style="margin-top:3px;font-size:0.7rem;">${eq.desc}</p>
-          ${renderEquipStatBlockHtml(eq, eq.affixes, eq.rarity)}
+          ${renderEquipStatBlockHtml(eq, eq.affixes, eq.rarity, profile.classId)}
         </div>
       `;
     }
@@ -162,7 +163,9 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
           <span class="badge">${item.w}×${item.h} · ${(def ? getScaledItemValue(def, item.rarity) : item.value) * (item.qty || 1)}G</span>
           <div style="margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;">
             ${
-              isEq && def && def.canOffhand
+              isEq && !canClassEquipItem(def || item, profile.classId)
+                ? `<span class="badge equip-class-locked">🚫 착용 불가</span>`
+                : isEq && def && def.canOffhand
                 ? `<button class="btn-primary btn-inv-tool" data-lobby-action="equip-s1">1번 주</button>
                    <button class="btn-primary btn-inv-tool" data-lobby-action="equip-s1-off">1번 보조</button>
                    <button class="btn-primary btn-inv-tool" data-lobby-action="equip-s2">2번 주</button>
@@ -181,7 +184,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
           </div>
         </div>
         <p class="muted" style="margin-top:3px;font-size:0.7rem;">${item.desc}</p>
-        ${def ? renderEquipStatBlockHtml(def, item.affixes, item.rarity) : ""}
+        ${def ? renderEquipStatBlockHtml(def, item.affixes, item.rarity, profile.classId) : ""}
       </div>
     `;
   };
@@ -198,6 +201,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
           selected: lobbyInvSelection,
           activeLeftTab,
           readOnly: false,
+    classId: profile.classId,
           allowStarterDrag: true,
           onShowDeckBtn: true
         })}
@@ -353,7 +357,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
       }
     }
 
-    if (!canEquipItemToSlot({ kind: "equipment", ...def }, targetSlot)) return;
+    if (!canEquipItemToSlot({ kind: "equipment", ...def }, targetSlot, profile.classId)) { soundFx.playClassSelect("locked"); return; }
 
     const newInstObj = {
       instId: item.instId,
@@ -401,7 +405,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
 
   const moveBetweenEquipSlots = (fromSlotKey, toSlotKey) => {
     const srcInst = getEquippedSlotInstance(profile, fromSlotKey, data);
-    if (!srcInst || !canEquipItemToSlot({ kind: "equipment", ...srcInst }, toSlotKey)) return;
+    if (!srcInst || !canEquipItemToSlot({ kind: "equipment", ...srcInst }, toSlotKey, profile.classId)) { soundFx.playClassSelect("locked"); return; }
 
     if (fromSlotKey === toSlotKey) return;
     const toSetNum = getSlotSetNum(toSlotKey);
@@ -656,6 +660,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
     container: root.querySelector("#lobby-inv-root"),
     grids: { [currentZone]: currentGrid },
     readOnly: false,
+    classId: profile.classId,
     onTapGridItem: (zone, uid) => {
       if (lobbyInvSelection && lobbyInvSelection.zone === zone && lobbyInvSelection.uid === uid) {
         lobbyInvSelection = null;

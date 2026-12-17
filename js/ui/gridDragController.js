@@ -5,7 +5,7 @@
  */
 import { resolveSmartPlacement, getItemMaxStack } from "../engine/gridInventory.js";
 import { getRarityInfo } from "../engine/rarity.js";
-import { canEquipItemToSlot } from "../engine/equipmentStats.js";
+import { canEquipItemToSlot, canClassEquipItem } from "../engine/equipmentStats.js";
 import { renderItemArtSvg } from "./itemArt.js";
 import { soundFx } from "../soundFx.js";
 
@@ -27,6 +27,7 @@ export function bindTetrisInventoryDrag({
   container,
   grids,
   readOnly = false,
+  classId = null,
   onTapGridItem,
   onTapEquipSlot,
   onDropToGrid,
@@ -209,11 +210,12 @@ export function bindTetrisInventoryDrag({
         if (slot.mergedSet > 0 && item.kind === "equipment" && item.slot === "offhand") {
           targetSlotKey = slot.mergedSet === 2 ? "offhand2" : "offhand";
         }
-        const canEquip = canEquipItemToSlot(item, targetSlotKey);
+        const classOk = !classId || canClassEquipItem(item, classId);
+        const canEquip = classOk && canEquipItemToSlot(item, targetSlotKey, classId);
         clearGridPreview();
         setHighlight(slot.el, canEquip ? "equip-drop-valid" : "equip-drop-invalid");
 
-        let label = "✖ 불가";
+        let label = classOk ? "✖ 불가" : "🚫 직업 불가";
         if (canEquip) {
           if (item.slot === "weapon" && item.twoHanded) {
             const setN = targetSlotKey === "weapon2" || targetSlotKey === "offhand2" ? 2 : 1;

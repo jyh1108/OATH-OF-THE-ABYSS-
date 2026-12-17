@@ -1909,3 +1909,17 @@ border: 1.5px solid var(--accent-torch);
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/* v0.65 무기 착용 가능 직업 / 착용 불가 배지 */
+.badge.equip-class-ok {
+  color: #fde68a;
+  background: rgba(54, 38, 16, 0.72);
+  border-color: rgba(212, 168, 92, 0.55);
+}
+
+.badge.equip-class-locked {
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.78);
+  border-color: rgba(248, 113, 113, 0.72);
+  font-weight: 800;
+}
