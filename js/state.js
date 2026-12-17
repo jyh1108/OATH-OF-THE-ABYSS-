@@ -219,8 +219,8 @@ function hydrateCharacter(rawChar, data) {
       merged.equipped.offhand = base.equipped.offhand;
     }
   }
-  // v0.65 직업별 무기 제한 안전 마이그레이션: 기존 세이브에 현재 직업 착용 불가 무기가 장착돼 있으면 창고로 안전 이동
-  ["weapon", "offhand", "weapon2", "offhand2"].forEach((sKey) => {
+  // v0.66 직업별 무기·판금 방어구 제한 안전 마이그레이션: 착용 불가 장비가 장착돼 있으면 창고로 안전 이동
+  ["weapon", "offhand", "weapon2", "offhand2", "head", "chest", "legs", "hands", "feet"].forEach((sKey) => {
     const rawSlot = merged.equipped && merged.equipped[sKey];
     if (!rawSlot) return;
     const itemId = typeof rawSlot === "string" ? rawSlot : rawSlot.id;

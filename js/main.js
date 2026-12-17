@@ -216,7 +216,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.65";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.66";
       }
     }
   }
@@ -826,6 +826,7 @@ function makeBagEquipPayload(inst) {
     canOffhand: Boolean(inst.canOffhand),
     allowedClasses: Array.isArray(inst.allowedClasses) ? [...inst.allowedClasses] : null,
     visualArchetype: inst.visualArchetype || null,
+    modularMaterial: inst.modularMaterial || null,
     armorPen: inst.armorPen || 0,
     rarity: inst.rarity,
     affixes: Array.isArray(inst.affixes) ? inst.affixes : [],

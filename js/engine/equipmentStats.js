@@ -153,19 +153,37 @@ export const CLASS_EQUIP_LABELS = {
   abyss_hunter: "레인저"
 };
 
+const PLATE_ARMOR_SLOTS = new Set(["head", "chest", "legs", "hands", "feet"]);
+const PLATE_ARMOR_ARCHETYPES = new Set([
+  "head_helmet",
+  "chest_armor",
+  "legs_greaves",
+  "hands_gauntlets",
+  "feet_boots"
+]);
+
 /**
- * 무기/보조무기의 착용 가능 직업 목록 반환 (방어구·장신구는 null -> 전 직업 착용 가능)
+ * 장비(무기·보조무기·판금 방어구)의 착용 가능 직업 목록 반환 (제한 없는 장비는 null -> 전 직업 착용 가능)
  * - 데이터에 allowedClasses가 있으면 그대로 사용
- * - 구버전 인벤토리/그리드 페이로드에도 안전하게 적용되도록 visualArchetype 기반 폴백 포함
+ * - 구버전 인벤토리/그리드 페이로드에도 안전하게 적용되도록 visualArchetype/modularMaterial 기반 폴백 포함
  */
 export function getItemAllowedClasses(item) {
   if (!item) return null;
-  const slot = normalizeSlotKey(item.slot);
-  if (slot !== "weapon" && slot !== "offhand") return null;
   if (Array.isArray(item.allowedClasses) && item.allowedClasses.length > 0) {
     return item.allowedClasses;
   }
+  const slot = normalizeSlotKey(item.slot);
   const arch = item.visualArchetype || "";
+
+  // 판금 방어구: 파이터(철갑 용병) · 성직자(성역의 심판관)만 착용 가능
+  if (PLATE_ARMOR_SLOTS.has(slot)) {
+    if (item.modularMaterial === "plate" || PLATE_ARMOR_ARCHETYPES.has(arch)) {
+      return ["iron_mercenary", "sanctum_inquisitor"];
+    }
+    return null;
+  }
+
+  if (slot !== "weapon" && slot !== "offhand") return null;
   const twoH = Boolean(item.twoHanded);
   if (arch === "sword_arming" || arch === "sword_falchion" || arch === "polearm_halberd") {
     return ["iron_mercenary"];

@@ -185,7 +185,7 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
     const tierPool = allNonBasic.filter((i) => i.rarity === rolledRarity);
     const baseTierPool = tierPool.length > 0 ? tierPool : allNonBasic;
     const classEquip = classId
-      ? baseTierPool.filter((i) => (i.slot === "weapon" || i.slot === "offhand") ? canClassEquipItem(i, classId) : true)
+      ? baseTierPool.filter((i) => canClassEquipItem(i, classId))
       : [];
     const sourcePool = classEquip.length > 0 && Math.random() < 0.78 ? classEquip : baseTierPool;
 
