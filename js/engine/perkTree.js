@@ -243,6 +243,9 @@ export function calcPerkTreeBonuses(profile, data) {
     lifestealBonusPct: 0,
     bleedBonusDamage: 0,
     selfHarmBlockBonus: 0,
+    startCombatRunes: 0,
+    runeSpendDmgPct: 0,
+    runeSpendBlock: 0,
     activeKeystones: []
   };
   if (!profile || !data) return b;

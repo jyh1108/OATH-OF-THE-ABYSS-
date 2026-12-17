@@ -1086,6 +1086,195 @@
           }
         ]
       }
+    },
+    "abyss_runecaster": {
+      "classId": "abyss_runecaster",
+      "title": "심연의 룬술사 비전 트리",
+      "subtitle": "포인트를 5pt 이상 투자할 때마다 상위 티어가 해금되며, Lv.10 · 20 · 30에 핵심 퍽을 자유롭게 선택할 수 있습니다.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "1티어 · 비전의 기초",
+          "minSpent": 0,
+          "nodes": [
+            {
+              "id": "mage_t1_start_runes",
+              "name": "마력의 원천",
+              "icon": "🔮",
+              "maxPoints": 3,
+              "effectKey": "startCombatRunes",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "전투 시작 시 룬 충전 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "mage_t1_hp",
+              "name": "비전 체질",
+              "icon": "❤️",
+              "maxPoints": 3,
+              "effectKey": "bonusHp",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "최대 체력 +2 / pt (최대 +6)"
+            },
+            {
+              "id": "mage_t1_start_block",
+              "name": "에테르 외투",
+              "icon": "🛡️",
+              "maxPoints": 3,
+              "effectKey": "startCombatBlock",
+              "perPointValue": 2,
+              "unit": "",
+              "desc": "전투 시작 시 방어도 +2 / pt (최대 +6)"
+            }
+          ]
+        },
+        {
+          "tier": 2,
+          "name": "2티어 · 주문 숙련",
+          "minSpent": 5,
+          "nodes": [
+            {
+              "id": "mage_t2_magic_dmg",
+              "name": "비전 증폭",
+              "icon": "✨",
+              "maxPoints": 3,
+              "effectKey": "magicDamageBonus",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "마법 공격 피해 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "mage_t2_block",
+              "name": "마력 결계",
+              "icon": "💠",
+              "maxPoints": 3,
+              "effectKey": "blockCardBonus",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "방어 카드 사용 시 방어도 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "mage_t2_rune_pct",
+              "name": "과충전 숙련",
+              "icon": "⚡",
+              "maxPoints": 3,
+              "effectKey": "runeSpendDmgPct",
+              "perPointValue": 10,
+              "unit": "%",
+              "desc": "룬 소모·과충전 추가 피해 +10% / pt (최대 +30%)"
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "name": "3티어 · 공허의 지식",
+          "minSpent": 10,
+          "nodes": [
+            {
+              "id": "mage_t3_rune_block",
+              "name": "룬 수호막",
+              "icon": "🔰",
+              "maxPoints": 3,
+              "effectKey": "runeSpendBlock",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "룬을 소모할 때마다 방어도 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "mage_t3_move_block",
+              "name": "위상 보법",
+              "icon": "💨",
+              "maxPoints": 3,
+              "effectKey": "moveBlockBonus",
+              "perPointValue": 1,
+              "unit": "",
+              "desc": "이동·후퇴 카드 사용 시 방어도 +1 / pt (최대 +3)"
+            },
+            {
+              "id": "mage_t3_victory_torch",
+              "name": "별빛 등불",
+              "icon": "🕯️",
+              "maxPoints": 3,
+              "effectKey": "victoryTorchGain",
+              "perPointValue": 4,
+              "unit": "%",
+              "desc": "전투 승리 시 횃불 +4% / pt 회복 (최대 +12%)"
+            }
+          ]
+        }
+      ],
+      "keystones": {
+        "10": [
+          {
+            "id": "ks_mage_10_arcane_resonance",
+            "name": "비전 공명",
+            "icon": "🔮",
+            "tag": "공용·생존 빌드",
+            "desc": "전투 시작 시 룬 충전 +2, 룬을 소모할 때마다 방어도 +4 획득."
+          },
+          {
+            "id": "ks_mage_10_staff_flow",
+            "name": "지맥 순환",
+            "icon": "🪄",
+            "tag": "비전 지팡이 빌드",
+            "desc": "매 턴 시작 시 룬 충전 +1, 사거리 3칸 이상에서 가하는 마법 공격 피해 +3."
+          },
+          {
+            "id": "ks_mage_10_spellblade_tempo",
+            "name": "마검사 리듬",
+            "icon": "🗡️",
+            "tag": "단검·수정구 빌드",
+            "desc": "1~2칸 공격 피해 +2, 0~1코스트 카드 사용 시 룬 충전 +1 (턴당 최대 2회 · 마검사 공명과 중첩)."
+          }
+        ],
+        "20": [
+          {
+            "id": "ks_mage_20_leyline_surge",
+            "name": "시공간 가속",
+            "icon": "⏳",
+            "tag": "대마법·고코스트 빌드",
+            "desc": "매 전투 1턴 행동력 +1, 전투 중 첫 3코스트 이상 카드의 비용 -1."
+          },
+          {
+            "id": "ks_mage_20_overcharge_mastery",
+            "name": "과충전 달인",
+            "icon": "⚡",
+            "tag": "과충전·마검사 빌드",
+            "desc": "과충전 발동에 필요한 룬 비용 -1 (최소 1), 과충전 발동 시 카드 1장 드로우 (턴당 1회)."
+          },
+          {
+            "id": "ks_mage_20_void_barrier",
+            "name": "공허의 반발",
+            "icon": "🕳️",
+            "tag": "제어·생존 빌드",
+            "desc": "적을 밀쳐낼 때마다 룬 충전 +1 & 방어도 +2, 적에게 약화 부여 시 룬 충전 +1 (턴당 1회)."
+          }
+        ],
+        "30": [
+          {
+            "id": "ks_mage_30_infinite_well",
+            "name": "무한의 마력샘",
+            "icon": "🌌",
+            "tag": "지팡이 마스터리",
+            "desc": "룬 전부 소모 시 소모한 룬의 40%(올림) 즉시 환급, 룬 8 이상 보유 시 마법 공격이 적 방어도 완전 무시."
+          },
+          {
+            "id": "ks_mage_30_blade_storm",
+            "name": "비전 잔상",
+            "icon": "🌀",
+            "tag": "마검사 마스터리",
+            "desc": "한 턴에 과충전 또는 룬 소모를 2회 이상 발동하면 즉시 행동력 +1 & 전장 모든 적에게 방어 무시 6 마법 피해 (턴당 1회)."
+          },
+          {
+            "id": "ks_mage_30_astral_aegis",
+            "name": "성좌의 수호",
+            "icon": "👑",
+            "tag": "생존 마스터리",
+            "desc": "전투당 1회, 치명타로 체력이 0이 될 때 체력 10으로 생존 + 즉시 방어도 18 + 룬 충전 +4 획득."
+          }
+        ]
+      }
     }
   }
 }

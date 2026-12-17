@@ -905,7 +905,7 @@ export function renderCombat({
               return `
                 <button
                   type="button"
-                  class="gothic-card type-${card.type} rarity-${rarity} ${isFresh ? "card-fresh" : ""} ${check.ok ? "" : "card-unplayable"} ${card.overchargeRunes && combat.player.runeCharge >= card.overchargeRunes ? "is-overcharge-ready" : ""}"
+                  class="gothic-card type-${card.type} rarity-${rarity} ${isFresh ? "card-fresh" : ""} ${check.ok ? "" : "card-unplayable"} ${card.overchargeRunes && combat.player.runeCharge >= (combat.getCardEffectiveOverchargeCost ? combat.getCardEffectiveOverchargeCost(card) : card.overchargeRunes) ? "is-overcharge-ready" : ""}"
                   style="--fan-rot:${rot}deg; --fan-arc-norm:${arcNorm.toFixed(3)}; z-index:${baseZ};"
                   data-card-uid="${card.uid}"
                   data-base-z="${baseZ}"
