@@ -600,6 +600,8 @@ export function getActiveWeaponResonances(profile, data) {
     armorPenPct: 0,
     weaponName: "",
     offhandName: "",
+    mainArch: "",
+    offArch: "",
     badges: []
   };
   if (!profile || !profile.equipped || !data || !data.itemMap) return res;
@@ -615,6 +617,7 @@ export function getActiveWeaponResonances(profile, data) {
 
   if (mainDef) {
     res.weaponName = mainDef.name || "";
+    res.mainArch = mainDef.visualArchetype || "";
     res.armorPenPct += Number(mainDef.armorPen) || 0;
     const arch = mainDef.visualArchetype || "";
     if (arch === "polearm_halberd") {
@@ -648,6 +651,7 @@ export function getActiveWeaponResonances(profile, data) {
 
   if (offDef) {
     res.offhandName = offDef.name || "";
+    res.offArch = offDef.visualArchetype || "";
     res.armorPenPct += Number(offDef.armorPen) || 0;
     const offArch = offDef.visualArchetype || "";
     if (offArch === "shield_light" || offArch === "shield_heater" || offDef.id.includes("shield") || offDef.id.includes("aegis")) {

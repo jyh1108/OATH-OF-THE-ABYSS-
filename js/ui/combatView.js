@@ -11,6 +11,7 @@ import {
   detachCardInteraction
 } from "./cardInteraction.js";
 import { fitCardsInContainer } from "./cardTextFit.js";
+import { playCombatFxSequence, clearCombatFxTimers } from "./combatFx.js";
 import { bindHeroLayerLoaders } from "./heroLayerRenderer.js";
 import { mountModularCanvases } from "./modularCharacterBridge.js";
 import { soundFx } from "../soundFx.js";
@@ -22,6 +23,7 @@ let logDrawerOpen = false;
 let tileInspectedUidMap = new Map();
 
 export function detachCombatListeners() {
+  clearCombatFxTimers();
   detachCardInteraction();
 }
 
@@ -577,6 +579,7 @@ export function renderCombat({
       <div class="combat-arena-layer">
 
         <div id="cb-drop-zone" class="cb-drop-zone hidden" aria-hidden="true"></div>
+        <div id="cb-vfx-layer" class="cb-vfx-layer" aria-hidden="true"></div>
 
         <header class="cb-top-hud">
           <div class="cb-torch-box ${darkWarn ? "danger" : ""}" title="횃불 30% 이하 시 적 행동 예고 은폐">
@@ -662,13 +665,27 @@ export function renderCombat({
 
               let unitHtml = "";
               if (isPlayer) {
-                const lungeCls = fx && fx.playerLunge ? (playerFacesLeft ? "fx-lunge-left" : "fx-lunge-right") : "";
-                const hitCls = fx && fx.playerHit ? "fx-hit-shake" : "";
+                let lungeCls = "";
+                if (fx && fx.actor === "player") {
+                  const dir = playerFacesLeft ? "left" : "right";
+                  const pm = fx.playerMotion || "";
+                  if (pm === "melee_fast") lungeCls = `fx-lunge-fast-${dir}`;
+                  else if (pm === "melee_heavy") lungeCls = `fx-lunge-heavy-${dir}`;
+                  else if (pm === "ranged_fast") lungeCls = `fx-recoil-fast-${dir}`;
+                  else if (pm === "ranged_heavy") lungeCls = `fx-recoil-heavy-${dir}`;
+                  else if (pm === "cast") lungeCls = "fx-cast-surge";
+                  else if (pm === "dash_fwd") lungeCls = `fx-dash-${dir}`;
+                  else if (pm === "dash_back") lungeCls = `fx-dash-${playerFacesLeft ? "right" : "left"}`;
+                  else if (pm === "shield") lungeCls = "fx-shield-brace";
+                  else if (fx.playerLunge) lungeCls = `fx-lunge-${dir}`;
+                }
+                const hitCls = fx && fx.playerHit ? "fx-hit-heavy" : fx && fx.fullyBlocked ? "fx-shield-brace" : "";
+                const hasRichPlayerFx = Boolean(fx && ((fx.actor === "player" && fx.vfxKind) || (fx.actor === "enemy" && Array.isArray(fx.enemyAttacks) && fx.enemyAttacks.length > 0)));
                 unitHtml = `
                   <div class="stage-unit player-unit ${lungeCls} ${hitCls}">
                     ${renderOverheadStatusShapes(player, true, false)}
                     ${
-                      fx && fx.playerPopup
+                      fx && fx.playerPopup && !hasRichPlayerFx
                         ? `<div class="float-popup kind-${fx.playerPopupKind || "dmg"}">${fx.playerPopup}</div>`
                         : ""
                     }
@@ -693,8 +710,9 @@ export function renderCombat({
                 const eFacesRight = e.pos < player.pos;
                 const eHpPct = Math.max(0, Math.min(100, Math.round((e.hp / Math.max(1, e.maxHp)) * 100)));
                 const eFx = (fx && fx.enemyFx && fx.enemyFx[e.uid]) || null;
-                const lungeCls = eFx && eFx.lunge ? (eFacesRight ? "fx-lunge-right" : "fx-lunge-left") : "";
-                const hitCls = eFx && eFx.hit ? "fx-hit-shake" : "";
+                const lungeCls = eFx && eFx.lunge ? (eFacesRight ? "fx-lunge-heavy-right" : "fx-lunge-heavy-left") : "";
+                const hasRichHits = Boolean(fx && fx.actor === "player" && Array.isArray(fx.fxHits) && fx.fxHits.length > 0);
+                const hitCls = eFx && eFx.hit ? (fx && fx.tempo === "fast" ? "fx-hit-fast" : "fx-hit-heavy") : "";
                 const isSelectedTarget = primaryTarget && primaryTarget.uid === e.uid;
 
                 unitHtml = `
@@ -712,7 +730,7 @@ export function renderCombat({
                     }
                     ${renderIntentOverhead(eIntent, e, intentVisible)}
                     ${
-                      eFx && eFx.popup
+                      eFx && eFx.popup && !hasRichHits
                         ? `<div class="float-popup kind-dmg">${eFx.popup}</div>`
                         : ""
                     }
@@ -745,8 +763,9 @@ export function renderCombat({
                     const eIntent = combat.getEnemyIntent(e);
                     const eFacesRight = e.pos < player.pos;
                     const eFx = (fx && fx.enemyFx && fx.enemyFx[e.uid]) || null;
-                    const lungeCls = eFx && eFx.lunge ? (eFacesRight ? "fx-lunge-right" : "fx-lunge-left") : "";
-                    const hitCls = eFx && eFx.hit ? "fx-hit-shake" : "";
+                    const lungeCls = eFx && eFx.lunge ? (eFacesRight ? "fx-lunge-heavy-right" : "fx-lunge-heavy-left") : "";
+                    const hasRichHits = Boolean(fx && fx.actor === "player" && Array.isArray(fx.fxHits) && fx.fxHits.length > 0);
+                    const hitCls = eFx && eFx.hit ? (fx && fx.tempo === "fast" ? "fx-hit-fast" : "fx-hit-heavy") : "";
                     const isSelectedTarget = primaryTarget && primaryTarget.uid === e.uid;
                     const isActiveView = activeEnemy && activeEnemy.uid === e.uid;
 
@@ -766,7 +785,7 @@ export function renderCombat({
                           }
                           ${renderIntentOverhead(eIntent, e, intentVisible, sIdx)}
                           ${
-                            eFx && eFx.popup
+                            eFx && eFx.popup && !hasRichHits
                               ? `<div class="float-popup kind-dmg">${eFx.popup}</div>`
                               : ""
                           }
@@ -1304,6 +1323,9 @@ export function renderCombat({
 
   fitCardsInContainer(root);
   requestAnimationFrame(() => fitCardsInContainer(root));
+  if (fx) {
+    requestAnimationFrame(() => playCombatFxSequence({ root, fx, combat }));
+  }
 
   prevHandUids = currentUids;
 }

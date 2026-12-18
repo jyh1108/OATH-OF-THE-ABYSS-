@@ -4960,3 +4960,336 @@
 .zoom-res-tag {
   font-size: 0.96em;
 }
+
+/* =========================================================
+   v0.76 타격감 · 무기별 템포 모션(단검·레이피어 빠르고 경쾌 / 나머지 묵직하고 강조) · GPU SVG VFX
+   ========================================================= */
+
+.cb-vfx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vfx-node {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.vfx-node.is-fast {
+  width: 96px;
+  height: 96px;
+}
+
+.vfx-node.is-heavy {
+  width: 136px;
+  height: 136px;
+}
+
+.vfx-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* 빠른 템포 (단검 · 레이피어: 0.21~0.24초 경쾌한 속도감) */
+.fx-lunge-fast-right  { animation: unitLungeFastRight 0.21s cubic-bezier(0.15, 0.95, 0.3, 1); }
+.fx-lunge-fast-left   { animation: unitLungeFastLeft 0.21s cubic-bezier(0.15, 0.95, 0.3, 1); }
+.fx-recoil-fast-right { animation: unitRecoilFastRight 0.20s ease-out; }
+.fx-recoil-fast-left  { animation: unitRecoilFastLeft 0.20s ease-out; }
+.fx-hit-fast          { animation: unitHitFast 0.22s cubic-bezier(0.2, 0.9, 0.3, 1); }
+
+@keyframes unitLungeFastRight {
+  0%   { transform: translate3d(0, 0, 0); }
+  28%  { transform: translate3d(30px, -2px, 0) scale(1.06, 0.96); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes unitLungeFastLeft {
+  0%   { transform: translate3d(0, 0, 0); }
+  28%  { transform: translate3d(-30px, -2px, 0) scale(1.06, 0.96); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes unitRecoilFastRight {
+  0%   { transform: translate3d(0, 0, 0); }
+  30%  { transform: translate3d(-10px, 0, 0) scale(0.98, 1.02); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes unitRecoilFastLeft {
+  0%   { transform: translate3d(0, 0, 0); }
+  30%  { transform: translate3d(10px, 0, 0) scale(0.98, 1.02); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes unitHitFast {
+  0%   { transform: translate3d(0, 0, 0); filter: brightness(1); }
+  22%  { transform: translate3d(9px, -2px, 0); filter: brightness(2.15) contrast(1.15); }
+  55%  { transform: translate3d(-5px, 0, 0); filter: brightness(1.25); }
+  100% { transform: translate3d(0, 0, 0); filter: brightness(1); }
+}
+
+/* 묵직한 템포 (대검·도끼·할버드·둔기·대낫·활·석궁·마법·성마법: 0.40~0.46초 예비동작 + 강한 타격) */
+.fx-lunge-heavy-right  { animation: unitLungeHeavyRight 0.44s cubic-bezier(0.22, 0.95, 0.28, 1); }
+.fx-lunge-heavy-left   { animation: unitLungeHeavyLeft 0.44s cubic-bezier(0.22, 0.95, 0.28, 1); }
+.fx-recoil-heavy-right { animation: unitRecoilHeavyRight 0.38s cubic-bezier(0.18, 0.9, 0.3, 1); }
+.fx-recoil-heavy-left  { animation: unitRecoilHeavyLeft 0.38s cubic-bezier(0.18, 0.9, 0.3, 1); }
+.fx-hit-heavy          { animation: unitHitHeavy 0.40s cubic-bezier(0.18, 0.88, 0.28, 1); }
+.fx-cast-surge         { animation: unitCastSurge 0.40s cubic-bezier(0.2, 0.88, 0.3, 1); }
+.fx-shield-brace       { animation: unitShieldBrace 0.34s ease-out; }
+.fx-dash-right         { animation: unitDashRight 0.26s cubic-bezier(0.16, 0.92, 0.3, 1); }
+.fx-dash-left          { animation: unitDashLeft 0.26s cubic-bezier(0.16, 0.92, 0.3, 1); }
+
+@keyframes unitLungeHeavyRight {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  18%  { transform: translate3d(-11px, 2px, 0) scale(0.96, 1.03); }
+  46%  { transform: translate3d(38px, -4px, 0) scale(1.11, 0.94); }
+  62%  { transform: translate3d(32px, -2px, 0) scale(1.06, 0.97); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes unitLungeHeavyLeft {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  18%  { transform: translate3d(11px, 2px, 0) scale(0.96, 1.03); }
+  46%  { transform: translate3d(-38px, -4px, 0) scale(1.11, 0.94); }
+  62%  { transform: translate3d(-32px, -2px, 0) scale(1.06, 0.97); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes unitRecoilHeavyRight {
+  0%   { transform: translate3d(0, 0, 0); }
+  20%  { transform: translate3d(6px, -2px, 0) scale(1.03); }
+  48%  { transform: translate3d(-18px, 1px, 0) scale(0.95, 1.04); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes unitRecoilHeavyLeft {
+  0%   { transform: translate3d(0, 0, 0); }
+  20%  { transform: translate3d(-6px, -2px, 0) scale(1.03); }
+  48%  { transform: translate3d(18px, 1px, 0) scale(0.95, 1.04); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes unitHitHeavy {
+  0%   { transform: translate3d(0, 0, 0); filter: brightness(1); }
+  18%  { transform: translate3d(15px, -3px, 0) scale(0.93, 1.07); filter: brightness(2.5) saturate(1.4); }
+  42%  { transform: translate3d(-10px, 1px, 0) scale(1.03, 0.97); filter: brightness(1.45); }
+  70%  { transform: translate3d(6px, 0, 0); filter: brightness(1.1); }
+  100% { transform: translate3d(0, 0, 0); filter: brightness(1); }
+}
+
+@keyframes unitCastSurge {
+  0%   { transform: translate3d(0, 0, 0) scale(1); filter: brightness(1); }
+  38%  { transform: translate3d(0, -11px, 0) scale(1.06); filter: brightness(1.55); }
+  100% { transform: translate3d(0, 0, 0) scale(1); filter: brightness(1); }
+}
+
+@keyframes unitShieldBrace {
+  0%   { transform: translate3d(0, 0, 0) scale(1); filter: brightness(1); }
+  35%  { transform: translate3d(0, 2px, 0) scale(1.06, 0.95); filter: brightness(1.45); }
+  100% { transform: translate3d(0, 0, 0) scale(1); filter: brightness(1); }
+}
+
+@keyframes unitDashRight {
+  0%   { transform: translate3d(-24px, 0, 0) scale(1.08, 0.95); opacity: 0.72; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes unitDashLeft {
+  0%   { transform: translate3d(24px, 0, 0) scale(1.08, 0.95); opacity: 0.72; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+
+/* 3단계 화면 흔들림 (Screen Shake) */
+.combat-viewport.fx-shake-light { animation: cbShakeLight 0.18s ease-out; }
+.combat-viewport.fx-shake-heavy { animation: cbShakeHeavy 0.34s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.combat-viewport.fx-shake-mega  { animation: cbShakeMega  0.44s cubic-bezier(0.2, 0.9, 0.3, 1); }
+
+@keyframes cbShakeLight {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  30% { transform: translate3d(-3px, 1.5px, 0); }
+  65% { transform: translate3d(2.5px, -1px, 0); }
+}
+
+@keyframes cbShakeHeavy {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18% { transform: translate3d(-7px, 3px, 0); }
+  40% { transform: translate3d(6px, -3px, 0); }
+  65% { transform: translate3d(-4px, 2px, 0); }
+  84% { transform: translate3d(2px, -1px, 0); }
+}
+
+@keyframes cbShakeMega {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  14% { transform: translate3d(-11px, 5px, 0); }
+  30% { transform: translate3d(10px, -5px, 0); }
+  48% { transform: translate3d(-7px, 3px, 0); }
+  66% { transform: translate3d(5px, -2px, 0); }
+  84% { transform: translate3d(-2px, 1px, 0); }
+}
+
+/* SVG 이펙트 애니메이션 */
+.vfx-anim-fast-slash   { animation: vfxFastSlash 0.24s cubic-bezier(0.12, 0.95, 0.3, 1) forwards; }
+.vfx-anim-fast-thrust  { animation: vfxFastThrust 0.21s cubic-bezier(0.12, 0.95, 0.3, 1) forwards; }
+.vfx-anim-heavy-cleave { animation: vfxHeavyCleave 0.42s cubic-bezier(0.14, 0.92, 0.28, 1) forwards; }
+.vfx-anim-heavy-blunt  { animation: vfxHeavyBlunt 0.44s cubic-bezier(0.14, 0.92, 0.28, 1) forwards; }
+.vfx-anim-arcane       { animation: vfxArcaneBurst 0.42s ease-out forwards; }
+.vfx-anim-holy-pillar  { animation: vfxHolyPillar 0.45s cubic-bezier(0.15, 0.9, 0.25, 1) forwards; }
+.vfx-anim-poison       { animation: vfxPoisonBurst 0.40s ease-out forwards; }
+.vfx-anim-shield       { animation: vfxShieldFlash 0.38s ease-out forwards; }
+.vfx-anim-heal         { animation: vfxHealRise 0.46s ease-out forwards; }
+.vfx-anim-stealth      { animation: vfxStealthPop 0.36s ease-out forwards; }
+.vfx-anim-wall         { animation: vfxWallCrash 0.44s cubic-bezier(0.15, 0.95, 0.3, 1) forwards; }
+.vfx-anim-kill         { animation: vfxKillShatter 0.46s ease-out forwards; }
+
+@keyframes vfxFastSlash {
+  0%   { opacity: 0; transform: scale(0.55) rotate(-14deg); }
+  32%  { opacity: 1; transform: scale(1.08) rotate(2deg); }
+  100% { opacity: 0; transform: scale(1.24) rotate(8deg); }
+}
+
+@keyframes vfxFastThrust {
+  0%   { opacity: 0; transform: translateX(-28px) scaleX(0.5); }
+  35%  { opacity: 1; transform: translateX(6px) scaleX(1.15); }
+  100% { opacity: 0; transform: translateX(22px) scaleX(1.25); }
+}
+
+@keyframes vfxHeavyCleave {
+  0%   { opacity: 0; transform: scale(0.45) rotate(-22deg); }
+  28%  { opacity: 1; transform: scale(1.18) rotate(4deg); }
+  70%  { opacity: 0.82; transform: scale(1.24) rotate(8deg); }
+  100% { opacity: 0; transform: scale(1.36) rotate(12deg); }
+}
+
+@keyframes vfxHeavyBlunt {
+  0%   { opacity: 0.2; transform: scale(0.35); }
+  30%  { opacity: 1; transform: scale(1.14); }
+  100% { opacity: 0; transform: scale(1.48); }
+}
+
+@keyframes vfxArcaneBurst {
+  0%   { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  32%  { opacity: 1; transform: scale(1.12) rotate(36deg); }
+  100% { opacity: 0; transform: scale(1.36) rotate(90deg); }
+}
+
+@keyframes vfxHolyPillar {
+  0%   { opacity: 0; transform: translateY(-48px) scaleX(0.55); }
+  26%  { opacity: 1; transform: translateY(-10px) scaleX(1.12); }
+  72%  { opacity: 0.85; transform: translateY(-6px) scaleX(0.95); }
+  100% { opacity: 0; transform: translateY(0) scaleX(0.5); }
+}
+
+@keyframes vfxPoisonBurst {
+  0%   { opacity: 0; transform: scale(0.45); }
+  35%  { opacity: 0.96; transform: scale(1.08) translateY(-6px); }
+  100% { opacity: 0; transform: scale(1.34) translateY(-18px); }
+}
+
+@keyframes vfxShieldFlash {
+  0%   { opacity: 0; transform: scale(0.65); }
+  32%  { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+
+@keyframes vfxHealRise {
+  0%   { opacity: 0; transform: translateY(18px) scale(0.8); }
+  35%  { opacity: 1; transform: translateY(-4px) scale(1.05); }
+  100% { opacity: 0; transform: translateY(-34px) scale(1.15); }
+}
+
+@keyframes vfxStealthPop {
+  0%   { opacity: 0.95; transform: scale(0.65); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+
+@keyframes vfxWallCrash {
+  0%   { opacity: 0; transform: scale(0.4); }
+  25%  { opacity: 1; transform: scale(1.22); }
+  100% { opacity: 0; transform: scale(1.46); }
+}
+
+@keyframes vfxKillShatter {
+  0%   { opacity: 0.2; transform: scale(0.45) rotate(0deg); }
+  30%  { opacity: 1; transform: scale(1.2) rotate(20deg); }
+  100% { opacity: 0; transform: scale(1.65) rotate(48deg); }
+}
+
+/* 원거리 투사체 & 흡혈 궤적 */
+.vfx-projectile {
+  position: absolute;
+  width: 58px;
+  height: 16px;
+  margin-left: -29px;
+  margin-top: -8px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: vfxProjFly var(--proj-ms, 140ms) linear forwards;
+}
+
+.vfx-proj-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes vfxProjFly {
+  0%   { opacity: 0.95; transform: translate3d(0, 0, 0) rotate(var(--proj-rot, 0deg)) scaleX(0.7); }
+  85%  { opacity: 1; transform: translate3d(var(--proj-dx, 180px), var(--proj-dy, 0px), 0) rotate(var(--proj-rot, 0deg)) scaleX(1.25); }
+  100% { opacity: 0; transform: translate3d(var(--proj-dx, 180px), var(--proj-dy, 0px), 0) rotate(var(--proj-rot, 0deg)) scaleX(1.3); }
+}
+
+.vfx-lifesteal-orb {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fecdd3 0%, #f43f5e 52%, #881337 100%);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.9);
+  pointer-events: none;
+  animation: vfxLifestealFly 0.34s cubic-bezier(0.25, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes vfxLifestealFly {
+  0%   { opacity: 0.95; transform: translate3d(0, 0, 0) scale(1.15); }
+  50%  { opacity: 1; transform: translate3d(calc(var(--ls-dx, -180px) * 0.5), calc(var(--ls-dy, 0px) * 0.5 - 22px), 0) scale(1.3); }
+  100% { opacity: 0; transform: translate3d(var(--ls-dx, -180px), var(--ls-dy, 0px), 0) scale(0.5); }
+}
+
+/* 다단 연타 · 치명타 · 관통 · 회피 강조 플로팅 팝업 */
+.vfx-float-popup {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 48;
+  font-size: clamp(1.08rem, 2.5vh, 1.5rem);
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.96), 0 0 10px rgba(0, 0, 0, 0.85);
+  animation: vfxPopRise 0.80s cubic-bezier(0.15, 0.92, 0.3, 1) forwards;
+}
+
+.vfx-float-popup.kind-dmg       { color: #ff7a7a; }
+.vfx-float-popup.kind-heavy-dmg { color: #ff4d4d; font-size: clamp(1.32rem, 3.1vh, 1.85rem); text-shadow: 0 2px 8px #000, 0 0 14px rgba(239, 68, 68, 0.8); }
+.vfx-float-popup.kind-crit      { color: #fef08a; font-size: clamp(1.36rem, 3.2vh, 1.92rem); text-shadow: 0 2px 8px #000, 0 0 16px rgba(250, 204, 21, 0.9); }
+.vfx-float-popup.kind-pierce    { color: #bae6fd; font-size: clamp(1.22rem, 2.8vh, 1.68rem); text-shadow: 0 2px 8px #000, 0 0 12px rgba(56, 189, 248, 0.85); }
+.vfx-float-popup.kind-heal      { color: #4ade80; }
+.vfx-float-popup.kind-block     { color: #7dd3fc; }
+.vfx-float-popup.kind-stealth   { color: #d8b4fe; }
+
+@keyframes vfxPopRise {
+  0%   { opacity: 0; transform: translate(-50%, 8px) scale(0.62); }
+  20%  { opacity: 1; transform: translate(-50%, -10px) scale(1.22); }
+  42%  { opacity: 1; transform: translate(-50%, -18px) scale(1.04); }
+  100% { opacity: 0; transform: translate(-50%, -46px) scale(0.92); }
+}

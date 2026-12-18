@@ -347,9 +347,7 @@ export function bindCombatCardInteractions({
       flashRejectToast(finalCheck.reason);
       return false;
     }
-    if (card.damage) soundFx.playImpact();
-    else if (card.block) soundFx.playShield();
-    else soundFx.playCard();
+    soundFx.playCard();
     onPlayCard(card.uid, targetUid);
     return true;
   };

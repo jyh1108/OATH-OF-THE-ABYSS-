@@ -1456,6 +1456,109 @@ export class CombatSession {
     return { dmg, wasStealth };
   }
 
+  classifyCardFx(card, dist = 1, movedDelta = 0) {
+    const wr = this.weaponResonances || {};
+    const mainArch = wr.mainArch || "";
+    const id = (card && card.id) || "";
+    const isDaggerArch =
+      mainArch === "dagger_rondel" ||
+      mainArch === "dagger_stiletto" ||
+      mainArch === "sword_short";
+    const isRapierArch = mainArch === "sword_rapier";
+    const isFastWeapon = isDaggerArch || isRapierArch || Boolean(wr.dualDaggers);
+
+    const isDaggerOrRapierCard =
+      id.includes("dagger") ||
+      id.includes("knife") ||
+      id.includes("fang") ||
+      id.includes("stab") ||
+      id.includes("ambush") ||
+      id.includes("venom_thrust") ||
+      id.includes("assassinate");
+
+    const isBowArch = mainArch === "bow_survival" || mainArch === "bow_long" || mainArch === "bow_recurve";
+    const isCrossbowArch = mainArch === "crossbow";
+    const isBluntArch = mainArch === "mace_hammer" || mainArch === "mace_morning" || Boolean(wr.blunt);
+    const isBloodArch = mainArch === "scythe_blood" || mainArch === "axe_battle" || card.classId === "blood_oathbound";
+    const isMagic = card.damageKind === "magic" || card.classId === "abyss_runecaster";
+    const isHoly = card.classId === "sanctum_inquisitor" && (isMagic || card.burn || card.heal || card.divineProtection || card.divineProtectionTurns);
+    const isRangedCard = Boolean(
+      card.type === "attack" &&
+      !isMagic &&
+      (dist >= 2 || (card.minRange || 0) >= 2 || (card.maxRange || 0) >= 3 || id.includes("bolt") || id.includes("arrow") || id.includes("shot") || id.includes("snipe") || id.includes("volley") || id.includes("throwing") || id.includes("harass") || id.includes("barrage"))
+    );
+
+    // 템포 규칙: 단검·레이피어는 빠르고 경쾌하게("fast"), 나머지는 전부 묵직하고 강조되게("heavy")!
+    const isFastTempo = Boolean(
+      !isMagic &&
+      !isHoly &&
+      !isBowArch &&
+      !isCrossbowArch &&
+      !isBluntArch &&
+      (isFastWeapon || isDaggerOrRapierCard) &&
+      !(card.cost >= 4 && !isFastWeapon)
+    );
+    const tempo = isFastTempo ? "fast" : "heavy";
+
+    // 이펙트 종류 결정
+    let vfxKind = "heavy_cleave";
+    if (!card.damage && !card.burnDetonateMult && !card.missingHpPctDamage && !card.detonatePoisonAll) {
+      if (card.stealthGain) vfxKind = "stealth";
+      else if (card.heal) vfxKind = "heal";
+      else if (card.block || card.divineProtection || card.divineProtectionTurns) vfxKind = "block";
+      else if (card.type === "move" || movedDelta !== 0) vfxKind = "move";
+      else if (card.burn) vfxKind = "holy";
+      else if (card.poison) vfxKind = "poison";
+      else if (card.bleed) vfxKind = "blood";
+      else if (card.runeGain) vfxKind = "arcane";
+      else vfxKind = "buff";
+    } else if (id.includes("dagger_throw") || id.includes("throwing_knife") || id.includes("dagger_storm")) {
+      vfxKind = "dagger_throw";
+    } else if (card.classId === "abyss_runecaster" || (isMagic && !isHoly && card.classId !== "blood_oathbound")) {
+      vfxKind = "arcane";
+    } else if (isHoly || card.burn || card.burnDetonateMult) {
+      vfxKind = "holy";
+    } else if (card.classId === "blood_oathbound" || card.bleed || card.lifesteal || card.missingHpPctDamage) {
+      vfxKind = "blood";
+    } else if (card.poison || card.detonatePoisonAll || id.includes("toxin") || id.includes("plague")) {
+      vfxKind = isRangedCard ? "bolt" : isRapierArch ? "thrust" : "poison";
+    } else if (isRangedCard) {
+      vfxKind = isBowArch || id.includes("arrow") || id.includes("shot") || id.includes("starfall") ? "arrow" : "bolt";
+    } else if (isRapierArch || id.includes("thrust")) {
+      vfxKind = isFastTempo ? "thrust" : "heavy_cleave";
+    } else if (isDaggerArch || (isFastTempo && isDaggerOrRapierCard)) {
+      vfxKind = "slash";
+    } else if (isBluntArch || card.knockback || id.includes("slam") || id.includes("bash") || id.includes("crush")) {
+      vfxKind = "blunt";
+    } else if (isBloodArch) {
+      vfxKind = "blood";
+    } else {
+      vfxKind = "heavy_cleave";
+    }
+
+    // 플레이어 모션 결정
+    let playerMotion = "";
+    if (card.damage || card.burnDetonateMult || card.missingHpPctDamage || card.detonatePoisonAll) {
+      if (vfxKind === "arcane" || vfxKind === "holy") {
+        playerMotion = "cast";
+      } else if (vfxKind === "arrow" || vfxKind === "bolt" || vfxKind === "dagger_throw") {
+        playerMotion = tempo === "fast" ? "ranged_fast" : "ranged_heavy";
+      } else {
+        playerMotion = tempo === "fast" ? "melee_fast" : "melee_heavy";
+      }
+    } else if (movedDelta > 0) {
+      playerMotion = "dash_fwd";
+    } else if (movedDelta < 0) {
+      playerMotion = "dash_back";
+    } else if (card.block || card.divineProtection || card.divineProtectionTurns) {
+      playerMotion = "shield";
+    } else {
+      playerMotion = "cast";
+    }
+
+    return { tempo, vfxKind, playerMotion };
+  }
+
   recordFx(payload) {
     this.fxSeq += 1;
     this.lastFx = { seq: this.fxSeq, enemyFx: {}, ...payload };
@@ -1480,6 +1583,11 @@ export class CombatSession {
 
     const snapPlayerHp = this.player.hp;
     const snapPlayerBlock = this.player.block;
+    const playerPosBefore = this.player.pos;
+    const fxHits = [];
+    const fxWallHits = [];
+    const fxLifestealTiles = [];
+    const fxKills = [];
     const effCost = this.getCardEffectiveCost(card);
     const prevLowCostCount = this.lowCostPlayedThisTurn;
     if (this.hasPerk("ks_iron_20_giant_march") && !this.giantMarchDiscountUsedCombat && (card.cost || 0) >= 3) {
@@ -1933,6 +2041,16 @@ export class CombatSession {
           const mit = applyDamageReduction(dmg, effResist);
           const res = en.takeDamage(mit.finalDamage, effIgnoreBlock, blockPenPct);
           if (this.isPvp) this.pvpTurnDmgDealt += res.hpLoss;
+          fxHits.push({
+            targetUid: en.uid,
+            tile: en.pos,
+            dmg: res.hpLoss,
+            blocked: res.blocked,
+            totalDmg: mit.finalDamage,
+            isCrit: Boolean(wasStealth || (h === 0 && wasMarkedAtHitStart)),
+            isIgnoreBlock: effIgnoreBlock,
+            hitIdx: h
+          });
           const hitLabel = hits > 1 ? ` (${h + 1}/${hits}타)` : "";
           const mitTag = mit.reducedPct > 0 ? ` [${isMagicDmg ? "항마" : "갑주"} -${mit.reducedPct}%]` : "";
           const penTag = effIgnoreBlock ? (usedSiegeLoadHere ? " [공성 관통]" : " [방어 무시]") : blockPenPct > 0 && res.blocked > 0 ? " [관통]" : "";
@@ -1943,6 +2061,7 @@ export class CombatSession {
             const effLs = card.lifesteal + (wr.bloodScythe ? 0.2 : 0) + perkLs;
             const drain = Math.max(1, Math.round(res.hpLoss * effLs));
             const { healed } = this.healPlayerWithOverheal(drain, "흡혈");
+            if (healed > 0 && !fxLifestealTiles.includes(en.pos)) fxLifestealTiles.push(en.pos);
             this.bloodCycleActionsThisCombat += 1;
             if (healed > 0) this.addLog(`흡혈! 체력 +${healed} 회복${wr.bloodScythe ? " (대낫 +20%)" : ""}`);
           }
@@ -2171,7 +2290,17 @@ export class CombatSession {
     const totalKb = (card.knockback || 0) + overchargeBonusKnockback;
     if (totalKb > 0) {
       affectedEnemies.forEach((en) => {
-        if (en.isAlive()) this.pushOrPullEnemy(en, totalKb, card);
+        if (en.isAlive()) {
+          const pRes = this.pushOrPullEnemy(en, totalKb, card);
+          if (pRes && pRes.wallHit) {
+            fxWallHits.push({
+              targetUid: en.uid,
+              tile: en.pos,
+              wallSide: en.pos <= 0 ? "left" : "right",
+              dmg: pRes.extraDamage || 0
+            });
+          }
+        }
       });
     }
     const isRangedSkirmish = card.type === "attack" && ((card.maxRange || 0) >= 2 || Boolean(card.aoeAll)) && (totalKb > 0 || (card.moveSelf || 0) < 0);
@@ -2223,6 +2352,9 @@ export class CombatSession {
       if (!snap) return;
       const hpD = Math.max(0, snap.hp - en.hp);
       const blkD = Math.max(0, snap.block - en.block);
+      if (!en.isAlive()) {
+        fxKills.push({ uid: en.uid, tile: en.pos, isBoss: Boolean(en.isBoss) });
+      }
       if (hpD > 0 || blkD > 0) {
         totalEnemyHpDelta += hpD;
         totalEnemyBlkUsed += blkD;
@@ -2233,9 +2365,62 @@ export class CombatSession {
       }
     });
 
+    const primaryDist = affectedEnemies[0] ? Math.abs(affectedEnemies[0].pos - playerPosBefore) : 1;
+    const movedDelta = this.player.pos - playerPosBefore;
+    const fxStyle = this.classifyCardFx(card, primaryDist, movedDelta);
+    const hasCritHit = fxHits.some((h) => h.isCrit);
+    const isBigCard = (card.cost || 0) >= 3 || totalEnemyHpDelta >= 14 || fxWallHits.length > 0 || fxKills.length > 0;
+    let shakeLevel = 0;
+    if (totalEnemyHpDelta > 0 || totalEnemyBlkUsed > 0 || fxWallHits.length > 0) {
+      if (fxStyle.tempo === "fast") {
+        shakeLevel = isBigCard || hasCritHit ? 2 : 1;
+      } else {
+        shakeLevel = isBigCard || hasCritHit || totalEnemyHpDelta >= 12 ? 3 : 2;
+      }
+    }
+
+    // 비공격/특수 피해(독 폭발·화상 폭발·고통의 폭발 등)로 fxHits가 비어있지만 적 피해가 발생한 경우 보완
+    if (fxHits.length === 0 && (totalEnemyHpDelta > 0 || totalEnemyBlkUsed > 0)) {
+      allLivingBefore.forEach((en) => {
+        const snap = snapEnemyMap.get(en.uid);
+        if (!snap) return;
+        const hpD = Math.max(0, snap.hp - en.hp);
+        const blkD = Math.max(0, snap.block - en.block);
+        if (hpD > 0 || blkD > 0) {
+          fxHits.push({
+            targetUid: en.uid,
+            tile: en.pos,
+            dmg: hpD,
+            blocked: blkD,
+            totalDmg: hpD + blkD,
+            isCrit: false,
+            isIgnoreBlock: Boolean(card.detonatePoisonAll || card.burnDetonateMult || card.missingHpPctDamage),
+            hitIdx: 0
+          });
+        }
+      });
+    }
+
+    // 비피해 디버프/표식/화상/중독 카드의 타겟 타일 기록
+    const affectedTiles = affectedEnemies.map((e) => e.pos);
+
     this.recordFx({
       actor: "player",
+      cardId: card.id,
+      cardType: card.type,
+      tempo: fxStyle.tempo,
+      vfxKind: fxStyle.vfxKind,
+      playerMotion: fxStyle.playerMotion,
       playerLunge: Boolean(card.damage),
+      playerPosBefore,
+      playerPosAfter: this.player.pos,
+      affectedTiles,
+      fxHits,
+      fxWallHits,
+      fxLifestealTiles,
+      fxKills,
+      shakeLevel,
+      overchargeTriggered,
       enemyHit: totalEnemyHpDelta > 0 || totalEnemyBlkUsed > 0,
       enemyPopup: totalEnemyHpDelta > 0 ? `-${totalEnemyHpDelta}` : totalEnemyBlkUsed > 0 ? `🛡️-${totalEnemyBlkUsed}` : "",
       enemyFx,
@@ -2584,6 +2769,8 @@ export class CombatSession {
     const snapPlayerHp = this.player.hp;
     const snapPlayerBlock = this.player.block;
     const enemyFx = {};
+    const enemyAttacks = [];
+    const enemyTurnKills = [];
 
     const actors = [...this.getLivingEnemies()].sort(
       (a, b) => Math.abs(a.pos - this.player.pos) - Math.abs(b.pos - this.player.pos)
@@ -2669,6 +2856,17 @@ export class CombatSession {
         didLunge = true;
         if (this.player.stealth > 0) {
           this.player.stealth -= 1;
+          enemyAttacks.push({
+            enemyUid: enemy.uid,
+            fromTile: enemy.pos,
+            toTile: this.player.pos,
+            dmg: 0,
+            blocked: 0,
+            fullyBlocked: false,
+            stealthDodged: true,
+            isMagic: intent.damageKind === "magic",
+            isRanged: newDist >= 2
+          });
           this.addLog(`은신 회피! ${enemy.name}의 [${intent.name}]을(를) 완전히 흘려냈습니다!`);
           if (this.hasPerk("ks_rogue_20_first_veil")) {
             this.player.nextTurnEnergy += 1;
@@ -2699,6 +2897,17 @@ export class CombatSession {
           const weakTag = enemy.weak > 0 ? " 약화" : "";
           const mitTag = mit.reducedPct > 0 ? ` · ${isMagicIntent ? "항마" : "갑주"} -${mit.reducedPct}%` : "";
           const res = this.player.takeDamage(incomingDmg);
+          enemyAttacks.push({
+            enemyUid: enemy.uid,
+            fromTile: enemy.pos,
+            toTile: this.player.pos,
+            dmg: res.hpLoss,
+            blocked: res.blocked,
+            fullyBlocked: Boolean(res.fullyBlocked),
+            stealthDodged: false,
+            isMagic: isMagicIntent,
+            isRanged: newDist >= 2
+          });
           this.addLog(`${enemy.name}의 [${intent.name}]${weakTag}! ${incomingDmg} 피해${mitTag}${graceTag} (막음 ${res.blocked}, 체력 -${res.hpLoss})`);
 
           if (this.player.thorns > 0 && enemy.isAlive()) {
@@ -2769,16 +2978,31 @@ export class CombatSession {
       }
     }
 
+    actors.forEach((en) => {
+      if (!en.isAlive()) {
+        enemyTurnKills.push({ uid: en.uid, tile: en.pos, isBoss: Boolean(en.isBoss) });
+      }
+    });
     const pHpLoss = Math.max(0, snapPlayerHp - this.player.hp);
     const pBlkUsed = Math.max(0, snapPlayerBlock - this.player.block);
+    const anyStealthDodged = enemyAttacks.some((a) => a.stealthDodged);
+    const anyFullyBlocked = enemyAttacks.some((a) => a.fullyBlocked);
+    const enemyShake = pHpLoss >= 10 ? 3 : pHpLoss > 0 ? 2 : anyFullyBlocked ? 1 : 0;
     this.recordFx({
       actor: "enemy",
+      tempo: "heavy",
       enemyLunge: Object.values(enemyFx).some((x) => x.lunge),
       playerHit: pHpLoss > 0,
       enemyHit: Object.values(enemyFx).some((x) => x.hit),
+      playerPosAfter: this.player.pos,
+      enemyAttacks,
+      fxKills: enemyTurnKills,
+      stealthDodged: anyStealthDodged,
+      fullyBlocked: anyFullyBlocked,
+      shakeLevel: enemyShake,
       enemyFx,
-      playerPopup: pHpLoss > 0 ? `-${pHpLoss}` : pBlkUsed > 0 ? `🛡️막음` : "",
-      playerPopupKind: pHpLoss > 0 ? "dmg" : "block"
+      playerPopup: pHpLoss > 0 ? `-${pHpLoss}` : anyStealthDodged ? "💨 회피!" : anyFullyBlocked ? "🛡️ 완전 방어!" : pBlkUsed > 0 ? `🛡️막음` : "",
+      playerPopupKind: pHpLoss > 0 ? "dmg" : anyStealthDodged ? "stealth" : "block"
     });
     this.getTargetEnemy();
   }
