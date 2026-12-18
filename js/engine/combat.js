@@ -21,6 +21,7 @@ export class CombatSession {
     };
     this.blockGainCountThisTurn = 0;
     this.attacksPlayedThisCombat = 0;
+    this.movesPlayedThisCombat = 0;
     this.cardsPlayedThisTurn = 0;
     this.lowCostPlayedThisTurn = 0;
     this.dualDaggerDrawUsedTurn = false;
@@ -862,6 +863,12 @@ export class CombatSession {
     if (card.discountPerAttacks2 && this.attacksPlayedThisCombat >= 2) {
       cost -= card.discountPerAttacks2 * Math.floor(this.attacksPlayedThisCombat / 2);
     }
+    if (card.discountPerMove2 && this.movesPlayedThisCombat >= 2) {
+      cost -= card.discountPerMove2 * Math.floor(this.movesPlayedThisCombat / 2);
+    }
+    if (card.type === "attack" && (card.cost || 0) >= 2 && (this.player.heavyWindupDiscount || 0) > 0) {
+      cost -= this.player.heavyWindupDiscount;
+    }
     if (card.daggerCrossbowDiscount && wr.daggerCrossbow) {
       cost -= card.daggerCrossbowDiscount;
     }
@@ -944,8 +951,8 @@ export class CombatSession {
     let boosted = false;
     const wr = this.weaponResonances || {};
     if (wr.halberd && card.type === "attack") {
-      if (card.id === "halberd_sweep") {
-        maxRange = Math.max(maxRange, 3);
+      if (card.id === "halberd_sweep" || card.halberdRangeMax) {
+        maxRange = Math.max(maxRange, card.halberdRangeMax || 3);
         boosted = true;
       } else if (minRange === 1 && maxRange === 1) {
         maxRange = 2;
@@ -1001,6 +1008,12 @@ export class CombatSession {
     }
     if (wr.halberd && card.weaponTag === "halberd") {
       notes.push("🪓 할버드 공명: 피해 +2");
+    }
+    if (wr.halberd && card.halberdBlockPerHit) {
+      notes.push(`🪓 할버드 공명: 적중당 방어 +${card.halberdBlockPerHit}`);
+    }
+    if (card.type === "attack" && (card.cost || 0) >= 2 && ((this.player.heavyWindupDiscount || 0) > 0 || (this.player.heavyWindupBonus || 0) > 0)) {
+      notes.push(`🔥 예비 동작: 비용 -${this.player.heavyWindupDiscount || 0} · 피해 +${this.player.heavyWindupBonus || 0}`);
     }
     if ((wr.shield || this.player.isShield) && card.block) {
       notes.push("🛡️ 방패 공명: 방어도 +2");
@@ -1296,7 +1309,7 @@ export class CombatSession {
     const dist = this.distance(targetEnemy);
 
     const wr = this.weaponResonances || {};
-    if (this.player.strength > 0) dmg += this.player.strength;
+    if (this.player.strength > 0) dmg += this.player.strength * (card.strengthMult || 1);
     if (this.player.smiteBuffTurns > 0 && this.player.smiteBuffBonus > 0) {
       dmg += this.player.smiteBuffBonus + (this.perkBonuses.smiteExtraDamage || 0);
     }
@@ -1318,6 +1331,15 @@ export class CombatSession {
     }
     if (hitIdx === 0 && card.blockDamageMult && this.player.block > 0) {
       dmg += Math.round(this.player.block * card.blockDamageMult);
+    }
+    if (hitIdx === 0 && card.thornsDamageMult && this.player.thorns > 0) {
+      dmg += Math.round(this.player.thorns * card.thornsDamageMult);
+    }
+    if (hitIdx === 0 && card.bonusDamageIfWeak && targetEnemy && targetEnemy.weak > 0) {
+      dmg += card.bonusDamageIfWeak;
+    }
+    if (hitIdx === 0 && card.type === "attack" && (card.cost || 0) >= 2 && (this.player.heavyWindupBonus || 0) > 0) {
+      dmg += this.player.heavyWindupBonus;
     }
     if (wr.halberd && card.weaponTag === "halberd") {
       dmg += 2;
@@ -1590,6 +1612,17 @@ export class CombatSession {
     const fxKills = [];
     const effCost = this.getCardEffectiveCost(card);
     const prevLowCostCount = this.lowCostPlayedThisTurn;
+    const hadBlockCardBeforeThis = this.blockCardsPlayedThisTurn > 0;
+    const wasUnmovedBeforeThis = !this.movedThisTurn;
+    const usedHeavyWindupHere = Boolean(
+      card.type === "attack" &&
+      (card.cost || 0) >= 2 &&
+      ((this.player.heavyWindupDiscount || 0) > 0 || (this.player.heavyWindupBonus || 0) > 0)
+    );
+    if (usedHeavyWindupHere && this.player.heavyWindupDiscount > 0) {
+      this.addLog(`🔥 강철 예비 동작 적용! [${card.name}] 비용 -${this.player.heavyWindupDiscount} · 피해 +${this.player.heavyWindupBonus || 0}`);
+      this.player.heavyWindupDiscount = 0;
+    }
     if (this.hasPerk("ks_iron_20_giant_march") && !this.giantMarchDiscountUsedCombat && (card.cost || 0) >= 3) {
       this.giantMarchDiscountUsedCombat = true;
       this.addLog(`⚔️ 거인의 진격 적용! [${card.name}] 비용 -1`);
@@ -1654,9 +1687,16 @@ export class CombatSession {
       this.addLog(`🔥 칼날 집중! 이번 턴 다음 공격 피해 +${Math.round(card.nextAttackPctBonus * 100)}%`);
     }
 
+    if (card.type === "move" || card.moveSelf || card.moveSelfAfter || card.flipBehind) {
+      this.movesPlayedThisCombat += 1;
+    }
     if (card.moveSelf && target) {
       const moved = this.moveUnit(this.player, target, card.moveSelf);
       if (moved > 0) this.onPlayerMoved();
+    }
+    if (card.drawIfFirstMoveTurn && wasUnmovedBeforeThis) {
+      this.deck.draw(card.drawIfFirstMoveTurn);
+      this.addLog(`💨 기세 몰이 첫 이동 보너스! 카드 ${card.drawIfFirstMoveTurn}장 드로우`);
     }
     if (this.weaponResonances && this.weaponResonances.daggerCrossbow && (card.type === "move" || card.moveSelf)) {
       this.player.gainBlock(2);
@@ -1707,6 +1747,20 @@ export class CombatSession {
       this.blockGainCountThisTurn += 1;
       this.blockCardsPlayedThisTurn += 1;
       this.sustainActionsThisCombat += 1;
+    }
+    if (card.bonusBlockIfBlockCardPlayed && hadBlockCardBeforeThis) {
+      this.player.gainBlock(card.bonusBlockIfBlockCardPlayed);
+      this.blockGainCountThisTurn += 1;
+      this.addLog(`🛡️ 방패 맞받기 연계! 추가 방어도 +${card.bonusBlockIfBlockCardPlayed}`);
+    }
+    if (card.drawIfBlockAtLeast && this.player.block >= card.drawIfBlockAtLeast) {
+      this.deck.draw(1);
+      this.addLog(`🥾 철갑 진군(방어 ${this.player.block})! 카드 1장 드로우`);
+    }
+    if (card.nextHeavyAttackDiscount || card.nextHeavyAttackBonus) {
+      this.player.heavyWindupDiscount = (this.player.heavyWindupDiscount || 0) + (card.nextHeavyAttackDiscount || 0);
+      this.player.heavyWindupBonus = (this.player.heavyWindupBonus || 0) + (card.nextHeavyAttackBonus || 0);
+      this.addLog(`🔥 강철 예비 동작! 다음 2코+ 공격 비용 -${this.player.heavyWindupDiscount}, 피해 +${this.player.heavyWindupBonus}`);
     }
     if (card.retainBlock && !this.player.retainBlock) {
       this.player.retainBlock = true;
@@ -1901,6 +1955,7 @@ export class CombatSession {
     let killedAnyEnemy = false;
 
     let overchargeTriggered = false;
+    const weakBeforeHitUids = new Set();
     let overchargeBonusKnockback = 0;
     if (card.damage && affectedEnemies.length > 0) {
       let hits = Math.max(1, card.hits || 1);
@@ -2023,6 +2078,24 @@ export class CombatSession {
         const wasAlreadyPoisoned = en.poison > 0;
         const wasMarkedAtHitStart = en.mark > 0;
         const wasBleedingAtHitStart = en.bleed > 0;
+        const wasWeakAtHitStart = en.weak > 0;
+        if (wasWeakAtHitStart) weakBeforeHitUids.add(en.uid);
+        if (card.shatterEnemyBlock && en.block > 0) {
+          const brokenBlk = en.block;
+          en.block = 0;
+          this.addLog(`⚒️ 철갑 파쇄! ${en.name}의 방어도 ${brokenBlk} 완전 파괴!`);
+          if (card.blockOnShatter) {
+            this.player.gainBlock(card.blockOnShatter);
+            this.blockGainCountThisTurn += 1;
+            this.addLog(`⚒️ 파쇄 보너스! 방어도 +${card.blockOnShatter}`);
+          }
+        }
+        if (card.blockIfDistAtLeast && this.distance(en) >= card.blockIfDistAtLeast) {
+          const distBlk = card.blockIfDistAmount || 4;
+          this.player.gainBlock(distBlk);
+          this.blockGainCountThisTurn += 1;
+          this.addLog(`🪓 창끝 견제(${this.distance(en)}칸)! 방어도 +${distBlk}`);
+        }
         const baseResist = isMagicDmg ? en.wardRating : en.armorRating;
         const effResist = isMagicDmg ? baseResist : Math.round(baseResist * (1 - armorPenFrac));
         const isRangedCard = (card.maxRange || 0) >= 2 || Boolean(card.aoeAll) || this.distance(en) >= 2;
@@ -2136,6 +2209,15 @@ export class CombatSession {
         this.player.gainBlock(gain);
         this.blockGainCountThisTurn += 1;
         this.addLog(`${card.name} 적중 보너스! 방어도 +${gain}`);
+      }
+      if (wr.halberd && card.halberdBlockPerHit && hitEnemyCount > 0) {
+        const hGain = card.halberdBlockPerHit * hitEnemyCount;
+        this.player.gainBlock(hGain);
+        this.blockGainCountThisTurn += 1;
+        this.addLog(`🪓 할버드 공명! ${hitEnemyCount}명 적중 → 방어도 +${hGain}`);
+      }
+      if (usedHeavyWindupHere && this.player.heavyWindupBonus > 0) {
+        this.player.heavyWindupBonus = 0;
       }
       if (this.hasPerk("ks_iron_10_polearm") && !this.polearmBlockUsedTurn && affectedEnemies.some((en) => this.distance(en) >= 2)) {
         this.polearmBlockUsedTurn = true;
@@ -2291,7 +2373,8 @@ export class CombatSession {
     if (totalKb > 0) {
       affectedEnemies.forEach((en) => {
         if (en.isAlive()) {
-          const pRes = this.pushOrPullEnemy(en, totalKb, card);
+          const extraWeakKb = (card.bonusKnockbackIfWeak && (en.weak > 0 || weakBeforeHitUids.has(en.uid))) ? card.bonusKnockbackIfWeak : 0;
+          const pRes = this.pushOrPullEnemy(en, totalKb + extraWeakKb, card);
           if (pRes && pRes.wallHit) {
             fxWallHits.push({
               targetUid: en.uid,
@@ -2302,6 +2385,21 @@ export class CombatSession {
           }
         }
       });
+    }
+    if (card.moveSelfAfter && target) {
+      const movedAfter = this.moveUnit(this.player, target, card.moveSelfAfter);
+      if (movedAfter > 0) {
+        this.onPlayerMoved();
+        if (this.weaponResonances && this.weaponResonances.daggerCrossbow) {
+          this.player.gainBlock(2);
+          this.blockGainCountThisTurn += 1;
+          this.nextAttackRangeBonus = Math.max(this.nextAttackRangeBonus, 1);
+        }
+        if ((this.perkBonuses.moveBlockBonus || 0) > 0) {
+          this.player.gainBlock(this.perkBonuses.moveBlockBonus);
+          this.blockGainCountThisTurn += 1;
+        }
+      }
     }
     const isRangedSkirmish = card.type === "attack" && ((card.maxRange || 0) >= 2 || Boolean(card.aoeAll)) && (totalKb > 0 || (card.moveSelf || 0) < 0);
     if (this.hasPerk("ks_rogue_20_skirmisher") && !this.skirmisherUsedTurn && isRangedSkirmish) {

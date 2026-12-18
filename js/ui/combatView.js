@@ -237,6 +237,18 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: `다음에 사용하는 공격 카드의 피해가 +${unit.bonusNextAttack} 증가합니다.`
       });
     }
+    if ((unit.heavyWindupDiscount || 0) > 0 || (unit.heavyWindupBonus || 0) > 0) {
+      entries.push({
+        key: "heavyWindup",
+        kind: "buff",
+        shape: "star",
+        fill: "#b45309",
+        stroke: "#fde047",
+        val: `-${unit.heavyWindupDiscount || 0}`,
+        name: `강철 예비 동작 (2코+ 비용 -${unit.heavyWindupDiscount || 0} / 피해 +${unit.heavyWindupBonus || 0})`,
+        desc: `다음에 사용하는 2코스트 이상 공격 카드의 비용이 ${unit.heavyWindupDiscount || 0} 감소하고 피해가 +${unit.heavyWindupBonus || 0} 증가합니다.`
+      });
+    }
     if (unit.poisonCoat > 0) {
       entries.push({
         key: "poisonCoat",

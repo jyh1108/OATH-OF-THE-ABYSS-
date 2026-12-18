@@ -649,7 +649,22 @@ const CARD_ART_ID_MAP = {
   sig_blood_siphon:  { file: "card_blood_life_drain.jpg",        pos: "50% 44%" },
   sig_blood_burst:   { file: "card_blood_berserker.jpg",         pos: "50% 42%" },
   sig_blood_harden:  { file: "card_blood_barrier.jpg",           pos: "50% 44%" },
-  sig_blood_reap:    { file: "card_blood_scythe_sweep.jpg",      pos: "50% 44%" }
+  sig_blood_reap:    { file: "card_blood_scythe_sweep.jpg",      pos: "50% 44%" },
+
+  // v0.84 철갑 용병(파이터) 빌드 확장 신규 카드 13종 아트워크 매핑
+  shield_counter_guard: { file: "card_iron_guard.jpg",          pos: "50% 34%" },
+  thorn_ram:            { file: "card_iron_spiked_plate.jpg",   pos: "50% 34%" },
+  plated_advance:       { file: "card_iron_iron_bastion.jpg",   pos: "50% 42%" },
+  pivot_lunge:          { file: "card_iron_thrust.jpg",         pos: "50% 28%", flipX: true },
+  halberd_keepout:      { file: "card_iron_halberd_sweep.jpg",  pos: "46% 42%" },
+  pike_skewer:          { file: "card_iron_halberd_sweep.jpg",  pos: "54% 46%" },
+  seismic_stomp:        { file: "card_iron_earth_splitter.jpg", pos: "50% 44%" },
+  chain_impact:         { file: "card_iron_wall_crush.jpg",     pos: "50% 42%" },
+  armor_shatter:        { file: "card_iron_armor_break.jpg",    pos: "50% 42%" },
+  momentum_stride:      { file: "card_move_dash.jpg",           pos: "50% 34%" },
+  heavy_windup:         { file: "card_iron_warcry.jpg",         pos: "50% 30%" },
+  twin_heave:           { file: "card_iron_cleave.jpg",         pos: "50% 34%" },
+  greatsword_arc:       { file: "card_iron_whirlwind.jpg",      pos: "50% 44%" }
 };
 
 const ALL_CARD_ART_SRCS = Array.from(

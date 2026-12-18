@@ -18,6 +18,8 @@ export class Unit {
     this.doubleNextAttack = false;
     this.nextAttackPctBonus = 0;
     this.bonusNextAttack = 0;
+    this.heavyWindupDiscount = 0;
+    this.heavyWindupBonus = 0;
     this.strength = 0;
     this.thorns = 0;
     this.weak = 0;
