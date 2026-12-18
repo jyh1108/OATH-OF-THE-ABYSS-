@@ -1,14 +1,11 @@
 /**
- * OATH OF THE ABYSS — Combat VFX Renderer (Zero-build ES Module)
- * Pure Canvas 2D renderer designed for GitHub Pages / HTML5 Canvas games.
+ * OATH OF THE ABYSS — Combat VFX Renderer v1.1 (Zero-build ES Module)
+ * Supports Batch 1 (Fighter) + Batch 2 (Rogue) + future class patches.
  *
  * Quick Start:
  *   import { initVfx, playCardVfx, updateVfx, renderVfx, getShakeOffset } from './js/vfxRenderer.js';
  *   await initVfx({ configUrl: './assets/vfx/vfx_config.json' });
- *   playCardVfx('강철 베기', { x: 340, y: 510 }, [{ x: 600, y: 510 }]);
- *   // In your requestAnimationFrame loop:
- *   updateVfx(dtSeconds);
- *   renderVfx(ctx);
+ *   playCardVfx('심연의 암살', { x: 395, y: 560 }, [{ x: 620, y: 560 }]);
  */
 
 const EASING = {
@@ -45,7 +42,7 @@ export class VfxRenderer {
   constructor(options = {}) {
     this.basePath = options.basePath || '';
     this.globalScale = options.scale ?? 1.0;
-    this.config = { version: '1.0.0', sprites: {}, cards: {} };
+    this.config = { version: '1.1.0', sprites: {}, cards: {} };
     this.cardAliasMap = new Map();
     this.images = new Map();
     this.tintedCache = new Map();
@@ -59,9 +56,6 @@ export class VfxRenderer {
     this._ready = false;
   }
 
-  /**
-   * Load vfx_config.json (URL or already-parsed object) and preload sprites.
-   */
   async loadConfig(configUrlOrObj, { preload = true } = {}) {
     let data = configUrlOrObj;
     if (typeof configUrlOrObj === 'string') {
@@ -79,9 +73,6 @@ export class VfxRenderer {
     return this.config;
   }
 
-  /**
-   * Merge additional patch configs (e.g., Batch 2 Rogue, Batch 3 Cleric, ...).
-   */
   mergeConfig(patchData) {
     if (!patchData) return;
     if (patchData.sprites) {
@@ -124,7 +115,6 @@ export class VfxRenderer {
           resolve();
         };
         img.onerror = () => {
-          console.warn(`[VfxRenderer] Failed to load sprite "${id}" at ${this.basePath + meta.path}`);
           resolve();
         };
         img.src = this.basePath + meta.path;
@@ -133,9 +123,10 @@ export class VfxRenderer {
     await Promise.all(promises);
   }
 
-  /**
-   * Cache tinted sprite on an offscreen canvas so CSS filter runs once per tint.
-   */
+  hasLoadedSprite(spriteId) {
+    return this.images.has(spriteId);
+  }
+
   _getSpriteBitmap(spriteId, filterStr) {
     const img = this.images.get(spriteId);
     if (!img) return null;
@@ -164,11 +155,10 @@ export class VfxRenderer {
 
   /**
    * Trigger VFX for a specific card.
-   * @param {string} cardName - Exact card name (e.g. "강철 베기" or "강철 방진 [고유]")
-   * @param {{x:number, y:number}} casterPos - Caster foot pivot position
-   * @param {Array<{x:number, y:number}>|{x:number, y:number}|null} targetPositions - Single or multiple enemy foot pivots
+   * @param {string} cardName
+   * @param {{x:number, y:number}} casterPos
+   * @param {Array<{x:number, y:number}>|{x:number, y:number}|null} targetPositions
    * @param {object} [options] - { scale, facing, wallX, onHit, onMotion }
-   * @returns {object|null} Playback handle with durationMs
    */
   playCardVfx(cardName, casterPos, targetPositions = [], options = {}) {
     const card = this.resolveCard(cardName);
@@ -185,7 +175,6 @@ export class VfxRenderer {
         : [];
     const primaryTarget = targets[0] || casterPos;
 
-    // Auto-detect facing direction (+1 right, -1 left)
     const facing =
       options.facing ??
       (primaryTarget && primaryTarget.x !== casterPos.x
@@ -201,16 +190,32 @@ export class VfxRenderer {
       y: rightmostTarget.y,
     };
 
+    const allTargetsCenter = targets.length
+      ? {
+          x: targets.reduce((s, p) => s + p.x, 0) / targets.length,
+          y: targets.reduce((s, p) => s + p.y, 0) / targets.length,
+        }
+      : primaryTarget;
+
+    const behindTargetPos = {
+      x: primaryTarget.x + facing * 95 * scale,
+      y: primaryTarget.y,
+    };
+
     const resolveAnchors = (anchorTo) => {
       switch (anchorTo) {
         case 'caster':
           return [{ pos: casterPos, targetIndex: -1 }];
         case 'target':
           return [{ pos: primaryTarget, targetIndex: 0 }];
+        case 'behind_target':
+          return [{ pos: behindTargetPos, targetIndex: 0 }];
         case 'all_targets':
           return targets.length
             ? targets.map((pos, idx) => ({ pos, targetIndex: idx }))
             : [{ pos: primaryTarget, targetIndex: 0 }];
+        case 'all_targets_center':
+          return [{ pos: allTargetsCenter, targetIndex: 0 }];
         case 'between':
           return [{
             pos: {
@@ -226,7 +231,7 @@ export class VfxRenderer {
       }
     };
 
-    // 1. Spawn sprite layers
+    // 1. Sprite layers
     for (const layer of card.layers || []) {
       const anchors = resolveAnchors(layer.anchorTo);
       const hits = layer.hits || 1;
@@ -241,6 +246,7 @@ export class VfxRenderer {
             : layer.filter || null;
           const jitterX = hits > 1 ? (Math.random() - 0.5) * 44 * scale : 0;
           const jitterY = hits > 1 ? (Math.random() - 0.5) * 20 * scale : 0;
+          const altFlip = hits > 1 && layer.type === 'slash' && h % 2 === 1;
 
           this.activeEffects.push({
             sprite: layer.sprite,
@@ -257,10 +263,10 @@ export class VfxRenderer {
             scaleY: layer.scaleY ?? 1.0,
             scaleFrom: layer.scaleFrom ?? (layer.scale ?? 0.7),
             scaleTo: layer.scaleTo ?? (layer.scale ?? 1.05),
-            rotation: layer.rotation ?? 0,
+            rotation: (layer.rotation ?? 0) + (hits > 1 ? (h % 2 === 0 ? -10 : 14) : 0),
             rotationDelta: layer.rotationDelta ?? 0,
             spinSpeed: layer.spinSpeed ?? 0,
-            flipX: Boolean(layer.flipX),
+            flipX: Boolean(layer.flipX) !== altFlip,
             flipY: Boolean(layer.flipY),
             offsetX: (layer.offsetX ?? 0) * scale * facing,
             offsetY: (layer.offsetY ?? 0) * scale,
@@ -279,7 +285,7 @@ export class VfxRenderer {
       });
     }
 
-    // 2. Spawn procedural shockwave rings
+    // 2. Shockwave rings
     for (const r of card.rings || []) {
       const anchors = resolveAnchors(r.anchorTo);
       const count = r.count || 1;
@@ -304,7 +310,7 @@ export class VfxRenderer {
       });
     }
 
-    // 3. Spawn procedural particles
+    // 3. Particles
     for (const pCfg of card.particles || []) {
       const anchors = resolveAnchors(pCfg.anchorTo);
       const stagger = pCfg.stagger || 0;
@@ -339,7 +345,7 @@ export class VfxRenderer {
       });
     }
 
-    // 5. Optional game unit motion hook (dash / knockback / pull / wall slam)
+    // 5. Game unit motion hook (dash / retreat / backstab / knockback / pull / wallSlam)
     if (card.motion && typeof options.onMotion === 'function') {
       options.onMotion({
         cardName,
@@ -397,19 +403,13 @@ export class VfxRenderer {
     }
   }
 
-  /**
-   * Advance all active animations.
-   * @param {number} dtSeconds - Delta time in seconds (e.g. 0.0166)
-   */
   update(dtSeconds) {
     const dtMs = Math.min(dtSeconds, 0.1) * 1000 * this.timeScale;
 
-    // Update sprite layers
     for (let i = this.activeEffects.length - 1; i >= 0; i--) {
       const fx = this.activeEffects[i];
       fx.elapsed += dtMs;
 
-      // Fire impact callback once at peak moment
       if (!fx.hitFired && fx.onHit) {
         const hitMoment =
           fx.type === 'projectile'
@@ -435,7 +435,6 @@ export class VfxRenderer {
       }
     }
 
-    // Update rings
     for (let i = this.rings.length - 1; i >= 0; i--) {
       const r = this.rings[i];
       r.elapsed += dtMs;
@@ -444,7 +443,6 @@ export class VfxRenderer {
       }
     }
 
-    // Update particles
     const dtSecScaled = dtMs / 1000;
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
@@ -461,7 +459,6 @@ export class VfxRenderer {
       }
     }
 
-    // Update screen effects
     for (const arr of [this.flashes, this.vignettes, this.shakes]) {
       for (let i = arr.length - 1; i >= 0; i--) {
         arr[i].elapsed += dtMs;
@@ -472,9 +469,6 @@ export class VfxRenderer {
     }
   }
 
-  /**
-   * Returns current camera shake offset { x, y } in pixels.
-   */
   getShakeOffset() {
     let sx = 0;
     let sy = 0;
@@ -489,14 +483,10 @@ export class VfxRenderer {
     return { x: sx, y: sy };
   }
 
-  /**
-   * Render all active VFX onto the target 2D canvas context.
-   */
   render(ctx) {
     const w = ctx.canvas.width;
     const h = ctx.canvas.height;
 
-    // 1. Dramatic vignette behind effects (for 2~5 cost heavy/ultimate skills)
     for (const v of this.vignettes) {
       if (v.elapsed < 0) continue;
       const t = clamp01(v.elapsed / v.duration);
@@ -511,7 +501,6 @@ export class VfxRenderer {
       ctx.restore();
     }
 
-    // 2. Shockwave rings
     for (const r of this.rings) {
       if (r.elapsed < 0) continue;
       const t = clamp01(r.elapsed / r.duration);
@@ -531,7 +520,6 @@ export class VfxRenderer {
       ctx.restore();
     }
 
-    // 3. Sprite layers
     for (const fx of this.activeEffects) {
       if (fx.elapsed < 0) continue;
       const meta = this.config.sprites[fx.sprite];
@@ -542,7 +530,6 @@ export class VfxRenderer {
       const t = clamp01(fx.elapsed / fx.duration);
       const drawState = this._computeLayerState(fx, meta, t);
 
-      // Optional ghost afterimages for slashing / projectile / dash velocity feel
       if (fx.afterimage) {
         for (let g = 2; g >= 1; g--) {
           const gt = clamp01(t - g * 0.085);
@@ -559,7 +546,6 @@ export class VfxRenderer {
       this._drawSprite(ctx, bmp, meta, drawState);
     }
 
-    // 4. Particles
     for (const p of this.particles) {
       if (p.elapsed < 0) continue;
       const t = clamp01(p.elapsed / p.duration);
@@ -591,7 +577,6 @@ export class VfxRenderer {
         ctx.arc(0, 0, p.size * (1 - t * 0.4), 0, Math.PI * 2);
         ctx.fill();
       } else {
-        // 4-point anime spark star
         const s = p.size * (1 - t * 0.35);
         ctx.beginPath();
         ctx.moveTo(0, -s * 1.6);
@@ -608,7 +593,6 @@ export class VfxRenderer {
       ctx.restore();
     }
 
-    // 5. Screen flash overlay
     for (const f of this.flashes) {
       if (f.elapsed < 0) continue;
       const t = clamp01(f.elapsed / f.duration);
@@ -653,7 +637,15 @@ export class VfxRenderer {
       y = lerp(startY, endY, p) - Math.sin(p * Math.PI) * fx.arcHeight;
       sx = fx.scaleBase * fx.scaleX;
       sy = fx.scaleBase * fx.scaleY;
-      rot = degToRad(fx.rotation + (fx.spinSpeed * (fx.elapsed / 1000)) * fx.facing);
+      if (fx.spinSpeed) {
+        rot = degToRad(fx.rotation + (fx.spinSpeed * (fx.elapsed / 1000)) * fx.facing);
+      } else {
+        // Align non-spinning projectile along its parabolic tangent
+        const dx = endX - startX;
+        const dy = (endY - startY) - Math.cos(p * Math.PI) * Math.PI * fx.arcHeight;
+        rot = Math.atan2(dy, dx);
+        if (fx.facing < 0) rot += Math.PI;
+      }
       alpha = fx.alpha * clamp01(t / 0.1) * (t > 0.86 ? clamp01(1 - (t - 0.86) / 0.14) : 1);
     } else if (fx.type === 'dash_strike') {
       const p = EASING.easeOutExpo(clamp01(t / 0.52));
@@ -665,7 +657,6 @@ export class VfxRenderer {
       sy = lerp(fx.scaleFrom * 1.15, fx.scaleTo * 0.92, p) * fx.scaleY;
       alpha = fx.alpha * clamp01(t / 0.1) * (t > 0.58 ? clamp01(1 - (t - 0.58) / 0.42) : 1);
     } else if (fx.type === 'hook_pull') {
-      // 3-phase grapple: extend (0..0.34), latch jolt (0.34..0.52), retract pull (0.52..1.0)
       const startX = fx.casterPos.x + 30 * fx.scale * fx.facing;
       const startY = fx.casterPos.y + fx.offsetY;
       const endX = fx.targetPos.x;
@@ -707,6 +698,13 @@ export class VfxRenderer {
       sx = lerp(fx.scaleFrom, fx.scaleTo, p) * fx.scaleX;
       sy = lerp(fx.scaleFrom, fx.scaleTo, p) * fx.scaleY;
       alpha = fx.alpha * clamp01(t / 0.1) * (t > 0.65 ? clamp01(1 - (t - 0.65) / 0.35) : 1);
+    } else if (fx.type === 'eclipse') {
+      const grow = EASING.easeOutCubic(clamp01(t / 0.58));
+      const pulse = 1 + Math.sin(t * Math.PI * 4) * 0.045;
+      sx = lerp(fx.scaleFrom, fx.scaleTo, grow) * fx.scaleX * pulse;
+      sy = lerp(fx.scaleFrom, fx.scaleTo, grow) * fx.scaleY * pulse;
+      rot = degToRad((fx.rotation + fx.rotationDelta * t) * fx.facing);
+      alpha = fx.alpha * clamp01(t / 0.18) * (t > 0.72 ? clamp01(1 - (t - 0.72) / 0.28) : 1);
     } else if (fx.type === 'aura') {
       const rise = EASING.easeOutCubic(t);
       const pulse = 1 + Math.sin(t * Math.PI * 3) * 0.04;
@@ -776,7 +774,6 @@ export class VfxRenderer {
   }
 }
 
-// Default singleton instance for immediate plug-and-play game integration
 const defaultRenderer = new VfxRenderer();
 
 export async function initVfx({ configUrl = './assets/vfx/vfx_config.json', config = null, basePath = '', scale = 1.0 } = {}) {

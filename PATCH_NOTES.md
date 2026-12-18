@@ -1,6 +1,16 @@
 # OATH OF THE ABYSS — 공식 패치노트
 
-> 현재 최신 버전: **v0.78**
+> 현재 최신 버전: **v0.79**
+
+## v0.79 — 그림자 약탈자(도적) 전용 Canvas 2D 고화질 스프라이트 VFX 패치 2탄 적용 (28종 전 카드 · 8종 스프라이트 · vfxRenderer v1.1) (2026-12-18)
+OATH_VFX_Patch2_Rogue 패키지의 vfxRenderer v1.1(배후 침투·광역 중심·일식 애니메이션·투사체 각도 정렬), 도적 전용 8종 스프라이트, 그림자 약탈자 전 28종 카드(일반 23종 + 고유 5종) 맞춤 연출을 통합해 파이터+도적 총 58종 카드에 Canvas 2D VFX를 적용했습니다.
+
+### 🗡️ 그림자 약탈자 Canvas 2D VFX 패치 2탄 통합 (js/vfxRenderer.js, assets/vfx/vfx_config.json, assets/vfx/rogue/*.png, js/ui/combatFx.js)
+- 도적 전용 8종 고화질 VFX 스프라이트(shadow_slash, venom_fang, throwing_dagger, caltrops_burst, plague_flask, smoke_veil, dagger_parry, plague_eclipse) 및 전 28종 카드(고유 5종 포함) 시퀀스 설정 병합 완료 (파이터 30종 + 도적 28종 = 총 58종)
+- vfxRenderer v1.1 업데이트 적용: behind_target(배후 침투), all_targets_center(광역 중심), eclipse(역병의 일식·심연의 암살), 다단 연타 좌우 교차 참격, 비회전 투사체 포물선 접선 정렬 지원
+- 회피 구르기·연막 탄환 등 자가 후퇴 카드의 방어/연막 이펙트가 이동 완료된 캐릭터 위치에 정확히 겹치도록 피벗 보정 개선
+
+---
 
 ## v0.78 — 카드 자세히보기(확대 프리뷰) 상단 바 직전까지 크기 확대 및 가독성 개선 (2026-12-18)
 전투 중 카드를 꾹 눌러 자세히볼 때, 상단 상태 바에 닿지 않는 안전 여백을 유지하면서 카드 세로·가로 크기와 일러스트·글자 크기를 시원하게 키웠습니다.

@@ -653,12 +653,6 @@ export function playCombatFxSequence({ root, fx, combat }) {
     if (hasCustomCanvasVfx && vfxCanvas) {
       resizeVfxCanvasToLayer(vfxCanvas, layerEl);
 
-      const movedSelf = typeof fx.playerPosBefore === "number" && typeof fx.playerPosAfter === "number" && fx.playerPosBefore !== fx.playerPosAfter;
-      const casterFoot =
-        movedSelf && (kind !== "block" && kind !== "heal" && kind !== "buff")
-          ? getUnitFootPivot(layerEl, root, fx.playerPosBefore, { isPlayer: false }) || getUnitFootPivot(layerEl, root, fx.playerPosAfter, { isPlayer: true })
-          : getUnitFootPivot(layerEl, root, fx.playerPosAfter ?? (combat && combat.player ? combat.player.pos : 1), { isPlayer: true });
-
       const uniqueTargets = [];
       const seenT = new Set();
       hits.forEach((h) => {
@@ -681,6 +675,12 @@ export function playCombatFxSequence({ root, fx, combat }) {
       const targetFootList = uniqueTargets
         .map((ut) => getUnitFootPivot(layerEl, root, ut.tile, { enemyUid: ut.uid }))
         .filter(Boolean);
+
+      const movedSelf = typeof fx.playerPosBefore === "number" && typeof fx.playerPosAfter === "number" && fx.playerPosBefore !== fx.playerPosAfter;
+      const useOriginPivot = movedSelf && targetFootList.length > 0 && kind !== "block" && kind !== "heal" && kind !== "buff";
+      const casterFoot = useOriginPivot
+        ? getUnitFootPivot(layerEl, root, fx.playerPosBefore, { isPlayer: false }) || getUnitFootPivot(layerEl, root, fx.playerPosAfter, { isPlayer: true })
+        : getUnitFootPivot(layerEl, root, fx.playerPosAfter ?? (combat && combat.player ? combat.player.pos : 1), { isPlayer: true });
 
       const refH = (casterFoot && casterFoot.figH) || (targetFootList[0] && targetFootList[0].figH) || 190;
       const dynScale = Math.max(0.48, Math.min(1.22, refH / 215));

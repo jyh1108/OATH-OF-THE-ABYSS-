@@ -1,0 +1,2279 @@
+{
+  "version": "1.1.0",
+  "project": "OATH OF THE ABYSS",
+  "batch": 2,
+  "includedClasses": [
+    "rogue"
+  ],
+  "spriteSize": 512,
+  "sprites": {
+    "shadow_slash": {
+      "path": "assets/vfx/rogue/shadow_slash.png",
+      "class": "rogue",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 310,
+      "blendMode": "source-over"
+    },
+    "venom_fang": {
+      "path": "assets/vfx/rogue/venom_fang.png",
+      "class": "rogue",
+      "anchor": [
+        0.55,
+        0.5
+      ],
+      "defaultSize": 300,
+      "blendMode": "source-over"
+    },
+    "throwing_dagger": {
+      "path": "assets/vfx/rogue/throwing_dagger.png",
+      "class": "rogue",
+      "anchor": [
+        0.55,
+        0.5
+      ],
+      "defaultSize": 220,
+      "blendMode": "source-over"
+    },
+    "caltrops_burst": {
+      "path": "assets/vfx/rogue/caltrops_burst.png",
+      "class": "rogue",
+      "anchor": [
+        0.5,
+        0.52
+      ],
+      "defaultSize": 290,
+      "blendMode": "source-over"
+    },
+    "plague_flask": {
+      "path": "assets/vfx/rogue/plague_flask.png",
+      "class": "rogue",
+      "anchor": [
+        0.5,
+        0.55
+      ],
+      "defaultSize": 295,
+      "blendMode": "source-over"
+    },
+    "smoke_veil": {
+      "path": "assets/vfx/rogue/smoke_veil.png",
+      "class": "rogue",
+      "anchor": [
+        0.5,
+        0.55
+      ],
+      "defaultSize": 310,
+      "blendMode": "source-over"
+    },
+    "dagger_parry": {
+      "path": "assets/vfx/rogue/dagger_parry.png",
+      "class": "rogue",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 270,
+      "blendMode": "source-over"
+    },
+    "plague_eclipse": {
+      "path": "assets/vfx/rogue/plague_eclipse.png",
+      "class": "rogue",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 340,
+      "blendMode": "source-over"
+    }
+  },
+  "cards": {
+    "그림자 발걸음 [고유]": {
+      "class": "rogue",
+      "cost": 0,
+      "category": "이동",
+      "targetMode": "single",
+      "description": "선천성 · 보존 · 소멸. 사거리 1~2칸. 적 등 뒤로 배후 침투 + 카드 1장 드로우.",
+      "duration": 660,
+      "motion": {
+        "backstab": true,
+        "delay": 110,
+        "duration": 220
+      },
+      "flash": {
+        "color": "#a855f7",
+        "alpha": 0.14,
+        "duration": 180,
+        "delay": 90
+      },
+      "layers": [
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 420,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.05,
+          "offsetY": -105,
+          "filter": "brightness(0.95) saturate(1.25)",
+          "alpha": 0.92
+        },
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "behind_target",
+          "delay": 150,
+          "duration": 460,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.96,
+          "flipX": true,
+          "offsetY": -105,
+          "filter": "hue-rotate(15deg) brightness(1.15)",
+          "alpha": 0.9
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 10,
+          "duration": 300,
+          "color": "#c084fc",
+          "startRadius": 22,
+          "endRadius": 120,
+          "lineWidth": 3.5,
+          "offsetY": -105
+        },
+        {
+          "anchorTo": "behind_target",
+          "delay": 160,
+          "duration": 320,
+          "color": "#818cf8",
+          "startRadius": 95,
+          "endRadius": 22,
+          "lineWidth": 3.5,
+          "offsetY": -105
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 15,
+          "count": 14,
+          "color": "#c084fc",
+          "secondaryColor": "#6366f1",
+          "speed": 220,
+          "size": 5,
+          "gravity": -60,
+          "shape": "mote",
+          "direction": "right",
+          "offsetY": -105
+        },
+        {
+          "anchorTo": "behind_target",
+          "delay": 165,
+          "count": 14,
+          "color": "#e9d5ff",
+          "secondaryColor": "#a855f7",
+          "speed": 180,
+          "size": 4.5,
+          "gravity": -80,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -105
+        }
+      ]
+    },
+    "그림자 장막 [고유]": {
+      "class": "rogue",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "선천성 · 보존 · 소멸. 횃불 6% 소모 → 은신 1회 획득 (공격 회피 또는 다음 공격 1.5배).",
+      "duration": 760,
+      "vignette": {
+        "color": "#0d041c",
+        "alpha": 0.32,
+        "duration": 520
+      },
+      "layers": [
+        {
+          "sprite": "plague_eclipse",
+          "type": "eclipse",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 680,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.92,
+          "rotation": 0,
+          "rotationDelta": 28,
+          "offsetY": -110,
+          "filter": "hue-rotate(155deg) saturate(1.1) brightness(0.95)",
+          "alpha": 0.65
+        },
+        {
+          "sprite": "smoke_veil",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 60,
+          "duration": 660,
+          "scaleFrom": 0.68,
+          "scaleTo": 1.15,
+          "offsetY": -100,
+          "filter": "contrast(1.15) brightness(0.9)",
+          "alpha": 0.94
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 40,
+          "duration": 460,
+          "color": "#a855f7",
+          "startRadius": 135,
+          "endRadius": 28,
+          "lineWidth": 4,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 40,
+          "count": 20,
+          "color": "#a855f7",
+          "secondaryColor": "#312e81",
+          "speed": 140,
+          "size": 5.5,
+          "gravity": -110,
+          "shape": "mote",
+          "direction": "up",
+          "offsetY": -65
+        }
+      ]
+    },
+    "그림자 준비": {
+      "class": "rogue",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "0코스트 · 소멸. 행동력 +1, 은신 1회, 카드 1장 드로우.",
+      "duration": 720,
+      "flash": {
+        "color": "#e879f9",
+        "alpha": 0.16,
+        "duration": 180,
+        "delay": 70
+      },
+      "layers": [
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 580,
+          "scaleFrom": 0.6,
+          "scaleTo": 1.08,
+          "offsetY": -102,
+          "filter": "hue-rotate(25deg) brightness(1.15)",
+          "alpha": 0.85
+        },
+        {
+          "sprite": "dagger_parry",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 95,
+          "duration": 460,
+          "scaleFrom": 0.5,
+          "scaleTo": 0.86,
+          "rotation": -15,
+          "rotationDelta": 22,
+          "offsetY": -112,
+          "filter": "hue-rotate(75deg) saturate(1.3) brightness(1.2)",
+          "blendMode": "lighter",
+          "alpha": 0.92
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 75,
+          "duration": 400,
+          "color": "#f0abfc",
+          "startRadius": 24,
+          "endRadius": 150,
+          "lineWidth": 3.5,
+          "offsetY": -108,
+          "count": 2,
+          "interval": 110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 55,
+          "count": 20,
+          "color": "#f5d0fe",
+          "secondaryColor": "#fcd34d",
+          "speed": 210,
+          "size": 4.5,
+          "gravity": -130,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -80
+        }
+      ]
+    },
+    "독 바르기 [고유]": {
+      "class": "rogue",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "선천성 · 보존 · 소멸. 이번 턴 모든 공격 카드가 적에게 중독 +2 추가 부여.",
+      "duration": 700,
+      "flash": {
+        "color": "#4ade80",
+        "alpha": 0.16,
+        "duration": 180,
+        "delay": 70
+      },
+      "layers": [
+        {
+          "sprite": "venom_fang",
+          "type": "slash",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 440,
+          "scaleFrom": 0.6,
+          "scaleTo": 0.96,
+          "rotation": -45,
+          "rotationDelta": 35,
+          "offsetX": 18,
+          "offsetY": -115,
+          "filter": "saturate(1.35) brightness(1.18)",
+          "blendMode": "lighter",
+          "afterimage": true
+        },
+        {
+          "sprite": "plague_flask",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 110,
+          "duration": 520,
+          "scaleFrom": 0.42,
+          "scaleTo": 0.78,
+          "offsetY": -100,
+          "filter": "brightness(1.15)",
+          "alpha": 0.82
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 60,
+          "duration": 400,
+          "color": "#4ade80",
+          "startRadius": 22,
+          "endRadius": 135,
+          "lineWidth": 4,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 50,
+          "count": 22,
+          "color": "#4ade80",
+          "secondaryColor": "#bef264",
+          "speed": 175,
+          "size": 5,
+          "gravity": -100,
+          "shape": "mote",
+          "direction": "up",
+          "offsetY": -90
+        }
+      ]
+    },
+    "약점 포착 [고유]": {
+      "class": "rogue",
+      "cost": 0,
+      "category": "방어/스킬",
+      "targetMode": "all_enemies",
+      "description": "선천성 · 보존 · 소멸. 전장 모든 적에게 약화 1턴 + 중독 1 부여 + 방어도 3.",
+      "duration": 740,
+      "flash": {
+        "color": "#f472b6",
+        "alpha": 0.14,
+        "duration": 160,
+        "delay": 80
+      },
+      "layers": [
+        {
+          "sprite": "dagger_parry",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 480,
+          "scaleFrom": 0.55,
+          "scaleTo": 0.88,
+          "offsetY": -108,
+          "alpha": 0.92
+        },
+        {
+          "sprite": "shadow_slash",
+          "type": "slash",
+          "anchorTo": "all_targets",
+          "delay": 95,
+          "stagger": 65,
+          "duration": 380,
+          "scaleFrom": 0.48,
+          "scaleTo": 0.74,
+          "rotation": 45,
+          "rotationDelta": -20,
+          "offsetY": -115,
+          "filter": "hue-rotate(-145deg) saturate(1.45) brightness(1.15)",
+          "blendMode": "lighter"
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 85,
+          "stagger": 65,
+          "duration": 340,
+          "color": "#a3e635",
+          "startRadius": 92,
+          "endRadius": 18,
+          "lineWidth": 3.5,
+          "offsetY": -115
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 100,
+          "stagger": 65,
+          "count": 12,
+          "color": "#bef264",
+          "secondaryColor": "#f472b6",
+          "speed": 180,
+          "size": 4.5,
+          "gravity": 40,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -115
+        }
+      ]
+    },
+    "연막 탄환 [고유]": {
+      "class": "rogue",
+      "cost": 0,
+      "category": "이동",
+      "targetMode": "self",
+      "description": "선천성 · 보존 · 소멸. 뒤로 1칸 후퇴 + 방어도 5 + 이번 전투 도망 성공률 +20% (확정 도주 없음).",
+      "duration": 700,
+      "motion": {
+        "retreatLanes": 1,
+        "delay": 70,
+        "duration": 220
+      },
+      "shake": {
+        "intensity": 5,
+        "duration": 160,
+        "delay": 30
+      },
+      "layers": [
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 620,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.38,
+          "offsetY": -95,
+          "easing": "easeOutExpo",
+          "alpha": 0.98
+        },
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 95,
+          "duration": 560,
+          "scaleFrom": 0.75,
+          "scaleTo": 1.52,
+          "flipX": true,
+          "rotation": 20,
+          "offsetY": -115,
+          "filter": "brightness(1.22) saturate(0.75)",
+          "alpha": 0.55
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 15,
+          "duration": 400,
+          "color": "#cbd5e1",
+          "startRadius": 25,
+          "endRadius": 175,
+          "lineWidth": 4.5,
+          "offsetY": -98
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 15,
+          "count": 26,
+          "color": "#cbd5e1",
+          "secondaryColor": "#818cf8",
+          "speed": 220,
+          "size": 6.5,
+          "gravity": -40,
+          "shape": "mote",
+          "direction": "radial",
+          "offsetY": -98
+        }
+      ]
+    },
+    "재빠른 단검": {
+      "class": "rogue",
+      "cost": 0,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "0코스트. 사거리 1칸. 4 피해를 줍니다. (쌍수단검 시 5 피해)",
+      "duration": 440,
+      "shake": {
+        "intensity": 4,
+        "duration": 120,
+        "delay": 35
+      },
+      "layers": [
+        {
+          "sprite": "shadow_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 300,
+          "scaleFrom": 0.55,
+          "scaleTo": 0.86,
+          "rotation": -20,
+          "rotationDelta": 26,
+          "offsetY": -110,
+          "filter": "brightness(1.22) saturate(0.85)",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 30,
+          "duration": 220,
+          "color": "#e9d5ff",
+          "startRadius": 14,
+          "endRadius": 85,
+          "lineWidth": 3,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 30,
+          "count": 12,
+          "color": "#f5d0fe",
+          "secondaryColor": "#ffffff",
+          "speed": 270,
+          "size": 4,
+          "gravity": 70,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -110
+        }
+      ]
+    },
+    "그림자 급습": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1~2칸. 7 피해. 은신 상태라면 +6 추가 피해.",
+      "duration": 660,
+      "motion": {
+        "casterDashLanes": 1,
+        "delay": 0,
+        "duration": 180
+      },
+      "shake": {
+        "intensity": 10,
+        "duration": 220,
+        "delay": 95
+      },
+      "flash": {
+        "color": "#c026d3",
+        "alpha": 0.22,
+        "duration": 160,
+        "delay": 95
+      },
+      "layers": [
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 420,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.98,
+          "offsetY": -108,
+          "filter": "brightness(0.85) saturate(1.35)",
+          "alpha": 0.85
+        },
+        {
+          "sprite": "shadow_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 75,
+          "duration": 420,
+          "scaleFrom": 0.78,
+          "scaleTo": 1.3,
+          "rotation": 12,
+          "rotationDelta": -28,
+          "offsetY": -112,
+          "filter": "hue-rotate(30deg) saturate(1.4) brightness(1.12)",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 85,
+          "duration": 320,
+          "color": "#e879f9",
+          "startRadius": 22,
+          "endRadius": 145,
+          "lineWidth": 4.5,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 90,
+          "count": 20,
+          "color": "#e879f9",
+          "secondaryColor": "#ffffff",
+          "speed": 310,
+          "size": 5,
+          "gravity": 90,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -110
+        }
+      ]
+    },
+    "단검 흘리기": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "방어",
+      "targetMode": "self",
+      "description": "방어도 6을 얻고 카드 1장을 뽑습니다.",
+      "duration": 600,
+      "shake": {
+        "intensity": 3,
+        "duration": 130,
+        "delay": 50
+      },
+      "flash": {
+        "color": "#bae6fd",
+        "alpha": 0.16,
+        "duration": 150,
+        "delay": 50
+      },
+      "layers": [
+        {
+          "sprite": "dagger_parry",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 520,
+          "scaleFrom": 0.62,
+          "scaleTo": 1.06,
+          "rotation": -18,
+          "rotationDelta": 24,
+          "offsetX": 22,
+          "offsetY": -110,
+          "easing": "easeOutBack",
+          "alpha": 0.98
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "duration": 340,
+          "color": "#7dd3fc",
+          "startRadius": 20,
+          "endRadius": 132,
+          "lineWidth": 4,
+          "offsetX": 22,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "count": 18,
+          "color": "#bae6fd",
+          "secondaryColor": "#fde68a",
+          "speed": 260,
+          "size": 4.5,
+          "gravity": 140,
+          "shape": "spark",
+          "direction": "right",
+          "offsetX": 22,
+          "offsetY": -110
+        }
+      ]
+    },
+    "독니 찌르기": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1칸. 5 피해 + 적에게 중독 3 부여 (방어 무시 지속피해).",
+      "duration": 560,
+      "shake": {
+        "intensity": 6,
+        "duration": 160,
+        "delay": 65
+      },
+      "layers": [
+        {
+          "sprite": "venom_fang",
+          "type": "dash_strike",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 420,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.12,
+          "offsetY": -108,
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 65,
+          "duration": 310,
+          "color": "#4ade80",
+          "startRadius": 16,
+          "endRadius": 118,
+          "lineWidth": 4,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 65,
+          "count": 18,
+          "color": "#4ade80",
+          "secondaryColor": "#d9f99d",
+          "speed": 260,
+          "size": 5,
+          "gravity": 130,
+          "shape": "mote",
+          "direction": "right",
+          "offsetY": -108
+        }
+      ]
+    },
+    "독침 찌르기": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1~2칸. 6 피해 + 중독 3. 대상이 이미 중독 상태면 1장 드로우.",
+      "duration": 600,
+      "shake": {
+        "intensity": 5,
+        "duration": 150,
+        "delay": 195
+      },
+      "layers": [
+        {
+          "sprite": "venom_fang",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 230,
+          "scale": 0.85,
+          "scaleX": 1.25,
+          "scaleY": 0.62,
+          "arcHeight": 10,
+          "offsetY": -112,
+          "filter": "hue-rotate(38deg) saturate(1.35) brightness(1.15)",
+          "afterimage": true
+        },
+        {
+          "sprite": "venom_fang",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 190,
+          "duration": 340,
+          "scaleFrom": 0.42,
+          "scaleTo": 0.82,
+          "rotation": -18,
+          "offsetY": -112,
+          "filter": "hue-rotate(25deg) brightness(1.25)",
+          "blendMode": "lighter"
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 195,
+          "duration": 280,
+          "color": "#2dd4bf",
+          "startRadius": 12,
+          "endRadius": 105,
+          "lineWidth": 3.5,
+          "offsetY": -112
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 195,
+          "count": 16,
+          "color": "#5eead4",
+          "secondaryColor": "#a3e635",
+          "speed": 310,
+          "size": 4,
+          "gravity": 40,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -112
+        }
+      ]
+    },
+    "마름쇠 살포": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "aoe",
+      "description": "사거리 1~3칸 모든 적에게 4 피해 + 약화 1턴 + 뒤로 1칸 후퇴.",
+      "duration": 780,
+      "motion": {
+        "retreatLanes": 1,
+        "delay": 60,
+        "duration": 240
+      },
+      "shake": {
+        "intensity": 6,
+        "duration": 240,
+        "delay": 160
+      },
+      "layers": [
+        {
+          "sprite": "caltrops_burst",
+          "type": "projectile",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 85,
+          "duration": 270,
+          "scale": 0.82,
+          "arcHeight": 92,
+          "spinSpeed": 620,
+          "offsetY": -55,
+          "afterimage": true
+        },
+        {
+          "sprite": "caltrops_burst",
+          "type": "impact",
+          "anchorTo": "all_targets",
+          "delay": 230,
+          "stagger": 85,
+          "duration": 420,
+          "scaleFrom": 0.58,
+          "scaleTo": 1.12,
+          "scaleY": 0.72,
+          "offsetY": -25
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 235,
+          "stagger": 85,
+          "duration": 300,
+          "color": "#cbd5e1",
+          "startRadius": 18,
+          "endRadius": 125,
+          "lineWidth": 3.5,
+          "scaleY": 0.36,
+          "offsetY": -10
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 235,
+          "stagger": 85,
+          "count": 14,
+          "color": "#cbd5e1",
+          "secondaryColor": "#c084fc",
+          "speed": 240,
+          "size": 5,
+          "gravity": 320,
+          "shape": "shard",
+          "direction": "up",
+          "offsetY": -20
+        }
+      ]
+    },
+    "맹독 촉매": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "single",
+      "description": "소멸. 대상에게 중독 2 부여 후 현재 중독 수치를 2배로 증폭!",
+      "duration": 840,
+      "shake": {
+        "intensity": 7,
+        "duration": 220,
+        "delay": 220
+      },
+      "flash": {
+        "color": "#84cc16",
+        "alpha": 0.22,
+        "duration": 200,
+        "delay": 220
+      },
+      "layers": [
+        {
+          "sprite": "plague_eclipse",
+          "type": "eclipse",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 720,
+          "scaleFrom": 0.35,
+          "scaleTo": 1.05,
+          "rotation": 0,
+          "rotationDelta": 90,
+          "offsetY": -108,
+          "filter": "saturate(1.45) brightness(1.15)",
+          "alpha": 0.92
+        },
+        {
+          "sprite": "plague_flask",
+          "type": "burst",
+          "anchorTo": "target",
+          "delay": 200,
+          "duration": 520,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.15,
+          "offsetY": -108,
+          "filter": "hue-rotate(-12deg) brightness(1.25)",
+          "blendMode": "lighter",
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 20,
+          "duration": 240,
+          "color": "#a3e635",
+          "startRadius": 145,
+          "endRadius": 24,
+          "lineWidth": 4,
+          "offsetY": -108
+        },
+        {
+          "anchorTo": "target",
+          "delay": 220,
+          "duration": 420,
+          "color": "#4ade80",
+          "startRadius": 24,
+          "endRadius": 175,
+          "lineWidth": 5.5,
+          "offsetY": -108,
+          "count": 2,
+          "interval": 110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 215,
+          "count": 28,
+          "color": "#a3e635",
+          "secondaryColor": "#4ade80",
+          "speed": 265,
+          "size": 5.5,
+          "gravity": -95,
+          "shape": "mote",
+          "direction": "radial",
+          "offsetY": -108
+        }
+      ]
+    },
+    "배후 침투": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "이동",
+      "targetMode": "single",
+      "description": "사거리 1~2칸. 적의 등 뒤 칸으로 넘어가며 6 피해 (배후 판정).",
+      "duration": 660,
+      "motion": {
+        "backstab": true,
+        "delay": 80,
+        "duration": 220
+      },
+      "shake": {
+        "intensity": 7,
+        "duration": 180,
+        "delay": 170
+      },
+      "layers": [
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 360,
+          "scaleFrom": 0.5,
+          "scaleTo": 0.92,
+          "offsetY": -105,
+          "alpha": 0.85
+        },
+        {
+          "sprite": "shadow_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 150,
+          "duration": 400,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.15,
+          "flipX": true,
+          "rotation": -24,
+          "rotationDelta": 32,
+          "offsetX": 22,
+          "offsetY": -110,
+          "filter": "hue-rotate(18deg) brightness(1.15)",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 165,
+          "duration": 290,
+          "color": "#c084fc",
+          "startRadius": 18,
+          "endRadius": 125,
+          "lineWidth": 4,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 165,
+          "count": 18,
+          "color": "#d8b4fe",
+          "secondaryColor": "#f472b6",
+          "speed": 290,
+          "size": 4.5,
+          "gravity": 70,
+          "shape": "spark",
+          "direction": "left",
+          "offsetY": -110
+        }
+      ]
+    },
+    "석궁 견제 사격": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 2~4칸. 6 피해 + 적 1칸 밀쳐냄 + 다음 턴 행동력 +1.",
+      "duration": 600,
+      "motion": {
+        "knockbackLanes": 1,
+        "delay": 215,
+        "duration": 220
+      },
+      "shake": {
+        "intensity": 7,
+        "duration": 180,
+        "delay": 210
+      },
+      "layers": [
+        {
+          "sprite": "throwing_dagger",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 225,
+          "scale": 1.05,
+          "scaleX": 1.3,
+          "scaleY": 0.68,
+          "arcHeight": 6,
+          "offsetY": -112,
+          "filter": "hue-rotate(-145deg) saturate(1.35) brightness(1.2)",
+          "afterimage": true
+        },
+        {
+          "sprite": "dagger_parry",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 205,
+          "duration": 310,
+          "scaleFrom": 0.35,
+          "scaleTo": 0.72,
+          "rotation": 45,
+          "offsetY": -112,
+          "filter": "hue-rotate(-145deg) brightness(1.25)",
+          "blendMode": "lighter"
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 210,
+          "duration": 290,
+          "color": "#fcd34d",
+          "startRadius": 16,
+          "endRadius": 115,
+          "lineWidth": 4,
+          "offsetY": -112
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 210,
+          "count": 16,
+          "color": "#fde68a",
+          "secondaryColor": "#ffffff",
+          "speed": 350,
+          "size": 4.5,
+          "gravity": 70,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -112
+        }
+      ]
+    },
+    "쌍독니 난무": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1칸. 3 피해 × 2회 연타 + 타격마다 중독 1 부여.",
+      "duration": 640,
+      "shake": {
+        "intensity": 6,
+        "duration": 240,
+        "delay": 55
+      },
+      "layers": [
+        {
+          "sprite": "venom_fang",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 320,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.02,
+          "rotation": -28,
+          "rotationDelta": 24,
+          "offsetY": -120,
+          "afterimage": true
+        },
+        {
+          "sprite": "venom_fang",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 145,
+          "duration": 340,
+          "scaleFrom": 0.68,
+          "scaleTo": 1.08,
+          "flipY": true,
+          "rotation": 26,
+          "rotationDelta": -24,
+          "offsetY": -96,
+          "filter": "hue-rotate(20deg) brightness(1.18)",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 45,
+          "duration": 260,
+          "color": "#4ade80",
+          "startRadius": 14,
+          "endRadius": 100,
+          "lineWidth": 3.5,
+          "offsetY": -112,
+          "count": 2,
+          "interval": 145
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 50,
+          "count": 14,
+          "color": "#4ade80",
+          "secondaryColor": "#d9f99d",
+          "speed": 260,
+          "size": 4.5,
+          "gravity": 100,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -112
+        },
+        {
+          "anchorTo": "target",
+          "delay": 195,
+          "count": 14,
+          "color": "#bef264",
+          "secondaryColor": "#2dd4bf",
+          "speed": 270,
+          "size": 4.5,
+          "gravity": 100,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -98
+        }
+      ]
+    },
+    "암습 투척검": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 2~3칸. 원거리 5 피해 + 중독 2 부여.",
+      "duration": 620,
+      "shake": {
+        "intensity": 5,
+        "duration": 160,
+        "delay": 240
+      },
+      "layers": [
+        {
+          "sprite": "throwing_dagger",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 255,
+          "scale": 0.96,
+          "arcHeight": 32,
+          "offsetY": -112,
+          "filter": "hue-rotate(-115deg) saturate(1.45)",
+          "afterimage": true
+        },
+        {
+          "sprite": "plague_flask",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 235,
+          "duration": 340,
+          "scaleFrom": 0.35,
+          "scaleTo": 0.72,
+          "offsetY": -108,
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 235,
+          "duration": 270,
+          "color": "#86efac",
+          "startRadius": 14,
+          "endRadius": 102,
+          "lineWidth": 3.5,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 240,
+          "count": 16,
+          "color": "#4ade80",
+          "secondaryColor": "#c084fc",
+          "speed": 250,
+          "size": 4.5,
+          "gravity": 120,
+          "shape": "mote",
+          "direction": "radial",
+          "offsetY": -110
+        }
+      ]
+    },
+    "역병 독병": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "aoe",
+      "description": "사거리 1~3칸 모든 적에게 중독 4 + 약화 1턴 부여.",
+      "duration": 880,
+      "shake": {
+        "intensity": 7,
+        "duration": 260,
+        "delay": 290
+      },
+      "flash": {
+        "color": "#4ade80",
+        "alpha": 0.18,
+        "duration": 200,
+        "delay": 295
+      },
+      "layers": [
+        {
+          "sprite": "plague_flask",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 310,
+          "scale": 0.76,
+          "arcHeight": 125,
+          "spinSpeed": 760,
+          "offsetY": -100,
+          "afterimage": true
+        },
+        {
+          "sprite": "plague_flask",
+          "type": "impact",
+          "anchorTo": "all_targets",
+          "delay": 285,
+          "stagger": 85,
+          "duration": 520,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.15,
+          "offsetY": -95
+        },
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "all_targets",
+          "delay": 320,
+          "stagger": 85,
+          "duration": 520,
+          "scaleFrom": 0.6,
+          "scaleTo": 1.2,
+          "offsetY": -85,
+          "filter": "hue-rotate(-115deg) saturate(1.6) brightness(1.15)",
+          "alpha": 0.62
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 290,
+          "stagger": 85,
+          "duration": 360,
+          "color": "#4ade80",
+          "startRadius": 22,
+          "endRadius": 148,
+          "lineWidth": 4.5,
+          "scaleY": 0.4,
+          "offsetY": -14
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 295,
+          "stagger": 85,
+          "count": 16,
+          "color": "#4ade80",
+          "secondaryColor": "#bef264",
+          "speed": 230,
+          "size": 5.5,
+          "gravity": 150,
+          "shape": "mote",
+          "direction": "up",
+          "offsetY": -65
+        }
+      ]
+    },
+    "연막 보법": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "방어/스킬",
+      "targetMode": "self",
+      "description": "은신 1회 + 방어도 3 + 카드 1장 드로우.",
+      "duration": 720,
+      "layers": [
+        {
+          "sprite": "smoke_veil",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 640,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.18,
+          "offsetY": -98,
+          "filter": "hue-rotate(-14deg) brightness(1.08)",
+          "alpha": 0.92
+        },
+        {
+          "sprite": "dagger_parry",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 80,
+          "duration": 500,
+          "scaleFrom": 0.52,
+          "scaleTo": 0.84,
+          "offsetY": -112,
+          "alpha": 0.88
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "duration": 420,
+          "color": "#818cf8",
+          "startRadius": 26,
+          "endRadius": 145,
+          "lineWidth": 3.5,
+          "scaleY": 0.4,
+          "offsetY": -14,
+          "count": 2,
+          "interval": 130
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 40,
+          "count": 20,
+          "color": "#a5b4fc",
+          "secondaryColor": "#e0e7ff",
+          "speed": 155,
+          "size": 5,
+          "gravity": -95,
+          "shape": "mote",
+          "direction": "up",
+          "offsetY": -60
+        }
+      ]
+    },
+    "회피 구르기": {
+      "class": "rogue",
+      "cost": 1,
+      "category": "이동",
+      "targetMode": "self",
+      "description": "뒤로 1칸 후퇴하며 방어도 6을 얻습니다.",
+      "duration": 620,
+      "motion": {
+        "retreatLanes": 1,
+        "delay": 20,
+        "duration": 220
+      },
+      "layers": [
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 420,
+          "scaleFrom": 0.5,
+          "scaleTo": 0.98,
+          "scaleX": 1.35,
+          "scaleY": 0.65,
+          "offsetY": -35,
+          "filter": "hue-rotate(-45deg) brightness(1.22)",
+          "alpha": 0.82
+        },
+        {
+          "sprite": "dagger_parry",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 150,
+          "duration": 420,
+          "scaleFrom": 0.55,
+          "scaleTo": 0.96,
+          "offsetX": -100,
+          "offsetY": -108,
+          "easing": "easeOutBack",
+          "alpha": 0.95
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 155,
+          "duration": 310,
+          "color": "#67e8f9",
+          "startRadius": 20,
+          "endRadius": 122,
+          "lineWidth": 3.5,
+          "offsetX": -100,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 25,
+          "count": 16,
+          "color": "#a5f3fc",
+          "secondaryColor": "#cbd5e1",
+          "speed": 240,
+          "size": 4.5,
+          "gravity": 20,
+          "shape": "line",
+          "direction": "left",
+          "offsetY": -75
+        }
+      ]
+    },
+    "단검 난무": {
+      "class": "rogue",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1칸. 4 피해 × 3회 연타. 이번 턴 0~1코 카드 1장당 +1타 (최대 +2타).",
+      "duration": 820,
+      "shake": {
+        "intensity": 9,
+        "duration": 460,
+        "delay": 45
+      },
+      "flash": {
+        "color": "#e879f9",
+        "alpha": 0.2,
+        "duration": 180,
+        "delay": 340
+      },
+      "layers": [
+        {
+          "sprite": "shadow_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 0,
+          "hits": 4,
+          "hitInterval": 100,
+          "duration": 300,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.15,
+          "rotation": -32,
+          "rotationDelta": 48,
+          "offsetY": -110,
+          "afterimage": true,
+          "hitFilters": [
+            "brightness(1.15)",
+            "hue-rotate(30deg) saturate(1.35) brightness(1.18)",
+            "hue-rotate(-40deg) saturate(1.25) brightness(1.22)",
+            "hue-rotate(55deg) saturate(1.55) brightness(1.28)"
+          ]
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 45,
+          "duration": 260,
+          "color": "#e879f9",
+          "startRadius": 18,
+          "endRadius": 135,
+          "lineWidth": 4,
+          "offsetY": -110,
+          "count": 4,
+          "interval": 100
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 50,
+          "count": 28,
+          "color": "#f0abfc",
+          "secondaryColor": "#ffffff",
+          "speed": 330,
+          "size": 5,
+          "gravity": 80,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -110
+        }
+      ]
+    },
+    "독소 파열": {
+      "class": "rogue",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1~3칸. 6 피해 + 대상의 현재 중독 수치만큼 즉시 방어 무시 추가 피해.",
+      "duration": 840,
+      "shake": {
+        "intensity": 14,
+        "duration": 320,
+        "delay": 150
+      },
+      "flash": {
+        "color": "#84cc16",
+        "alpha": 0.3,
+        "duration": 210,
+        "delay": 155
+      },
+      "layers": [
+        {
+          "sprite": "plague_eclipse",
+          "type": "eclipse",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 520,
+          "scaleFrom": 0.38,
+          "scaleTo": 1.24,
+          "rotation": 0,
+          "rotationDelta": -75,
+          "offsetY": -105,
+          "filter": "saturate(1.5) brightness(1.18)"
+        },
+        {
+          "sprite": "plague_flask",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 140,
+          "duration": 620,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.48,
+          "offsetY": -100,
+          "filter": "saturate(1.45) brightness(1.18)"
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 150,
+          "duration": 440,
+          "color": "#a3e635",
+          "startRadius": 25,
+          "endRadius": 215,
+          "lineWidth": 6.5,
+          "offsetY": -105,
+          "count": 2,
+          "interval": 105
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 150,
+          "count": 36,
+          "color": "#a3e635",
+          "secondaryColor": "#4ade80",
+          "speed": 350,
+          "size": 6.5,
+          "gravity": 190,
+          "shape": "shard",
+          "direction": "radial",
+          "offsetY": -105
+        }
+      ]
+    },
+    "맹독 연사": {
+      "class": "rogue",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "aoe",
+      "description": "사거리 2~4칸 모든 적에게 5 피해 + 중독 3 + 뒤로 1칸 후퇴.",
+      "duration": 820,
+      "motion": {
+        "retreatLanes": 1,
+        "delay": 80,
+        "duration": 240
+      },
+      "shake": {
+        "intensity": 7,
+        "duration": 260,
+        "delay": 210
+      },
+      "layers": [
+        {
+          "sprite": "throwing_dagger",
+          "type": "projectile",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 85,
+          "hits": 2,
+          "hitInterval": 95,
+          "duration": 230,
+          "scale": 0.94,
+          "arcHeight": 20,
+          "offsetY": -112,
+          "filter": "hue-rotate(-118deg) saturate(1.55) brightness(1.15)",
+          "afterimage": true
+        },
+        {
+          "sprite": "venom_fang",
+          "type": "impact",
+          "anchorTo": "all_targets",
+          "delay": 210,
+          "stagger": 85,
+          "duration": 360,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.92,
+          "offsetY": -108
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 215,
+          "stagger": 85,
+          "duration": 300,
+          "color": "#4ade80",
+          "startRadius": 16,
+          "endRadius": 122,
+          "lineWidth": 4,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 215,
+          "stagger": 85,
+          "count": 14,
+          "color": "#4ade80",
+          "secondaryColor": "#d9f99d",
+          "speed": 280,
+          "size": 4.5,
+          "gravity": 110,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -108
+        }
+      ]
+    },
+    "환영 암살": {
+      "class": "rogue",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1~2칸. 배후 침투 + 12 피해(은신 시 +8) + 1장 드로우.",
+      "duration": 880,
+      "motion": {
+        "backstab": true,
+        "delay": 85,
+        "duration": 220
+      },
+      "shake": {
+        "intensity": 13,
+        "duration": 280,
+        "delay": 190
+      },
+      "flash": {
+        "color": "#d946ef",
+        "alpha": 0.28,
+        "duration": 200,
+        "delay": 195
+      },
+      "vignette": {
+        "color": "#140424",
+        "alpha": 0.36,
+        "duration": 620
+      },
+      "layers": [
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 420,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.1,
+          "offsetY": -108,
+          "alpha": 0.88
+        },
+        {
+          "sprite": "shadow_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 155,
+          "duration": 460,
+          "scaleFrom": 0.82,
+          "scaleTo": 1.42,
+          "rotation": -18,
+          "rotationDelta": 28,
+          "offsetY": -112,
+          "filter": "hue-rotate(25deg) saturate(1.45) brightness(1.15)",
+          "afterimage": true
+        },
+        {
+          "sprite": "shadow_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 240,
+          "duration": 440,
+          "scaleFrom": 0.82,
+          "scaleTo": 1.46,
+          "flipX": true,
+          "rotation": 22,
+          "rotationDelta": -28,
+          "offsetY": -112,
+          "filter": "hue-rotate(60deg) saturate(1.6) brightness(1.25)",
+          "blendMode": "lighter",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 190,
+          "duration": 400,
+          "color": "#e879f9",
+          "startRadius": 22,
+          "endRadius": 185,
+          "lineWidth": 5.5,
+          "offsetY": -112,
+          "count": 2,
+          "interval": 95
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 195,
+          "count": 30,
+          "color": "#e879f9",
+          "secondaryColor": "#818cf8",
+          "speed": 340,
+          "size": 5.5,
+          "gravity": 60,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -112
+        }
+      ]
+    },
+    "그림자 탄막": {
+      "class": "rogue",
+      "cost": 3,
+      "category": "공격",
+      "targetMode": "all_enemies",
+      "description": "사거리 2~4칸 모든 적에게 7 피해 × 2회 + 약화 2턴 + 1칸 밀쳐냄. (견제 조합: 비용 -1)",
+      "duration": 1060,
+      "motion": {
+        "knockbackLanes": 1,
+        "delay": 420,
+        "duration": 260
+      },
+      "shake": {
+        "intensity": 13,
+        "duration": 480,
+        "delay": 180
+      },
+      "flash": {
+        "color": "#a855f7",
+        "alpha": 0.24,
+        "duration": 220,
+        "delay": 360
+      },
+      "vignette": {
+        "color": "#0e0521",
+        "alpha": 0.35,
+        "duration": 760
+      },
+      "layers": [
+        {
+          "sprite": "throwing_dagger",
+          "type": "projectile",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 60,
+          "hits": 3,
+          "hitInterval": 115,
+          "duration": 220,
+          "scale": 1.02,
+          "arcHeight": 16,
+          "offsetY": -112,
+          "filter": "hue-rotate(15deg) saturate(1.4) brightness(1.18)",
+          "afterimage": true
+        },
+        {
+          "sprite": "caltrops_burst",
+          "type": "impact",
+          "anchorTo": "all_targets",
+          "delay": 340,
+          "stagger": 70,
+          "duration": 480,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.18,
+          "offsetY": -88,
+          "filter": "hue-rotate(20deg) brightness(1.15)"
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 210,
+          "stagger": 65,
+          "duration": 340,
+          "color": "#c084fc",
+          "startRadius": 20,
+          "endRadius": 155,
+          "lineWidth": 4.5,
+          "offsetY": -110,
+          "count": 2,
+          "interval": 160
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 220,
+          "stagger": 65,
+          "count": 18,
+          "color": "#c084fc",
+          "secondaryColor": "#e2e8f0",
+          "speed": 330,
+          "size": 5,
+          "gravity": 130,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -110
+        }
+      ]
+    },
+    "칠흑의 장막": {
+      "class": "rogue",
+      "cost": 3,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "소멸. 은신 2회 + 이번 전투 동안 매 턴 드로우 +1 & 모든 공격에 중독 +1.",
+      "duration": 1080,
+      "shake": {
+        "intensity": 8,
+        "duration": 300,
+        "delay": 80
+      },
+      "flash": {
+        "color": "#7e22ce",
+        "alpha": 0.25,
+        "duration": 260,
+        "delay": 90
+      },
+      "vignette": {
+        "color": "#080212",
+        "alpha": 0.52,
+        "duration": 860
+      },
+      "layers": [
+        {
+          "sprite": "plague_eclipse",
+          "type": "eclipse",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 960,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.48,
+          "rotation": 0,
+          "rotationDelta": 65,
+          "offsetY": -112,
+          "filter": "saturate(1.2) brightness(1.05)",
+          "alpha": 0.96
+        },
+        {
+          "sprite": "smoke_veil",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 80,
+          "duration": 880,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.46,
+          "offsetY": -98,
+          "filter": "contrast(1.2) brightness(0.92)",
+          "alpha": 0.94
+        },
+        {
+          "sprite": "smoke_veil",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 210,
+          "duration": 740,
+          "scaleFrom": 0.9,
+          "scaleTo": 1.65,
+          "flipX": true,
+          "offsetY": -112,
+          "filter": "hue-rotate(-105deg) saturate(1.4)",
+          "blendMode": "lighter",
+          "alpha": 0.45
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 70,
+          "duration": 620,
+          "color": "#a855f7",
+          "startRadius": 35,
+          "endRadius": 230,
+          "lineWidth": 5.5,
+          "scaleY": 0.38,
+          "offsetY": -12,
+          "count": 3,
+          "interval": 140
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 60,
+          "count": 36,
+          "color": "#c084fc",
+          "secondaryColor": "#4ade80",
+          "speed": 215,
+          "size": 6,
+          "gravity": -145,
+          "shape": "mote",
+          "direction": "up",
+          "offsetY": -55
+        }
+      ]
+    },
+    "심연의 암살": {
+      "class": "rogue",
+      "cost": 4,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1~2칸. 배후 침투 + 20 피해(은신/배후 +8) + 처치 시 은신 1 & 행동력 +2. 이번 턴 카드 사용마다 비용 -1.",
+      "duration": 1200,
+      "motion": {
+        "backstab": true,
+        "delay": 95,
+        "duration": 220
+      },
+      "shake": {
+        "intensity": 22,
+        "duration": 480,
+        "delay": 230
+      },
+      "flash": {
+        "color": "#f0abfc",
+        "alpha": 0.44,
+        "duration": 260,
+        "delay": 240
+      },
+      "vignette": {
+        "color": "#070112",
+        "alpha": 0.62,
+        "duration": 940
+      },
+      "layers": [
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 420,
+          "scaleFrom": 0.6,
+          "scaleTo": 1.25,
+          "offsetY": -108,
+          "alpha": 0.92
+        },
+        {
+          "sprite": "plague_eclipse",
+          "type": "eclipse",
+          "anchorTo": "target",
+          "delay": 95,
+          "duration": 860,
+          "scaleFrom": 0.45,
+          "scaleTo": 1.48,
+          "rotation": 0,
+          "rotationDelta": -65,
+          "offsetY": -110,
+          "filter": "hue-rotate(155deg) saturate(1.45) brightness(1.08)",
+          "alpha": 0.92
+        },
+        {
+          "sprite": "shadow_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 215,
+          "duration": 520,
+          "scaleFrom": 0.95,
+          "scaleTo": 1.72,
+          "rotation": -14,
+          "rotationDelta": 34,
+          "offsetY": -115,
+          "filter": "hue-rotate(55deg) saturate(1.65) brightness(1.22)",
+          "afterimage": true
+        },
+        {
+          "sprite": "shadow_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 320,
+          "duration": 520,
+          "scaleFrom": 0.95,
+          "scaleTo": 1.78,
+          "flipX": true,
+          "rotation": 18,
+          "rotationDelta": -34,
+          "offsetY": -115,
+          "filter": "hue-rotate(25deg) brightness(1.38)",
+          "blendMode": "lighter",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 230,
+          "duration": 560,
+          "color": "#f0abfc",
+          "startRadius": 30,
+          "endRadius": 275,
+          "lineWidth": 7.5,
+          "offsetY": -112,
+          "count": 3,
+          "interval": 100
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 235,
+          "count": 48,
+          "color": "#f0abfc",
+          "secondaryColor": "#fb7185",
+          "speed": 420,
+          "size": 6.5,
+          "gravity": 90,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -112
+        }
+      ]
+    },
+    "역병의 일식": {
+      "class": "rogue",
+      "cost": 5,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "all_enemies",
+      "description": "소멸. 전장 모든 적 중독 +5 → 중독 2배 증폭 → 즉시 중독만큼 방어 무시 폭발! 이번 전투 중독 부여 2회당 비용 -1.",
+      "duration": 1520,
+      "shake": {
+        "intensity": 22,
+        "duration": 780,
+        "delay": 420
+      },
+      "flash": {
+        "color": "#a3e635",
+        "alpha": 0.42,
+        "duration": 300,
+        "delay": 580
+      },
+      "vignette": {
+        "color": "#04140a",
+        "alpha": 0.62,
+        "duration": 1220
+      },
+      "layers": [
+        {
+          "sprite": "plague_eclipse",
+          "type": "eclipse",
+          "anchorTo": "all_targets_center",
+          "delay": 0,
+          "duration": 1280,
+          "scaleFrom": 0.35,
+          "scaleTo": 2.15,
+          "rotation": 0,
+          "rotationDelta": 105,
+          "offsetY": -170,
+          "filter": "saturate(1.45) brightness(1.12)",
+          "alpha": 0.98
+        },
+        {
+          "sprite": "venom_fang",
+          "type": "rain_fall",
+          "anchorTo": "all_targets",
+          "delay": 240,
+          "stagger": 70,
+          "hits": 2,
+          "hitInterval": 145,
+          "duration": 270,
+          "scale": 1.08,
+          "fallHeight": 290,
+          "rotation": 84,
+          "offsetY": -95,
+          "afterimage": true
+        },
+        {
+          "sprite": "plague_flask",
+          "type": "impact",
+          "anchorTo": "all_targets",
+          "delay": 560,
+          "stagger": 85,
+          "duration": 680,
+          "scaleFrom": 0.68,
+          "scaleTo": 1.56,
+          "offsetY": -90,
+          "filter": "saturate(1.55) brightness(1.22)"
+        },
+        {
+          "sprite": "smoke_veil",
+          "type": "burst",
+          "anchorTo": "all_targets",
+          "delay": 610,
+          "stagger": 85,
+          "duration": 680,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.5,
+          "offsetY": -70,
+          "filter": "hue-rotate(-118deg) saturate(1.7) brightness(1.15)",
+          "blendMode": "lighter",
+          "alpha": 0.65
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets_center",
+          "delay": 570,
+          "duration": 620,
+          "color": "#a3e635",
+          "startRadius": 45,
+          "endRadius": 350,
+          "lineWidth": 8,
+          "scaleY": 0.42,
+          "offsetY": -30,
+          "count": 3,
+          "interval": 115
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 575,
+          "stagger": 75,
+          "count": 26,
+          "color": "#a3e635",
+          "secondaryColor": "#c084fc",
+          "speed": 390,
+          "size": 6.5,
+          "gravity": 140,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -95
+        }
+      ]
+    }
+  }
+}
