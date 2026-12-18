@@ -1,11 +1,11 @@
 /**
- * OATH OF THE ABYSS — Combat VFX Renderer v1.2 (Zero-build ES Module)
- * Supports Batch 1 (Fighter) + Batch 2 (Rogue) + Batch 3 (Cleric) + future class patches.
+ * OATH OF THE ABYSS — Combat VFX Renderer v1.3 (Zero-build ES Module)
+ * Supports Batch 1 (Fighter) + Batch 2 (Rogue) + Batch 3 (Cleric) + Batch 4 (Ranger) + future patches.
  *
  * Quick Start:
  *   import { initVfx, playCardVfx, updateVfx, renderVfx, getShakeOffset } from './js/vfxRenderer.js';
  *   await initVfx({ configUrl: './assets/vfx/vfx_config.json' });
- *   playCardVfx('심판의 대성광', { x: 395, y: 560 }, [{ x: 620, y: 560 }, { x: 845, y: 560 }]);
+ *   playCardVfx('성운의 화살 낙하', { x: 395, y: 560 }, [{ x: 620, y: 560 }, { x: 845, y: 560 }]);
  */
 
 const EASING = {
@@ -42,8 +42,9 @@ export class VfxRenderer {
   constructor(options = {}) {
     this.basePath = options.basePath || '';
     this.globalScale = options.scale ?? 1.0;
-    this.config = { version: '1.2.0', sprites: {}, cards: {} };
+    this.config = { version: '1.3.0', sprites: {}, cards: {} };
     this.cardAliasMap = new Map();
+    this.classCardMap = new Map();
     this.images = new Map();
     this.tintedCache = new Map();
     this.activeEffects = [];
@@ -86,16 +87,37 @@ export class VfxRenderer {
 
   _rebuildAliasMap() {
     this.cardAliasMap.clear();
-    for (const key of Object.keys(this.config.cards)) {
+    this.classCardMap.clear();
+    const keys = Object.keys(this.config.cards);
+
+    // Pass 1: exact names always take priority
+    for (const key of keys) {
       this.cardAliasMap.set(key, key);
+      const cls = this.config.cards[key]?.class;
+      if (cls) {
+        this.classCardMap.set(`${cls}:${key}`, key);
+      }
+    }
+    // Pass 2: normalized aliases (without [고유]) if non-colliding
+    for (const key of keys) {
       const norm = normalizeCardName(key);
       if (!this.cardAliasMap.has(norm)) {
         this.cardAliasMap.set(norm, key);
       }
+      const cls = this.config.cards[key]?.class;
+      if (cls && !this.classCardMap.has(`${cls}:${norm}`)) {
+        this.classCardMap.set(`${cls}:${norm}`, key);
+      }
     }
   }
 
-  resolveCard(cardName) {
+  resolveCard(cardName, preferredClass = null) {
+    if (preferredClass) {
+      const clsExact = this.classCardMap.get(`${preferredClass}:${cardName}`);
+      if (clsExact) return this.config.cards[clsExact];
+      const clsNorm = this.classCardMap.get(`${preferredClass}:${normalizeCardName(cardName)}`);
+      if (clsNorm) return this.config.cards[clsNorm];
+    }
     const exact = this.cardAliasMap.get(cardName);
     if (exact) return this.config.cards[exact];
     const norm = this.cardAliasMap.get(normalizeCardName(cardName));
@@ -153,8 +175,15 @@ export class VfxRenderer {
     return img;
   }
 
+  /**
+   * Trigger VFX for a specific card.
+   * @param {string} cardName
+   * @param {{x:number, y:number}} casterPos
+   * @param {Array<{x:number, y:number}>|{x:number, y:number}|null} targetPositions
+   * @param {object} [options] - { scale, facing, wallX, className, onHit, onMotion }
+   */
   playCardVfx(cardName, casterPos, targetPositions = [], options = {}) {
-    const card = this.resolveCard(cardName);
+    const card = this.resolveCard(cardName, options.className || options.class || null);
     if (!card) {
       console.warn(`[VfxRenderer] Unknown card VFX: "${cardName}"`);
       return null;
@@ -255,7 +284,7 @@ export class VfxRenderer {
             scaleY: layer.scaleY ?? 1.0,
             scaleFrom: layer.scaleFrom ?? (layer.scale ?? 0.7),
             scaleTo: layer.scaleTo ?? (layer.scale ?? 1.05),
-            rotation: (layer.rotation ?? 0) + (hits > 1 ? (h % 2 === 0 ? -10 : 14) : 0),
+            rotation: (layer.rotation ?? 0) + (hits > 1 ? (h % 2 === 0 ? -6 : 8) : 0),
             rotationDelta: layer.rotationDelta ?? 0,
             spinSpeed: layer.spinSpeed ?? 0,
             flipX: Boolean(layer.flipX) !== altFlip,
@@ -291,7 +320,7 @@ export class VfxRenderer {
             duration: r.duration || 360,
             x: anchor.pos.x + (r.offsetX || 0) * scale * facing,
             y: anchor.pos.y + (r.offsetY || 0) * scale,
-            color: r.color || '#fde68a',
+            color: r.color || '#5eead4',
             startRadius: (r.startRadius ?? 20) * scale,
             endRadius: (r.endRadius ?? 140) * scale,
             lineWidth: (r.lineWidth ?? 4) * scale,
@@ -372,7 +401,7 @@ export class VfxRenderer {
 
       const speed = baseSpeed * (0.45 + Math.random() * 0.85);
       const life = 260 + Math.random() * 340;
-      const color = i % 3 === 0 && cfg.secondaryColor ? cfg.secondaryColor : cfg.color || '#ffd54f';
+      const color = i % 3 === 0 && cfg.secondaryColor ? cfg.secondaryColor : cfg.color || '#5eead4';
 
       this.particles.push({
         elapsed: -delayMs,
@@ -403,14 +432,16 @@ export class VfxRenderer {
           fx.type === 'projectile'
             ? fx.duration * 0.88
             : fx.type === 'rain_fall'
-              ? fx.duration * 0.78
+              ? fx.duration * 0.72
               : fx.type === 'hook_pull'
                 ? fx.duration * 0.36
                 : fx.type === 'mace_slam'
                   ? fx.duration * 0.22
                   : fx.type === 'pillar_drop'
                     ? fx.duration * 0.16
-                    : fx.duration * 0.18;
+                    : fx.type === 'swoop'
+                      ? fx.duration * 0.38
+                      : fx.duration * 0.18;
         if (fx.elapsed >= hitMoment) {
           fx.hitFired = true;
           fx.onHit({
@@ -673,7 +704,7 @@ export class VfxRenderer {
       alpha = fx.alpha * clamp01(t / 0.08) * (t > 0.85 ? clamp01(1 - (t - 0.85) / 0.15) : 1);
     } else if (fx.type === 'rain_fall') {
       const p = EASING.easeInQuad(clamp01(t / 0.72));
-      const angleRad = degToRad(fx.rotation);
+      const angleRad = degToRad(fx.rotation > 45 ? fx.rotation : 72);
       const dx = Math.cos(angleRad) * fx.fallHeight;
       const dy = Math.sin(angleRad) * fx.fallHeight;
       x = lerp(fx.targetPos.x - dx * fx.facing, fx.targetPos.x, p) + fx.offsetX;
@@ -682,8 +713,19 @@ export class VfxRenderer {
       sy = fx.scaleBase * fx.scaleY;
       rot = degToRad(fx.rotation * fx.facing);
       alpha = fx.alpha * clamp01(t / 0.15) * (t > 0.76 ? clamp01(1 - (t - 0.76) / 0.24) : 1);
+    } else if (fx.type === 'swoop') {
+      // Spectral hawk diving curve from upper caster side toward target, then soaring up
+      const dive = EASING.easeOutCubic(clamp01(t / 0.65));
+      const startX = fx.targetPos.x - 190 * fx.scale * fx.facing;
+      const endX = fx.targetPos.x + 55 * fx.scale * fx.facing;
+      const dipY = Math.sin(t * Math.PI) * 70 * fx.scale;
+      x = lerp(startX, endX, dive) + fx.offsetX;
+      y = fx.targetPos.y + fx.offsetY - 85 * fx.scale + dipY;
+      sx = lerp(fx.scaleFrom, fx.scaleTo, dive) * fx.scaleX;
+      sy = lerp(fx.scaleFrom, fx.scaleTo, dive) * fx.scaleY;
+      rot = degToRad(lerp(18, -12, t) * fx.facing);
+      alpha = fx.alpha * clamp01(t / 0.16) * (t > 0.66 ? clamp01(1 - (t - 0.66) / 0.34) : 1);
     } else if (fx.type === 'pillar_drop') {
-      // Rapid vertical heavenly light column strike from sky
       const drop = EASING.easeOutExpo(clamp01(t / 0.22));
       const pulse = 1 + Math.sin(t * Math.PI * 5) * 0.035;
       const narrowOut = t > 0.65 ? lerp(1, 0.52, (t - 0.65) / 0.35) : 1;
@@ -692,7 +734,6 @@ export class VfxRenderer {
       sy = lerp(fx.scaleFrom * 0.65, fx.scaleTo * 1.12, drop) * fx.scaleY;
       alpha = fx.alpha * clamp01(t / 0.08) * (t > 0.62 ? clamp01(1 - (t - 0.62) / 0.38) : 1);
     } else if (fx.type === 'mace_slam') {
-      // Heavy overhead descent + ground squash + dramatic hold
       const slam = EASING.easeInQuad(clamp01(t / 0.22));
       const rebound = t > 0.22 ? EASING.easeOutExpo(clamp01((t - 0.22) / 0.28)) : 0;
       y = lerp(fx.targetPos.y - 165 * fx.scale, fx.targetPos.y + fx.offsetY, slam);

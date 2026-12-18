@@ -643,11 +643,22 @@ export function playCombatFxSequence({ root, fx, combat }) {
     const isProjectile = kind === "arrow" || kind === "bolt" || kind === "dagger_throw";
 
     // A-0) Canvas 2D 스프라이트 VFX 패치(vfx_config.json)에 등록된 카드면 최우선 적용!
+    const CLASS_ID_TO_VFX_CLASS = {
+      iron_mercenary: "fighter",
+      shadow_raider: "rogue",
+      sanctum_inquisitor: "cleric",
+      abyss_hunter: "ranger",
+      blood_oathbound: "barbarian",
+      abyss_runecaster: "wizard"
+    };
+    const vfxClass = (combat && combat.run && CLASS_ID_TO_VFX_CLASS[combat.run.classId]) || null;
     const vfxRenderer = getVfxRenderer();
     const lookupName = fx.cardName
       ? (fx.cardSignature ? `${fx.cardName} [고유]` : fx.cardName)
       : "";
-    const hasCustomCanvasVfx = Boolean(vfxRenderer && lookupName && vfxRenderer.resolveCard(lookupName));
+    const resolvedVfxCard =
+      vfxRenderer && lookupName ? vfxRenderer.resolveCard(lookupName, vfxClass) : null;
+    const hasCustomCanvasVfx = Boolean(resolvedVfxCard);
     const vfxCanvas = root.querySelector("#cb-vfx-canvas");
 
     if (hasCustomCanvasVfx && vfxCanvas) {
@@ -668,6 +679,22 @@ export function playCombatFxSequence({ root, fx, combat }) {
           if (!seenT.has(key)) {
             seenT.add(key);
             uniqueTargets.push({ uid: null, tile: tIdx });
+          }
+        });
+      }
+
+      if (
+        uniqueTargets.length === 0 &&
+        resolvedVfxCard &&
+        (resolvedVfxCard.targetMode === "all_enemies" || resolvedVfxCard.targetMode === "aoe") &&
+        combat &&
+        typeof combat.getLivingEnemies === "function"
+      ) {
+        combat.getLivingEnemies().forEach((en) => {
+          const key = en.uid || `t_${en.pos}`;
+          if (!seenT.has(key)) {
+            seenT.add(key);
+            uniqueTargets.push({ uid: en.uid, tile: en.pos });
           }
         });
       }
@@ -734,6 +761,7 @@ export function playCombatFxSequence({ root, fx, combat }) {
         scale: dynScale,
         facing,
         wallX,
+        className: vfxClass,
         onHit: ({ targetIndex, hitIndex }) => {
           const tIdx = targetIndex >= 0 ? targetIndex : 0;
           const bucket = hitsByTargetIdx.get(tIdx) || hitsByTargetIdx.get(0) || [];

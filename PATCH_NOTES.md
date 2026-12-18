@@ -1,6 +1,16 @@
 # OATH OF THE ABYSS — 공식 패치노트
 
-> 현재 최신 버전: **v0.80**
+> 현재 최신 버전: **v0.81**
+
+## v0.81 — 심연 추적자(레인저) 전용 Canvas 2D 고화질 스프라이트 VFX 패치 4탄 적용 (27종 전 카드 · 8종 스프라이트 · vfxRenderer v1.3) (2026-12-18)
+OATH_VFX_Patch4_Ranger 패키지의 vfxRenderer v1.3(직업별 동명 카드 구분 className · 매 강하 swoop 연출), 레인저 전용 8종 스프라이트, 심연 추적자 전 27종 카드(일반 22종 + 고유 5종) 맞춤 연출을 통합해 4개 직업 총 112종 카드에 Canvas 2D VFX를 적용했습니다.
+
+### 🏹 심연 추적자 Canvas 2D VFX 패치 4탄 통합 (js/vfxRenderer.js, assets/vfx/vfx_config.json, assets/vfx/ranger/*.png, js/ui/combatFx.js)
+- 레인저 전용 8종 고화질 VFX 스프라이트(piercing_arrow, arrow_rain, abyss_bolt, bear_trap, fan_volley, hunter_evade, toxic_shot, hawk_spirit) 및 전 27종 카드(고유 5종 포함) 시퀀스 설정 병합 완료 (파이터 30 + 도적 28 + 성직자 27 + 레인저 27 = 총 112종)
+- vfxRenderer v1.3 연동: combatFx.js에서 현재 캐릭터 직업을 className으로 전달해 동명 카드(도적 '약점 포착 [고유]' vs 레인저 '약점 포착')가 정확히 해당 직업 전용 VFX로 재생되도록 적용
+- 신규 매 강하(swoop) 애니메이션 및 '매의 눈' 등 적 전체 대상 버프 카드의 적군 중심 피벗 자동 보정 반영
+
+---
 
 ## v0.80 — 성역의 심판관(성직자) 전용 Canvas 2D 고화질 스프라이트 VFX 패치 3탄 적용 (27종 전 카드 · 8종 스프라이트 · vfxRenderer v1.2) (2026-12-18)
 OATH_VFX_Patch3_Cleric 패키지의 vfxRenderer v1.2(수직 성광 기둥 pillar_drop · 철퇴 강타 mace_slam), 성직자 전용 8종 스프라이트, 성역의 심판관 전 27종 카드(일반 22종 + 고유 5종) 맞춤 연출을 통합해 파이터·도적·성직자 총 85종 카드에 Canvas 2D VFX를 적용했습니다.

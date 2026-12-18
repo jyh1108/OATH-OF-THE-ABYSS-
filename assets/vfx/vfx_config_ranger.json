@@ -1,0 +1,2216 @@
+{
+  "version": "1.3.0",
+  "project": "OATH OF THE ABYSS",
+  "batch": 4,
+  "includedClasses": [
+    "ranger"
+  ],
+  "spriteSize": 512,
+  "sprites": {
+    "piercing_arrow": {
+      "path": "assets/vfx/ranger/piercing_arrow.png",
+      "class": "ranger",
+      "anchor": [
+        0.64,
+        0.5
+      ],
+      "defaultSize": 310,
+      "blendMode": "source-over"
+    },
+    "arrow_rain": {
+      "path": "assets/vfx/ranger/arrow_rain.png",
+      "class": "ranger",
+      "anchor": [
+        0.58,
+        0.78
+      ],
+      "defaultSize": 350,
+      "blendMode": "source-over"
+    },
+    "abyss_bolt": {
+      "path": "assets/vfx/ranger/abyss_bolt.png",
+      "class": "ranger",
+      "anchor": [
+        0.66,
+        0.5
+      ],
+      "defaultSize": 360,
+      "blendMode": "source-over"
+    },
+    "bear_trap": {
+      "path": "assets/vfx/ranger/bear_trap.png",
+      "class": "ranger",
+      "anchor": [
+        0.5,
+        0.68
+      ],
+      "defaultSize": 280,
+      "blendMode": "source-over"
+    },
+    "fan_volley": {
+      "path": "assets/vfx/ranger/fan_volley.png",
+      "class": "ranger",
+      "anchor": [
+        0.42,
+        0.5
+      ],
+      "defaultSize": 310,
+      "blendMode": "source-over"
+    },
+    "hunter_evade": {
+      "path": "assets/vfx/ranger/hunter_evade.png",
+      "class": "ranger",
+      "anchor": [
+        0.5,
+        0.65
+      ],
+      "defaultSize": 290,
+      "blendMode": "source-over"
+    },
+    "toxic_shot": {
+      "path": "assets/vfx/ranger/toxic_shot.png",
+      "class": "ranger",
+      "anchor": [
+        0.5,
+        0.52
+      ],
+      "defaultSize": 290,
+      "blendMode": "source-over"
+    },
+    "hawk_spirit": {
+      "path": "assets/vfx/ranger/hawk_spirit.png",
+      "class": "ranger",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 320,
+      "blendMode": "lighter"
+    }
+  },
+  "cards": {
+    "긴급 장전 [고유]": {
+      "class": "ranger",
+      "cost": 0,
+      "category": "방어",
+      "targetMode": "self",
+      "description": "선천성 · 보존 · 소멸. 공성 장전 1회(다음 원거리 방어 무시 & 피해 증가) + 방어도 3.",
+      "duration": 720,
+      "flash": {
+        "color": "#5eead4",
+        "alpha": 0.16,
+        "duration": 180,
+        "delay": 60
+      },
+      "layers": [
+        {
+          "sprite": "hunter_evade",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 520,
+          "scaleFrom": 0.58,
+          "scaleTo": 0.96,
+          "offsetY": -35,
+          "filter": "brightness(1.12)",
+          "alpha": 0.85
+        },
+        {
+          "sprite": "abyss_bolt",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 70,
+          "duration": 520,
+          "scaleFrom": 0.35,
+          "scaleTo": 0.72,
+          "offsetX": 45,
+          "offsetY": -115,
+          "filter": "brightness(1.22)",
+          "blendMode": "lighter",
+          "alpha": 0.9
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 20,
+          "duration": 320,
+          "color": "#5eead4",
+          "startRadius": 125,
+          "endRadius": 22,
+          "lineWidth": 3.5,
+          "offsetX": 35,
+          "offsetY": -115
+        },
+        {
+          "anchorTo": "caster",
+          "delay": 120,
+          "duration": 360,
+          "color": "#93c5fd",
+          "startRadius": 24,
+          "endRadius": 135,
+          "lineWidth": 3.5,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 60,
+          "count": 18,
+          "color": "#5eead4",
+          "secondaryColor": "#ffffff",
+          "speed": 195,
+          "size": 4.5,
+          "gravity": -60,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetX": 25,
+          "offsetY": -112
+        }
+      ]
+    },
+    "도약 사격 [고유]": {
+      "class": "ranger",
+      "cost": 0,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "선천성 · 보존 · 소멸. 사거리 1~4칸. 뒤로 1칸 후퇴 + 4 피해 + 적 1칸 밀쳐냄.",
+      "duration": 680,
+      "motion": {
+        "retreatLanes": 1,
+        "knockbackLanes": 1,
+        "delay": 140,
+        "duration": 220
+      },
+      "shake": {
+        "intensity": 6,
+        "duration": 180,
+        "delay": 195
+      },
+      "layers": [
+        {
+          "sprite": "hunter_evade",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 420,
+          "scaleFrom": 0.6,
+          "scaleTo": 0.96,
+          "flipX": true,
+          "offsetY": -40,
+          "alpha": 0.88
+        },
+        {
+          "sprite": "piercing_arrow",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 35,
+          "duration": 215,
+          "scale": 0.92,
+          "arcHeight": 24,
+          "offsetY": -112,
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 215,
+          "duration": 280,
+          "color": "#5eead4",
+          "startRadius": 16,
+          "endRadius": 115,
+          "lineWidth": 4,
+          "offsetY": -112
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 15,
+          "count": 12,
+          "color": "#99f6e4",
+          "secondaryColor": "#ffffff",
+          "speed": 220,
+          "size": 4,
+          "gravity": 20,
+          "shape": "line",
+          "direction": "left",
+          "offsetY": -80
+        },
+        {
+          "anchorTo": "target",
+          "delay": 215,
+          "count": 14,
+          "color": "#5eead4",
+          "secondaryColor": "#e0f2fe",
+          "speed": 300,
+          "size": 4.5,
+          "gravity": 70,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -112
+        }
+      ]
+    },
+    "바람의 화살통": {
+      "class": "ranger",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "0코스트 · 소멸. 행동력 +1, 다음 공격 피해 +4, 1장 드로우. (활: +1장 추가 드로우)",
+      "duration": 780,
+      "flash": {
+        "color": "#6ee7b7",
+        "alpha": 0.18,
+        "duration": 200,
+        "delay": 50
+      },
+      "layers": [
+        {
+          "sprite": "hawk_spirit",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 720,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.05,
+          "offsetY": -125,
+          "filter": "hue-rotate(-14deg) brightness(1.18)",
+          "blendMode": "lighter",
+          "alpha": 0.88
+        },
+        {
+          "sprite": "fan_volley",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 75,
+          "duration": 520,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.92,
+          "rotation": -32,
+          "rotationDelta": 28,
+          "offsetX": 25,
+          "offsetY": -115,
+          "blendMode": "lighter",
+          "alpha": 0.9
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "duration": 440,
+          "color": "#5eead4",
+          "startRadius": 24,
+          "endRadius": 165,
+          "lineWidth": 4,
+          "scaleY": 0.36,
+          "offsetY": -12,
+          "count": 2,
+          "interval": 120
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 35,
+          "count": 22,
+          "color": "#6ee7b7",
+          "secondaryColor": "#fef08a",
+          "speed": 210,
+          "size": 4.5,
+          "gravity": -130,
+          "shape": "line",
+          "direction": "up",
+          "offsetY": -75
+        }
+      ]
+    },
+    "사냥감 표식 [고유]": {
+      "class": "ranger",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "single",
+      "description": "선천성 · 보존 · 소멸. 사거리 1~4칸. 대상에게 표식 2회 부여(받는 공격 피해 1.5배).",
+      "duration": 700,
+      "flash": {
+        "color": "#2dd4bf",
+        "alpha": 0.14,
+        "duration": 150,
+        "delay": 90
+      },
+      "layers": [
+        {
+          "sprite": "hawk_spirit",
+          "type": "swoop",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 560,
+          "scaleFrom": 0.48,
+          "scaleTo": 0.96,
+          "offsetY": -155,
+          "filter": "brightness(1.22)",
+          "blendMode": "lighter",
+          "alpha": 0.92
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 40,
+          "duration": 300,
+          "color": "#2dd4bf",
+          "startRadius": 135,
+          "endRadius": 20,
+          "lineWidth": 4,
+          "offsetY": -115
+        },
+        {
+          "anchorTo": "target",
+          "delay": 180,
+          "duration": 300,
+          "color": "#fde047",
+          "startRadius": 115,
+          "endRadius": 16,
+          "lineWidth": 3.5,
+          "offsetY": -115
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 110,
+          "count": 16,
+          "color": "#5eead4",
+          "secondaryColor": "#fde047",
+          "speed": 180,
+          "size": 4.5,
+          "gravity": -40,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -115
+        }
+      ]
+    },
+    "속사 장전 [고유]": {
+      "class": "ranger",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "선천성 · 보존 · 소멸. 행동력 +1 + 이번 턴 다음 공격 피해 +3.",
+      "duration": 620,
+      "layers": [
+        {
+          "sprite": "piercing_arrow",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 420,
+          "scaleFrom": 0.55,
+          "scaleTo": 0.88,
+          "offsetX": 48,
+          "offsetY": -118,
+          "filter": "brightness(1.25)",
+          "blendMode": "lighter",
+          "afterimage": true,
+          "alpha": 0.94
+        },
+        {
+          "sprite": "piercing_arrow",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 100,
+          "duration": 380,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.78,
+          "offsetX": 62,
+          "offsetY": -102,
+          "filter": "hue-rotate(-25deg) brightness(1.25)",
+          "blendMode": "lighter",
+          "alpha": 0.82
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 30,
+          "duration": 320,
+          "color": "#67e8f9",
+          "startRadius": 95,
+          "endRadius": 18,
+          "lineWidth": 3.5,
+          "offsetX": 45,
+          "offsetY": -112
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 40,
+          "count": 16,
+          "color": "#67e8f9",
+          "secondaryColor": "#ffffff",
+          "speed": 260,
+          "size": 4,
+          "gravity": 0,
+          "shape": "line",
+          "direction": "right",
+          "offsetX": 30,
+          "offsetY": -112
+        }
+      ]
+    },
+    "신속 재장전": {
+      "class": "ranger",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "0코스트 · 소멸. 행동력 +1, 다음 공격 피해 +2, 카드 1장 드로우.",
+      "duration": 660,
+      "flash": {
+        "color": "#fde68a",
+        "alpha": 0.14,
+        "duration": 160,
+        "delay": 50
+      },
+      "layers": [
+        {
+          "sprite": "fan_volley",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 520,
+          "scaleFrom": 0.42,
+          "scaleTo": 0.88,
+          "rotation": -18,
+          "rotationDelta": 32,
+          "offsetX": 30,
+          "offsetY": -112,
+          "filter": "hue-rotate(-105deg) saturate(1.25) brightness(1.2)",
+          "blendMode": "lighter",
+          "alpha": 0.92
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 35,
+          "duration": 360,
+          "color": "#fde047",
+          "startRadius": 20,
+          "endRadius": 138,
+          "lineWidth": 3.5,
+          "offsetY": -112,
+          "count": 2,
+          "interval": 100
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 40,
+          "count": 18,
+          "color": "#fde047",
+          "secondaryColor": "#5eead4",
+          "speed": 210,
+          "size": 4.5,
+          "gravity": -90,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -90
+        }
+      ]
+    },
+    "신호탄 [고유]": {
+      "class": "ranger",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "all_enemies",
+      "description": "선천성 · 보존 · 소멸. 전장 모든 적에게 표식 1회 + 약화 1턴 + 횃불 +5%.",
+      "duration": 860,
+      "shake": {
+        "intensity": 5,
+        "duration": 200,
+        "delay": 240
+      },
+      "flash": {
+        "color": "#fb923c",
+        "alpha": 0.24,
+        "duration": 220,
+        "delay": 245
+      },
+      "layers": [
+        {
+          "sprite": "piercing_arrow",
+          "type": "projectile",
+          "anchorTo": "all_targets_center",
+          "delay": 0,
+          "duration": 250,
+          "scale": 0.85,
+          "arcHeight": 170,
+          "offsetY": -140,
+          "filter": "hue-rotate(-145deg) saturate(1.7) brightness(1.25)",
+          "afterimage": true
+        },
+        {
+          "sprite": "toxic_shot",
+          "type": "impact",
+          "anchorTo": "all_targets_center",
+          "delay": 235,
+          "duration": 520,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.38,
+          "offsetY": -175,
+          "filter": "hue-rotate(-95deg) saturate(1.8) brightness(1.3)",
+          "blendMode": "lighter",
+          "alpha": 0.95
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets_center",
+          "delay": 240,
+          "duration": 440,
+          "color": "#fb923c",
+          "startRadius": 22,
+          "endRadius": 220,
+          "lineWidth": 5,
+          "offsetY": -175
+        },
+        {
+          "anchorTo": "all_targets",
+          "delay": 280,
+          "stagger": 65,
+          "duration": 340,
+          "color": "#fde047",
+          "startRadius": 95,
+          "endRadius": 18,
+          "lineWidth": 3.5,
+          "offsetY": -115
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets_center",
+          "delay": 245,
+          "count": 28,
+          "color": "#fb923c",
+          "secondaryColor": "#fef08a",
+          "speed": 260,
+          "size": 5.5,
+          "gravity": 130,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -175
+        }
+      ]
+    },
+    "약점 포착": {
+      "class": "ranger",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "single",
+      "description": "0코스트. 적에게 표식 2회 부여(받는 피해 1.5배) + 1장 드로우.",
+      "duration": 660,
+      "flash": {
+        "color": "#f43f5e",
+        "alpha": 0.14,
+        "duration": 150,
+        "delay": 70
+      },
+      "layers": [
+        {
+          "sprite": "hawk_spirit",
+          "type": "burst",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 520,
+          "scaleFrom": 0.72,
+          "scaleTo": 0.88,
+          "offsetY": -135,
+          "filter": "hue-rotate(155deg) saturate(1.5) brightness(1.2)",
+          "blendMode": "lighter",
+          "alpha": 0.86
+        },
+        {
+          "sprite": "piercing_arrow",
+          "type": "burst",
+          "anchorTo": "target",
+          "delay": 85,
+          "duration": 340,
+          "scaleFrom": 0.35,
+          "scaleTo": 0.72,
+          "rotation": -45,
+          "offsetY": -115,
+          "filter": "hue-rotate(160deg) saturate(1.6) brightness(1.25)",
+          "blendMode": "lighter",
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 25,
+          "duration": 290,
+          "color": "#fb7185",
+          "startRadius": 130,
+          "endRadius": 16,
+          "lineWidth": 4,
+          "offsetY": -115
+        },
+        {
+          "anchorTo": "target",
+          "delay": 145,
+          "duration": 280,
+          "color": "#5eead4",
+          "startRadius": 95,
+          "endRadius": 14,
+          "lineWidth": 3.5,
+          "offsetY": -115
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 95,
+          "count": 16,
+          "color": "#fb7185",
+          "secondaryColor": "#fde047",
+          "speed": 200,
+          "size": 4.5,
+          "gravity": 20,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -115
+        }
+      ]
+    },
+    "강철 곰덫": {
+      "class": "ranger",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1~3칸. 6 피해 + 방어도 4 + 적 1칸 밀쳐냄 + 약화 1턴.",
+      "duration": 780,
+      "motion": {
+        "knockbackLanes": 1,
+        "delay": 310,
+        "duration": 220
+      },
+      "shake": {
+        "intensity": 9,
+        "duration": 220,
+        "delay": 270
+      },
+      "layers": [
+        {
+          "sprite": "bear_trap",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 275,
+          "scale": 0.62,
+          "arcHeight": 110,
+          "spinSpeed": 740,
+          "offsetY": -45,
+          "afterimage": true
+        },
+        {
+          "sprite": "bear_trap",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 260,
+          "duration": 490,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.18,
+          "offsetY": -12
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 265,
+          "duration": 340,
+          "color": "#6ee7b7",
+          "startRadius": 18,
+          "endRadius": 145,
+          "lineWidth": 4.5,
+          "scaleY": 0.4,
+          "offsetY": -12
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 270,
+          "count": 22,
+          "color": "#cbd5e1",
+          "secondaryColor": "#4ade80",
+          "speed": 280,
+          "size": 5.5,
+          "gravity": 310,
+          "shape": "shard",
+          "direction": "up",
+          "offsetY": -22
+        }
+      ]
+    },
+    "공성 장전": {
+      "class": "ranger",
+      "cost": 1,
+      "category": "방어/스킬",
+      "targetMode": "self",
+      "description": "방어도 4 + 공성 장전 1회(다음 원거리 공격 피해 +8 & 방어 무시, 양손석궁: +10).",
+      "duration": 840,
+      "shake": {
+        "intensity": 5,
+        "duration": 200,
+        "delay": 90
+      },
+      "flash": {
+        "color": "#38bdf8",
+        "alpha": 0.2,
+        "duration": 200,
+        "delay": 95
+      },
+      "layers": [
+        {
+          "sprite": "abyss_bolt",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 740,
+          "scaleFrom": 0.48,
+          "scaleTo": 1.05,
+          "offsetX": 55,
+          "offsetY": -115,
+          "easing": "easeOutBack",
+          "alpha": 0.96
+        },
+        {
+          "sprite": "hunter_evade",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 65,
+          "duration": 620,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.02,
+          "offsetY": -35,
+          "filter": "hue-rotate(15deg) brightness(1.12)",
+          "alpha": 0.78
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 20,
+          "duration": 360,
+          "color": "#38bdf8",
+          "startRadius": 150,
+          "endRadius": 24,
+          "lineWidth": 4.5,
+          "offsetX": 45,
+          "offsetY": -115
+        },
+        {
+          "anchorTo": "caster",
+          "delay": 160,
+          "duration": 420,
+          "color": "#5eead4",
+          "startRadius": 28,
+          "endRadius": 175,
+          "lineWidth": 4.5,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 85,
+          "count": 24,
+          "color": "#38bdf8",
+          "secondaryColor": "#e0f2fe",
+          "speed": 225,
+          "size": 5,
+          "gravity": -70,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetX": 40,
+          "offsetY": -115
+        }
+      ]
+    },
+    "독가시 일제사격": {
+      "class": "ranger",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "aoe",
+      "description": "사거리 2~4칸 모든 적에게 5 피해 + 중독 2 + 뒤로 1칸 후퇴.",
+      "duration": 800,
+      "motion": {
+        "retreatLanes": 1,
+        "delay": 60,
+        "duration": 220
+      },
+      "shake": {
+        "intensity": 7,
+        "duration": 240,
+        "delay": 210
+      },
+      "layers": [
+        {
+          "sprite": "fan_volley",
+          "type": "projectile",
+          "anchorTo": "all_targets_center",
+          "delay": 0,
+          "duration": 230,
+          "scale": 1.02,
+          "arcHeight": 18,
+          "offsetY": -112,
+          "filter": "hue-rotate(-55deg) saturate(1.65) brightness(1.12)",
+          "afterimage": true
+        },
+        {
+          "sprite": "toxic_shot",
+          "type": "impact",
+          "anchorTo": "all_targets",
+          "delay": 200,
+          "stagger": 80,
+          "duration": 480,
+          "scaleFrom": 0.52,
+          "scaleTo": 1.12,
+          "offsetY": -105
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 205,
+          "stagger": 80,
+          "duration": 320,
+          "color": "#84cc16",
+          "startRadius": 18,
+          "endRadius": 135,
+          "lineWidth": 4,
+          "offsetY": -105
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 210,
+          "stagger": 80,
+          "count": 16,
+          "color": "#a3e635",
+          "secondaryColor": "#4ade80",
+          "speed": 265,
+          "size": 5,
+          "gravity": 130,
+          "shape": "mote",
+          "direction": "radial",
+          "offsetY": -105
+        }
+      ]
+    },
+    "매의 조준": {
+      "class": "ranger",
+      "cost": 1,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "single",
+      "description": "적에게 표식 2회 + 다음 턴 행동력 +1 + 카드 1장 드로우.",
+      "duration": 800,
+      "flash": {
+        "color": "#67e8f9",
+        "alpha": 0.16,
+        "duration": 180,
+        "delay": 140
+      },
+      "layers": [
+        {
+          "sprite": "hawk_spirit",
+          "type": "swoop",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 680,
+          "scaleFrom": 0.62,
+          "scaleTo": 1.18,
+          "offsetY": -155,
+          "filter": "saturate(1.25) brightness(1.18)",
+          "blendMode": "lighter",
+          "afterimage": true,
+          "alpha": 0.96
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 70,
+          "duration": 320,
+          "color": "#5eead4",
+          "startRadius": 150,
+          "endRadius": 22,
+          "lineWidth": 4,
+          "offsetY": -115,
+          "count": 3,
+          "interval": 95
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 120,
+          "count": 20,
+          "color": "#67e8f9",
+          "secondaryColor": "#fde047",
+          "speed": 220,
+          "size": 5,
+          "gravity": -80,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -125
+        }
+      ]
+    },
+    "사냥꾼의 회피": {
+      "class": "ranger",
+      "cost": 1,
+      "category": "이동",
+      "targetMode": "self",
+      "description": "뒤로 1칸 후퇴 + 방어도 6 + 카드 1장 드로우.",
+      "duration": 660,
+      "motion": {
+        "retreatLanes": 1,
+        "delay": 20,
+        "duration": 220
+      },
+      "layers": [
+        {
+          "sprite": "hunter_evade",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 520,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.15,
+          "flipX": true,
+          "offsetY": -32,
+          "afterimage": true,
+          "alpha": 0.95
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 110,
+          "duration": 360,
+          "color": "#5eead4",
+          "startRadius": 22,
+          "endRadius": 140,
+          "lineWidth": 4,
+          "offsetX": -95,
+          "offsetY": -105
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 20,
+          "count": 18,
+          "color": "#99f6e4",
+          "secondaryColor": "#cbd5e1",
+          "speed": 260,
+          "size": 4.5,
+          "gravity": 20,
+          "shape": "line",
+          "direction": "left",
+          "offsetY": -90
+        }
+      ]
+    },
+    "삼연 속사": {
+      "class": "ranger",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 2~4칸. 3 피해 × 3회 연타. (활 공명 시 4 × 3)",
+      "duration": 740,
+      "shake": {
+        "intensity": 6,
+        "duration": 360,
+        "delay": 170
+      },
+      "layers": [
+        {
+          "sprite": "piercing_arrow",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "hits": 3,
+          "hitInterval": 105,
+          "duration": 205,
+          "scale": 0.9,
+          "arcHeight": 14,
+          "offsetY": -115,
+          "afterimage": true,
+          "hitFilters": [
+            "brightness(1.1)",
+            "hue-rotate(25deg) brightness(1.18)",
+            "hue-rotate(-30deg) saturate(1.35) brightness(1.22)"
+          ]
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 190,
+          "duration": 260,
+          "color": "#5eead4",
+          "startRadius": 14,
+          "endRadius": 112,
+          "lineWidth": 3.5,
+          "offsetY": -112,
+          "count": 3,
+          "interval": 105
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 195,
+          "count": 24,
+          "color": "#5eead4",
+          "secondaryColor": "#ffffff",
+          "speed": 330,
+          "size": 4.5,
+          "gravity": 50,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -112
+        }
+      ]
+    },
+    "석궁 사격": {
+      "class": "ranger",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 2~4칸. 정밀한 7 원거리 피해. (양손석궁: 10 피해 · 방어 50% 관통)",
+      "duration": 540,
+      "shake": {
+        "intensity": 7,
+        "duration": 160,
+        "delay": 165
+      },
+      "layers": [
+        {
+          "sprite": "piercing_arrow",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 185,
+          "scale": 1.05,
+          "scaleX": 1.18,
+          "scaleY": 0.85,
+          "arcHeight": 4,
+          "offsetY": -112,
+          "filter": "hue-rotate(-118deg) saturate(1.25) brightness(1.18)",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 170,
+          "duration": 280,
+          "color": "#fde047",
+          "startRadius": 14,
+          "endRadius": 118,
+          "lineWidth": 4,
+          "offsetY": -112
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 175,
+          "count": 16,
+          "color": "#fde68a",
+          "secondaryColor": "#ffffff",
+          "speed": 380,
+          "size": 4.5,
+          "gravity": 40,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -112
+        }
+      ]
+    },
+    "올가미 사격": {
+      "class": "ranger",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1~3칸. 5 피해 + 뒤로 1칸 후퇴 + 적 1칸 밀쳐냄.",
+      "duration": 740,
+      "motion": {
+        "retreatLanes": 1,
+        "knockbackLanes": 1,
+        "delay": 210,
+        "duration": 220
+      },
+      "shake": {
+        "intensity": 7,
+        "duration": 200,
+        "delay": 200
+      },
+      "layers": [
+        {
+          "sprite": "piercing_arrow",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 215,
+          "scale": 0.92,
+          "arcHeight": 18,
+          "offsetY": -108,
+          "filter": "hue-rotate(-32deg) saturate(1.3)",
+          "afterimage": true
+        },
+        {
+          "sprite": "bear_trap",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 195,
+          "duration": 460,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.96,
+          "offsetY": -14,
+          "filter": "hue-rotate(35deg) brightness(1.12)"
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 200,
+          "duration": 320,
+          "color": "#2dd4bf",
+          "startRadius": 18,
+          "endRadius": 135,
+          "lineWidth": 4,
+          "scaleY": 0.38,
+          "offsetY": -12
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 205,
+          "count": 18,
+          "color": "#5eead4",
+          "secondaryColor": "#a3e635",
+          "speed": 260,
+          "size": 5,
+          "gravity": 170,
+          "shape": "shard",
+          "direction": "radial",
+          "offsetY": -45
+        }
+      ]
+    },
+    "이연 속사": {
+      "class": "ranger",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 2~4칸. 4 피해 × 2회 연타. (활 공명 시 5 × 2)",
+      "duration": 620,
+      "shake": {
+        "intensity": 5,
+        "duration": 240,
+        "delay": 175
+      },
+      "layers": [
+        {
+          "sprite": "piercing_arrow",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "hits": 2,
+          "hitInterval": 120,
+          "duration": 200,
+          "scale": 0.96,
+          "arcHeight": 12,
+          "offsetY": -112,
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 185,
+          "duration": 250,
+          "color": "#67e8f9",
+          "startRadius": 14,
+          "endRadius": 106,
+          "lineWidth": 3.5,
+          "offsetY": -112,
+          "count": 2,
+          "interval": 120
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 190,
+          "count": 18,
+          "color": "#67e8f9",
+          "secondaryColor": "#ffffff",
+          "speed": 320,
+          "size": 4.5,
+          "gravity": 50,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -112
+        }
+      ]
+    },
+    "충격 덫 사격": {
+      "class": "ranger",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1~3칸. 6 피해 + 적 약화 2턴 + 1칸 밀쳐냄.",
+      "duration": 780,
+      "motion": {
+        "knockbackLanes": 1,
+        "delay": 235,
+        "duration": 230
+      },
+      "shake": {
+        "intensity": 10,
+        "duration": 240,
+        "delay": 210
+      },
+      "flash": {
+        "color": "#fbbf24",
+        "alpha": 0.2,
+        "duration": 160,
+        "delay": 215
+      },
+      "layers": [
+        {
+          "sprite": "piercing_arrow",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 215,
+          "scale": 0.96,
+          "arcHeight": 12,
+          "offsetY": -108,
+          "filter": "hue-rotate(-135deg) saturate(1.45)",
+          "afterimage": true
+        },
+        {
+          "sprite": "bear_trap",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 195,
+          "duration": 460,
+          "scaleFrom": 0.5,
+          "scaleTo": 1.05,
+          "offsetY": -12,
+          "filter": "hue-rotate(-95deg) saturate(1.3)"
+        },
+        {
+          "sprite": "toxic_shot",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 215,
+          "duration": 420,
+          "scaleFrom": 0.45,
+          "scaleTo": 1.08,
+          "offsetY": -88,
+          "filter": "hue-rotate(-78deg) saturate(1.55) brightness(1.22)",
+          "blendMode": "lighter",
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 215,
+          "duration": 360,
+          "color": "#fbbf24",
+          "startRadius": 20,
+          "endRadius": 158,
+          "lineWidth": 5,
+          "offsetY": -90
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 220,
+          "count": 24,
+          "color": "#fbbf24",
+          "secondaryColor": "#fb923c",
+          "speed": 310,
+          "size": 5.5,
+          "gravity": 200,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -90
+        }
+      ]
+    },
+    "관통 저격": {
+      "class": "ranger",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 2~4칸. 13 피해. 표식 대상에게 +6 추가 피해.",
+      "duration": 780,
+      "shake": {
+        "intensity": 13,
+        "duration": 280,
+        "delay": 230
+      },
+      "flash": {
+        "color": "#a5f3fc",
+        "alpha": 0.3,
+        "duration": 180,
+        "delay": 235
+      },
+      "layers": [
+        {
+          "sprite": "piercing_arrow",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 95,
+          "duration": 165,
+          "scale": 1.32,
+          "scaleX": 1.4,
+          "scaleY": 0.9,
+          "arcHeight": 0,
+          "offsetY": -114,
+          "filter": "brightness(1.25) saturate(1.35)",
+          "afterimage": true
+        },
+        {
+          "sprite": "piercing_arrow",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 235,
+          "duration": 400,
+          "scaleFrom": 0.85,
+          "scaleTo": 1.48,
+          "scaleX": 1.35,
+          "scaleY": 0.85,
+          "offsetX": 45,
+          "offsetY": -114,
+          "blendMode": "lighter",
+          "alpha": 0.88
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 220,
+          "color": "#67e8f9",
+          "startRadius": 125,
+          "endRadius": 16,
+          "lineWidth": 3.5,
+          "offsetY": -114
+        },
+        {
+          "anchorTo": "target",
+          "delay": 235,
+          "duration": 380,
+          "color": "#a5f3fc",
+          "startRadius": 22,
+          "endRadius": 185,
+          "lineWidth": 5.5,
+          "offsetY": -114,
+          "count": 2,
+          "interval": 90
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 235,
+          "count": 28,
+          "color": "#67e8f9",
+          "secondaryColor": "#ffffff",
+          "speed": 430,
+          "size": 5,
+          "gravity": 30,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -114
+        }
+      ]
+    },
+    "방패 관통 볼트": {
+      "class": "ranger",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 2~4칸. 13 피해(적 방어도 무시) + 2칸 밀쳐냄 (벽 충돌 시 +6 피해).",
+      "duration": 880,
+      "motion": {
+        "knockbackLanes": 2,
+        "wallSlam": true,
+        "delay": 215,
+        "duration": 260
+      },
+      "shake": {
+        "intensity": 16,
+        "duration": 340,
+        "delay": 205
+      },
+      "flash": {
+        "color": "#38bdf8",
+        "alpha": 0.3,
+        "duration": 200,
+        "delay": 210
+      },
+      "layers": [
+        {
+          "sprite": "abyss_bolt",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 220,
+          "scale": 1.15,
+          "arcHeight": 0,
+          "offsetY": -112,
+          "filter": "hue-rotate(-145deg) saturate(1.3) brightness(1.18)",
+          "afterimage": true
+        },
+        {
+          "sprite": "abyss_bolt",
+          "type": "impact",
+          "anchorTo": "wall",
+          "delay": 240,
+          "duration": 460,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.22,
+          "offsetY": -112,
+          "filter": "hue-rotate(-145deg) brightness(1.3)",
+          "blendMode": "lighter",
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 205,
+          "duration": 360,
+          "color": "#fbbf24",
+          "startRadius": 22,
+          "endRadius": 175,
+          "lineWidth": 6,
+          "offsetY": -112
+        },
+        {
+          "anchorTo": "wall",
+          "delay": 255,
+          "duration": 380,
+          "color": "#f87171",
+          "startRadius": 20,
+          "endRadius": 165,
+          "lineWidth": 5.5,
+          "offsetY": -112
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 210,
+          "count": 28,
+          "color": "#cbd5e1",
+          "secondaryColor": "#fbbf24",
+          "speed": 410,
+          "size": 6,
+          "gravity": 220,
+          "shape": "shard",
+          "direction": "right",
+          "offsetY": -112
+        }
+      ]
+    },
+    "심장 관통 화살": {
+      "class": "ranger",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 2~4칸. 14 피해(표식 시 +8) + 카드 1장 드로우.",
+      "duration": 840,
+      "shake": {
+        "intensity": 15,
+        "duration": 320,
+        "delay": 225
+      },
+      "flash": {
+        "color": "#fb7185",
+        "alpha": 0.34,
+        "duration": 210,
+        "delay": 230
+      },
+      "vignette": {
+        "color": "#1c040c",
+        "alpha": 0.38,
+        "duration": 620
+      },
+      "layers": [
+        {
+          "sprite": "piercing_arrow",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 70,
+          "duration": 170,
+          "scale": 1.38,
+          "arcHeight": 0,
+          "offsetY": -115,
+          "filter": "hue-rotate(165deg) saturate(1.85) brightness(1.18)",
+          "afterimage": true
+        },
+        {
+          "sprite": "toxic_shot",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 225,
+          "duration": 460,
+          "scaleFrom": 0.45,
+          "scaleTo": 1.18,
+          "offsetY": -115,
+          "filter": "hue-rotate(-128deg) saturate(1.9) brightness(1.12)",
+          "alpha": 0.9
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 210,
+          "color": "#fb7185",
+          "startRadius": 120,
+          "endRadius": 14,
+          "lineWidth": 4,
+          "offsetY": -115
+        },
+        {
+          "anchorTo": "target",
+          "delay": 230,
+          "duration": 420,
+          "color": "#f43f5e",
+          "startRadius": 24,
+          "endRadius": 205,
+          "lineWidth": 6,
+          "offsetY": -115,
+          "count": 2,
+          "interval": 95
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 230,
+          "count": 34,
+          "color": "#fb7185",
+          "secondaryColor": "#fef08a",
+          "speed": 400,
+          "size": 5.5,
+          "gravity": 90,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -115
+        }
+      ]
+    },
+    "포식자의 본능": {
+      "class": "ranger",
+      "cost": 2,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "single",
+      "description": "소멸. 이번 전투 힘 +2 + 적 표식 3회 + 은신 1회 획득.",
+      "duration": 960,
+      "shake": {
+        "intensity": 7,
+        "duration": 260,
+        "delay": 100
+      },
+      "flash": {
+        "color": "#2dd4bf",
+        "alpha": 0.24,
+        "duration": 220,
+        "delay": 110
+      },
+      "vignette": {
+        "color": "#031618",
+        "alpha": 0.45,
+        "duration": 760
+      },
+      "layers": [
+        {
+          "sprite": "hunter_evade",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 840,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.32,
+          "offsetY": -32,
+          "filter": "saturate(1.25) brightness(1.08)",
+          "alpha": 0.94
+        },
+        {
+          "sprite": "hawk_spirit",
+          "type": "swoop",
+          "anchorTo": "target",
+          "delay": 110,
+          "duration": 740,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.38,
+          "offsetY": -155,
+          "filter": "hue-rotate(15deg) saturate(1.45) brightness(1.2)",
+          "blendMode": "lighter",
+          "alpha": 0.96
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 50,
+          "duration": 500,
+          "color": "#2dd4bf",
+          "startRadius": 30,
+          "endRadius": 185,
+          "lineWidth": 4.5,
+          "scaleY": 0.38,
+          "offsetY": -12
+        },
+        {
+          "anchorTo": "target",
+          "delay": 140,
+          "duration": 420,
+          "color": "#fde047",
+          "startRadius": 165,
+          "endRadius": 22,
+          "lineWidth": 4.5,
+          "offsetY": -115,
+          "count": 3,
+          "interval": 110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "count": 26,
+          "color": "#5eead4",
+          "secondaryColor": "#0f766e",
+          "speed": 210,
+          "size": 5.5,
+          "gravity": -145,
+          "shape": "mote",
+          "direction": "up",
+          "offsetY": -60
+        }
+      ]
+    },
+    "화살비": {
+      "class": "ranger",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "aoe",
+      "description": "사거리 2~4칸 모든 적에게 5 피해 × 2회 + 표식 1회 부여. (활: 6 × 2)",
+      "duration": 940,
+      "shake": {
+        "intensity": 9,
+        "duration": 420,
+        "delay": 140
+      },
+      "flash": {
+        "color": "#5eead4",
+        "alpha": 0.18,
+        "duration": 200,
+        "delay": 150
+      },
+      "layers": [
+        {
+          "sprite": "arrow_rain",
+          "type": "rain_fall",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 95,
+          "hits": 2,
+          "hitInterval": 230,
+          "duration": 360,
+          "scale": 1.12,
+          "fallHeight": 240,
+          "rotation": 8,
+          "offsetY": -8,
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 195,
+          "stagger": 95,
+          "duration": 340,
+          "color": "#5eead4",
+          "startRadius": 22,
+          "endRadius": 160,
+          "lineWidth": 4.5,
+          "scaleY": 0.36,
+          "offsetY": -10,
+          "count": 2,
+          "interval": 230
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 200,
+          "stagger": 95,
+          "count": 18,
+          "color": "#99f6e4",
+          "secondaryColor": "#ffffff",
+          "speed": 280,
+          "size": 5,
+          "gravity": 220,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -20
+        }
+      ]
+    },
+    "매의 눈": {
+      "class": "ranger",
+      "cost": 3,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "all_enemies",
+      "description": "소멸. 전장 모든 적 표식 2회 + 매 턴 무작위 적 표식 1회 & 원거리 공격 피해 +2.",
+      "duration": 1120,
+      "shake": {
+        "intensity": 7,
+        "duration": 300,
+        "delay": 120
+      },
+      "flash": {
+        "color": "#67e8f9",
+        "alpha": 0.28,
+        "duration": 260,
+        "delay": 140
+      },
+      "vignette": {
+        "color": "#031624",
+        "alpha": 0.48,
+        "duration": 880
+      },
+      "layers": [
+        {
+          "sprite": "hawk_spirit",
+          "type": "eclipse",
+          "anchorTo": "all_targets_center",
+          "delay": 0,
+          "duration": 1020,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.85,
+          "rotation": -8,
+          "rotationDelta": 16,
+          "offsetY": -185,
+          "filter": "brightness(1.22) saturate(1.25)",
+          "blendMode": "lighter",
+          "alpha": 0.98
+        },
+        {
+          "sprite": "fan_volley",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 140,
+          "duration": 640,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.12,
+          "offsetX": 35,
+          "offsetY": -115,
+          "blendMode": "lighter",
+          "alpha": 0.72
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 160,
+          "stagger": 100,
+          "duration": 420,
+          "color": "#fde047",
+          "startRadius": 155,
+          "endRadius": 18,
+          "lineWidth": 4.5,
+          "offsetY": -115,
+          "count": 2,
+          "interval": 140
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets_center",
+          "delay": 120,
+          "count": 36,
+          "color": "#67e8f9",
+          "secondaryColor": "#fde047",
+          "speed": 260,
+          "size": 5.5,
+          "gravity": -90,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -175
+        }
+      ]
+    },
+    "질풍 화살 폭풍": {
+      "class": "ranger",
+      "cost": 3,
+      "category": "공격",
+      "targetMode": "all_enemies",
+      "description": "사거리 1~4칸 모든 적에게 4 피해 × 4회 + 뒤로 1칸 후퇴. (활: 비용 -1 · 5 × 4)",
+      "duration": 1160,
+      "motion": {
+        "retreatLanes": 1,
+        "delay": 110,
+        "duration": 240
+      },
+      "shake": {
+        "intensity": 13,
+        "duration": 620,
+        "delay": 160
+      },
+      "flash": {
+        "color": "#5eead4",
+        "alpha": 0.24,
+        "duration": 220,
+        "delay": 420
+      },
+      "vignette": {
+        "color": "#041c1e",
+        "alpha": 0.36,
+        "duration": 820
+      },
+      "layers": [
+        {
+          "sprite": "fan_volley",
+          "type": "projectile",
+          "anchorTo": "all_targets_center",
+          "delay": 0,
+          "hits": 2,
+          "hitInterval": 160,
+          "duration": 230,
+          "scale": 1.24,
+          "arcHeight": 12,
+          "offsetY": -115,
+          "afterimage": true
+        },
+        {
+          "sprite": "arrow_rain",
+          "type": "rain_fall",
+          "anchorTo": "all_targets",
+          "delay": 160,
+          "stagger": 65,
+          "hits": 3,
+          "hitInterval": 155,
+          "duration": 280,
+          "scale": 1.18,
+          "fallHeight": 270,
+          "rotation": 10,
+          "offsetY": -8,
+          "afterimage": true
+        },
+        {
+          "sprite": "hunter_evade",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 100,
+          "duration": 480,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.05,
+          "flipX": true,
+          "offsetY": -32,
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 260,
+          "stagger": 65,
+          "duration": 320,
+          "color": "#5eead4",
+          "startRadius": 22,
+          "endRadius": 170,
+          "lineWidth": 4.5,
+          "scaleY": 0.38,
+          "offsetY": -10,
+          "count": 3,
+          "interval": 155
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 250,
+          "stagger": 65,
+          "count": 20,
+          "color": "#99f6e4",
+          "secondaryColor": "#67e8f9",
+          "speed": 360,
+          "size": 5,
+          "gravity": 100,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -85
+        }
+      ]
+    },
+    "심연 관통포": {
+      "class": "ranger",
+      "cost": 4,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 2~4칸. 24 피해(방어 무시 · 표식 +10) + 2칸 밀쳐냄. 표식/장전 2회당 비용 -1.",
+      "duration": 1240,
+      "motion": {
+        "knockbackLanes": 2,
+        "wallSlam": true,
+        "delay": 320,
+        "duration": 300
+      },
+      "shake": {
+        "intensity": 23,
+        "duration": 520,
+        "delay": 295
+      },
+      "flash": {
+        "color": "#a5f3fc",
+        "alpha": 0.45,
+        "duration": 280,
+        "delay": 300
+      },
+      "vignette": {
+        "color": "#020e17",
+        "alpha": 0.6,
+        "duration": 960
+      },
+      "layers": [
+        {
+          "sprite": "abyss_bolt",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 260,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.96,
+          "offsetX": 55,
+          "offsetY": -115,
+          "blendMode": "lighter",
+          "alpha": 0.92
+        },
+        {
+          "sprite": "abyss_bolt",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 165,
+          "duration": 175,
+          "scale": 1.62,
+          "scaleX": 1.35,
+          "scaleY": 1.05,
+          "arcHeight": 0,
+          "offsetY": -115,
+          "filter": "saturate(1.35) brightness(1.18)",
+          "afterimage": true
+        },
+        {
+          "sprite": "abyss_bolt",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 300,
+          "duration": 660,
+          "scaleFrom": 1.05,
+          "scaleTo": 1.82,
+          "offsetX": 35,
+          "offsetY": -115,
+          "filter": "brightness(1.3)",
+          "blendMode": "lighter",
+          "alpha": 0.92
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 200,
+          "color": "#38bdf8",
+          "startRadius": 160,
+          "endRadius": 22,
+          "lineWidth": 5,
+          "offsetX": 55,
+          "offsetY": -115
+        },
+        {
+          "anchorTo": "target",
+          "delay": 300,
+          "duration": 540,
+          "color": "#5eead4",
+          "startRadius": 35,
+          "endRadius": 285,
+          "lineWidth": 8,
+          "offsetY": -115,
+          "count": 3,
+          "interval": 95
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 300,
+          "count": 52,
+          "color": "#5eead4",
+          "secondaryColor": "#ffffff",
+          "speed": 480,
+          "size": 6.5,
+          "gravity": 80,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -115
+        }
+      ]
+    },
+    "성운의 화살 낙하": {
+      "class": "ranger",
+      "cost": 5,
+      "category": "공격",
+      "targetMode": "all_enemies",
+      "description": "소멸. 전장 모든 적에게 7 피해 × 4회 + 표식 2회 + 약화 2턴. 원거리 공격 2회당 비용 -1.",
+      "duration": 1580,
+      "shake": {
+        "intensity": 22,
+        "duration": 880,
+        "delay": 240
+      },
+      "flash": {
+        "color": "#c4b5fd",
+        "alpha": 0.44,
+        "duration": 320,
+        "delay": 780
+      },
+      "vignette": {
+        "color": "#060418",
+        "alpha": 0.62,
+        "duration": 1260
+      },
+      "layers": [
+        {
+          "sprite": "hawk_spirit",
+          "type": "eclipse",
+          "anchorTo": "all_targets_center",
+          "delay": 0,
+          "duration": 1280,
+          "scaleFrom": 0.45,
+          "scaleTo": 2.15,
+          "rotation": -12,
+          "rotationDelta": 24,
+          "offsetY": -190,
+          "filter": "hue-rotate(92deg) saturate(1.6) brightness(1.2)",
+          "blendMode": "lighter",
+          "alpha": 0.96
+        },
+        {
+          "sprite": "arrow_rain",
+          "type": "rain_fall",
+          "anchorTo": "all_targets",
+          "delay": 160,
+          "stagger": 60,
+          "hits": 4,
+          "hitInterval": 150,
+          "duration": 290,
+          "scale": 1.24,
+          "fallHeight": 320,
+          "rotation": 8,
+          "offsetY": -6,
+          "afterimage": true,
+          "hitFilters": [
+            "brightness(1.18)",
+            "hue-rotate(95deg) saturate(1.55) brightness(1.2)",
+            "hue-rotate(-135deg) saturate(1.45) brightness(1.25)",
+            "hue-rotate(115deg) saturate(1.75) brightness(1.3)"
+          ]
+        },
+        {
+          "sprite": "abyss_bolt",
+          "type": "rain_fall",
+          "anchorTo": "all_targets_center",
+          "delay": 680,
+          "duration": 360,
+          "scale": 1.65,
+          "fallHeight": 360,
+          "rotation": 82,
+          "offsetY": -65,
+          "filter": "hue-rotate(85deg) saturate(1.55) brightness(1.25)",
+          "blendMode": "lighter",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 290,
+          "stagger": 60,
+          "duration": 380,
+          "color": "#a78bfa",
+          "startRadius": 24,
+          "endRadius": 185,
+          "lineWidth": 5.5,
+          "scaleY": 0.38,
+          "offsetY": -10,
+          "count": 4,
+          "interval": 150
+        },
+        {
+          "anchorTo": "all_targets_center",
+          "delay": 790,
+          "duration": 620,
+          "color": "#5eead4",
+          "startRadius": 45,
+          "endRadius": 370,
+          "lineWidth": 8,
+          "scaleY": 0.4,
+          "offsetY": -18,
+          "count": 2,
+          "interval": 120
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 300,
+          "stagger": 65,
+          "count": 26,
+          "color": "#c4b5fd",
+          "secondaryColor": "#5eead4",
+          "speed": 410,
+          "size": 6,
+          "gravity": 140,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -30
+        }
+      ]
+    }
+  }
+}
