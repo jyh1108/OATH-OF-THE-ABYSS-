@@ -583,6 +583,7 @@ export function checkDungeonEntry(profile, data, modeId = "normal") {
 export function getActiveWeaponResonances(profile, data) {
   const res = {
     halberd: false,
+    sword: false,
     shield: false,
     heavy2h: false,
     blunt: false,
@@ -627,6 +628,15 @@ export function getActiveWeaponResonances(profile, data) {
         icon: "🪓",
         label: "할버드 2칸",
         desc: "모든 1칸 근접 공격 사거리가 1~2칸으로 확장됩니다. (미늘창 휩쓸기 1~3칸 · +2 피해)"
+      });
+    }
+    if (arch === "sword_arming" || arch === "sword_falchion") {
+      res.sword = true;
+      res.badges.push({
+        key: "sword",
+        icon: "⚔️",
+        label: "검술 숙련",
+        desc: "검술 태그 카드 피해 +2(방어 카드 +2), 매 턴 1칸 근접 공격 2회 적중 시 방어도 +3 (턴당 1회)."
       });
     }
     if (mainDef.twoHanded && (arch === "axe_battle" || arch === "sword_arming" || arch === "polearm_halberd")) {

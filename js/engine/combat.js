@@ -22,9 +22,13 @@ export class CombatSession {
     this.blockGainCountThisTurn = 0;
     this.attacksPlayedThisCombat = 0;
     this.movesPlayedThisCombat = 0;
+    this.meleeHitsThisTurn = 0;
+    this.swordComboBlockUsedTurn = false;
     this.cardsPlayedThisTurn = 0;
     this.lowCostPlayedThisTurn = 0;
     this.dualDaggerDrawUsedTurn = false;
+    this.meleeHitsThisTurn = 0;
+    this.swordComboBlockUsedTurn = false;
     this.bowMoveDrawUsedTurn = false;
     this.daggerOrbRuneProcsTurn = 0;
     this.daggerOrbSpendProcUsedTurn = false;
@@ -979,6 +983,7 @@ export class CombatSession {
     const wr = this.weaponResonances || {};
     let bonus = wr.shield || this.player.isShield ? 2 : 0;
     if (wr.maceShield && (card.divineProtection || card.divineProtectionTurns)) bonus += 3;
+    if (wr.sword && card.swordBlockBonus) bonus += card.swordBlockBonus;
     bonus += this.perkBonuses.blockCardBonus || 0;
     return card.block + bonus;
   }
@@ -1011,6 +1016,15 @@ export class CombatSession {
     }
     if (wr.halberd && card.halberdBlockPerHit) {
       notes.push(`🪓 할버드 공명: 적중당 방어 +${card.halberdBlockPerHit}`);
+    }
+    if (wr.sword && card.weaponTag === "sword") {
+      if (card.swordBlockBonus) {
+        notes.push(`⚔️ 검술 숙련: 방어도 +${card.swordBlockBonus}`);
+      } else if (card.swordPerHitBonus) {
+        notes.push(`⚔️ 검술 숙련: 타당 피해 +${card.swordPerHitBonus}`);
+      } else if (card.damage) {
+        notes.push("⚔️ 검술 숙련: 피해 +2");
+      }
     }
     if (card.type === "attack" && (card.cost || 0) >= 2 && ((this.player.heavyWindupDiscount || 0) > 0 || (this.player.heavyWindupBonus || 0) > 0)) {
       notes.push(`🔥 예비 동작: 비용 -${this.player.heavyWindupDiscount || 0} · 피해 +${this.player.heavyWindupBonus || 0}`);
@@ -1343,6 +1357,16 @@ export class CombatSession {
     }
     if (wr.halberd && card.weaponTag === "halberd") {
       dmg += 2;
+    }
+    if (wr.sword && card.weaponTag === "sword") {
+      if (card.swordPerHitBonus) {
+        dmg += card.swordPerHitBonus;
+      } else if (hitIdx === 0) {
+        dmg += 2;
+      }
+    }
+    if (hitIdx === 0 && card.bonusDamageIfAdjacent && dist <= 1) {
+      dmg += card.bonusDamageIfAdjacent;
     }
     if ((this.run.trainingAttackBonus || 0) > 0 && card.type === "attack") {
       dmg += this.run.trainingAttackBonus;
@@ -1964,6 +1988,10 @@ export class CombatSession {
         hits += extraHits;
         if (extraHits > 0) this.addLog(`🗡️ 콤보 연타! +${extraHits}타 추가 (총 ${hits}타)`);
       }
+      if (card.bonusHitsIfMovedTurn && this.movedThisTurn) {
+        hits += card.bonusHitsIfMovedTurn;
+        this.addLog(`⚔️ 이동 연계 연참! +${card.bonusHitsIfMovedTurn}타 추가 (총 ${hits}타)`);
+      }
 
       // 과충전(Overcharge) 판정: 룬 충전이 기준 이상이면 소모해 증폭! (부족해도 기본 효과 정상 발동)
       let extraRuneDmg = 0;
@@ -2114,6 +2142,15 @@ export class CombatSession {
           const mit = applyDamageReduction(dmg, effResist);
           const res = en.takeDamage(mit.finalDamage, effIgnoreBlock, blockPenPct);
           if (this.isPvp) this.pvpTurnDmgDealt += res.hpLoss;
+          if (wr.sword && this.distance(en) <= 1) {
+            this.meleeHitsThisTurn += 1;
+            if (!this.swordComboBlockUsedTurn && this.meleeHitsThisTurn >= 2) {
+              this.swordComboBlockUsedTurn = true;
+              this.player.gainBlock(3);
+              this.blockGainCountThisTurn += 1;
+              this.addLog("⚔️ 검술 숙련 발동! 근접 2회 적중 → 방어도 +3");
+            }
+          }
           fxHits.push({
             targetUid: en.uid,
             tile: en.pos,
@@ -2215,6 +2252,11 @@ export class CombatSession {
         this.player.gainBlock(hGain);
         this.blockGainCountThisTurn += 1;
         this.addLog(`🪓 할버드 공명! ${hitEnemyCount}명 적중 → 방어도 +${hGain}`);
+      }
+      if (card.nextTurnBlockPerHit && hitEnemyCount > 0) {
+        const ntb = card.nextTurnBlockPerHit * hitEnemyCount;
+        this.player.nextTurnBlock += ntb;
+        this.addLog(`🌙 ${card.name} 연계! ${hitEnemyCount}명 적중 → 다음 턴 방어도 +${ntb}`);
       }
       if (usedHeavyWindupHere && this.player.heavyWindupBonus > 0) {
         this.player.heavyWindupBonus = 0;
