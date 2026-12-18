@@ -429,7 +429,8 @@ const RARITY_GEM_PALETTE = {
   common:   { label: "일반", hi: "#ffffff", mid: "#dbe4ee", low: "#64748b", rim: "#cbd5e1", frame: "#8c7450" },
   uncommon: { label: "고급", hi: "#e0f2fe", mid: "#38bdf8", low: "#0369a1", rim: "#7dd3fc", frame: "#d4af62" },
   rare:     { label: "희귀", hi: "#fefce8", mid: "#facc15", low: "#b45309", rim: "#fde047", frame: "#f5cf70" },
-  curse:    { label: "방해", hi: "#d8b4fe", mid: "#6b21a8", low: "#1e1030", rim: "#9333ea", frame: "#52525b" }
+  curse:     { label: "방해", hi: "#d8b4fe", mid: "#6b21a8", low: "#1e1030", rim: "#9333ea", frame: "#52525b" },
+  signature: { label: "고유", hi: "#fef9c3", mid: "#f59e0b", low: "#7e22ce", rim: "#fde047", frame: "#facc15" }
 };
 
 export function renderCardRarityGemSvg(rarity = "common") {
@@ -553,7 +554,7 @@ const CARD_ART_ID_MAP = {
   aether_push:         { file: "card_mage_void_wave.jpg",        pos: "50% 42%" },
   astral_nova:         { file: "card_mage_nova.jpg",             pos: "50% 40%" },
   singularity_orb:     { file: "card_mage_gravity_collapse.jpg", pos: "50% 42%" },
-  phase_retreat:       { file: "card_move_dash.jpg",             pos: "46% 34%", flipX: true },
+  phase_retreat:       { file: "card_mage_void_wave.jpg",        pos: "50% 42%" },
   mana_awaken:         { file: "card_mage_mana_awaken.jpg",      pos: "50% 46%" },
   arcane_dagger_throw: { file: "card_mage_arcane_dagger.jpg",    pos: "50% 44%" },
   orb_resonance:       { file: "card_mage_orb_resonance.jpg",    pos: "50% 46%" },
@@ -611,7 +612,44 @@ const CARD_ART_ID_MAP = {
   berserker_avatar:    { file: "card_blood_berserker.jpg",    pos: "50% 44%" },
   blood_chalice_power: { file: "card_blood_chalice.jpg",      pos: "50% 46%" },
   blood_guillotine:    { file: "card_blood_guillotine.jpg",   pos: "50% 48%" },
-  blood_moon_cleave:   { file: "card_blood_moon_cleave.jpg",  pos: "50% 40%" }
+  blood_moon_cleave:   { file: "card_blood_moon_cleave.jpg",  pos: "50% 40%" },
+
+  // v0.74 전 6직업 고유 카드 (선천성 · 보존 · 소멸) 30종 아트워크 매핑
+  sig_iron_charge:   { file: "card_iron_thrust.jpg",             pos: "50% 30%" },
+  sig_iron_breath:   { file: "card_iron_warcry.jpg",             pos: "50% 34%" },
+  sig_iron_hone:     { file: "card_iron_cleave.jpg",             pos: "50% 36%" },
+  sig_iron_brace:    { file: "card_iron_spiked_plate.jpg",       pos: "50% 36%" },
+  sig_iron_hook:     { file: "card_iron_halberd_sweep.jpg",      pos: "50% 42%" },
+
+  sig_rogue_veil:    { file: "card_rogue_night_shroud.jpg",      pos: "50% 36%" },
+  sig_rogue_smoke:   { file: "card_move_dash.jpg",               pos: "46% 34%", flipX: true },
+  sig_rogue_poison:  { file: "card_rogue_poison.jpg",            pos: "50% 34%" },
+  sig_rogue_step:    { file: "card_rogue_phantom.jpg",           pos: "50% 30%" },
+  sig_rogue_feint:   { file: "card_rogue_prep.jpg",              pos: "50% 44%" },
+
+  sig_inq_sanctuary: { file: "card_inq_sanctuary_cathedral.jpg", pos: "50% 40%" },
+  sig_inq_cinder:    { file: "card_inq_purify_wave.jpg",         pos: "50% 40%" },
+  sig_inq_purify:    { file: "card_inquisitor_pillar.jpg",       pos: "50% 34%" },
+  sig_inq_grace:     { file: "card_inq_divine_grace.jpg",        pos: "50% 42%" },
+  sig_inq_smite:     { file: "card_inq_smite_buff.jpg",          pos: "50% 40%" },
+
+  sig_mage_surge:    { file: "card_mage_mana_awaken.jpg",        pos: "50% 44%" },
+  sig_mage_blink:    { file: "card_mage_gravity_collapse.jpg",   pos: "50% 42%" },
+  sig_mage_detonate: { file: "card_mage_nova.jpg",               pos: "50% 38%" },
+  sig_mage_ward:     { file: "card_mage_orb_resonance.jpg",      pos: "50% 44%" },
+  sig_mage_pulse:    { file: "card_mage_void_wave.jpg",          pos: "50% 44%" },
+
+  sig_hunter_mark:   { file: "card_hunter_hawk_eye.jpg",         pos: "50% 40%" },
+  sig_hunter_vault:  { file: "card_hunter_shot.jpg",             pos: "50% 34%" },
+  sig_hunter_prep:   { file: "card_hunter_wind_quiver.jpg",      pos: "50% 44%" },
+  sig_hunter_load:   { file: "card_hunter_siege_load.jpg",       pos: "50% 44%" },
+  sig_hunter_flare:  { file: "card_hunter_arrow_rain.jpg",       pos: "50% 40%" },
+
+  sig_blood_pact:    { file: "card_blood_thirst.jpg",            pos: "50% 44%" },
+  sig_blood_siphon:  { file: "card_blood_life_drain.jpg",        pos: "50% 44%" },
+  sig_blood_burst:   { file: "card_blood_berserker.jpg",         pos: "50% 42%" },
+  sig_blood_harden:  { file: "card_blood_barrier.jpg",           pos: "50% 44%" },
+  sig_blood_reap:    { file: "card_blood_scythe_sweep.jpg",      pos: "50% 44%" }
 };
 
 const ALL_CARD_ART_SRCS = Array.from(

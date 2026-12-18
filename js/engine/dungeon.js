@@ -1,4 +1,4 @@
-import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile, buildLobbyBagGrid, BAG_COLS, BAG_ROWS, BASE_MAX_WEIGHT } from "../state.js";
+import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile, buildLobbyBagGrid, resolveCharacterSignatureCardId, BAG_COLS, BAG_ROWS, BASE_MAX_WEIGHT } from "../state.js";
 import { createGrid, addItemToGrid, canPlaceAt, getGridStats } from "./gridInventory.js";
 import { generateFloorMap } from "./mapGenerator.js";
 import { ensureHideoutFields, getHideoutBonuses } from "./hideout.js";
@@ -90,7 +90,8 @@ export function createDungeonRun(profile, data, mode = "normal") {
     burdenCards: 0,
     deckIds: buildEquipmentDeckIds(profile, data),
     draftedCardIds: [],
-    skills: [...profile.selectedSkills],
+    skills: [...(profile.selectedSkills || [])],
+    signatureCardId: resolveCharacterSignatureCardId(profile, data),
     perks: activeRunPerks,
     perkBonuses,
     hasShield: hasShieldEquipped(profile, data),

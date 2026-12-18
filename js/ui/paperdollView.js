@@ -51,7 +51,8 @@ function renderCharacterDetailTab({
 
   const perkTreeObj = getClassPerkTree(profile.classId, data);
   const pb = run && run.perkBonuses ? run.perkBonuses : calcPerkTreeBonuses(profile, data);
-  const skills = (profile.selectedSkills || []).map((id) => data.skillMap[id]).filter(Boolean);
+  const sigCardId = (run && run.signatureCardId) || resolveCharacterSignatureCardId(profile, data);
+  const sigCardObj = sigCardId && data.cardMap ? data.cardMap[sigCardId] : null;
   const perks = perkTreeObj
     ? getActiveKeystoneObjects(profile, data)
     : (profile.selectedPerks || []).map((id) => data.perkMap[id]).filter(Boolean);
@@ -204,30 +205,26 @@ function renderCharacterDetailTab({
           : ""
       }
 
-      <!-- 장착 액티브 스킬 -->
+      <!-- 장착 고유 카드 (선천성 · 보존 · 소멸) -->
       <div class="detail-sec-head">
-        <span>⚡ 장착 액티브 스킬 (${skills.length})</span>
+        <span>✦ 장착 고유 카드 (${sigCardObj ? 1 : 0}/1)</span>
       </div>
       <div class="detail-list-col">
         ${
-          skills.length === 0
-            ? '<div class="muted" style="font-size:0.72rem;">장착된 스킬이 없습니다.</div>'
-            : skills
-                .map(
-                  (s) => `
-                  <div class="detail-entry-row">
-                    <span class="detail-entry-ico">${s.icon}</span>
-                    <div class="detail-entry-body">
-                      <div class="detail-entry-title">
-                        <strong>${s.name}</strong>
-                        <span class="badge">쿨 ${s.cooldown}턴</span>
-                      </div>
-                      <p>${s.desc}</p>
-                    </div>
+          !sigCardObj
+            ? '<div class="muted" style="font-size:0.72rem;">장착된 고유 카드가 없습니다.</div>'
+            : `
+              <div class="detail-entry-row">
+                <span class="detail-entry-ico">${sigCardObj.icon}</span>
+                <div class="detail-entry-body">
+                  <div class="detail-entry-title">
+                    <strong style="color:#fef08a;">${sigCardObj.name}</strong>
+                    <span class="badge">${sigCardObj.cost}코 · 보존 · 소멸</span>
                   </div>
-                `
-                )
-                .join("")
+                  <p>${sigCardObj.desc}</p>
+                </div>
+              </div>
+            `
         }
       </div>
 

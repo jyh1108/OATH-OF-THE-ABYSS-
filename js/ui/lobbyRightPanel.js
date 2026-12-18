@@ -291,9 +291,8 @@ function renderMarketPanel({ profile }) {
 }
 
 function renderSkillsPanel({ profile, data }) {
-  const skillNames = (profile.selectedSkills || [])
-    .map((sid) => data.skillMap[sid])
-    .filter(Boolean);
+  const sigId = resolveCharacterSignatureCardId(profile, data);
+  const sigCard = sigId && data.cardMap ? data.cardMap[sigId] : null;
   const classTree = getClassPerkTree(profile.classId, data);
   const charLv = profile.level || 1;
 
@@ -338,18 +337,18 @@ function renderSkillsPanel({ profile, data }) {
   return `
     <div class="deploy-card">
       <div class="right-card-head">
-        <strong class="right-card-title">✨ 스킬 · 퍽</strong>
+        <strong class="right-card-title">✨ 고유 카드 · 퍽</strong>
         ${badgeHtml}
       </div>
       <div class="preview-info-list">
-        <div class="preview-sub-label">장착 출정 스킬 (${skillNames.length}/2)</div>
+        <div class="preview-sub-label">장착 고유 카드 (1/1 · 선천성·보존)</div>
         <div class="preview-chip-grid">
-          ${skillNames.map((s) => `<span class="badge">${s.icon} ${s.name}</span>`).join("")}
+          ${sigCard ? `<span class="badge" style="color:#fef08a;border-color:rgba(250,204,21,0.55);">✦ ${sigCard.icon} ${sigCard.name} (${sigCard.cost}코)</span>` : `<span class="muted">미선택</span>`}
         </div>
         ${perkPreviewHtml}
       </div>
       <button id="btn-enter-selected" data-action-mode="skills" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">
-        ✨ 스킬 · 퍽 입장하기
+        ✨ 고유 카드 · 퍽 입장하기
       </button>
     </div>
 

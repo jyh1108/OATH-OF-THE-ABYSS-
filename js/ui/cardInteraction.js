@@ -37,6 +37,10 @@ export function isTargetedCard(card) {
     card.pull ||
     card.doublePoison ||
     card.doubleBurn ||
+    card.bleed ||
+    card.flipBehind ||
+    card.burnDetonateMult ||
+    card.missingHpPctDamage ||
     card.minRange ||
     card.maxRange
   );
@@ -67,7 +71,7 @@ function renderZoomCardHtml(card, check, combat = null) {
   const hasRes = Boolean(effRange.boosted || resNotes.length > 0);
 
   return `
-    <div class="zoom-card-frame type-${card.type} rarity-${rarity} ${check.ok ? "" : "unplayable"}">
+    <div class="zoom-card-frame type-${card.type} rarity-${rarity} ${card.signature ? "is-signature" : ""} ${check.ok ? "" : "unplayable"}">
       <span class="zoom-cost-medal ${isDiscounted ? "is-discounted" : ""}">${effCost}</span>
       ${renderCardRarityGemSvg(rarity)}
 
@@ -79,7 +83,7 @@ function renderZoomCardHtml(card, check, combat = null) {
 
       <div class="zoom-desc-parchment">
         <span class="zoom-meta-sub">
-          ${shortTypeLabel} · ${rLabel} · ${rangeText}${card.exhaust ? " · 소멸" : ""}${hasRes ? ` <em class="zoom-res-tag">(공명)</em>` : ""}
+          ${card.signature ? `✦ 고유 · 보존 · 소멸 · ${rangeText}` : `${shortTypeLabel} · ${rLabel} · ${rangeText}${card.exhaust ? " · 소멸" : ""}`}${hasRes ? ` <em class="zoom-res-tag">(공명)</em>` : ""}
         </span>
         <p>${card.desc}</p>
         ${

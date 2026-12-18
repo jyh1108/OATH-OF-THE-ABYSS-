@@ -247,8 +247,8 @@ export function renderLobby({
           <div class="hub-nav-left">
             <span class="hub-nav-icon">✨</span>
             <div class="hub-nav-text">
-              <div class="hub-nav-title">스킬 · 퍽</div>
-              <div class="hub-nav-sub">빌드 · 특성</div>
+              <div class="hub-nav-title">고유 카드 · 퍽</div>
+              <div class="hub-nav-sub">서약 카드 · 특성</div>
             </div>
           </div>
           ${

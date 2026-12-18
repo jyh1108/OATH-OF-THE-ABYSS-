@@ -124,8 +124,31 @@ export function showDeckViewerModal({
   const accent = classDef.themeColor || "#e3963e";
   const isRemove = mode === "remove";
   const draftedCount = (run.draftedCardIds || []).length;
+  const sigCard = run.signatureCardId && data.cardMap ? data.cardMap[run.signatureCardId] : null;
+  const sigCardHtml =
+    sigCard && !isRemove
+      ? `
+        <button
+          type="button"
+          class="deck-mini-card gothic-mini-card type-${sigCard.type} rarity-signature is-signature"
+          disabled
+          title="${sigCard.name} — ${sigCard.desc}"
+        >
+          <span class="reward-gem-cost mini">${sigCard.cost}</span>
+          <span class="reward-top-gem mini">${renderCardRarityGemSvg("signature")}</span>
+          <div class="deck-mini-art">
+            ${renderCardArtSvg(sigCard)}
+          </div>
+          <div class="reward-name-ribbon mini">${sigCard.name}</div>
+          <div class="reward-body-parchment mini">
+            <div class="card-meta-mini"><span class="card-sig-tag">✦고유·보존·소멸</span></div>
+            <p class="deck-mini-desc">${sigCard.desc}</p>
+          </div>
+        </button>
+      `
+      : "";
 
-  const cardsHtml = run.deckIds
+  const cardsHtml = sigCardHtml + run.deckIds
     .map((cid, idx) => {
       const c = data.cardMap[cid];
       if (!c) return "";

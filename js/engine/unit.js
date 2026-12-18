@@ -16,6 +16,7 @@ export class Unit {
     this.armorRating = armorRating;
     this.wardRating = wardRating;
     this.doubleNextAttack = false;
+    this.nextAttackPctBonus = 0;
     this.bonusNextAttack = 0;
     this.strength = 0;
     this.thorns = 0;

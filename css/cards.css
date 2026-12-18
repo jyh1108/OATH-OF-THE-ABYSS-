@@ -4892,3 +4892,27 @@
     font-size: 0.58rem;
   }
 }
+
+/* =========================================================
+   v0.74 고유 카드 (선천성 · 보존 · 소멸) 전용 황금-자수정 프레임
+   ========================================================= */
+.combat-viewport.fullbleed-combat .gothic-card.is-signature,
+.combat-viewport.fullbleed-combat .zoom-card-frame.is-signature,
+.deck-mini-card.is-signature {
+  border-color: #facc15 !important;
+  background: linear-gradient(180deg, #4b2a58 0%, #2b1838 52%, #170d20 100%) !important;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.45), 0 8px 18px rgba(0, 0, 0, 0.88);
+}
+
+.card-sig-tag {
+  color: #7e22ce;
+  font-weight: 900;
+  font-size: 0.45rem;
+  margin-right: 2px;
+}
+
+@media (max-height: 520px) {
+  .card-sig-tag {
+    font-size: 0.4rem;
+  }
+}

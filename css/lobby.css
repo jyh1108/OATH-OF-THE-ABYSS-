@@ -1100,3 +1100,126 @@ box-shadow: var(--shadow-deep), inset 0 0 40px rgba(0, 0, 0, 0.6);
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   v0.74 로비 고유 카드 5종 중 택 1 선택 그리드
+   ========================================================= */
+.sig-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  margin-bottom: 8px;
+}
+
+.sig-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.sig-choice-card {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 7px;
+  border-radius: 10px;
+  text-align: left;
+  background: rgba(24, 18, 36, 0.9);
+  border: 1.5px solid rgba(148, 163, 184, 0.34);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+}
+
+.sig-choice-card:hover {
+  border-color: rgba(250, 204, 21, 0.72);
+  transform: translateY(-1px);
+}
+
+.sig-choice-card.selected {
+  border-color: #facc15;
+  background: linear-gradient(135deg, rgba(64, 34, 78, 0.94), rgba(34, 22, 42, 0.96));
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.34);
+}
+
+.sig-choice-thumb {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1.4px solid rgba(212, 168, 92, 0.65);
+  background: #100c18;
+  flex-shrink: 0;
+}
+
+.sig-choice-thumb .card-art-media,
+.sig-choice-thumb .card-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sig-choice-cost {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #bae6fd 0%, #0284c7 60%, #0c3154 100%);
+  border: 1.5px solid #fde047;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.sig-choice-equipped {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(126, 34, 206, 0.9);
+  color: #fef08a;
+  font-size: 0.56rem;
+  font-weight: 900;
+  text-align: center;
+  padding: 1px 2px;
+}
+
+.sig-choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sig-choice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.78rem;
+}
+
+.sig-choice-meta {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.sig-choice-desc {
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.32;
+  color: #cbd5e1;
+}

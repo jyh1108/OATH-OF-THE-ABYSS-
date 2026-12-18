@@ -64,6 +64,58 @@ export function createEmptyEquippedMap() {
   };
 }
 
+
+const LEGACY_SKILL_TO_SIGNATURE = {
+  skill_tactical_charge: "sig_iron_charge",
+  skill_second_wind: "sig_iron_breath",
+  skill_hone_blade: "sig_iron_hone",
+  skill_shadow_veil: "sig_rogue_veil",
+  skill_smoke_bomb: "sig_rogue_smoke",
+  skill_coat_poison: "sig_rogue_poison",
+  skill_sanctuary_vow: "sig_inq_sanctuary",
+  skill_cinder_judgment: "sig_inq_cinder",
+  skill_purifying_flame: "sig_inq_purify",
+  skill_rune_surge: "sig_mage_surge",
+  skill_blink_shift: "sig_mage_blink",
+  skill_arcane_detonate: "sig_mage_detonate",
+  skill_hunters_mark: "sig_hunter_mark",
+  skill_tactical_vault: "sig_hunter_vault",
+  skill_volley_prep: "sig_hunter_prep",
+  skill_blood_pact: "sig_blood_pact",
+  skill_crimson_siphon: "sig_blood_siphon",
+  skill_hemorrhage_burst: "sig_blood_burst"
+};
+
+const DEFAULT_SIGNATURE_BY_CLASS = {
+  iron_mercenary: "sig_iron_charge",
+  shadow_raider: "sig_rogue_veil",
+  sanctum_inquisitor: "sig_inq_sanctuary",
+  abyss_runecaster: "sig_mage_surge",
+  abyss_hunter: "sig_hunter_mark",
+  blood_oathbound: "sig_blood_pact"
+};
+
+export function getClassSignatureCards(classId, data) {
+  if (!classId || !data || !Array.isArray(data.cards)) return [];
+  return data.cards.filter((c) => c && c.signature && c.classId === classId);
+}
+
+export function resolveCharacterSignatureCardId(profile, data) {
+  const classId = (profile && profile.classId) || "iron_mercenary";
+  const poolCards = getClassSignatureCards(classId, data);
+  const pool = poolCards.map((c) => c.id);
+  if (profile && profile.selectedSignatureCard && pool.includes(profile.selectedSignatureCard)) {
+    return profile.selectedSignatureCard;
+  }
+  if (profile && Array.isArray(profile.selectedSkills)) {
+    for (const sid of profile.selectedSkills) {
+      const mapped = LEGACY_SKILL_TO_SIGNATURE[sid];
+      if (mapped && pool.includes(mapped)) return mapped;
+    }
+  }
+  return pool[0] || DEFAULT_SIGNATURE_BY_CLASS[classId] || null;
+}
+
 export function createCharacterFromClass(classId, rawName, data, gender = "male") {
   const cls = (data && data.classMap && data.classMap[classId]) || (data && data.classes && data.classes[0]) || {
     id: "iron_mercenary",
@@ -128,6 +180,7 @@ export function createCharacterFromClass(classId, rawName, data, gender = "male"
     activeWeaponSet: 1,
     equipped,
     selectedSkills: [...(cls.defaultSkills || [])],
+    selectedSignatureCard: resolveCharacterSignatureCardId({ classId: cls.id, selectedSkills: cls.defaultSkills || [] }, data),
     selectedPerks: [...(cls.defaultPerks || [])],
     level: 1,
     xp: 0,
@@ -237,6 +290,7 @@ function hydrateCharacter(rawChar, data) {
     }
   });
   merged._v054StarterFixed = true;
+  merged.selectedSignatureCard = resolveCharacterSignatureCardId(merged, data);
   return ensurePerkTreeFields(ensureHideoutFields(merged), data);
 }
 

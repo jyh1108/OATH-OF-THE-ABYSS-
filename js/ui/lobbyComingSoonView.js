@@ -1,4 +1,5 @@
-import { saveProfile } from "../state.js";
+import { saveProfile, getClassSignatureCards, resolveCharacterSignatureCardId } from "../state.js";
+import { renderCardArtSvg } from "./combatArt.js";
 import {
   MAX_CHAR_LEVEL,
   KEYSTONE_LEVELS,
@@ -123,7 +124,9 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
   // tab === "skills" (직업 출정 스킬 + Lv.1~30 퍽 트리 & Lv.10/20/30 핵심 퍽 + 테스트 버튼)
   ensurePerkTreeFields(profile, data);
   const curClass = data.classMap[profile.classId] || data.classes[0];
-  const classSkills = data.skills.filter((s) => s.classId === curClass.id);
+  const activeSigId = resolveCharacterSignatureCardId(profile, data);
+  profile.selectedSignatureCard = activeSigId;
+  const classSigCards = getClassSignatureCards(curClass.id, data);
   const classTree = getClassPerkTree(curClass.id, data);
   const lv = profile.level || 1;
   const needXp = getXpForNextLevel(lv);
@@ -289,7 +292,7 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
   root.innerHTML = `
     <div class="lobby-sub-shell ${animateEnter ? "fx-enter" : ""}">
       <div class="sub-topbar">
-        <h2>✨ 스킬 · 퍽 <span class="badge" style="color:#fde047;margin-left:6px;">Lv.${lv} / ${MAX_CHAR_LEVEL}</span></h2>
+        <h2>✨ 고유 카드 · 퍽 <span class="badge" style="color:#fde047;margin-left:6px;">Lv.${lv} / ${MAX_CHAR_LEVEL}</span></h2>
         <button id="btn-back-hub" class="btn-primary">← 로비로 돌아가기</button>
       </div>
 
@@ -309,15 +312,39 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
           ${testBarHtml}
         </div>
 
-        <h3 style="margin-top:12px;">🔥 ${curClass.icon} ${curClass.name} 출정 스킬 (${profile.selectedSkills.length} / 2)</h3>
-        <div class="choice-grid">
-          ${classSkills
-            .map((s) => {
-              const active = profile.selectedSkills.includes(s.id);
+        <div class="sig-picker-head">
+          <div>
+            <h3>✦ ${curClass.icon} ${curClass.name} 고유 카드 선택 (5종 중 택 1)</h3>
+            <p class="muted" style="font-size:0.72rem;margin-top:2px;">
+              전투 시작 시 1턴 손패에 확정 등장(<strong>선천성</strong>) · 사용하지 않으면 턴 종료 시 유지(<strong>보존</strong>) · 전투당 1회 사용(<strong>소멸</strong>)
+            </p>
+          </div>
+          <span class="badge" style="color:#fde047;border-color:rgba(250,204,21,0.6);">출정 1장 장착</span>
+        </div>
+        <div class="sig-card-grid">
+          ${classSigCards
+            .map((c) => {
+              const active = c.id === activeSigId;
+              const rngLabel = c.aoeAll
+                ? "전장 전체"
+                : c.minRange
+                ? `${c.minRange}~${c.maxRange}칸${c.aoeRange ? " 광역" : ""}`
+                : "전체";
               return `
-                <button class="choice-btn ${active ? "selected" : ""}" data-skill="${s.id}">
-                  <strong>${s.icon} ${s.name}</strong>
-                  <span class="muted">${s.desc}</span>
+                <button type="button" class="sig-choice-card ${active ? "selected" : ""}" data-sig-card="${c.id}">
+                  <div class="sig-choice-thumb">
+                    ${renderCardArtSvg(c)}
+                    <span class="sig-choice-cost">${c.cost}</span>
+                    ${active ? `<span class="sig-choice-equipped">✦ 장착</span>` : ""}
+                  </div>
+                  <div class="sig-choice-body">
+                    <div class="sig-choice-top">
+                      <strong>${c.icon} ${c.name}</strong>
+                      <span class="badge">${c.tag || rngLabel}</span>
+                    </div>
+                    <div class="sig-choice-meta">${rngLabel} · 선천성 · 보존 · 소멸</div>
+                    <p class="sig-choice-desc">${c.desc.replace(/^선천성 · 보존 · 소멸\.\s*/, "")}</p>
+                  </div>
                 </button>
               `;
             })
@@ -353,16 +380,12 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
     });
   });
 
-  // 출정 스킬 선택
-  root.querySelectorAll("[data-skill]").forEach((btn) => {
+  // 직업 고유 카드 (5종 중 1장 선택)
+  root.querySelectorAll("[data-sig-card]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const sid = btn.dataset.skill;
-      const idx = profile.selectedSkills.indexOf(sid);
-      if (idx >= 0) {
-        if (profile.selectedSkills.length > 1) profile.selectedSkills.splice(idx, 1);
-      } else if (profile.selectedSkills.length < 2) {
-        profile.selectedSkills.push(sid);
-      }
+      const cid = btn.dataset.sigCard;
+      if (!cid || profile.selectedSignatureCard === cid) return;
+      profile.selectedSignatureCard = cid;
       saveProfile(profile);
       onProfileChange();
     });

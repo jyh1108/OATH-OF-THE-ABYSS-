@@ -209,6 +209,19 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: "이번 전투에서 다음에 사용하는 공격 카드의 피해량이 2배로 증폭됩니다."
       });
     }
+    if ((unit.nextAttackPctBonus || 0) > 0) {
+      const pctNum = Math.round(unit.nextAttackPctBonus * 100);
+      entries.push({
+        key: "nextAttackPctBonus",
+        kind: "buff",
+        shape: "hex",
+        fill: "#92400e",
+        stroke: "#fde047",
+        val: `+${pctNum}%`,
+        name: `칼날 집중 (+${pctNum}%)`,
+        desc: `이번 턴 다음에 사용하는 공격 카드의 피해가 +${pctNum}% (최소 +4) 증폭됩니다.`
+      });
+    }
     if (unit.bonusNextAttack > 0) {
       entries.push({
         key: "bonusNextAttack",
@@ -817,28 +830,6 @@ export function renderCombat({
 
       <footer class="combat-bottom-deck">
         <div class="deck-wing left-wing">
-          <div class="wing-action-dock left-skill-dock">
-            ${run.skills
-              .map((sid) => {
-                const s = data.skillMap[sid];
-                if (!s) return "";
-                const cd = combat.skillCooldowns[sid] || 0;
-                const sCheck = combat.canUseSkill(sid);
-                return `
-                  <button
-                    type="button"
-                    class="cb-skill-btn wing-action-btn ${sCheck.ok ? "ready" : "is-unavailable"}"
-                    data-skill="${sid}"
-                    title="${escapeAttr(s.name)}: ${escapeAttr(s.desc)}"
-                  >
-                    <span class="cb-skill-ico">${s.icon}</span>
-                    <span class="cb-skill-name">${s.name}</span>
-                    ${cd > 0 ? `<span class="cb-skill-cd">${cd}</span>` : ""}
-                  </button>
-                `;
-              })
-              .join("")}
-          </div>
           <div class="wing-base-row">
           <div class="pile-badge draw-pile" title="뽑을 카드 더미 (${combat.deck.drawPile.length}장)">
             <svg class="pile-svg-icon" viewBox="0 0 40 50" aria-hidden="true">
@@ -905,7 +896,7 @@ export function renderCombat({
               return `
                 <button
                   type="button"
-                  class="gothic-card type-${card.type} rarity-${rarity} ${isFresh ? "card-fresh" : ""} ${check.ok ? "" : "card-unplayable"} ${card.overchargeRunes && combat.player.runeCharge >= (combat.getCardEffectiveOverchargeCost ? combat.getCardEffectiveOverchargeCost(card) : card.overchargeRunes) ? "is-overcharge-ready" : ""}"
+                  class="gothic-card type-${card.type} rarity-${rarity} ${card.signature ? "is-signature" : ""} ${isFresh ? "card-fresh" : ""} ${check.ok ? "" : "card-unplayable"} ${card.overchargeRunes && combat.player.runeCharge >= (combat.getCardEffectiveOverchargeCost ? combat.getCardEffectiveOverchargeCost(card) : card.overchargeRunes) ? "is-overcharge-ready" : ""}"
                   style="--fan-rot:${rot}deg; --fan-arc-norm:${arcNorm.toFixed(3)}; z-index:${baseZ};"
                   data-card-uid="${card.uid}"
                   data-base-z="${baseZ}"
@@ -922,7 +913,7 @@ export function renderCombat({
 
                   <div class="card-body-parchment">
                     <div class="card-meta-mini ${effRange.boosted ? "is-range-boosted" : ""}">
-                      <span>${rangeText}</span>${hasResonance ? `<span class="card-res-tag">(공명)</span>` : ""}
+                      ${card.signature ? `<span class="card-sig-tag">✦고유·보존</span>` : ""}<span>${rangeText}</span>${hasResonance ? `<span class="card-res-tag">(공명)</span>` : ""}
                     </div>
                     <p>${card.desc}</p>
                   </div>

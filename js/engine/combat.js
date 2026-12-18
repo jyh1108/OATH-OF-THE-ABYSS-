@@ -120,6 +120,7 @@ export class CombatSession {
     this.energy = 3;
     this.movedThisTurn = false;
     this.canSmokeEscape = false;
+    this.combatFleeBonusPct = 0;
     this.canFlee = Boolean(canFlee);
     this.fleeAttempted = false;
     this.logs = [];
@@ -197,7 +198,7 @@ export class CombatSession {
     });
 
     this.selectedTargetUid = this.enemies[0] ? this.enemies[0].uid : null;
-    this.deck = new DeckManager(run.deckIds, data.cardMap, run.burdenCards);
+    this.deck = new DeckManager(run.deckIds, data.cardMap, run.burdenCards, run.signatureCardId || null);
     this.skillCooldowns = Object.fromEntries(run.skills.map((sid) => [sid, 0]));
 
     if (packCount > 1) {
@@ -409,10 +410,11 @@ export class CombatSession {
     const minDist = this.getMinDistanceToAnyEnemy();
     const hasBoss = this.getLivingEnemies().some((e) => e.isBoss);
     const fleePerk = this.perkBonuses.fleeBonusPct || 0;
-    let pct = 55 + (this.player.swift - maxEnemySwift) * 5 + (minDist - 1) * 8 + fleePerk;
+    const smokeBonus = this.combatFleeBonusPct || 0;
+    let pct = 55 + (this.player.swift - maxEnemySwift) * 5 + (minDist - 1) * 8 + fleePerk + smokeBonus;
     if (hasBoss) pct -= 20;
     const minCap = hasBoss ? 15 : 25;
-    const maxCap = hasBoss ? (65 + Math.min(10, fleePerk)) : (85 + Math.min(10, fleePerk));
+    const maxCap = hasBoss ? Math.min(75, 65 + Math.min(10, fleePerk + smokeBonus)) : Math.min(95, 85 + Math.min(10, fleePerk + smokeBonus));
     return Math.max(minCap, Math.min(maxCap, Math.round(pct)));
   }
 
@@ -688,6 +690,7 @@ export class CombatSession {
     }
     this.fortressRetainNextTurn = false;
     this.player.doubleNextAttack = false;
+    this.player.nextAttackPctBonus = 0;
     this.player.bonusNextAttack = 0;
     this.player.poisonCoat = 0;
     this.canSmokeEscape = false;
@@ -835,6 +838,12 @@ export class CombatSession {
     }
 
     this.deck.draw(drawCount);
+    if (this.turn === 1) {
+      const innateDrawn = this.deck.drawInnate();
+      if (innateDrawn.length > 0) {
+        this.addLog(`✦ 고유 카드 [${innateDrawn[0].name}] 준비 완료 (보존 · 소멸)`);
+      }
+    }
   }
 
   getCardEffectiveCost(card) {
@@ -1122,6 +1131,9 @@ export class CombatSession {
     if (this.status !== "ongoing") return { ok: false, reason: "전투 종료" };
     const effCost = this.getCardEffectiveCost(card);
     if (effCost > this.energy) return { ok: false, reason: `행동력 부족 (필요 ${effCost})` };
+    if (card.torchCost && this.run.torch < card.torchCost) {
+      return { ok: false, reason: `횃불 부족 (필요 ${card.torchCost}%)` };
+    }
 
     if (card.aoeAll) {
       return this.getLivingEnemies().length > 0
@@ -1421,6 +1433,13 @@ export class CombatSession {
       this.player.doubleNextAttack = false;
       this.addLog("칼날 연마 발동! 피해량 2배!");
     }
+    if (hitIdx === 0 && (this.player.nextAttackPctBonus || 0) > 0) {
+      const pct = this.player.nextAttackPctBonus;
+      const pctAdd = Math.max(4, Math.round(dmg * pct));
+      dmg += pctAdd;
+      this.player.nextAttackPctBonus = 0;
+      this.addLog(`🔥 칼날 집중 발동! 피해 +${pctAdd} (+${Math.round(pct * 100)}%)`);
+    }
     if (this.isPvp && targetEnemy) {
       // PvP 결투 보정: 기본 피해 -40% + 한 턴 최대 체력 45% 초과 시 60% 추가 감쇄
       dmg = Math.max(1, Math.round(dmg * 0.6));
@@ -1506,6 +1525,22 @@ export class CombatSession {
 
     if (card.hpCost) {
       this.applySelfHpCost(card.hpCost);
+    }
+    if (card.torchCost) {
+      this.run.torch = Math.max(0, this.run.torch - card.torchCost);
+      this.addLog(`🕯️ 횃불 -${card.torchCost}% 소모 (현재 ${this.run.torch}%)`);
+    }
+    if (card.fleeChanceBonus) {
+      this.combatFleeBonusPct += card.fleeChanceBonus;
+      this.addLog(`💨 연막 전개! 이번 전투 도망 성공률 +${card.fleeChanceBonus}% (현재 ${this.getFleeChance()}%)`);
+    }
+    if (card.poisonCoat) {
+      this.player.poisonCoat += card.poisonCoat;
+      this.addLog(`☠️ 독 바르기! 이번 턴 모든 공격에 중독 +${card.poisonCoat} 추가`);
+    }
+    if (card.nextAttackPctBonus) {
+      this.player.nextAttackPctBonus = Math.max(this.player.nextAttackPctBonus || 0, card.nextAttackPctBonus);
+      this.addLog(`🔥 칼날 집중! 이번 턴 다음 공격 피해 +${Math.round(card.nextAttackPctBonus * 100)}%`);
     }
 
     if (card.moveSelf && target) {
@@ -1808,6 +1843,11 @@ export class CombatSession {
           this.runesGainedThisCombat += refund;
           this.addLog(`🌌 무한의 마력샘 환급! 룬 +${refund} 보존 (현재 ${this.player.runeCharge})`);
         }
+        if (card.refundRunes && spent > 0) {
+          this.player.runeCharge += card.refundRunes;
+          this.runesGainedThisCombat += card.refundRunes;
+          this.addLog(`💥 비전 폭파 여파! 룬 +${card.refundRunes} 환급 (현재 ${this.player.runeCharge})`);
+        }
       }
 
       const steelJudgeActive = Boolean(
@@ -2087,6 +2127,38 @@ export class CombatSession {
         this.addLog(`태양 성화 증폭! ${target.name} 화상 2배 → ${target.burn}!`);
       }
     }
+    if (card.burnDetonateMult && target && target.isAlive() && target.burn > 0) {
+      let bBurst = Math.max(1, Math.round(target.burn * card.burnDetonateMult));
+      if (this.isPvp) bBurst = Math.max(1, Math.round(bBurst * 0.6));
+      target.takeDamage(bBurst, true);
+      if (this.isPvp) this.pvpTurnDmgDealt += bBurst;
+      this.addLog(`☀️ 정화의 불꽃 폭발! ${target.name}에게 화상 비례 방어 무시 피해 ${bBurst}!`);
+      if (!target.isAlive()) {
+        killedAnyEnemy = true;
+        this.addLog(`💀 ${target.name} 처치!`);
+        this.handlePlagueSpreadOnKill(target);
+        this.handleBountyHuntOnKill(target, target.mark > 0);
+        this.handleSanguineFeastOnKill(target, target.bleed > 0);
+      }
+    }
+    if (card.missingHpPctDamage && target && target.isAlive()) {
+      const missing = Math.max(0, this.player.maxHp - this.player.hp);
+      let rawBurst = Math.min(
+        card.maxDamage || 14,
+        Math.max(card.minDamage || 5, Math.round(missing * card.missingHpPctDamage))
+      );
+      if (this.isPvp) rawBurst = Math.max(1, Math.round(rawBurst * 0.6));
+      target.takeDamage(rawBurst, true);
+      if (this.isPvp) this.pvpTurnDmgDealt += rawBurst;
+      this.addLog(`💀 고통의 폭발! ${target.name}에게 잃은 체력 비례 방어 무시 피해 ${rawBurst}!`);
+      if (!target.isAlive()) {
+        killedAnyEnemy = true;
+        this.addLog(`💀 ${target.name} 처치!`);
+        this.handlePlagueSpreadOnKill(target);
+        this.handleBountyHuntOnKill(target, target.mark > 0);
+        this.handleSanguineFeastOnKill(target, target.bleed > 0);
+      }
+    }
 
     const totalKb = (card.knockback || 0) + overchargeBonusKnockback;
     if (totalKb > 0) {
@@ -2353,7 +2425,7 @@ export class CombatSession {
     } else if (skillId === "skill_smoke_bomb") {
       const moved = target ? this.moveUnit(this.player, target, -1) : 0;
       this.player.gainBlock(6);
-      this.canSmokeEscape = true;
+      this.combatFleeBonusPct += 20;
       if (moved > 0) this.onPlayerMoved();
       this.addLog("[연막 탄환] 1칸 후퇴 + 방어도 6! (연막 도주 활성화)");
     } else if (skillId === "skill_coat_poison") {
