@@ -1,10 +1,27 @@
 {
-  "currentVersion": "v0.81",
+  "currentVersion": "v0.82",
   "releases": [
+    {
+      "version": "v0.82",
+      "date": "2026-12-18",
+      "tag": "LATEST",
+      "title": "핏빛 서약자(바바리안) 전용 Canvas 2D 고화질 스프라이트 VFX 패치 5탄 적용 (27종 전 카드 · 8종 스프라이트 · vfxRenderer v1.4)",
+      "summary": "OATH_VFX_Patch5_Barbarian 패키지의 vfxRenderer v1.4(역방향 생명력 흡수 siphon_stream · 혈기 회오리 vortex_spin), 바바리안 전용 8종 스프라이트, 핏빛 서약자 전 27종 카드(일반 22종 + 고유 5종) 맞춤 연출을 통합해 5개 직업 총 139종 카드에 Canvas 2D VFX를 적용했습니다.",
+      "sections": [
+        {
+          "category": "🩸 핏빛 서약자 Canvas 2D VFX 패치 5탄 통합 (js/vfxRenderer.js, assets/vfx/vfx_config.json, assets/vfx/barbarian/*.png)",
+          "items": [
+            "바바리안 전용 8종 고화질 VFX 스프라이트(blood_scythe_slash, berserk_axe_cleave, blood_hook, siphon_tendrils, crimson_vortex, blood_armor, berserk_aura, blood_chalice_moon) 및 전 27종 카드(고유 5종 포함) 시퀀스 설정 병합 완료 (파이터 30 + 도적 28 + 성직자 27 + 레인저 27 + 바바리안 27 = 총 139종)",
+            "vfxRenderer v1.4 업데이트 적용: 대상에서 시전자로 역류하는 흡혈 촉수 궤적(siphon_stream)과 수직 회전 혈기 회오리(vortex_spin) 애니메이션 추가",
+            "생명 착취·피의 소용돌이·선혈의 성배·피의 단두대·심연의 혈월참·피의 갈고리 [고유] 등 전 바바리안 카드가 전투 Canvas 오버레이에서 60fps로 즉시 재생"
+          ]
+        }
+      ]
+    },
     {
       "version": "v0.81",
       "date": "2026-12-18",
-      "tag": "LATEST",
+      "tag": "UX",
       "title": "심연 추적자(레인저) 전용 Canvas 2D 고화질 스프라이트 VFX 패치 4탄 적용 (27종 전 카드 · 8종 스프라이트 · vfxRenderer v1.3)",
       "summary": "OATH_VFX_Patch4_Ranger 패키지의 vfxRenderer v1.3(직업별 동명 카드 구분 className · 매 강하 swoop 연출), 레인저 전용 8종 스프라이트, 심연 추적자 전 27종 카드(일반 22종 + 고유 5종) 맞춤 연출을 통합해 4개 직업 총 112종 카드에 Canvas 2D VFX를 적용했습니다.",
       "sections": [

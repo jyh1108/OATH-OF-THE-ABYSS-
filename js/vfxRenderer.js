@@ -1,11 +1,11 @@
 /**
- * OATH OF THE ABYSS — Combat VFX Renderer v1.3 (Zero-build ES Module)
- * Supports Batch 1 (Fighter) + Batch 2 (Rogue) + Batch 3 (Cleric) + Batch 4 (Ranger) + future patches.
+ * OATH OF THE ABYSS — Combat VFX Renderer v1.4 (Zero-build ES Module)
+ * Supports Batch 1 (Fighter) + Batch 2 (Rogue) + Batch 3 (Cleric) + Batch 4 (Ranger) + Batch 5 (Barbarian) + future patches.
  *
  * Quick Start:
  *   import { initVfx, playCardVfx, updateVfx, renderVfx, getShakeOffset } from './js/vfxRenderer.js';
  *   await initVfx({ configUrl: './assets/vfx/vfx_config.json' });
- *   playCardVfx('성운의 화살 낙하', { x: 395, y: 560 }, [{ x: 620, y: 560 }, { x: 845, y: 560 }]);
+ *   playCardVfx('심연의 혈월참', { x: 395, y: 560 }, [{ x: 620, y: 560 }, { x: 845, y: 560 }]);
  */
 
 const EASING = {
@@ -42,7 +42,7 @@ export class VfxRenderer {
   constructor(options = {}) {
     this.basePath = options.basePath || '';
     this.globalScale = options.scale ?? 1.0;
-    this.config = { version: '1.3.0', sprites: {}, cards: {} };
+    this.config = { version: '1.4.0', sprites: {}, cards: {} };
     this.cardAliasMap = new Map();
     this.classCardMap = new Map();
     this.images = new Map();
@@ -90,7 +90,6 @@ export class VfxRenderer {
     this.classCardMap.clear();
     const keys = Object.keys(this.config.cards);
 
-    // Pass 1: exact names always take priority
     for (const key of keys) {
       this.cardAliasMap.set(key, key);
       const cls = this.config.cards[key]?.class;
@@ -98,7 +97,6 @@ export class VfxRenderer {
         this.classCardMap.set(`${cls}:${key}`, key);
       }
     }
-    // Pass 2: normalized aliases (without [고유]) if non-colliding
     for (const key of keys) {
       const norm = normalizeCardName(key);
       if (!this.cardAliasMap.has(norm)) {
@@ -175,13 +173,6 @@ export class VfxRenderer {
     return img;
   }
 
-  /**
-   * Trigger VFX for a specific card.
-   * @param {string} cardName
-   * @param {{x:number, y:number}} casterPos
-   * @param {Array<{x:number, y:number}>|{x:number, y:number}|null} targetPositions
-   * @param {object} [options] - { scale, facing, wallX, className, onHit, onMotion }
-   */
   playCardVfx(cardName, casterPos, targetPositions = [], options = {}) {
     const card = this.resolveCard(cardName, options.className || options.class || null);
     if (!card) {
@@ -320,7 +311,7 @@ export class VfxRenderer {
             duration: r.duration || 360,
             x: anchor.pos.x + (r.offsetX || 0) * scale * facing,
             y: anchor.pos.y + (r.offsetY || 0) * scale,
-            color: r.color || '#5eead4',
+            color: r.color || '#f43f5e',
             startRadius: (r.startRadius ?? 20) * scale,
             endRadius: (r.endRadius ?? 140) * scale,
             lineWidth: (r.lineWidth ?? 4) * scale,
@@ -401,7 +392,7 @@ export class VfxRenderer {
 
       const speed = baseSpeed * (0.45 + Math.random() * 0.85);
       const life = 260 + Math.random() * 340;
-      const color = i % 3 === 0 && cfg.secondaryColor ? cfg.secondaryColor : cfg.color || '#5eead4';
+      const color = i % 3 === 0 && cfg.secondaryColor ? cfg.secondaryColor : cfg.color || '#f43f5e';
 
       this.particles.push({
         elapsed: -delayMs,
@@ -441,7 +432,9 @@ export class VfxRenderer {
                     ? fx.duration * 0.16
                     : fx.type === 'swoop'
                       ? fx.duration * 0.38
-                      : fx.duration * 0.18;
+                      : fx.type === 'siphon_stream'
+                        ? fx.duration * 0.14
+                        : fx.duration * 0.18;
         if (fx.elapsed >= hitMoment) {
           fx.hitFired = true;
           fx.onHit({
@@ -643,6 +636,7 @@ export class VfxRenderer {
     let alpha = fx.alpha * fadeIn * fadeOut;
     let anchorX = meta.anchor[0];
     let anchorY = meta.anchor[1];
+    let flipX = (fx.facing < 0) !== fx.flipX;
 
     if (fx.type === 'slash') {
       const snap = EASING.easeOutExpo(clamp01(t / 0.48));
@@ -669,6 +663,36 @@ export class VfxRenderer {
         if (fx.facing < 0) rot += Math.PI;
       }
       alpha = fx.alpha * clamp01(t / 0.1) * (t > 0.86 ? clamp01(1 - (t - 0.86) / 0.14) : 1);
+    } else if (fx.type === 'siphon_stream') {
+      // Reverse lifeforce siphon flowing from target back into caster
+      const p = EASING.easeOutCubic(t);
+      const startX = fx.targetPos.x;
+      const startY = fx.targetPos.y + fx.offsetY;
+      const endX = fx.casterPos.x;
+      const endY = fx.casterPos.y + fx.offsetY;
+      const arch = Math.sin(p * Math.PI) * 34 * fx.scale;
+      x = lerp(startX, endX, p);
+      y = lerp(startY, endY, p) - arch;
+      const stretch = 0.72 + Math.sin(p * Math.PI) * 0.52;
+      sx = fx.scaleBase * stretch * fx.scaleX;
+      sy = fx.scaleBase * (0.85 + Math.sin(p * Math.PI) * 0.25) * fx.scaleY;
+      const dx = endX - startX;
+      const dy = (endY - startY) - Math.cos(p * Math.PI) * Math.PI * 34 * fx.scale;
+      rot = Math.atan2(dy, dx);
+      flipX = fx.flipX;
+      alpha = fx.alpha * clamp01(t / 0.14) * (t > 0.76 ? clamp01(1 - (t - 0.76) / 0.24) : 1);
+    } else if (fx.type === 'vortex_spin') {
+      // Rapidly churning vertical blood cyclone with dynamic horizontal sway
+      const grow = EASING.easeOutExpo(clamp01(t / 0.34));
+      const sway = Math.sin(t * Math.PI * 8);
+      const pulse = 1 + Math.sin(t * Math.PI * 6) * 0.08;
+      x = fx.targetPos.x + fx.offsetX + sway * 10 * fx.scale;
+      y = fx.targetPos.y + fx.offsetY;
+      sx = lerp(fx.scaleFrom * 0.75, fx.scaleTo, grow) * fx.scaleX * pulse;
+      sy = lerp(fx.scaleFrom * 0.6, fx.scaleTo * 1.08, grow) * fx.scaleY;
+      rot = degToRad(sway * 5);
+      flipX = (Math.floor(t * 9) % 2 === 1) !== fx.flipX;
+      alpha = fx.alpha * clamp01(t / 0.12) * (t > 0.64 ? clamp01(1 - (t - 0.64) / 0.36) : 1);
     } else if (fx.type === 'dash_strike') {
       const p = EASING.easeOutExpo(clamp01(t / 0.52));
       const startX = fx.casterPos.x + 15 * fx.scale * fx.facing;
@@ -714,7 +738,6 @@ export class VfxRenderer {
       rot = degToRad(fx.rotation * fx.facing);
       alpha = fx.alpha * clamp01(t / 0.15) * (t > 0.76 ? clamp01(1 - (t - 0.76) / 0.24) : 1);
     } else if (fx.type === 'swoop') {
-      // Spectral hawk diving curve from upper caster side toward target, then soaring up
       const dive = EASING.easeOutCubic(clamp01(t / 0.65));
       const startX = fx.targetPos.x - 190 * fx.scale * fx.facing;
       const endX = fx.targetPos.x + 55 * fx.scale * fx.facing;
@@ -774,7 +797,7 @@ export class VfxRenderer {
       sx: sx * fx.scale,
       sy: sy * fx.scale,
       rot,
-      flipX: (fx.facing < 0) !== fx.flipX,
+      flipX,
       flipY: fx.flipY,
       alpha: clamp01(alpha),
       blendMode: fx.blendMode,

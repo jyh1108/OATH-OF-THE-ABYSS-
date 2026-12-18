@@ -1,12 +1,13 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "project": "OATH OF THE ABYSS",
-  "batch": 4,
+  "batch": 5,
   "includedClasses": [
     "fighter",
     "rogue",
     "cleric",
-    "ranger"
+    "ranger",
+    "barbarian"
   ],
   "spriteSize": 512,
   "sprites": {
@@ -329,6 +330,86 @@
       ],
       "defaultSize": 320,
       "blendMode": "lighter"
+    },
+    "blood_scythe_slash": {
+      "path": "assets/vfx/barbarian/blood_scythe_slash.png",
+      "class": "barbarian",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 325,
+      "blendMode": "source-over"
+    },
+    "berserk_axe_cleave": {
+      "path": "assets/vfx/barbarian/berserk_axe_cleave.png",
+      "class": "barbarian",
+      "anchor": [
+        0.5,
+        0.72
+      ],
+      "defaultSize": 345,
+      "blendMode": "source-over"
+    },
+    "blood_hook": {
+      "path": "assets/vfx/barbarian/blood_hook.png",
+      "class": "barbarian",
+      "anchor": [
+        0.9,
+        0.5
+      ],
+      "defaultSize": 320,
+      "blendMode": "source-over"
+    },
+    "siphon_tendrils": {
+      "path": "assets/vfx/barbarian/siphon_tendrils.png",
+      "class": "barbarian",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 300,
+      "blendMode": "source-over"
+    },
+    "crimson_vortex": {
+      "path": "assets/vfx/barbarian/crimson_vortex.png",
+      "class": "barbarian",
+      "anchor": [
+        0.5,
+        0.74
+      ],
+      "defaultSize": 315,
+      "blendMode": "source-over"
+    },
+    "blood_armor": {
+      "path": "assets/vfx/barbarian/blood_armor.png",
+      "class": "barbarian",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 285,
+      "blendMode": "source-over"
+    },
+    "berserk_aura": {
+      "path": "assets/vfx/barbarian/berserk_aura.png",
+      "class": "barbarian",
+      "anchor": [
+        0.5,
+        0.76
+      ],
+      "defaultSize": 315,
+      "blendMode": "lighter"
+    },
+    "blood_chalice_moon": {
+      "path": "assets/vfx/barbarian/blood_chalice_moon.png",
+      "class": "barbarian",
+      "anchor": [
+        0.5,
+        0.55
+      ],
+      "defaultSize": 320,
+      "blendMode": "source-over"
     }
   },
   "cards": {
@@ -9163,6 +9244,2228 @@
           "shape": "spark",
           "direction": "up",
           "offsetY": -30
+        }
+      ]
+    },
+    "선혈 송곳니": {
+      "class": "barbarian",
+      "cost": 0,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "0코스트. 체력 2 소모 → 사거리 1~2칸 5 피해 + 1장 드로우.",
+      "duration": 520,
+      "shake": {
+        "intensity": 5,
+        "duration": 150,
+        "delay": 50
+      },
+      "layers": [
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 340,
+          "scaleFrom": 0.56,
+          "scaleTo": 0.92,
+          "rotation": -22,
+          "rotationDelta": 26,
+          "offsetY": -112,
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 240,
+          "color": "#f43f5e",
+          "startRadius": 55,
+          "endRadius": 16,
+          "lineWidth": 3,
+          "offsetY": -110
+        },
+        {
+          "anchorTo": "target",
+          "delay": 45,
+          "duration": 260,
+          "color": "#fb7185",
+          "startRadius": 16,
+          "endRadius": 102,
+          "lineWidth": 3.5,
+          "offsetY": -112
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 45,
+          "count": 14,
+          "color": "#f43f5e",
+          "secondaryColor": "#fda4af",
+          "speed": 260,
+          "size": 4.5,
+          "gravity": 130,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -112
+        }
+      ]
+    },
+    "선혈 흡수 [고유]": {
+      "class": "barbarian",
+      "cost": 0,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "선천성 · 보존 · 소멸. 사거리 1~4칸. 5 마법 피해 + 체력 5 회복 + 출혈 1 부여.",
+      "duration": 780,
+      "shake": {
+        "intensity": 4,
+        "duration": 150,
+        "delay": 60
+      },
+      "flash": {
+        "color": "#f43f5e",
+        "alpha": 0.14,
+        "duration": 180,
+        "delay": 320
+      },
+      "layers": [
+        {
+          "sprite": "siphon_tendrils",
+          "type": "siphon_stream",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 560,
+          "scale": 0.95,
+          "offsetY": -112,
+          "afterimage": true
+        },
+        {
+          "sprite": "berserk_aura",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 300,
+          "duration": 440,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.78,
+          "offsetY": -8,
+          "filter": "hue-rotate(-25deg) saturate(1.3) brightness(1.15)",
+          "blendMode": "lighter",
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 30,
+          "duration": 300,
+          "color": "#e11d48",
+          "startRadius": 95,
+          "endRadius": 18,
+          "lineWidth": 3.5,
+          "offsetY": -112
+        },
+        {
+          "anchorTo": "caster",
+          "delay": 310,
+          "duration": 340,
+          "color": "#fb7185",
+          "startRadius": 20,
+          "endRadius": 120,
+          "lineWidth": 3.5,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 55,
+          "count": 18,
+          "color": "#f43f5e",
+          "secondaryColor": "#fda4af",
+          "speed": 270,
+          "size": 5,
+          "gravity": -30,
+          "shape": "mote",
+          "direction": "left",
+          "offsetY": -112
+        }
+      ]
+    },
+    "피의 갈고리 [고유]": {
+      "class": "barbarian",
+      "cost": 0,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "선천성 · 보존 · 소멸. 사거리 1~3칸. 4 피해 + 적 1칸 끌어당김 + 출혈 2 부여.",
+      "duration": 720,
+      "motion": {
+        "pullLanes": 1,
+        "delay": 240,
+        "duration": 240
+      },
+      "shake": {
+        "intensity": 7,
+        "duration": 190,
+        "delay": 180
+      },
+      "layers": [
+        {
+          "sprite": "blood_hook",
+          "type": "hook_pull",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 560,
+          "scale": 1.12,
+          "offsetY": -108
+        },
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 180,
+          "duration": 320,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.78,
+          "rotation": 145,
+          "rotationDelta": -25,
+          "flipY": true,
+          "offsetY": -108,
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 175,
+          "duration": 300,
+          "color": "#f43f5e",
+          "startRadius": 18,
+          "endRadius": 115,
+          "lineWidth": 4,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 185,
+          "count": 18,
+          "color": "#e11d48",
+          "secondaryColor": "#fda4af",
+          "speed": 290,
+          "size": 5,
+          "gravity": 160,
+          "shape": "spark",
+          "direction": "left",
+          "offsetY": -108
+        }
+      ]
+    },
+    "피의 갈증": {
+      "class": "barbarian",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "0코스트 · 소멸. 체력 3 소모 → 행동력 +2, 광폭 +2, 카드 1장 드로우.",
+      "duration": 800,
+      "shake": {
+        "intensity": 6,
+        "duration": 220,
+        "delay": 40
+      },
+      "flash": {
+        "color": "#ef4444",
+        "alpha": 0.22,
+        "duration": 220,
+        "delay": 40
+      },
+      "layers": [
+        {
+          "sprite": "berserk_aura",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 740,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.28,
+          "offsetY": -8,
+          "blendMode": "lighter",
+          "alpha": 0.98
+        },
+        {
+          "sprite": "berserk_aura",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 145,
+          "duration": 580,
+          "scaleFrom": 0.88,
+          "scaleTo": 1.44,
+          "flipX": true,
+          "offsetY": -14,
+          "filter": "hue-rotate(-14deg) saturate(1.4) brightness(1.2)",
+          "blendMode": "lighter",
+          "alpha": 0.62
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 35,
+          "duration": 480,
+          "color": "#ef4444",
+          "startRadius": 26,
+          "endRadius": 195,
+          "lineWidth": 5,
+          "scaleY": 0.38,
+          "offsetY": -12,
+          "count": 3,
+          "interval": 110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 25,
+          "count": 26,
+          "color": "#ef4444",
+          "secondaryColor": "#fbbf24",
+          "speed": 230,
+          "size": 5.5,
+          "gravity": -160,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -45
+        }
+      ]
+    },
+    "피의 계약 [고유]": {
+      "class": "barbarian",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "선천성 · 보존 · 소멸. 체력 4 소모 → 행동력 +1 + 카드 1장 드로우 + 광폭 +1.",
+      "duration": 800,
+      "flash": {
+        "color": "#be123c",
+        "alpha": 0.2,
+        "duration": 200,
+        "delay": 65
+      },
+      "layers": [
+        {
+          "sprite": "blood_chalice_moon",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 700,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.98,
+          "offsetY": -125,
+          "easing": "easeOutBack",
+          "alpha": 0.94
+        },
+        {
+          "sprite": "berserk_aura",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 85,
+          "duration": 640,
+          "scaleFrom": 0.6,
+          "scaleTo": 1.05,
+          "offsetY": -8,
+          "filter": "hue-rotate(-18deg) saturate(1.35)",
+          "blendMode": "lighter",
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "duration": 440,
+          "color": "#f43f5e",
+          "startRadius": 140,
+          "endRadius": 22,
+          "lineWidth": 4,
+          "offsetY": -115
+        },
+        {
+          "anchorTo": "caster",
+          "delay": 165,
+          "duration": 380,
+          "color": "#fb7185",
+          "startRadius": 24,
+          "endRadius": 160,
+          "lineWidth": 4,
+          "offsetY": -115
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 60,
+          "count": 22,
+          "color": "#f43f5e",
+          "secondaryColor": "#fda4af",
+          "speed": 185,
+          "size": 5,
+          "gravity": -120,
+          "shape": "mote",
+          "direction": "up",
+          "offsetY": -75
+        }
+      ]
+    },
+    "피의 공물": {
+      "class": "barbarian",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "0코스트 · 소멸. 체력 4 소모 → 행동력 +1, 카드 2장 드로우.",
+      "duration": 760,
+      "flash": {
+        "color": "#e11d48",
+        "alpha": 0.18,
+        "duration": 180,
+        "delay": 55
+      },
+      "layers": [
+        {
+          "sprite": "blood_chalice_moon",
+          "type": "eclipse",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 680,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.06,
+          "rotation": -10,
+          "rotationDelta": 20,
+          "offsetY": -118,
+          "filter": "hue-rotate(-14deg) saturate(1.4) brightness(1.12)",
+          "alpha": 0.96
+        },
+        {
+          "sprite": "siphon_tendrils",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 75,
+          "duration": 480,
+          "scaleFrom": 0.5,
+          "scaleTo": 0.92,
+          "rotation": -90,
+          "offsetY": -110,
+          "blendMode": "lighter",
+          "alpha": 0.78
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "duration": 420,
+          "color": "#fb7185",
+          "startRadius": 24,
+          "endRadius": 165,
+          "lineWidth": 4,
+          "offsetY": -112,
+          "count": 2,
+          "interval": 120
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "count": 22,
+          "color": "#fb7185",
+          "secondaryColor": "#fef08a",
+          "speed": 210,
+          "size": 5,
+          "gravity": -130,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -75
+        }
+      ]
+    },
+    "혈갑 응고 [고유]": {
+      "class": "barbarian",
+      "cost": 0,
+      "category": "방어",
+      "targetMode": "self",
+      "description": "선천성 · 보존 · 소멸. 체력 2 소모 → 방어도 8 + 광폭 +1 획득.",
+      "duration": 700,
+      "shake": {
+        "intensity": 4,
+        "duration": 160,
+        "delay": 50
+      },
+      "flash": {
+        "color": "#f43f5e",
+        "alpha": 0.15,
+        "duration": 170,
+        "delay": 50
+      },
+      "layers": [
+        {
+          "sprite": "blood_armor",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 620,
+          "scaleFrom": 0.52,
+          "scaleTo": 1.02,
+          "offsetY": -108,
+          "easing": "easeOutBack",
+          "alpha": 0.96
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 40,
+          "duration": 380,
+          "color": "#f43f5e",
+          "startRadius": 26,
+          "endRadius": 140,
+          "lineWidth": 4,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "count": 18,
+          "color": "#e11d48",
+          "secondaryColor": "#fb923c",
+          "speed": 185,
+          "size": 5,
+          "gravity": 70,
+          "shape": "shard",
+          "direction": "radial",
+          "offsetY": -108
+        }
+      ]
+    },
+    "고통의 폭발 [고유]": {
+      "class": "barbarian",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "선천성 · 보존 · 소멸. 사거리 1~3칸. 잃은 체력의 25%(최소 5, 최대 14) 방어 무시 피해 + 방어도 3.",
+      "duration": 800,
+      "shake": {
+        "intensity": 12,
+        "duration": 280,
+        "delay": 100
+      },
+      "flash": {
+        "color": "#ef4444",
+        "alpha": 0.28,
+        "duration": 200,
+        "delay": 105
+      },
+      "layers": [
+        {
+          "sprite": "berserk_aura",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 40,
+          "duration": 580,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.38,
+          "offsetY": -12,
+          "filter": "hue-rotate(-14deg) saturate(1.5) brightness(1.18)",
+          "blendMode": "lighter"
+        },
+        {
+          "sprite": "crimson_vortex",
+          "type": "vortex_spin",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 520,
+          "scaleFrom": 0.45,
+          "scaleTo": 1.1,
+          "offsetY": -10,
+          "alpha": 0.88
+        },
+        {
+          "sprite": "blood_armor",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 190,
+          "duration": 460,
+          "scaleFrom": 0.46,
+          "scaleTo": 0.8,
+          "offsetY": -108,
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 95,
+          "duration": 420,
+          "color": "#ef4444",
+          "startRadius": 22,
+          "endRadius": 195,
+          "lineWidth": 6,
+          "offsetY": -95,
+          "count": 2,
+          "interval": 100
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 100,
+          "count": 30,
+          "color": "#ef4444",
+          "secondaryColor": "#fbbf24",
+          "speed": 350,
+          "size": 6,
+          "gravity": 130,
+          "shape": "shard",
+          "direction": "radial",
+          "offsetY": -95
+        }
+      ]
+    },
+    "분노의 도끼질": {
+      "class": "barbarian",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "체력 2 소모. 사거리 1칸. 8 피해 + 잃은 체력 10%당 추가 +2 피해 (최대 +10).",
+      "duration": 720,
+      "shake": {
+        "intensity": 12,
+        "duration": 260,
+        "delay": 120
+      },
+      "flash": {
+        "color": "#f97316",
+        "alpha": 0.22,
+        "duration": 160,
+        "delay": 120
+      },
+      "layers": [
+        {
+          "sprite": "berserk_axe_cleave",
+          "type": "mace_slam",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 620,
+          "scaleFrom": 0.7,
+          "scaleTo": 1.24,
+          "offsetY": -6
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 120,
+          "duration": 380,
+          "color": "#f97316",
+          "startRadius": 22,
+          "endRadius": 168,
+          "lineWidth": 5.5,
+          "scaleY": 0.4,
+          "offsetY": -12
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 125,
+          "count": 26,
+          "color": "#ef4444",
+          "secondaryColor": "#fb923c",
+          "speed": 310,
+          "size": 6,
+          "gravity": 310,
+          "shape": "shard",
+          "direction": "radial",
+          "offsetY": -35
+        }
+      ]
+    },
+    "생명 수확": {
+      "class": "barbarian",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1칸. 6 피해 + 입힌 피해의 60%만큼 체력 회복. (선혈 대낫: 1~2칸 · 80% 흡혈)",
+      "duration": 800,
+      "shake": {
+        "intensity": 7,
+        "duration": 180,
+        "delay": 55
+      },
+      "layers": [
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 380,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.18,
+          "rotation": -14,
+          "rotationDelta": 24,
+          "offsetY": -110,
+          "afterimage": true
+        },
+        {
+          "sprite": "siphon_tendrils",
+          "type": "siphon_stream",
+          "anchorTo": "target",
+          "delay": 150,
+          "duration": 520,
+          "scale": 1.0,
+          "offsetY": -110,
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 55,
+          "duration": 300,
+          "color": "#f43f5e",
+          "startRadius": 18,
+          "endRadius": 125,
+          "lineWidth": 4,
+          "offsetY": -110
+        },
+        {
+          "anchorTo": "caster",
+          "delay": 420,
+          "duration": 320,
+          "color": "#fb7185",
+          "startRadius": 20,
+          "endRadius": 125,
+          "lineWidth": 3.5,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 60,
+          "count": 18,
+          "color": "#e11d48",
+          "secondaryColor": "#fda4af",
+          "speed": 260,
+          "size": 5,
+          "gravity": 70,
+          "shape": "mote",
+          "direction": "left",
+          "offsetY": -110
+        }
+      ]
+    },
+    "선혈 낫 베기": {
+      "class": "barbarian",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "aoe",
+      "description": "사거리 1~2칸 모든 적에게 5 피해 + 출혈 3 부여. (선혈 대낫: 출혈 4)",
+      "duration": 700,
+      "shake": {
+        "intensity": 8,
+        "duration": 240,
+        "delay": 60
+      },
+      "layers": [
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 80,
+          "duration": 440,
+          "scaleFrom": 0.88,
+          "scaleTo": 1.42,
+          "scaleX": 1.44,
+          "scaleY": 0.78,
+          "rotation": 8,
+          "rotationDelta": 20,
+          "offsetY": -105,
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 60,
+          "stagger": 80,
+          "duration": 320,
+          "color": "#e11d48",
+          "startRadius": 22,
+          "endRadius": 145,
+          "lineWidth": 4,
+          "scaleY": 0.42,
+          "offsetY": -105
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 65,
+          "stagger": 80,
+          "count": 16,
+          "color": "#f43f5e",
+          "secondaryColor": "#fda4af",
+          "speed": 290,
+          "size": 5,
+          "gravity": 130,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -105
+        }
+      ]
+    },
+    "선혈 베기": {
+      "class": "barbarian",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "체력 3 소모. 사거리 1~2칸. 강력한 11 피해.",
+      "duration": 640,
+      "shake": {
+        "intensity": 11,
+        "duration": 240,
+        "delay": 65
+      },
+      "flash": {
+        "color": "#f43f5e",
+        "alpha": 0.24,
+        "duration": 160,
+        "delay": 65
+      },
+      "layers": [
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 440,
+          "scaleFrom": 0.85,
+          "scaleTo": 1.42,
+          "rotation": -42,
+          "rotationDelta": 42,
+          "offsetY": -115,
+          "filter": "saturate(1.35) brightness(1.12)",
+          "afterimage": true
+        },
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 65,
+          "duration": 360,
+          "scaleFrom": 0.75,
+          "scaleTo": 1.32,
+          "rotation": -36,
+          "rotationDelta": 38,
+          "offsetY": -115,
+          "blendMode": "lighter",
+          "alpha": 0.65
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 60,
+          "duration": 340,
+          "color": "#f43f5e",
+          "startRadius": 22,
+          "endRadius": 165,
+          "lineWidth": 5,
+          "offsetY": -112
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 65,
+          "count": 24,
+          "color": "#f43f5e",
+          "secondaryColor": "#ffffff",
+          "speed": 330,
+          "size": 5.5,
+          "gravity": 140,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -112
+        }
+      ]
+    },
+    "응고된 혈갑": {
+      "class": "barbarian",
+      "cost": 1,
+      "category": "방어",
+      "targetMode": "self",
+      "description": "체력 2 소모 → 두꺼운 방어도 10 획득.",
+      "duration": 800,
+      "shake": {
+        "intensity": 6,
+        "duration": 200,
+        "delay": 55
+      },
+      "flash": {
+        "color": "#be123c",
+        "alpha": 0.18,
+        "duration": 200,
+        "delay": 55
+      },
+      "layers": [
+        {
+          "sprite": "blood_armor",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 680,
+          "scaleFrom": 0.68,
+          "scaleTo": 1.24,
+          "offsetY": -108,
+          "easing": "easeOutBack",
+          "alpha": 0.98
+        },
+        {
+          "sprite": "blood_armor",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 165,
+          "duration": 560,
+          "scaleFrom": 0.95,
+          "scaleTo": 1.44,
+          "offsetY": -108,
+          "filter": "brightness(1.28)",
+          "blendMode": "lighter",
+          "alpha": 0.52
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "duration": 460,
+          "color": "#e11d48",
+          "startRadius": 30,
+          "endRadius": 175,
+          "lineWidth": 5,
+          "scaleY": 0.36,
+          "offsetY": -12,
+          "count": 2,
+          "interval": 145
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 50,
+          "count": 24,
+          "color": "#e11d48",
+          "secondaryColor": "#fb7185",
+          "speed": 195,
+          "size": 6,
+          "gravity": 90,
+          "shape": "shard",
+          "direction": "radial",
+          "offsetY": -108
+        }
+      ]
+    },
+    "피의 난도질": {
+      "class": "barbarian",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "체력 3 소모. 사거리 1칸. 5 피해 × 2회 연타.",
+      "duration": 680,
+      "shake": {
+        "intensity": 8,
+        "duration": 280,
+        "delay": 50
+      },
+      "layers": [
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 0,
+          "hits": 2,
+          "hitInterval": 150,
+          "duration": 340,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.18,
+          "rotation": -28,
+          "rotationDelta": 34,
+          "offsetY": -110,
+          "afterimage": true,
+          "hitFilters": [
+            "brightness(1.1)",
+            "hue-rotate(-14deg) saturate(1.45) brightness(1.2)"
+          ]
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 45,
+          "duration": 280,
+          "color": "#f43f5e",
+          "startRadius": 18,
+          "endRadius": 128,
+          "lineWidth": 4,
+          "offsetY": -110,
+          "count": 2,
+          "interval": 150
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 50,
+          "count": 16,
+          "color": "#f43f5e",
+          "secondaryColor": "#fda4af",
+          "speed": 280,
+          "size": 5,
+          "gravity": 130,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -115
+        },
+        {
+          "anchorTo": "target",
+          "delay": 200,
+          "count": 18,
+          "color": "#fb7185",
+          "secondaryColor": "#ffffff",
+          "speed": 300,
+          "size": 5,
+          "gravity": 130,
+          "shape": "spark",
+          "direction": "left",
+          "offsetY": -98
+        }
+      ]
+    },
+    "피의 방벽": {
+      "class": "barbarian",
+      "cost": 1,
+      "category": "방어",
+      "targetMode": "all_enemies",
+      "description": "방어도 7 + 출혈 상태인 적 1명당 방어도 +3 & 체력 2 회복.",
+      "duration": 860,
+      "flash": {
+        "color": "#f43f5e",
+        "alpha": 0.16,
+        "duration": 200,
+        "delay": 260
+      },
+      "layers": [
+        {
+          "sprite": "siphon_tendrils",
+          "type": "siphon_stream",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 65,
+          "duration": 460,
+          "scale": 0.85,
+          "offsetY": -108,
+          "alpha": 0.9
+        },
+        {
+          "sprite": "blood_armor",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 210,
+          "duration": 620,
+          "scaleFrom": 0.62,
+          "scaleTo": 1.18,
+          "offsetY": -108,
+          "easing": "easeOutBack",
+          "alpha": 0.98
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 230,
+          "duration": 440,
+          "color": "#fb7185",
+          "startRadius": 28,
+          "endRadius": 170,
+          "lineWidth": 4.5,
+          "offsetY": -108,
+          "count": 2,
+          "interval": 130
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 240,
+          "count": 22,
+          "color": "#fb7185",
+          "secondaryColor": "#fda4af",
+          "speed": 175,
+          "size": 5,
+          "gravity": -100,
+          "shape": "mote",
+          "direction": "up",
+          "offsetY": -75
+        }
+      ]
+    },
+    "피의 쇄도": {
+      "class": "barbarian",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1~2칸. 1칸 전진 + 7 피해 + 체력 3 회복.",
+      "duration": 680,
+      "motion": {
+        "casterDashLanes": 1,
+        "duration": 200
+      },
+      "shake": {
+        "intensity": 8,
+        "duration": 200,
+        "delay": 100
+      },
+      "layers": [
+        {
+          "sprite": "blood_hook",
+          "type": "dash_strike",
+          "anchorTo": "between",
+          "delay": 0,
+          "duration": 380,
+          "scaleFrom": 0.85,
+          "scaleTo": 1.18,
+          "offsetY": -108,
+          "afterimage": true
+        },
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 90,
+          "duration": 360,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.08,
+          "rotation": -18,
+          "rotationDelta": 24,
+          "offsetY": -108
+        },
+        {
+          "sprite": "siphon_tendrils",
+          "type": "siphon_stream",
+          "anchorTo": "target",
+          "delay": 175,
+          "duration": 440,
+          "scale": 0.85,
+          "offsetY": -108,
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 105,
+          "duration": 300,
+          "color": "#f43f5e",
+          "startRadius": 18,
+          "endRadius": 132,
+          "lineWidth": 4,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 110,
+          "count": 18,
+          "color": "#f43f5e",
+          "secondaryColor": "#fb923c",
+          "speed": 310,
+          "size": 5,
+          "gravity": 60,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -108
+        }
+      ]
+    },
+    "흡혈 대낫 베기": {
+      "class": "barbarian",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "aoe",
+      "description": "사거리 1~2칸 모든 적에게 6 피해 + 피해의 60% 흡혈 + 약화 1턴.",
+      "duration": 860,
+      "shake": {
+        "intensity": 8,
+        "duration": 240,
+        "delay": 65
+      },
+      "flash": {
+        "color": "#db2777",
+        "alpha": 0.18,
+        "duration": 180,
+        "delay": 70
+      },
+      "layers": [
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 85,
+          "duration": 440,
+          "scaleFrom": 0.88,
+          "scaleTo": 1.44,
+          "scaleX": 1.42,
+          "scaleY": 0.8,
+          "rotation": -14,
+          "rotationDelta": 28,
+          "offsetY": -108,
+          "filter": "hue-rotate(-24deg) saturate(1.4) brightness(1.12)",
+          "afterimage": true
+        },
+        {
+          "sprite": "siphon_tendrils",
+          "type": "siphon_stream",
+          "anchorTo": "all_targets",
+          "delay": 170,
+          "stagger": 85,
+          "duration": 520,
+          "scale": 0.96,
+          "offsetY": -108,
+          "filter": "hue-rotate(-18deg) saturate(1.35)",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 65,
+          "stagger": 85,
+          "duration": 320,
+          "color": "#ec4899",
+          "startRadius": 22,
+          "endRadius": 152,
+          "lineWidth": 4.5,
+          "scaleY": 0.42,
+          "offsetY": -108
+        },
+        {
+          "anchorTo": "caster",
+          "delay": 460,
+          "duration": 340,
+          "color": "#f472b6",
+          "startRadius": 22,
+          "endRadius": 135,
+          "lineWidth": 4,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 70,
+          "stagger": 85,
+          "count": 14,
+          "color": "#f43f5e",
+          "secondaryColor": "#f472b6",
+          "speed": 260,
+          "size": 5,
+          "gravity": 40,
+          "shape": "mote",
+          "direction": "left",
+          "offsetY": -108
+        }
+      ]
+    },
+    "불멸의 혈약": {
+      "class": "barbarian",
+      "cost": 2,
+      "category": "방어/스킬",
+      "targetMode": "self",
+      "description": "소멸. 체력 12 회복 + 방어도 12 + 다음 턴 행동력 +1.",
+      "duration": 1000,
+      "shake": {
+        "intensity": 6,
+        "duration": 240,
+        "delay": 65
+      },
+      "flash": {
+        "color": "#fda4af",
+        "alpha": 0.28,
+        "duration": 260,
+        "delay": 75
+      },
+      "vignette": {
+        "color": "#1f040b",
+        "alpha": 0.36,
+        "duration": 720
+      },
+      "layers": [
+        {
+          "sprite": "blood_chalice_moon",
+          "type": "eclipse",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 920,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.38,
+          "rotation": 0,
+          "rotationDelta": 26,
+          "offsetY": -125,
+          "alpha": 0.96
+        },
+        {
+          "sprite": "blood_armor",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 80,
+          "duration": 820,
+          "scaleFrom": 0.62,
+          "scaleTo": 1.28,
+          "offsetY": -108,
+          "easing": "easeOutBack",
+          "alpha": 0.94
+        },
+        {
+          "sprite": "berserk_aura",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 150,
+          "duration": 780,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.24,
+          "offsetY": -8,
+          "filter": "hue-rotate(15deg) saturate(1.25) brightness(1.2)",
+          "blendMode": "lighter",
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 65,
+          "duration": 560,
+          "color": "#fb7185",
+          "startRadius": 32,
+          "endRadius": 215,
+          "lineWidth": 5.5,
+          "scaleY": 0.38,
+          "offsetY": -12,
+          "count": 3,
+          "interval": 135
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 55,
+          "count": 36,
+          "color": "#fb7185",
+          "secondaryColor": "#fef08a",
+          "speed": 220,
+          "size": 5.5,
+          "gravity": -160,
+          "shape": "mote",
+          "direction": "up",
+          "offsetY": -50
+        }
+      ]
+    },
+    "생명 착취": {
+      "class": "barbarian",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "사거리 1~2칸. 10 피해 + 입힌 피해의 100% 흡혈 (출혈 대상에게 +5 추가 피해).",
+      "duration": 900,
+      "shake": {
+        "intensity": 11,
+        "duration": 300,
+        "delay": 85
+      },
+      "flash": {
+        "color": "#e11d48",
+        "alpha": 0.26,
+        "duration": 220,
+        "delay": 95
+      },
+      "layers": [
+        {
+          "sprite": "siphon_tendrils",
+          "type": "siphon_stream",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 660,
+          "scale": 1.28,
+          "offsetY": -115,
+          "filter": "saturate(1.45) brightness(1.12)",
+          "afterimage": true
+        },
+        {
+          "sprite": "siphon_tendrils",
+          "type": "siphon_stream",
+          "anchorTo": "target",
+          "delay": 120,
+          "duration": 580,
+          "scale": 1.15,
+          "flipY": true,
+          "offsetY": -96,
+          "filter": "hue-rotate(-24deg) brightness(1.25)",
+          "blendMode": "lighter",
+          "alpha": 0.8
+        },
+        {
+          "sprite": "berserk_aura",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 340,
+          "duration": 520,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.18,
+          "offsetY": -8,
+          "filter": "hue-rotate(-25deg) saturate(1.45) brightness(1.18)",
+          "blendMode": "lighter",
+          "alpha": 0.92
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 30,
+          "duration": 320,
+          "color": "#e11d48",
+          "startRadius": 145,
+          "endRadius": 18,
+          "lineWidth": 5,
+          "offsetY": -110,
+          "count": 2,
+          "interval": 110
+        },
+        {
+          "anchorTo": "caster",
+          "delay": 345,
+          "duration": 420,
+          "color": "#fb7185",
+          "startRadius": 24,
+          "endRadius": 175,
+          "lineWidth": 5,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 70,
+          "count": 30,
+          "color": "#e11d48",
+          "secondaryColor": "#f472b6",
+          "speed": 330,
+          "size": 5.5,
+          "gravity": -20,
+          "shape": "mote",
+          "direction": "left",
+          "offsetY": -110
+        }
+      ]
+    },
+    "선혈 폭풍": {
+      "class": "barbarian",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "aoe",
+      "description": "체력 4 소모. 사거리 1~2칸 모든 적에게 6 피해 × 2회 + 피해의 40% 흡혈.",
+      "duration": 960,
+      "shake": {
+        "intensity": 12,
+        "duration": 460,
+        "delay": 75
+      },
+      "flash": {
+        "color": "#f43f5e",
+        "alpha": 0.22,
+        "duration": 200,
+        "delay": 260
+      },
+      "layers": [
+        {
+          "sprite": "crimson_vortex",
+          "type": "vortex_spin",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 95,
+          "hits": 2,
+          "hitInterval": 230,
+          "duration": 440,
+          "scaleFrom": 0.68,
+          "scaleTo": 1.28,
+          "offsetY": -8,
+          "afterimage": true
+        },
+        {
+          "sprite": "siphon_tendrils",
+          "type": "siphon_stream",
+          "anchorTo": "all_targets",
+          "delay": 320,
+          "stagger": 85,
+          "duration": 480,
+          "scale": 0.92,
+          "offsetY": -108,
+          "alpha": 0.85
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 75,
+          "stagger": 95,
+          "duration": 360,
+          "color": "#f43f5e",
+          "startRadius": 24,
+          "endRadius": 168,
+          "lineWidth": 4.5,
+          "scaleY": 0.36,
+          "offsetY": -10,
+          "count": 2,
+          "interval": 230
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 85,
+          "stagger": 95,
+          "count": 20,
+          "color": "#f43f5e",
+          "secondaryColor": "#fb923c",
+          "speed": 310,
+          "size": 5.5,
+          "gravity": -100,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -45
+        }
+      ]
+    },
+    "심연의 처형": {
+      "class": "barbarian",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "체력 4 소모. 사거리 1~2칸. 16 피해 + 피해의 50% 흡혈.",
+      "duration": 940,
+      "shake": {
+        "intensity": 17,
+        "duration": 380,
+        "delay": 145
+      },
+      "flash": {
+        "color": "#f43f5e",
+        "alpha": 0.34,
+        "duration": 220,
+        "delay": 150
+      },
+      "vignette": {
+        "color": "#1a0308",
+        "alpha": 0.44,
+        "duration": 720
+      },
+      "layers": [
+        {
+          "sprite": "berserk_axe_cleave",
+          "type": "mace_slam",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 700,
+          "scaleFrom": 0.85,
+          "scaleTo": 1.5,
+          "offsetY": -6,
+          "filter": "saturate(1.35) contrast(1.08)"
+        },
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 125,
+          "duration": 420,
+          "scaleFrom": 0.78,
+          "scaleTo": 1.38,
+          "rotation": -78,
+          "rotationDelta": 44,
+          "offsetY": -118,
+          "blendMode": "lighter",
+          "afterimage": true
+        },
+        {
+          "sprite": "siphon_tendrils",
+          "type": "siphon_stream",
+          "anchorTo": "target",
+          "delay": 265,
+          "duration": 520,
+          "scale": 1.05,
+          "offsetY": -108,
+          "alpha": 0.9
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 145,
+          "duration": 460,
+          "color": "#ef4444",
+          "startRadius": 28,
+          "endRadius": 225,
+          "lineWidth": 6.5,
+          "scaleY": 0.4,
+          "offsetY": -10,
+          "count": 2,
+          "interval": 100
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 150,
+          "count": 36,
+          "color": "#ef4444",
+          "secondaryColor": "#fbbf24",
+          "speed": 370,
+          "size": 7,
+          "gravity": 330,
+          "shape": "shard",
+          "direction": "radial",
+          "offsetY": -35
+        }
+      ]
+    },
+    "출혈 각성 의식": {
+      "class": "barbarian",
+      "cost": 2,
+      "category": "방어/스킬",
+      "targetMode": "self",
+      "description": "소멸. 체력 5 소모 → 이번 전투 힘 +3 + 방어도 8.",
+      "duration": 960,
+      "shake": {
+        "intensity": 9,
+        "duration": 300,
+        "delay": 65
+      },
+      "flash": {
+        "color": "#ef4444",
+        "alpha": 0.28,
+        "duration": 250,
+        "delay": 70
+      },
+      "vignette": {
+        "color": "#1c0404",
+        "alpha": 0.4,
+        "duration": 720
+      },
+      "layers": [
+        {
+          "sprite": "berserk_aura",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 880,
+          "scaleFrom": 0.75,
+          "scaleTo": 1.42,
+          "offsetY": -8,
+          "blendMode": "lighter",
+          "alpha": 1.0
+        },
+        {
+          "sprite": "blood_armor",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 95,
+          "duration": 760,
+          "scaleFrom": 0.62,
+          "scaleTo": 1.2,
+          "offsetY": -108,
+          "easing": "easeOutBack",
+          "alpha": 0.94
+        },
+        {
+          "sprite": "blood_chalice_moon",
+          "type": "eclipse",
+          "anchorTo": "caster",
+          "delay": 140,
+          "duration": 720,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.24,
+          "rotation": 0,
+          "rotationDelta": -30,
+          "offsetY": -135,
+          "blendMode": "lighter",
+          "alpha": 0.6
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 65,
+          "duration": 540,
+          "color": "#ef4444",
+          "startRadius": 30,
+          "endRadius": 215,
+          "lineWidth": 5.5,
+          "scaleY": 0.38,
+          "offsetY": -12,
+          "count": 3,
+          "interval": 130
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 50,
+          "count": 36,
+          "color": "#ef4444",
+          "secondaryColor": "#fb923c",
+          "speed": 250,
+          "size": 6,
+          "gravity": -185,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -40
+        }
+      ]
+    },
+    "피의 소용돌이": {
+      "class": "barbarian",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "aoe",
+      "description": "체력 3 소모. 사거리 1~2칸 모든 적에게 11 피해 + 출혈 3 + 1칸 밀쳐냄.",
+      "duration": 900,
+      "motion": {
+        "knockbackLanes": 1,
+        "delay": 165,
+        "duration": 260
+      },
+      "shake": {
+        "intensity": 14,
+        "duration": 360,
+        "delay": 90
+      },
+      "flash": {
+        "color": "#e11d48",
+        "alpha": 0.24,
+        "duration": 200,
+        "delay": 110
+      },
+      "layers": [
+        {
+          "sprite": "crimson_vortex",
+          "type": "vortex_spin",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 85,
+          "duration": 660,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.46,
+          "offsetY": -6,
+          "afterimage": true
+        },
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "all_targets",
+          "delay": 100,
+          "stagger": 85,
+          "duration": 420,
+          "scaleFrom": 0.85,
+          "scaleTo": 1.38,
+          "scaleX": 1.4,
+          "scaleY": 0.65,
+          "rotation": 0,
+          "rotationDelta": 25,
+          "offsetY": -105,
+          "blendMode": "lighter",
+          "alpha": 0.82
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 105,
+          "stagger": 85,
+          "duration": 400,
+          "color": "#f43f5e",
+          "startRadius": 26,
+          "endRadius": 195,
+          "lineWidth": 5.5,
+          "scaleY": 0.36,
+          "offsetY": -10,
+          "count": 2,
+          "interval": 120
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 110,
+          "stagger": 85,
+          "count": 22,
+          "color": "#f43f5e",
+          "secondaryColor": "#fda4af",
+          "speed": 350,
+          "size": 5.5,
+          "gravity": 120,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -85
+        }
+      ]
+    },
+    "광폭의 화신": {
+      "class": "barbarian",
+      "cost": 3,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "소멸. 체력 5 소모. 광폭 +3 + 자해할 때마다 방어도 4 & 다음 공격 +3. (배틀액스: 비용 -1)",
+      "duration": 1160,
+      "shake": {
+        "intensity": 14,
+        "duration": 420,
+        "delay": 70
+      },
+      "flash": {
+        "color": "#ef4444",
+        "alpha": 0.38,
+        "duration": 300,
+        "delay": 80
+      },
+      "vignette": {
+        "color": "#240303",
+        "alpha": 0.56,
+        "duration": 900
+      },
+      "layers": [
+        {
+          "sprite": "crimson_vortex",
+          "type": "vortex_spin",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 960,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.56,
+          "offsetY": -6,
+          "alpha": 0.92
+        },
+        {
+          "sprite": "berserk_aura",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 50,
+          "duration": 1020,
+          "scaleFrom": 0.82,
+          "scaleTo": 1.68,
+          "offsetY": -8,
+          "filter": "saturate(1.45) brightness(1.18)",
+          "blendMode": "lighter",
+          "alpha": 1.0
+        },
+        {
+          "sprite": "blood_armor",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 150,
+          "duration": 780,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.38,
+          "offsetY": -110,
+          "blendMode": "lighter",
+          "alpha": 0.72
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 75,
+          "duration": 640,
+          "color": "#ef4444",
+          "startRadius": 35,
+          "endRadius": 265,
+          "lineWidth": 6.5,
+          "scaleY": 0.38,
+          "offsetY": -10,
+          "count": 3,
+          "interval": 135
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 65,
+          "count": 48,
+          "color": "#ef4444",
+          "secondaryColor": "#fbbf24",
+          "speed": 310,
+          "size": 6.5,
+          "gravity": -210,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -35
+        }
+      ]
+    },
+    "선혈의 성배": {
+      "class": "barbarian",
+      "cost": 3,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "all_enemies",
+      "description": "소멸. 모든 적 출혈 4 + 매 턴 출혈 적 1명당 체력 3 흡수. (선혈 대낫: 비용 -1)",
+      "duration": 1200,
+      "shake": {
+        "intensity": 9,
+        "duration": 360,
+        "delay": 120
+      },
+      "flash": {
+        "color": "#e11d48",
+        "alpha": 0.32,
+        "duration": 280,
+        "delay": 140
+      },
+      "vignette": {
+        "color": "#1c0208",
+        "alpha": 0.54,
+        "duration": 960
+      },
+      "layers": [
+        {
+          "sprite": "blood_chalice_moon",
+          "type": "eclipse",
+          "anchorTo": "all_targets_center",
+          "delay": 0,
+          "duration": 1100,
+          "scaleFrom": 0.45,
+          "scaleTo": 1.88,
+          "rotation": 0,
+          "rotationDelta": 22,
+          "offsetY": -175,
+          "filter": "saturate(1.3) brightness(1.12)",
+          "alpha": 0.98
+        },
+        {
+          "sprite": "siphon_tendrils",
+          "type": "siphon_stream",
+          "anchorTo": "all_targets",
+          "delay": 210,
+          "stagger": 85,
+          "duration": 640,
+          "scale": 1.16,
+          "offsetY": -110,
+          "afterimage": true
+        },
+        {
+          "sprite": "berserk_aura",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 520,
+          "duration": 620,
+          "scaleFrom": 0.68,
+          "scaleTo": 1.24,
+          "offsetY": -8,
+          "filter": "hue-rotate(-25deg) saturate(1.45) brightness(1.18)",
+          "blendMode": "lighter",
+          "alpha": 0.92
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 150,
+          "stagger": 85,
+          "duration": 420,
+          "color": "#f43f5e",
+          "startRadius": 145,
+          "endRadius": 20,
+          "lineWidth": 4.5,
+          "offsetY": -110
+        },
+        {
+          "anchorTo": "all_targets_center",
+          "delay": 220,
+          "duration": 580,
+          "color": "#e11d48",
+          "startRadius": 35,
+          "endRadius": 285,
+          "lineWidth": 6,
+          "scaleY": 0.38,
+          "offsetY": -16
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 190,
+          "stagger": 85,
+          "count": 20,
+          "color": "#e11d48",
+          "secondaryColor": "#fda4af",
+          "speed": 310,
+          "size": 5.5,
+          "gravity": -30,
+          "shape": "mote",
+          "direction": "left",
+          "offsetY": -110
+        }
+      ]
+    },
+    "피의 단두대": {
+      "class": "barbarian",
+      "cost": 4,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "체력 4 소모. 사거리 1~2칸. 22 + 잃은 체력 50% 피해(적 체력 40% 이하 시 방어 무시). 자해 2회당 비용 -1.",
+      "duration": 1280,
+      "shake": {
+        "intensity": 25,
+        "duration": 560,
+        "delay": 245
+      },
+      "flash": {
+        "color": "#ff1744",
+        "alpha": 0.48,
+        "duration": 300,
+        "delay": 250
+      },
+      "vignette": {
+        "color": "#1a0104",
+        "alpha": 0.64,
+        "duration": 980
+      },
+      "layers": [
+        {
+          "sprite": "blood_chalice_moon",
+          "type": "eclipse",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 560,
+          "scaleFrom": 0.45,
+          "scaleTo": 1.38,
+          "rotation": 0,
+          "rotationDelta": -25,
+          "offsetY": -190,
+          "alpha": 0.92
+        },
+        {
+          "sprite": "berserk_axe_cleave",
+          "type": "mace_slam",
+          "anchorTo": "target",
+          "delay": 145,
+          "duration": 920,
+          "scaleFrom": 0.96,
+          "scaleTo": 1.84,
+          "offsetY": -4,
+          "filter": "saturate(1.4) brightness(1.12)"
+        },
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 240,
+          "duration": 520,
+          "scaleFrom": 0.95,
+          "scaleTo": 1.72,
+          "rotation": -88,
+          "rotationDelta": 48,
+          "offsetY": -135,
+          "blendMode": "lighter",
+          "afterimage": true
+        },
+        {
+          "sprite": "berserk_aura",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 255,
+          "duration": 720,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.56,
+          "offsetY": -6,
+          "blendMode": "lighter",
+          "alpha": 0.9
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 250,
+          "duration": 600,
+          "color": "#f43f5e",
+          "startRadius": 35,
+          "endRadius": 305,
+          "lineWidth": 8.5,
+          "scaleY": 0.4,
+          "offsetY": -10,
+          "count": 3,
+          "interval": 100
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 250,
+          "count": 56,
+          "color": "#ef4444",
+          "secondaryColor": "#fbbf24",
+          "speed": 450,
+          "size": 7.5,
+          "gravity": 340,
+          "shape": "shard",
+          "direction": "radial",
+          "offsetY": -45
+        }
+      ]
+    },
+    "심연의 혈월참": {
+      "class": "barbarian",
+      "cost": 5,
+      "category": "공격",
+      "targetMode": "all_enemies",
+      "description": "소멸. 체력 6 소모. 전장 모든 적 10×3 피해 + 출혈 5 + 40% 흡혈. 자해/흡혈 3회당 비용 -1.",
+      "duration": 1620,
+      "shake": {
+        "intensity": 24,
+        "duration": 920,
+        "delay": 220
+      },
+      "flash": {
+        "color": "#f43f5e",
+        "alpha": 0.48,
+        "duration": 340,
+        "delay": 680
+      },
+      "vignette": {
+        "color": "#160106",
+        "alpha": 0.66,
+        "duration": 1300
+      },
+      "layers": [
+        {
+          "sprite": "blood_chalice_moon",
+          "type": "eclipse",
+          "anchorTo": "all_targets_center",
+          "delay": 0,
+          "duration": 1360,
+          "scaleFrom": 0.45,
+          "scaleTo": 2.3,
+          "rotation": -12,
+          "rotationDelta": 34,
+          "offsetY": -185,
+          "filter": "saturate(1.38) brightness(1.12)",
+          "alpha": 0.98
+        },
+        {
+          "sprite": "blood_scythe_slash",
+          "type": "slash",
+          "anchorTo": "all_targets",
+          "delay": 190,
+          "stagger": 55,
+          "hits": 3,
+          "hitInterval": 195,
+          "duration": 360,
+          "scaleFrom": 0.95,
+          "scaleTo": 1.62,
+          "scaleX": 1.48,
+          "scaleY": 0.85,
+          "rotation": -20,
+          "rotationDelta": 36,
+          "offsetY": -110,
+          "afterimage": true,
+          "hitFilters": [
+            "brightness(1.12)",
+            "hue-rotate(-18deg) saturate(1.5) brightness(1.2)",
+            "hue-rotate(12deg) saturate(1.65) brightness(1.3)"
+          ]
+        },
+        {
+          "sprite": "crimson_vortex",
+          "type": "vortex_spin",
+          "anchorTo": "all_targets",
+          "delay": 640,
+          "stagger": 70,
+          "duration": 620,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.48,
+          "offsetY": -8,
+          "alpha": 0.9
+        },
+        {
+          "sprite": "siphon_tendrils",
+          "type": "siphon_stream",
+          "anchorTo": "all_targets",
+          "delay": 760,
+          "stagger": 70,
+          "duration": 620,
+          "scale": 1.18,
+          "offsetY": -110,
+          "blendMode": "lighter",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 235,
+          "stagger": 55,
+          "duration": 360,
+          "color": "#f43f5e",
+          "startRadius": 26,
+          "endRadius": 195,
+          "lineWidth": 5.5,
+          "scaleY": 0.38,
+          "offsetY": -10,
+          "count": 3,
+          "interval": 195
+        },
+        {
+          "anchorTo": "all_targets_center",
+          "delay": 680,
+          "duration": 640,
+          "color": "#fda4af",
+          "startRadius": 45,
+          "endRadius": 380,
+          "lineWidth": 8.5,
+          "scaleY": 0.4,
+          "offsetY": -18,
+          "count": 2,
+          "interval": 120
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 240,
+          "stagger": 65,
+          "count": 28,
+          "color": "#f43f5e",
+          "secondaryColor": "#fbbf24",
+          "speed": 420,
+          "size": 6.5,
+          "gravity": 140,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -95
         }
       ]
     }
