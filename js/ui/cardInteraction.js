@@ -6,6 +6,7 @@
 import { RARITY_META } from "../engine/cardRewards.js";
 import { renderCardArtSvg, renderCardRarityGemSvg } from "./combatArt.js";
 import { soundFx } from "../soundFx.js";
+import { fitCardsInContainer } from "./cardTextFit.js";
 
 const TYPE_LABELS = {
   attack: "공격",
@@ -85,7 +86,7 @@ function renderZoomCardHtml(card, check, combat = null) {
         <span class="zoom-meta-sub">
           ${card.signature ? `✦ 고유 · 보존 · 소멸 · ${rangeText}` : `${shortTypeLabel} · ${rLabel} · ${rangeText}${card.exhaust ? " · 소멸" : ""}`}${hasRes ? ` <em class="zoom-res-tag">(공명)</em>` : ""}
         </span>
-        <p>${card.desc}</p>
+        <p>${card.signature ? String(card.desc || "").replace(/^선천성\s*·\s*보존\s*·\s*소멸\.\s*/, "") : card.desc}</p>
         ${
           resNotes.length > 0
             ? `<div class="zoom-resonance-notes">${resNotes
@@ -215,6 +216,7 @@ export function bindCombatCardInteractions({
     if (!zoomLayer) return;
     zoomLayer.innerHTML = renderZoomCardHtml(card, check, combat);
     zoomLayer.classList.remove("hidden");
+    fitCardsInContainer(zoomLayer);
   };
 
   const hideZoomPreview = () => {

@@ -691,6 +691,9 @@ export class CombatSession {
     this.fortressRetainNextTurn = false;
     this.player.doubleNextAttack = false;
     this.player.nextAttackPctBonus = 0;
+    if (this.player.divineProtectionTurns > 0) {
+      this.player.divineProtectionTurns = Math.max(0, this.player.divineProtectionTurns - 1);
+    }
     this.player.bonusNextAttack = 0;
     this.player.poisonCoat = 0;
     this.canSmokeEscape = false;
@@ -968,7 +971,7 @@ export class CombatSession {
     if (!card || !card.block) return 0;
     const wr = this.weaponResonances || {};
     let bonus = wr.shield || this.player.isShield ? 2 : 0;
-    if (wr.maceShield && card.divineProtection) bonus += 3;
+    if (wr.maceShield && (card.divineProtection || card.divineProtectionTurns)) bonus += 3;
     bonus += this.perkBonuses.blockCardBonus || 0;
     return card.block + bonus;
   }
@@ -1032,7 +1035,7 @@ export class CombatSession {
     if (wr.maceShield && card.smiteTurns) {
       notes.push("⚜️ 성기사 공명: 강타 +1턴 지속");
     }
-    if (wr.maceShield && card.divineProtection) {
+    if (wr.maceShield && (card.divineProtection || card.divineProtectionTurns)) {
       notes.push("⚜️ 성기사 공명: 신의 가호 방어 +3");
     }
     if (wr.holyStaff && card.type === "attack" && card.damageKind === "magic") {
@@ -1689,6 +1692,11 @@ export class CombatSession {
       this.player.divineProtection += card.divineProtection;
       this.holyActionsThisCombat += 1;
       this.addLog(`🛡️ 신의 가호 +${card.divineProtection}회 획득! (다음 피격 피해 50% 감소)`);
+    }
+    if (card.divineProtectionTurns) {
+      this.player.divineProtectionTurns += card.divineProtectionTurns;
+      this.holyActionsThisCombat += 1;
+      this.addLog(`🛡️ 신의 은총 발동! ${this.player.divineProtectionTurns}턴 동안 받는 모든 적 공격 피해 50% 감소!`);
     }
     if (card.permSanctuaryHeal) {
       this.player.permSanctuaryHeal += card.permSanctuaryHeal;
@@ -2678,7 +2686,11 @@ export class CombatSession {
           let incomingDmg = mit.finalDamage;
           let graceTag = "";
           let divineTriggered = false;
-          if (this.player.divineProtection > 0 && incomingDmg > 0) {
+          if (this.player.divineProtectionTurns > 0 && incomingDmg > 0) {
+            incomingDmg = Math.max(1, Math.floor(incomingDmg * 0.5));
+            graceTag = " · 🛡️신의 은총 -50%";
+            divineTriggered = true;
+          } else if (this.player.divineProtection > 0 && incomingDmg > 0) {
             this.player.divineProtection -= 1;
             incomingDmg = Math.max(1, Math.floor(incomingDmg * 0.5));
             graceTag = " · 🛡️신의 가호 -50%";

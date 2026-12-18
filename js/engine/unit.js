@@ -36,6 +36,7 @@ export class Unit {
     this.smiteBuffTurns = 0;
     this.smiteBuffBonus = 0;
     this.divineProtection = 0;
+    this.divineProtectionTurns = 0;
     this.permSanctuaryHeal = 0;
     this.permSanctuaryTorch = 0;
     this.siegeLoad = 0;

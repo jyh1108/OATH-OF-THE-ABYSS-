@@ -1,10 +1,35 @@
 {
-  "currentVersion": "v0.74.1",
+  "currentVersion": "v0.75",
   "releases": [
+    {
+      "version": "v0.75",
+      "date": "2026-12-18",
+      "tag": "LATEST",
+      "title": "성직자 고유 카드 '신의 은총' 1턴 지속 상향 · 카드 텍스트 잘림 방지 최소 축소 자동 피팅",
+      "summary": "성역의 심판관 고유 카드 '신의 은총'을 피격 1회 반감에서 이번 턴 전체(모든 적 공격) 50% 반감으로 상향하고, 손패·확대·보상·덱 뷰어 카드에서 글자가 넘칠 때만 0.35px 단위로 최소한으로 축소해 글자 잘림(...) 없이 최대한 크게 보이도록 개선했습니다.",
+      "sections": [
+        {
+          "category": "🛡️ 성직자 고유 카드 '신의 은총' 1턴 지속 개편 (data/cards.json, unit.js, combat.js, combatView.js)",
+          "items": [
+            "신의 은총(sig_inq_grace): 기존 '신의 가호 1회(다음 피격 -50%)'에서 '이번 턴(적 공격 전체) 동안 받는 모든 공격 피해 50% 감소 + 방어도 4'로 개편 (divineProtectionTurns: 1)",
+            "다수 적에게 연속 공격받아도 횟수가 줄어들지 않고 해당 적 턴 동안 전부 반감 적용(기존 1회성 신의 가호 스택은 보존), 둔기·방패 공명 방어 +3 및 천사의 가호 반격 퍽 정상 연동",
+            "전투 머리 위 버프 도형에 '신의 은총 (1T)' 전용 표시 및 툴팁 추가"
+          ]
+        },
+        {
+          "category": "🔎 카드 글자 잘림 방지 최소 축소 자동 피팅 (js/ui/cardTextFit.js, combatView.js, cardInteraction.js, cardRewardModal.js, css/cards.css)",
+          "items": [
+            "짧은 카드는 기존 큰 글씨를 그대로 유지하고, 실제로 영역을 넘쳐 잘리는 카드 제목·메타 줄·설명 본문만 0.35px 단위로 최소한으로 축소하는 자동 피팅 엔진(fitCardsInContainer) 도입",
+            "모바일 가로 화면에서 손패 설명을 3줄로 강제 절단하던 -webkit-line-clamp 및 확대 카드 메타 줄 '(공...' 말줄임표 잘림 제거",
+            "고유 카드 메타 줄과 본문에 중복 표시되던 '선천성 · 보존 · 소멸.' 문구를 본문에서 정리해 가독성 향상"
+          ]
+        }
+      ]
+    },
     {
       "version": "v0.74.1",
       "date": "2026-12-18",
-      "tag": "LATEST",
+      "tag": "HOTFIX",
       "title": "긴급 핫픽스 — 캐릭터 생성·로비 진입 멈춤 오류 및 누락 import 5개 파일 일괄 수정",
       "summary": "캐릭터 생성 버튼 클릭 후 상단 바만 갱신되고 로비 화면으로 넘어가지 않던 ES 모듈 import 누락 오류(state.js, lobbyView.js, lobbyRightPanel.js, paperdollView.js, inventoryView.js)를 전수 검사하여 완전히 수정했습니다.",
       "sections": [

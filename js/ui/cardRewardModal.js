@@ -5,6 +5,7 @@
 import { RARITY_META } from "../engine/cardRewards.js";
 import { renderCardArtSvg, renderCardRarityGemSvg } from "./combatArt.js";
 import { soundFx } from "../soundFx.js";
+import { fitCardsInContainer } from "./cardTextFit.js";
 
 const TYPE_LABEL = {
   attack: "공격",
@@ -93,6 +94,9 @@ export function showCardRewardModal({
     </div>
   `;
 
+  fitCardsInContainer(root);
+  requestAnimationFrame(() => fitCardsInContainer(root));
+
   root.querySelectorAll("[data-draft-idx]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const picked = choices[Number(btn.dataset.draftIdx)];
@@ -142,7 +146,7 @@ export function showDeckViewerModal({
           <div class="reward-name-ribbon mini">${sigCard.name}</div>
           <div class="reward-body-parchment mini">
             <div class="card-meta-mini"><span class="card-sig-tag">✦고유·보존·소멸</span></div>
-            <p class="deck-mini-desc">${sigCard.desc}</p>
+            <p class="deck-mini-desc">${String(sigCard.desc || "").replace(/^선천성\s*·\s*보존\s*·\s*소멸\.\s*/, "")}</p>
           </div>
         </button>
       `
@@ -206,6 +210,9 @@ export function showDeckViewerModal({
     root.innerHTML = "";
     if (onClose) onClose();
   };
+
+  fitCardsInContainer(root);
+  requestAnimationFrame(() => fitCardsInContainer(root));
 
   root.querySelector("#btn-close-deck").addEventListener("click", () => {
     soundFx.playClick();

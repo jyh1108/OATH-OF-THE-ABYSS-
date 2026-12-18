@@ -2561,19 +2561,19 @@
       "name": "신의 은총",
       "type": "defense",
       "cost": 0,
-      "divineProtection": 1,
       "block": 4,
       "signature": true,
       "innate": true,
       "retain": true,
       "exhaust": true,
-      "tag": "강타 방어",
-      "desc": "선천성 · 보존 · 소멸. 신의 가호 1회(다음 피격 -50%) + 방어도 4 획득.",
+      "tag": "1턴 반감",
+      "desc": "선천성 · 보존 · 소멸. 이번 턴 동안 받는 모든 적 공격 피해 50% 감소 + 방어도 4 획득.",
       "icon": "🛡️",
       "classId": "sanctum_inquisitor",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "divineProtectionTurns": 1
     },
     {
       "id": "sig_inq_smite",

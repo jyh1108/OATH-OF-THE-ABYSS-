@@ -10,6 +10,7 @@ import {
   bindCombatCardInteractions,
   detachCardInteraction
 } from "./cardInteraction.js";
+import { fitCardsInContainer } from "./cardTextFit.js";
 import { bindHeroLayerLoaders } from "./heroLayerRenderer.js";
 import { mountModularCanvases } from "./modularCharacterBridge.js";
 import { soundFx } from "../soundFx.js";
@@ -280,6 +281,18 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         val: `${unit.divineProtection}`,
         name: `신의 가호 (${unit.divineProtection}회)`,
         desc: `앞으로 적의 공격 ${unit.divineProtection}회의 피해를 50% 반감시켜 받아냅니다.`
+      });
+    }
+    if (unit.divineProtectionTurns > 0) {
+      entries.push({
+        key: "divineProtectionTurns",
+        kind: "buff",
+        shape: "shield",
+        fill: "#b45309",
+        stroke: "#fef08a",
+        val: `${unit.divineProtectionTurns}T`,
+        name: `신의 은총 (${unit.divineProtectionTurns}턴)`,
+        desc: `이번 적 턴 동안 받는 모든 적 공격의 피해를 50% 반감시켜 받아냅니다.`
       });
     }
     if (unit.permSanctuaryHeal > 0 || unit.permSanctuaryTorch > 0) {
@@ -915,7 +928,7 @@ export function renderCombat({
                     <div class="card-meta-mini ${effRange.boosted ? "is-range-boosted" : ""}">
                       ${card.signature ? `<span class="card-sig-tag">✦고유·보존</span>` : ""}<span>${rangeText}</span>${hasResonance ? `<span class="card-res-tag">(공명)</span>` : ""}
                     </div>
-                    <p>${card.desc}</p>
+                    <p>${card.signature ? String(card.desc || "").replace(/^선천성\s*·\s*보존\s*·\s*소멸\.\s*/, "") : card.desc}</p>
                   </div>
                 </button>
               `;
@@ -1288,6 +1301,9 @@ export function renderCombat({
       }
     });
   }
+
+  fitCardsInContainer(root);
+  requestAnimationFrame(() => fitCardsInContainer(root));
 
   prevHandUids = currentUids;
 }

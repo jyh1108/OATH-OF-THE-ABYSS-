@@ -4916,3 +4916,47 @@
     font-size: 0.4rem;
   }
 }
+
+/* =========================================================
+   v0.75 카드 텍스트 자동 피팅 지원 (잘림 시에만 최소 축소 · 강제 줄임표 제거)
+   ========================================================= */
+.combat-viewport.fullbleed-combat .card-body-parchment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.combat-viewport.fullbleed-combat .card-body-parchment p {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: initial !important;
+  overflow: visible !important;
+  width: 100%;
+  margin: 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.card-meta-mini {
+  text-overflow: clip !important;
+  padding: 0 1px;
+}
+
+.card-sig-tag,
+.card-res-tag {
+  font-size: 0.94em !important;
+  flex-shrink: 0;
+}
+
+.combat-viewport.fullbleed-combat .zoom-card-frame .zoom-meta-sub {
+  text-overflow: clip !important;
+  overflow: visible !important;
+  padding: 0 1px;
+}
+
+.zoom-res-tag {
+  font-size: 0.96em;
+}
