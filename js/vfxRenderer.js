@@ -1,11 +1,11 @@
 /**
- * OATH OF THE ABYSS — Combat VFX Renderer v1.1 (Zero-build ES Module)
- * Supports Batch 1 (Fighter) + Batch 2 (Rogue) + future class patches.
+ * OATH OF THE ABYSS — Combat VFX Renderer v1.2 (Zero-build ES Module)
+ * Supports Batch 1 (Fighter) + Batch 2 (Rogue) + Batch 3 (Cleric) + future class patches.
  *
  * Quick Start:
  *   import { initVfx, playCardVfx, updateVfx, renderVfx, getShakeOffset } from './js/vfxRenderer.js';
  *   await initVfx({ configUrl: './assets/vfx/vfx_config.json' });
- *   playCardVfx('심연의 암살', { x: 395, y: 560 }, [{ x: 620, y: 560 }]);
+ *   playCardVfx('심판의 대성광', { x: 395, y: 560 }, [{ x: 620, y: 560 }, { x: 845, y: 560 }]);
  */
 
 const EASING = {
@@ -42,7 +42,7 @@ export class VfxRenderer {
   constructor(options = {}) {
     this.basePath = options.basePath || '';
     this.globalScale = options.scale ?? 1.0;
-    this.config = { version: '1.1.0', sprites: {}, cards: {} };
+    this.config = { version: '1.2.0', sprites: {}, cards: {} };
     this.cardAliasMap = new Map();
     this.images = new Map();
     this.tintedCache = new Map();
@@ -153,13 +153,6 @@ export class VfxRenderer {
     return img;
   }
 
-  /**
-   * Trigger VFX for a specific card.
-   * @param {string} cardName
-   * @param {{x:number, y:number}} casterPos
-   * @param {Array<{x:number, y:number}>|{x:number, y:number}|null} targetPositions
-   * @param {object} [options] - { scale, facing, wallX, onHit, onMotion }
-   */
   playCardVfx(cardName, casterPos, targetPositions = [], options = {}) {
     const card = this.resolveCard(cardName);
     if (!card) {
@@ -231,7 +224,6 @@ export class VfxRenderer {
       }
     };
 
-    // 1. Sprite layers
     for (const layer of card.layers || []) {
       const anchors = resolveAnchors(layer.anchorTo);
       const hits = layer.hits || 1;
@@ -285,7 +277,6 @@ export class VfxRenderer {
       });
     }
 
-    // 2. Shockwave rings
     for (const r of card.rings || []) {
       const anchors = resolveAnchors(r.anchorTo);
       const count = r.count || 1;
@@ -300,7 +291,7 @@ export class VfxRenderer {
             duration: r.duration || 360,
             x: anchor.pos.x + (r.offsetX || 0) * scale * facing,
             y: anchor.pos.y + (r.offsetY || 0) * scale,
-            color: r.color || '#80d8ff',
+            color: r.color || '#fde68a',
             startRadius: (r.startRadius ?? 20) * scale,
             endRadius: (r.endRadius ?? 140) * scale,
             lineWidth: (r.lineWidth ?? 4) * scale,
@@ -310,7 +301,6 @@ export class VfxRenderer {
       });
     }
 
-    // 3. Particles
     for (const pCfg of card.particles || []) {
       const anchors = resolveAnchors(pCfg.anchorTo);
       const stagger = pCfg.stagger || 0;
@@ -320,7 +310,6 @@ export class VfxRenderer {
       });
     }
 
-    // 4. Screen shake / flash / vignette
     if (card.shake) {
       this.shakes.push({
         elapsed: -(card.shake.delay || 0),
@@ -345,7 +334,6 @@ export class VfxRenderer {
       });
     }
 
-    // 5. Game unit motion hook (dash / retreat / backstab / knockback / pull / wallSlam)
     if (card.motion && typeof options.onMotion === 'function') {
       options.onMotion({
         cardName,
@@ -418,7 +406,11 @@ export class VfxRenderer {
               ? fx.duration * 0.78
               : fx.type === 'hook_pull'
                 ? fx.duration * 0.36
-                : fx.duration * 0.18;
+                : fx.type === 'mace_slam'
+                  ? fx.duration * 0.22
+                  : fx.type === 'pillar_drop'
+                    ? fx.duration * 0.16
+                    : fx.duration * 0.18;
         if (fx.elapsed >= hitMoment) {
           fx.hitFired = true;
           fx.onHit({
@@ -640,7 +632,6 @@ export class VfxRenderer {
       if (fx.spinSpeed) {
         rot = degToRad(fx.rotation + (fx.spinSpeed * (fx.elapsed / 1000)) * fx.facing);
       } else {
-        // Align non-spinning projectile along its parabolic tangent
         const dx = endX - startX;
         const dy = (endY - startY) - Math.cos(p * Math.PI) * Math.PI * fx.arcHeight;
         rot = Math.atan2(dy, dx);
@@ -691,6 +682,24 @@ export class VfxRenderer {
       sy = fx.scaleBase * fx.scaleY;
       rot = degToRad(fx.rotation * fx.facing);
       alpha = fx.alpha * clamp01(t / 0.15) * (t > 0.76 ? clamp01(1 - (t - 0.76) / 0.24) : 1);
+    } else if (fx.type === 'pillar_drop') {
+      // Rapid vertical heavenly light column strike from sky
+      const drop = EASING.easeOutExpo(clamp01(t / 0.22));
+      const pulse = 1 + Math.sin(t * Math.PI * 5) * 0.035;
+      const narrowOut = t > 0.65 ? lerp(1, 0.52, (t - 0.65) / 0.35) : 1;
+      y = lerp(fx.targetPos.y - 210 * fx.scale, fx.targetPos.y + fx.offsetY, drop);
+      sx = lerp(fx.scaleFrom * 0.45, fx.scaleTo, drop) * fx.scaleX * pulse * narrowOut;
+      sy = lerp(fx.scaleFrom * 0.65, fx.scaleTo * 1.12, drop) * fx.scaleY;
+      alpha = fx.alpha * clamp01(t / 0.08) * (t > 0.62 ? clamp01(1 - (t - 0.62) / 0.38) : 1);
+    } else if (fx.type === 'mace_slam') {
+      // Heavy overhead descent + ground squash + dramatic hold
+      const slam = EASING.easeInQuad(clamp01(t / 0.22));
+      const rebound = t > 0.22 ? EASING.easeOutExpo(clamp01((t - 0.22) / 0.28)) : 0;
+      y = lerp(fx.targetPos.y - 165 * fx.scale, fx.targetPos.y + fx.offsetY, slam);
+      sx = lerp(fx.scaleFrom * 0.85, fx.scaleTo * (1 + rebound * 0.08), slam) * fx.scaleX;
+      sy = lerp(fx.scaleFrom * 1.15, fx.scaleTo * (1 - rebound * 0.04), slam) * fx.scaleY;
+      rot = degToRad(lerp(-22, 2, slam) * fx.facing);
+      alpha = fx.alpha * clamp01(t / 0.08) * (t > 0.6 ? clamp01(1 - (t - 0.6) / 0.4) : 1);
     } else if (fx.type === 'shield_bash') {
       const p = EASING.easeOutBack(clamp01(t / 0.45));
       x = lerp(fx.casterPos.x + 25 * fx.scale * fx.facing, fx.targetPos.x - 10 * fx.scale * fx.facing, p);

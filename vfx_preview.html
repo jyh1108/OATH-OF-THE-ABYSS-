@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OATH OF THE ABYSS — 전투 VFX 실시간 테스트 뷰어 (2차: 그림자 약탈자 + 누적 패치)</title>
+  <title>OATH OF THE ABYSS — 전투 VFX 실시간 테스트 뷰어 (3차: 성역의 심판관 + 누적 85장)</title>
   <style>
     :root {
       --bg-deep: #0b0714;
@@ -12,8 +12,8 @@
       --bg-card-hover: #281f46;
       --border: #3a2d61;
       --gold: #f5c96b;
+      --amber: #fb923c;
       --violet: #c084fc;
-      --lime: #a3e635;
       --cyan: #67e8f9;
       --text: #ece6ff;
       --muted: #9e93c2;
@@ -28,20 +28,15 @@
       flex-direction: column;
     }
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 20px;
-      background: rgba(14, 10, 26, 0.92);
-      border-bottom: 1px solid var(--border);
-      gap: 12px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px; background: rgba(14, 10, 26, 0.92);
+      border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; color: var(--gold); }
     .badge {
       font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-      background: rgba(192, 132, 252, 0.16); border: 1px solid rgba(192, 132, 252, 0.45); color: var(--violet);
+      background: rgba(245, 201, 107, 0.16); border: 1px solid rgba(245, 201, 107, 0.45); color: var(--gold);
     }
     .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     button {
@@ -52,13 +47,13 @@
     button:hover { background: var(--bg-card-hover); border-color: var(--gold); }
     button.active { background: #3b2a66; border-color: var(--gold); color: var(--gold); }
     button.primary {
-      background: linear-gradient(135deg, #7e22ce, #c026d3);
-      color: #fff; border-color: #f0abfc; font-weight: 800;
+      background: linear-gradient(135deg, #c27803, #f5c96b);
+      color: #1a0f02; border-color: #fef08a; font-weight: 800;
     }
-    button.primary:hover { filter: brightness(1.1); }
+    button.primary:hover { filter: brightness(1.08); }
 
     main {
-      display: grid; grid-template-columns: 1fr 400px; gap: 14px;
+      display: grid; grid-template-columns: 1fr 410px; gap: 14px;
       padding: 14px 18px 18px; flex: 1; max-width: 1640px; width: 100%; margin: 0 auto;
     }
     @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
@@ -75,7 +70,7 @@
       display: flex; justify-content: space-between; pointer-events: none; font-size: 12px;
     }
     .now-playing {
-      background: rgba(11, 7, 20, 0.8); border: 1px solid rgba(192, 132, 252, 0.4);
+      background: rgba(11, 7, 20, 0.82); border: 1px solid rgba(245, 201, 107, 0.42);
       backdrop-filter: blur(6px); padding: 8px 13px; border-radius: 10px; max-width: 72%;
     }
     .now-playing .title { font-size: 14px; font-weight: 800; color: var(--gold); }
@@ -102,37 +97,41 @@
       padding: 12px; border-bottom: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 8px;
     }
-    .class-tabs { display: flex; gap: 6px; }
-    .class-tabs button { flex: 1; padding: 6px 8px; font-size: 11.5px; }
+    .class-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .class-tabs button { padding: 6px 4px; font-size: 11px; white-space: nowrap; }
     .filter-row { display: flex; gap: 5px; flex-wrap: wrap; }
     .filter-row button { padding: 4px 9px; font-size: 11px; }
     .search-box {
       width: 100%; background: #0d0819; border: 1px solid var(--border);
       color: var(--text); border-radius: 8px; padding: 7px 10px; font-size: 12px; outline: none;
     }
-    .search-box:focus { border-color: var(--violet); }
+    .search-box:focus { border-color: var(--gold); }
 
     .card-list { overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
     .card-item {
       background: var(--bg-card); border: 1px solid #302552; border-radius: 10px;
       padding: 9px 11px; cursor: pointer; transition: all 0.14s ease; text-align: left; width: 100%;
     }
-    .card-item:hover { background: var(--bg-card-hover); border-color: var(--violet); transform: translateY(-1px); }
+    .card-item:hover { background: var(--bg-card-hover); border-color: var(--gold); transform: translateY(-1px); }
     .card-item.selected {
       border-color: var(--gold);
-      box-shadow: 0 0 0 1px rgba(245, 201, 107, 0.45), inset 0 0 18px rgba(192, 132, 252, 0.1);
+      box-shadow: 0 0 0 1px rgba(245, 201, 107, 0.45), inset 0 0 18px rgba(245, 201, 107, 0.1);
     }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
     .card-left { display: flex; align-items: center; gap: 7px; }
     .cost-orb {
       width: 22px; height: 22px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #c084fc, #6b21a8);
-      border: 1.5px solid #e9d5ff; color: #fff; font-size: 11px; font-weight: 800;
+      background: radial-gradient(circle at 35% 30%, #fde047, #b45309);
+      border: 1.5px solid #fef08a; color: #1a0f02; font-size: 11px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .cost-orb.rogue {
+      background: radial-gradient(circle at 35% 30%, #c084fc, #6b21a8);
+      border-color: #e9d5ff; color: #fff;
     }
     .cost-orb.fighter {
       background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8);
-      border-color: #bfdbfe;
+      border-color: #bfdbfe; color: #fff;
     }
     .card-name { font-size: 13px; font-weight: 700; color: var(--text); }
     .cat-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; flex-shrink: 0; }
@@ -143,7 +142,7 @@
     .card-desc { font-size: 11px; color: var(--muted); line-height: 1.42; }
     .card-meta { margin-top: 5px; display: flex; gap: 5px; flex-wrap: wrap; }
     .sprite-chip {
-      font-size: 10px; color: #c4b5fd; background: rgba(139, 92, 246, 0.14);
+      font-size: 10px; color: #fde68a; background: rgba(245, 201, 107, 0.13);
       padding: 1px 6px; border-radius: 4px;
     }
 
@@ -167,7 +166,7 @@
       background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; background-color: #191426;
     }
     .sprite-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 8px; background: #17102c; }
-    .sprite-card .sname { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--violet); }
+    .sprite-card .sname { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--gold); }
     .error-banner {
       display: none; background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.5);
       color: #fecaca; padding: 10px 14px; border-radius: 10px; font-size: 12.5px; line-height: 1.5;
@@ -178,7 +177,7 @@
   <header>
     <div class="brand">
       <h1>OATH OF THE ABYSS · VFX 뷰어</h1>
-      <span class="badge">2차 패치: 그림자 약탈자 (도적 28장)</span>
+      <span class="badge">3차 패치: 성역의 심판관 (성직자 27장 · 누적 85장)</span>
     </div>
     <div class="controls">
       <button id="btnReplay" class="primary">▶ 다시 재생 (Space)</button>
@@ -199,14 +198,14 @@
         <div class="stage-overlay">
           <div class="now-playing">
             <div id="npTitle" class="title">카드를 선택해 이펙트를 재생하세요</div>
-            <div id="npDesc" class="desc">5칸 레인 전투 · 배후 침투 순간이동 / 1칸 후퇴 / 밀치기 / 맹독·일식 실시간 연동</div>
+            <div id="npDesc" class="desc">5칸 레인 전투 · 성광 빛기둥 / 성화 화상 / 치유·횃불 / 밀치기 실시간 연동</div>
           </div>
           <div class="hint-pill">Space: 재생 · ↑↓: 이전/다음 카드</div>
         </div>
       </div>
 
       <div class="info-bar">
-        <div>호출 예시: <code id="codeSample">playCardVfx("심연의 암살", casterPos, targetPositions)</code></div>
+        <div>호출 예시: <code id="codeSample">playCardVfx("심판의 대성광", casterPos, targetPositions)</code></div>
         <div id="statusText">에셋 로딩 중...</div>
       </div>
     </section>
@@ -214,8 +213,9 @@
     <aside class="deck-panel">
       <div class="deck-header">
         <div class="class-tabs" id="classTabs">
-          <button data-cls="rogue" class="active">그림자 약탈자 (28)</button>
-          <button data-cls="fighter">철갑 용병 (30)</button>
+          <button data-cls="cleric" class="active">성직자 (27)</button>
+          <button data-cls="rogue">도적 (28)</button>
+          <button data-cls="fighter">파이터 (30)</button>
         </div>
         <input id="searchInput" class="search-box" type="text" placeholder="카드 이름 또는 효과 검색..." />
         <div class="filter-row" id="catFilters">
@@ -258,22 +258,29 @@
     const LANES_X = [170, 395, 620, 845, 1070];
     const GROUND_Y = 560;
 
+    const CLASS_LABELS = {
+      cleric: '성역의 심판관',
+      rogue: '그림자 약탈자',
+      fighter: '철갑 용병',
+    };
+
     const hero = {
-      name: '그림자 약탈자',
-      cls: 'rogue',
+      name: '성역의 심판관',
+      cls: 'cleric',
       lane: 1,
       x: LANES_X[1],
       targetX: LANES_X[1],
       y: GROUND_Y,
       facing: 1,
       stealth: 0,
+      holyGlow: 0,
       flash: 0,
     };
 
     const enemies = [
-      { name: '해골 검사', lane: 2, baseLane: 2, x: LANES_X[2], targetX: LANES_X[2], y: GROUND_Y, flash: 0, recoil: 0, poison: 0 },
-      { name: '묘지 궁수 A', lane: 3, baseLane: 3, x: LANES_X[3], targetX: LANES_X[3], y: GROUND_Y, flash: 0, recoil: 0, poison: 0 },
-      { name: '묘지 궁수 B', lane: 4, baseLane: 4, x: LANES_X[4], targetX: LANES_X[4], y: GROUND_Y, flash: 0, recoil: 0, poison: 0 },
+      { name: '해골 검사', lane: 2, baseLane: 2, x: LANES_X[2], targetX: LANES_X[2], y: GROUND_Y, flash: 0, recoil: 0, poison: 0, burn: 0 },
+      { name: '묘지 궁수 A', lane: 3, baseLane: 3, x: LANES_X[3], targetX: LANES_X[3], y: GROUND_Y, flash: 0, recoil: 0, poison: 0, burn: 0 },
+      { name: '묘지 궁수 B', lane: 4, baseLane: 4, x: LANES_X[4], targetX: LANES_X[4], y: GROUND_Y, flash: 0, recoil: 0, poison: 0, burn: 0 },
     ];
 
     const popups = [];
@@ -281,7 +288,7 @@
     let cardNames = [];
     let filteredNames = [];
     let selectedCard = null;
-    let activeClass = 'rogue';
+    let activeClass = 'cleric';
     let activeCat = 'ALL';
     let autoPlayTimer = null;
     let resetTimer = null;
@@ -291,24 +298,26 @@
       hero.targetX = LANES_X[1];
       hero.facing = 1;
       hero.stealth = 0;
+      hero.holyGlow = 0;
       enemies.forEach((e) => {
         e.lane = e.baseLane;
         e.targetX = LANES_X[e.baseLane];
         e.recoil = 0;
         e.poison = 0;
+        e.burn = 0;
       });
     }
 
     function spawnPopup(x, y, text, color = '#ffe082') {
-      popups.push({ x, y, text, color, elapsed: 0, duration: 950 });
+      popups.push({ x, y, text, color, elapsed: 0, duration: 980 });
     }
 
     function triggerCard(name) {
       if (!config || !config.cards[name]) return;
       selectedCard = name;
       const card = config.cards[name];
-      hero.cls = card.class || 'rogue';
-      hero.name = hero.cls === 'fighter' ? '철갑 용병' : '그림자 약탈자';
+      hero.cls = card.class || 'cleric';
+      hero.name = CLASS_LABELS[hero.cls] || '영웅';
 
       clearTimeout(resetTimer);
       resetPositions();
@@ -338,16 +347,28 @@
         targetPositions = [{ x: LANES_X[enemies[0].lane], y: enemies[0].y }];
       }
 
-      if (card.description.includes('은신')) {
+      // Contextual status feedback popups
+      if (card.description.includes('체력') && card.description.includes('회복')) {
+        hero.holyGlow = 1.0;
+        spawnPopup(casterPos.x, casterPos.y - 215, '체력 회복!', '#6ee7b7');
+      } else if (card.description.includes('은신')) {
         hero.stealth = 1.0;
         spawnPopup(casterPos.x, casterPos.y - 215, '은신 활성화!', '#d8b4fe');
-      } else if (card.category === '방어') {
+      } else if (card.description.includes('신의 가호') || card.description.includes('50% 감소')) {
+        hero.holyGlow = 1.0;
+        spawnPopup(casterPos.x, casterPos.y - 215, '신의 가호!', '#fef08a');
+      } else if (card.category.includes('방어')) {
         spawnPopup(casterPos.x, casterPos.y - 215, '방어도 획득!', '#93c5fd');
       } else if (card.category.startsWith('스킬') && card.targetMode === 'self') {
         spawnPopup(casterPos.x, casterPos.y - 215, '전투 버프!', '#fde68a');
       }
 
+      if (card.description.includes('횃불 +')) {
+        spawnPopup(casterPos.x, casterPos.y - 245, '횃불 충전!', '#fb923c');
+      }
+
       const isPoisonCard = card.description.includes('중독');
+      const isBurnCard = card.description.includes('화상');
 
       const handle = playCardVfx(name, casterPos, targetPositions, {
         wallX: LANES_X[4] + 85,
@@ -357,11 +378,14 @@
           if (enemy) {
             enemy.flash = 1.0;
             enemy.recoil = 16;
-            if (isPoisonCard) {
+            if (isBurnCard) {
+              enemy.burn = 1.0;
+              spawnPopup(enemy.x, enemy.y - 210, '성화 화상!', '#fb923c');
+            } else if (isPoisonCard) {
               enemy.poison = 1.0;
               spawnPopup(enemy.x, enemy.y - 210, '중독 HIT!', '#a3e635');
             } else {
-              spawnPopup(enemy.x, enemy.y - 210, 'HIT!', '#f472b6');
+              spawnPopup(enemy.x, enemy.y - 210, 'HIT!', '#fef08a');
             }
           }
         },
@@ -474,7 +498,7 @@
 
       const glow = ctx.createRadialGradient(w * 0.62, h * 0.28, 15, w * 0.62, h * 0.28, 340);
       glow.addColorStop(0, 'rgba(139, 92, 246, 0.28)');
-      glow.addColorStop(0.5, 'rgba(56, 189, 248, 0.08)');
+      glow.addColorStop(0.5, 'rgba(245, 201, 107, 0.08)');
       glow.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
@@ -536,17 +560,16 @@
       }
 
       const bodyColor = isHero
-        ? (u.cls === 'rogue' ? '#31204a' : '#3b4a6b')
-        : (u.poison > 0.1 ? '#2d4a36' : '#4a3240');
-      const trimColor = isHero
-        ? (u.cls === 'rogue' ? '#c084fc' : '#93c5fd')
-        : '#f87171';
+        ? (u.cls === 'cleric' ? '#5e4b32' : u.cls === 'rogue' ? '#31204a' : '#3b4a6b')
+        : (u.burn > 0.1 ? '#6b2c1a' : u.poison > 0.1 ? '#2d4a36' : '#4a3240');
 
       ctx.strokeStyle = '#090612';
       ctx.lineWidth = 3;
 
-      // Cloak
-      ctx.fillStyle = isHero ? (u.cls === 'rogue' ? '#1c1030' : '#1e293b') : '#2d1b26';
+      // Cloak / Robe
+      ctx.fillStyle = isHero
+        ? (u.cls === 'cleric' ? '#f5ecd7' : u.cls === 'rogue' ? '#1c1030' : '#1e293b')
+        : '#2d1b26';
       ctx.beginPath();
       ctx.moveTo(-26, -150);
       ctx.lineTo(26, -150);
@@ -563,15 +586,29 @@
       ctx.fill();
       ctx.stroke();
 
-      // Head / Hood
-      ctx.fillStyle = u.flash > 0.1 ? '#ffffff' : (isHero ? (u.cls === 'rogue' ? '#4c1d95' : '#cbd5e1') : '#e2d4c8');
+      // Head
+      ctx.fillStyle = u.flash > 0.1
+        ? '#ffffff'
+        : (isHero ? (u.cls === 'cleric' ? '#fef3c7' : u.cls === 'rogue' ? '#4c1d95' : '#cbd5e1') : '#e2d4c8');
       ctx.beginPath();
       ctx.arc(0, -178, 22, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       // Weapon silhouette
-      if (isHero && u.cls === 'rogue') {
+      if (isHero && u.cls === 'cleric') {
+        ctx.strokeStyle = '#f5c96b';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(26, -24);
+        ctx.lineTo(34, -175);
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(34, -178, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (isHero && u.cls === 'rogue') {
         ctx.strokeStyle = '#d8b4fe';
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -597,9 +634,11 @@
 
       ctx.restore();
 
-      // Nameplate
+      const trimColor = isHero
+        ? (u.cls === 'cleric' ? '#f5c96b' : u.cls === 'rogue' ? '#c084fc' : '#93c5fd')
+        : '#f87171';
       ctx.fillStyle = 'rgba(15, 10, 28, 0.86)';
-      ctx.strokeStyle = isHero ? (u.cls === 'rogue' ? '#c084fc' : '#93c5fd') : '#f87171';
+      ctx.strokeStyle = trimColor;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.roundRect(-66, 14, 132, 22, 6);
@@ -619,7 +658,7 @@
         const p = popups[i];
         p.elapsed += dt * 1000;
         const t = Math.min(1, p.elapsed / p.duration);
-        const y = p.y - t * 42;
+        const y = p.y - t * 44;
         ctx.save();
         ctx.globalAlpha = 1 - t * t;
         ctx.font = '800 17px sans-serif';
@@ -641,10 +680,12 @@
 
       hero.x += (hero.targetX - hero.x) * Math.min(1, dt * 13);
       hero.stealth = Math.max(0, hero.stealth - dt * 0.45);
+      hero.holyGlow = Math.max(0, hero.holyGlow - dt * 0.5);
       enemies.forEach((e) => {
         e.x += (e.targetX - e.x) * Math.min(1, dt * 12);
         e.flash = Math.max(0, e.flash - dt * 5);
         e.poison = Math.max(0, e.poison - dt * 0.65);
+        e.burn = Math.max(0, e.burn - dt * 0.65);
         e.recoil *= Math.pow(0.04, dt);
       });
 
@@ -694,7 +735,7 @@
         idx++;
       };
       step();
-      autoPlayTimer = setInterval(step, 1750);
+      autoPlayTimer = setInterval(step, 1800);
     });
 
     document.querySelectorAll('#classTabs button').forEach((btn) => {
@@ -743,13 +784,13 @@
 
     function renderSpriteModal() {
       if (!config) return;
-      const clsLabel = activeClass === 'rogue' ? '그림자 약탈자 (도적)' : '철갑 용병 (파이터)';
+      const clsLabel = CLASS_LABELS[activeClass] || activeClass;
       modalTitle.textContent = `${clsLabel} 슬라이싱 스프라이트 8종 (512×512 투명 PNG)`;
       const entries = Object.entries(config.sprites).filter(([, m]) => m.class === activeClass);
       spriteGrid.innerHTML = entries
         .map(([id, meta]) => `
           <div class="sprite-card">
-            <img src="./${meta.path}" alt="${id}" onerror="this.alt='1차 패치 파일 필요'" />
+            <img src="./${meta.path}" alt="${id}" onerror="this.alt='이전 패치 파일 필요'" />
             <div class="sname">${id}.png</div>
           </div>
         `).join('');
@@ -775,7 +816,7 @@
 
         renderCardList();
         renderSpriteModal();
-        triggerCard('역병의 일식');
+        triggerCard('심판의 대성광');
       } catch (err) {
         errorBanner.style.display = 'block';
         errorBanner.innerHTML = `

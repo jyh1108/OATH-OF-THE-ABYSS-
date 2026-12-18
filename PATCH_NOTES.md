@@ -1,6 +1,16 @@
 # OATH OF THE ABYSS — 공식 패치노트
 
-> 현재 최신 버전: **v0.79**
+> 현재 최신 버전: **v0.80**
+
+## v0.80 — 성역의 심판관(성직자) 전용 Canvas 2D 고화질 스프라이트 VFX 패치 3탄 적용 (27종 전 카드 · 8종 스프라이트 · vfxRenderer v1.2) (2026-12-18)
+OATH_VFX_Patch3_Cleric 패키지의 vfxRenderer v1.2(수직 성광 기둥 pillar_drop · 철퇴 강타 mace_slam), 성직자 전용 8종 스프라이트, 성역의 심판관 전 27종 카드(일반 22종 + 고유 5종) 맞춤 연출을 통합해 파이터·도적·성직자 총 85종 카드에 Canvas 2D VFX를 적용했습니다.
+
+### ⚜️ 성역의 심판관 Canvas 2D VFX 패치 3탄 통합 (js/vfxRenderer.js, assets/vfx/vfx_config.json, assets/vfx/cleric/*.png)
+- 성직자 전용 8종 고화질 VFX 스프라이트(holy_bolt, censer_arc, judgment_mace, solar_pillar, ashen_brand, sanctuary_dome, healing_prayer, cathedral_halo) 및 전 27종 카드(고유 5종 포함) 시퀀스 설정 병합 완료 (파이터 30종 + 도적 28종 + 성직자 27종 = 총 85종)
+- vfxRenderer v1.2 업데이트 적용: 하늘에서 수직 강하하는 성광 기둥(pillar_drop)과 묵직한 철퇴 내려찍기(mace_slam) 애니메이션 및 정밀 onHit 타이밍 동기화 추가
+- 성화 강타·천벌의 망치·성역의 대성당·심판의 대성광·신의 은총 [고유] 등 전 성직자 카드가 전투 화면 Canvas 오버레이에서 60fps로 즉시 재생
+
+---
 
 ## v0.79 — 그림자 약탈자(도적) 전용 Canvas 2D 고화질 스프라이트 VFX 패치 2탄 적용 (28종 전 카드 · 8종 스프라이트 · vfxRenderer v1.1) (2026-12-18)
 OATH_VFX_Patch2_Rogue 패키지의 vfxRenderer v1.1(배후 침투·광역 중심·일식 애니메이션·투사체 각도 정렬), 도적 전용 8종 스프라이트, 그림자 약탈자 전 28종 카드(일반 23종 + 고유 5종) 맞춤 연출을 통합해 파이터+도적 총 58종 카드에 Canvas 2D VFX를 적용했습니다.
