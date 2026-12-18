@@ -711,9 +711,15 @@ export function playCombatFxSequence({ root, fx, combat }) {
 
       const refH = (casterFoot && casterFoot.figH) || (targetFootList[0] && targetFootList[0].figH) || 190;
       const dynScale = Math.max(0.48, Math.min(1.22, refH / 215));
+      const fallbackTarget =
+        !targetFootList[0] && combat && typeof combat.getTargetEnemy === "function"
+          ? combat.getTargetEnemy()
+          : null;
       const facing =
         targetFootList[0] && casterFoot && targetFootList[0].x !== casterFoot.x
           ? Math.sign(targetFootList[0].x - casterFoot.x)
+          : fallbackTarget && combat && combat.player && fallbackTarget.pos !== combat.player.pos
+          ? Math.sign(fallbackTarget.pos - combat.player.pos)
           : 1;
       const wallX = getWallEdgeX(layerEl, root, facing);
 

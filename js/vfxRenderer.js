@@ -1,11 +1,11 @@
 /**
- * OATH OF THE ABYSS — Combat VFX Renderer v1.4 (Zero-build ES Module)
- * Supports Batch 1 (Fighter) + Batch 2 (Rogue) + Batch 3 (Cleric) + Batch 4 (Ranger) + Batch 5 (Barbarian) + future patches.
+ * OATH OF THE ABYSS — Combat VFX Renderer v1.5 FINAL (Zero-build ES Module)
+ * Complete 169-Card VFX Suite (All 6 Classes + Common + Curse, 48 Transparent 512x512 Sprites).
  *
  * Quick Start:
  *   import { initVfx, playCardVfx, updateVfx, renderVfx, getShakeOffset } from './js/vfxRenderer.js';
  *   await initVfx({ configUrl: './assets/vfx/vfx_config.json' });
- *   playCardVfx('심연의 혈월참', { x: 395, y: 560 }, [{ x: 620, y: 560 }, { x: 845, y: 560 }]);
+ *   playCardVfx('공허 대붕괴', { x: 395, y: 560 }, [{ x: 620, y: 560 }, { x: 845, y: 560 }]);
  */
 
 const EASING = {
@@ -42,7 +42,7 @@ export class VfxRenderer {
   constructor(options = {}) {
     this.basePath = options.basePath || '';
     this.globalScale = options.scale ?? 1.0;
-    this.config = { version: '1.4.0', sprites: {}, cards: {} };
+    this.config = { version: '1.5.0', sprites: {}, cards: {} };
     this.cardAliasMap = new Map();
     this.classCardMap = new Map();
     this.images = new Map();
@@ -311,7 +311,7 @@ export class VfxRenderer {
             duration: r.duration || 360,
             x: anchor.pos.x + (r.offsetX || 0) * scale * facing,
             y: anchor.pos.y + (r.offsetY || 0) * scale,
-            color: r.color || '#f43f5e',
+            color: r.color || '#67e8f9',
             startRadius: (r.startRadius ?? 20) * scale,
             endRadius: (r.endRadius ?? 140) * scale,
             lineWidth: (r.lineWidth ?? 4) * scale,
@@ -392,7 +392,7 @@ export class VfxRenderer {
 
       const speed = baseSpeed * (0.45 + Math.random() * 0.85);
       const life = 260 + Math.random() * 340;
-      const color = i % 3 === 0 && cfg.secondaryColor ? cfg.secondaryColor : cfg.color || '#f43f5e';
+      const color = i % 3 === 0 && cfg.secondaryColor ? cfg.secondaryColor : cfg.color || '#67e8f9';
 
       this.particles.push({
         elapsed: -delayMs,
@@ -426,15 +426,19 @@ export class VfxRenderer {
               ? fx.duration * 0.72
               : fx.type === 'hook_pull'
                 ? fx.duration * 0.36
-                : fx.type === 'mace_slam'
-                  ? fx.duration * 0.22
-                  : fx.type === 'pillar_drop'
-                    ? fx.duration * 0.16
-                    : fx.type === 'swoop'
-                      ? fx.duration * 0.38
-                      : fx.type === 'siphon_stream'
-                        ? fx.duration * 0.14
-                        : fx.duration * 0.18;
+                : fx.type === 'singularity_collapse'
+                  ? fx.duration * 0.32
+                  : fx.type === 'curse_bind'
+                    ? fx.duration * 0.22
+                    : fx.type === 'mace_slam'
+                      ? fx.duration * 0.22
+                      : fx.type === 'pillar_drop'
+                        ? fx.duration * 0.16
+                        : fx.type === 'swoop'
+                          ? fx.duration * 0.38
+                          : fx.type === 'siphon_stream'
+                            ? fx.duration * 0.14
+                            : fx.duration * 0.18;
         if (fx.elapsed >= hitMoment) {
           fx.hitFired = true;
           fx.onHit({
@@ -663,8 +667,32 @@ export class VfxRenderer {
         if (fx.facing < 0) rot += Math.PI;
       }
       alpha = fx.alpha * clamp01(t / 0.1) * (t > 0.86 ? clamp01(1 - (t - 0.86) / 0.14) : 1);
+    } else if (fx.type === 'singularity_collapse') {
+      // Phase 1 (0..0.30): intense black-hole gravitational contraction
+      // Phase 2 (0.30..0.72): explosive supernova expansion + spin
+      // Phase 3 (0.72..1.0): luminous dissipation
+      let sc;
+      if (t < 0.3) {
+        const p = EASING.easeInQuad(t / 0.3);
+        sc = lerp(fx.scaleFrom * 1.15, fx.scaleFrom * 0.42, p);
+      } else {
+        const p = EASING.easeOutExpo(clamp01((t - 0.3) / 0.38));
+        sc = lerp(fx.scaleFrom * 0.42, fx.scaleTo, p);
+      }
+      sx = sc * fx.scaleX;
+      sy = sc * fx.scaleY;
+      rot = degToRad((fx.rotation + fx.rotationDelta * t) * fx.facing);
+      alpha = fx.alpha * clamp01(t / 0.1) * (t > 0.7 ? clamp01(1 - (t - 0.7) / 0.3) : 1);
+    } else if (fx.type === 'curse_bind') {
+      // Heavy iron shackle drops from above onto unit and settles with damped weight sway
+      const drop = EASING.easeInQuad(clamp01(t / 0.2));
+      const settle = t > 0.2 ? Math.sin(((t - 0.2) / 0.8) * Math.PI * 3) * (1 - t) * 7 : 0;
+      y = lerp(fx.targetPos.y + fx.offsetY - 110 * fx.scale, fx.targetPos.y + fx.offsetY, drop);
+      sx = lerp(fx.scaleFrom, fx.scaleTo, drop) * fx.scaleX;
+      sy = lerp(fx.scaleFrom, fx.scaleTo, drop) * fx.scaleY;
+      rot = degToRad(settle);
+      alpha = fx.alpha * clamp01(t / 0.1) * (t > 0.68 ? clamp01(1 - (t - 0.68) / 0.32) : 1);
     } else if (fx.type === 'siphon_stream') {
-      // Reverse lifeforce siphon flowing from target back into caster
       const p = EASING.easeOutCubic(t);
       const startX = fx.targetPos.x;
       const startY = fx.targetPos.y + fx.offsetY;
@@ -682,7 +710,6 @@ export class VfxRenderer {
       flipX = fx.flipX;
       alpha = fx.alpha * clamp01(t / 0.14) * (t > 0.76 ? clamp01(1 - (t - 0.76) / 0.24) : 1);
     } else if (fx.type === 'vortex_spin') {
-      // Rapidly churning vertical blood cyclone with dynamic horizontal sway
       const grow = EASING.easeOutExpo(clamp01(t / 0.34));
       const sway = Math.sin(t * Math.PI * 8);
       const pulse = 1 + Math.sin(t * Math.PI * 6) * 0.08;

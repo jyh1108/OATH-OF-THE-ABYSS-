@@ -1,6 +1,17 @@
 # OATH OF THE ABYSS — 공식 패치노트
 
-> 현재 최신 버전: **v0.82**
+> 현재 최신 버전: **v0.83**
+
+## v0.83 — 심연의 룬술사(마법사) & 공용·방해 카드 Canvas 2D VFX 최종 완성 (전 6직업 · 169종 100% 완료 · vfxRenderer v1.5) (2026-12-18)
+OATH_VFX_All_169_Complete 패키지의 vfxRenderer v1.5 FINAL(특이점 수축 폭발 singularity_collapse · 저주 족쇄 낙하 curse_bind), 마법사 7종 + 공용/방해 1종 신규 스프라이트, 마법사 27종 + 공용 2종(전진/후퇴 보법) + 방해 1종(무거운 짐) 연출을 통합해 게임 내 모든 169종 카드의 Canvas 2D VFX를 100% 완성했습니다.
+
+### 🔮 심연의 룬술사 & 공용·방해 Canvas 2D VFX 최종 완성 (js/vfxRenderer.js v1.5, assets/vfx/vfx_config.json, assets/vfx/wizard/*.png, assets/vfx/common/cursed_shackle.png)
+- 신규 8종 고화질 VFX 스프라이트(arcane_bolt, void_spear, arcane_daggers, force_wave, aether_barrier, rune_awakening, cosmic_collapse, cursed_shackle) 추가 — 총 48종 512px 스프라이트 완비
+- 심연의 룬술사 전 27종(일반 22종 + 고유 5종), 공용 2종(전진 보법 · 후퇴 보법), 방해 1종(무거운 짐) 통합 — 파이터(30)·도적(28)·성직자(27)·레인저(27)·바바리안(27)·마법사(27)·공용(2)·방해(1) 총 169종 카드 100% 매칭 완료
+- vfxRenderer v1.5 FINAL 업그레이드 적용: 블랙홀 수축 후 초신성 폭발(singularity_collapse) 및 중량 철제 족쇄 낙하(curse_bind) 애니메이션 추가
+- combatFx.js 자가 이동·버프 카드 방향 보정: 타겟 없는 전진/후퇴 보법도 배후 침투 후 적 위치를 정확히 바라보며 재생되도록 개선
+
+---
 
 ## v0.82 — 핏빛 서약자(바바리안) 전용 Canvas 2D 고화질 스프라이트 VFX 패치 5탄 적용 (27종 전 카드 · 8종 스프라이트 · vfxRenderer v1.4) (2026-12-18)
 OATH_VFX_Patch5_Barbarian 패키지의 vfxRenderer v1.4(역방향 생명력 흡수 siphon_stream · 혈기 회오리 vortex_spin), 바바리안 전용 8종 스프라이트, 핏빛 서약자 전 27종 카드(일반 22종 + 고유 5종) 맞춤 연출을 통합해 5개 직업 총 139종 카드에 Canvas 2D VFX를 적용했습니다.
