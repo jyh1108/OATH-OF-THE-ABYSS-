@@ -1,10 +1,29 @@
 {
-  "currentVersion": "v0.74",
+  "currentVersion": "v0.74.1",
   "releases": [
+    {
+      "version": "v0.74.1",
+      "date": "2026-12-18",
+      "tag": "LATEST",
+      "title": "긴급 핫픽스 — 캐릭터 생성·로비 진입 멈춤 오류 및 누락 import 5개 파일 일괄 수정",
+      "summary": "캐릭터 생성 버튼 클릭 후 상단 바만 갱신되고 로비 화면으로 넘어가지 않던 ES 모듈 import 누락 오류(state.js, lobbyView.js, lobbyRightPanel.js, paperdollView.js, inventoryView.js)를 전수 검사하여 완전히 수정했습니다.",
+      "sections": [
+        {
+          "category": "🐛 긴급 버그 수정 (ES 모듈 누락 import 전수 복구)",
+          "items": [
+            "js/state.js: ensurePerkTreeFields · calcPerkTreeBonuses import 복구 (캐릭터 생성 및 최대 체력 계산 정상화)",
+            "js/ui/lobbyView.js: getClassPerkTree · getAvailablePerkPoints · getSpentPerkPoints import 복구 (로비 화면 즉시 전환 정상화)",
+            "js/ui/lobbyRightPanel.js: perkTree 함수 5종 및 resolveCharacterSignatureCardId import 복구 (로비 우측 고유 카드·퍽 패널 정상화)",
+            "js/ui/paperdollView.js: resolveCharacterSignatureCardId import 복구 (페이퍼돌 고유 카드 표시 정상화)",
+            "js/ui/inventoryView.js: canClassEquipItem import 복구 (던전 인벤토리 장비 직업 제한 정상화)"
+          ]
+        }
+      ]
+    },
     {
       "version": "v0.74",
       "date": "2026-12-18",
-      "tag": "LATEST",
+      "tag": "BALANCE",
       "title": "전투 액티브 스킬 버튼 삭제 → 직업별 고유 카드(5종 중 택 1 · 선천성·보존·소멸) 30종 도입 · 마법사 밀어내기 전환 · 도적 확정 도주 삭제",
       "summary": "전투 좌측의 기존 액티브 스킬 버튼 2개를 제거하고, 로비에서 각 직업의 5종 고유 카드 중 1장을 골라 매 전투 1턴 손패에 선천성·보존·소멸로 합류하는 시스템을 도입했습니다. 마법사의 후퇴 카드는 전부 밀어내기로 전환하고, 도적 연막 탄환의 확정 도주를 제거해 도망 성공률 +20% 보정으로 밸런싱했습니다.",
       "sections": [

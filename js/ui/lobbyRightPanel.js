@@ -1,13 +1,15 @@
 import {
   buildEquipmentDeckIds,
   calcBaseMaxHp,
-  resetCharacterProfile
+  resetCharacterProfile,
+  resolveCharacterSignatureCardId
 } from "../state.js";
 import { countClaimableQuests, getQuestProgress } from "../engine/quests.js";
 import {
   countUpgradeableFacilities,
   getTotalHideoutLevel
 } from "../engine/hideout.js";
+import { getClassPerkTree, getAvailablePerkPoints, getSpentPerkPoints, getTotalPerkPointsForLevel, getActiveKeystoneIds } from "../engine/perkTree.js";
 import { soundFx } from "../soundFx.js";
 import { DUNGEON_MODES, checkDungeonEntry, calcProfileEquipmentStats } from "../engine/equipmentStats.js";
 

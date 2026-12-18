@@ -9,6 +9,7 @@ import {
   countUpgradeableFacilities,
   getTotalHideoutLevel
 } from "../engine/hideout.js";
+import { getClassPerkTree, getAvailablePerkPoints, getSpentPerkPoints } from "../engine/perkTree.js";
 import { renderHeroAltarArt } from "./heroArt.js";
 import { renderHeroPreviewLayers, bindHeroLayerLoaders } from "./heroLayerRenderer.js";
 import { renderModularCharacterCanvasHtml, mountModularCanvases } from "./modularCharacterBridge.js";

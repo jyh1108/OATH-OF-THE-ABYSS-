@@ -3,6 +3,7 @@ import {
   ensureHideoutFields,
   getHideoutBonuses
 } from "./engine/hideout.js";
+import { ensurePerkTreeFields, calcPerkTreeBonuses } from "./engine/perkTree.js";
 import {
   createGrid,
   canPlaceAt,
@@ -253,7 +254,6 @@ function hydrateCharacter(rawChar, data) {
     stashLayout: Array.isArray(rawChar.stashLayout) ? rawChar.stashLayout : [],
     stashUnlockedTabs: Math.max(1, Number(rawChar.stashUnlockedTabs) || 1),
     lobbyBag: Array.isArray(rawChar.lobbyBag) ? rawChar.lobbyBag : [],
-    activeWeaponSet: 1,
     activeWeaponSet: rawChar.activeWeaponSet === 2 ? 2 : 1,
     equipped,
     selectedSkills: Array.isArray(rawChar.selectedSkills) ? rawChar.selectedSkills : base.selectedSkills,

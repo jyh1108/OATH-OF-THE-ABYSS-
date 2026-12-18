@@ -14,7 +14,7 @@ import {
 } from "../engine/equipmentStats.js";
 import { getHideoutBonuses } from "../engine/hideout.js";
 import { getClassPerkTree, calcPerkTreeBonuses, getActiveKeystoneObjects } from "../engine/perkTree.js";
-import { getEquippedSlotInstance, BASE_MAX_WEIGHT } from "../state.js";
+import { getEquippedSlotInstance, resolveCharacterSignatureCardId, BASE_MAX_WEIGHT } from "../state.js";
 import { renderClassPortraitSvg } from "./heroArt.js";
 import { renderModularPortraitHtml } from "./modularCharacterBridge.js";
 import { renderEmptySlotSilhouetteSvg, renderItemArtSvg } from "./itemArt.js";

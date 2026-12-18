@@ -1,6 +1,6 @@
 import { getGridStats, calcItemStackWeight, getItemMaxStack } from "../engine/gridInventory.js";
 import { getRarityInfo, normalizeRarity } from "../engine/rarity.js";
-import { getInstanceGearScore, getSlotIcon } from "../engine/equipmentStats.js";
+import { getInstanceGearScore, getSlotIcon, canClassEquipItem } from "../engine/equipmentStats.js";
 import { getEquippedSlotInstance } from "../state.js";
 import {
   renderLeftEquipmentSheet,
