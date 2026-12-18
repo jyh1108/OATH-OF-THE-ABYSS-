@@ -73,6 +73,7 @@ import { renderMapOverlay } from "./ui/mapView.js";
 import { renderInventoryOverlay } from "./ui/inventoryView.js";
 import { renderCombat, detachCombatListeners, toggleCombatLogDrawer } from "./ui/combatView.js";
 import { preloadCombatAssets, preloadCardArtIds, ensureCombatBackgroundReady } from "./ui/combatArt.js";
+import { ensureVfxInitialized } from "./ui/combatFx.js";
 import { preloadFloor1MoveBackgrounds } from "./ui/dungeonSceneArt.js";
 import { renderLootScreen, stopLootSearchLoop } from "./ui/lootView.js";
 import { showModal } from "./ui/modalView.js";
@@ -217,7 +218,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.76";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v0.77";
       }
     }
   }
@@ -2035,6 +2036,7 @@ async function init() {
   try {
     app.data = await loadGameData();
     preloadCombatAssets(app.data);
+    ensureVfxInitialized();
     render();
   } catch (err) {
     rootEl.innerHTML = `

@@ -2407,6 +2407,8 @@ export class CombatSession {
     this.recordFx({
       actor: "player",
       cardId: card.id,
+      cardName: card.name,
+      cardSignature: Boolean(card.signature),
       cardType: card.type,
       tempo: fxStyle.tempo,
       vfxKind: fxStyle.vfxKind,

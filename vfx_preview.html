@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OATH OF THE ABYSS — 전투 VFX 실시간 테스트 뷰어 (1차: 철갑 용병)</title>
+  <style>
+    :root {
+      --bg-deep: #0b0714;
+      --bg-panel: #140f24;
+      --bg-card: #1d1633;
+      --bg-card-hover: #281f46;
+      --border: #3a2d61;
+      --gold: #f5c96b;
+      --cyan: #67e8f9;
+      --red: #f87171;
+      --green: #5ef2c8;
+      --text: #ece6ff;
+      --muted: #9e93c2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #1d1338 0%, var(--bg-deep) 70%);
+      color: var(--text);
+      font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: rgba(14, 10, 26, 0.92);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(103, 232, 249, 0.14);
+      border: 1px solid rgba(103, 232, 249, 0.4);
+      color: var(--cyan);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: var(--bg-card-hover); border-color: var(--gold); }
+    button.active { background: #3b2a66; border-color: var(--gold); color: var(--gold); }
+    button.primary {
+      background: linear-gradient(135deg, #b8832c, #e5b755);
+      color: #160e02;
+      border-color: #ffe399;
+      font-weight: 800;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 14px;
+      padding: 14px 18px 18px;
+      flex: 1;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 1100px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .canvas-wrap {
+      position: relative;
+      background: #0d0819;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+    }
+    canvas#battleCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .stage-overlay {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      font-size: 12px;
+    }
+    .now-playing {
+      background: rgba(11, 7, 20, 0.78);
+      border: 1px solid rgba(245, 201, 107, 0.35);
+      backdrop-filter: blur(6px);
+      padding: 8px 13px;
+      border-radius: 10px;
+      max-width: 72%;
+    }
+    .now-playing .title { font-size: 14px; font-weight: 800; color: var(--gold); }
+    .now-playing .desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .hint-pill {
+      background: rgba(11, 7, 20, 0.72);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: var(--muted);
+      height: fit-content;
+    }
+
+    .info-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .info-bar code {
+      color: var(--cyan);
+      background: rgba(103, 232, 249, 0.08);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 11.5px;
+    }
+
+    .deck-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      max-height: calc(100vh - 95px);
+    }
+    .deck-header {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .filter-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .filter-row button {
+      padding: 4px 9px;
+      font-size: 11px;
+    }
+    .search-box {
+      width: 100%;
+      background: #0d0819;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--gold); }
+
+    .card-list {
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+    .card-item {
+      background: var(--bg-card);
+      border: 1px solid #302552;
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+      width: 100%;
+    }
+    .card-item:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+    .card-item.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(245, 201, 107, 0.45), inset 0 0 18px rgba(245, 201, 107, 0.08);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .cost-orb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8);
+      border: 1.5px solid #bfdbfe;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cat-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .cat-공격 { background: rgba(248, 113, 113, 0.16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35); }
+    .cat-방어 { background: rgba(96, 165, 250, 0.16); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.35); }
+    .cat-이동 { background: rgba(94, 242, 200, 0.14); color: #6ee7b7; border: 1px solid rgba(94, 242, 200, 0.35); }
+    .cat-스킬 { background: rgba(245, 201, 107, 0.15); color: #fde68a; border: 1px solid rgba(245, 201, 107, 0.35); }
+    .card-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+    .card-meta {
+      margin-top: 5px;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .sprite-chip {
+      font-size: 10px;
+      color: #c4b5fd;
+      background: rgba(139, 92, 246, 0.14);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* Sprite Inspector Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 3, 14, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 980px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .sprite-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .sprite-card {
+      background: #120c24;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .sprite-card.checker img {
+      background-image: linear-gradient(45deg, #2a243b 25%, transparent 25%),
+        linear-gradient(-45deg, #2a243b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2a243b 75%),
+        linear-gradient(-45deg, transparent 75%, #2a243b 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-color: #191426;
+    }
+    .sprite-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #17102c;
+    }
+    .sprite-card .sname {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .error-banner {
+      display: none;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>OATH OF THE ABYSS · VFX 뷰어</h1>
+      <span class="badge">1차 패치: 철갑 용병 (파이터 30장)</span>
+    </div>
+    <div class="controls">
+      <button id="btnReplay" class="primary">▶ 다시 재생 (Space)</button>
+      <button id="btnAutoPlay">자동 순회 재생</button>
+      <button data-speed="0.5">0.5× 슬로우</button>
+      <button data-speed="1" class="active">1.0× 기본</button>
+      <button data-speed="1.5">1.5× 고속</button>
+      <button id="btnResetPos">위치 초기화</button>
+      <button id="btnInspect">스프라이트 8종 확인</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage-col">
+      <div id="errorBanner" class="error-banner"></div>
+      <div class="canvas-wrap">
+        <canvas id="battleCanvas" width="1280" height="720"></canvas>
+        <div class="stage-overlay">
+          <div class="now-playing">
+            <div id="npTitle" class="title">카드를 선택해 이펙트를 재생하세요</div>
+            <div id="npDesc" class="desc">가로 5칸 레인 전투 (1·벽 ~ 5·벽) · 적 밀치기 / 끌어당기기 / 벽 충돌 실시간 연동</div>
+          </div>
+          <div class="hint-pill">Space: 재생 · ↑↓: 이전/다음 카드</div>
+        </div>
+      </div>
+
+      <div class="info-bar">
+        <div>호출 예시: <code id="codeSample">playCardVfx("강철 베기", casterPos, targetPositions)</code></div>
+        <div id="statusText">에셋 로딩 중...</div>
+      </div>
+    </section>
+
+    <aside class="deck-panel">
+      <div class="deck-header">
+        <input id="searchInput" class="search-box" type="text" placeholder="카드 이름 또는 효과 검색 (30장)..." />
+        <div class="filter-row" id="catFilters">
+          <button data-cat="ALL" class="active">전체 30</button>
+          <button data-cat="공격">공격</button>
+          <button data-cat="방어">방어</button>
+          <button data-cat="이동">이동</button>
+          <button data-cat="스킬">스킬</button>
+        </div>
+      </div>
+      <div id="cardList" class="card-list"></div>
+    </aside>
+  </main>
+
+  <div id="spriteModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <strong style="color:var(--gold);font-size:15px;">철갑 용병(파이터) 슬라이싱 스프라이트 8종 (512×512 투명 PNG)</strong>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btnToggleBg">배경 전환 (다크 / 투명격자)</button>
+          <button id="btnCloseModal">닫기</button>
+        </div>
+      </div>
+      <div id="spriteGrid" class="sprite-grid"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initVfx, playCardVfx, updateVfx, renderVfx, getShakeOffset, getVfxRenderer } from './js/vfxRenderer.js';
+
+    const canvas = document.getElementById('battleCanvas');
+    const ctx = canvas.getContext('2d');
+    const cardListEl = document.getElementById('cardList');
+    const npTitle = document.getElementById('npTitle');
+    const npDesc = document.getElementById('npDesc');
+    const codeSample = document.getElementById('codeSample');
+    const statusText = document.getElementById('statusText');
+    const errorBanner = document.getElementById('errorBanner');
+
+    // 5-lane battlefield coordinates matching OATH OF THE ABYSS layout
+    const LANES_X = [170, 395, 620, 845, 1070];
+    const GROUND_Y = 560;
+
+    // Actor state for interactive knockback / pull / dash preview
+    const hero = {
+      name: '철갑 용병',
+      lane: 1, // 0-indexed -> Lane 2
+      x: LANES_X[1],
+      targetX: LANES_X[1],
+      y: GROUND_Y,
+      flash: 0,
+    };
+
+    const enemies = [
+      { name: '해골 검사', lane: 2, baseLane: 2, x: LANES_X[2], targetX: LANES_X[2], y: GROUND_Y, flash: 0, recoil: 0 },
+      { name: '묘지 궁수 A', lane: 3, baseLane: 3, x: LANES_X[3], targetX: LANES_X[3], y: GROUND_Y, flash: 0, recoil: 0 },
+      { name: '묘지 궁수 B', lane: 4, baseLane: 4, x: LANES_X[4], targetX: LANES_X[4], y: GROUND_Y, flash: 0, recoil: 0 },
+    ];
+
+    const popups = [];
+    let config = null;
+    let cardNames = [];
+    let filteredNames = [];
+    let selectedCard = null;
+    let activeCat = 'ALL';
+    let autoPlayTimer = null;
+    let resetTimer = null;
+
+    function resetPositions() {
+      hero.lane = 1;
+      hero.targetX = LANES_X[1];
+      enemies.forEach((e) => {
+        e.lane = e.baseLane;
+        e.targetX = LANES_X[e.baseLane];
+        e.recoil = 0;
+      });
+    }
+
+    function spawnPopup(x, y, text, color = '#ffe082') {
+      popups.push({ x, y, text, color, elapsed: 0, duration: 900 });
+    }
+
+    function triggerCard(name) {
+      if (!config || !config.cards[name]) return;
+      selectedCard = name;
+      const card = config.cards[name];
+
+      clearTimeout(resetTimer);
+      resetPositions();
+
+      npTitle.textContent = `[${card.cost}코] ${name} · ${card.category}`;
+      npDesc.textContent = card.description;
+      codeSample.textContent = `playCardVfx("${name}", casterPos, targetPositions)`;
+
+      document.querySelectorAll('.card-item').forEach((el) => {
+        el.classList.toggle('selected', el.dataset.name === name);
+      });
+
+      const casterPos = { x: LANES_X[hero.lane], y: hero.y };
+      let targetPositions = [];
+      let affectedEnemies = [];
+
+      if (card.targetMode === 'self') {
+        targetPositions = [];
+      } else if (card.targetMode === 'aoe') {
+        affectedEnemies = [enemies[0], enemies[1]];
+        targetPositions = affectedEnemies.map((e) => ({ x: LANES_X[e.lane], y: e.y }));
+      } else if (card.targetMode === 'all_enemies') {
+        affectedEnemies = [...enemies];
+        targetPositions = affectedEnemies.map((e) => ({ x: LANES_X[e.lane], y: e.y }));
+      } else {
+        affectedEnemies = [enemies[0]];
+        targetPositions = [{ x: LANES_X[enemies[0].lane], y: enemies[0].y }];
+      }
+
+      if (card.category === '방어') {
+        spawnPopup(casterPos.x, casterPos.y - 210, '방어도 획득!', '#90caf9');
+      } else if (card.category.startsWith('스킬')) {
+        spawnPopup(casterPos.x, casterPos.y - 210, '전투 버프!', '#ffd54f');
+      }
+
+      const handle = playCardVfx(name, casterPos, targetPositions, {
+        wallX: LANES_X[4] + 85,
+        onHit: ({ targetIndex }) => {
+          const idx = targetIndex >= 0 ? targetIndex : 0;
+          const enemy = affectedEnemies[idx];
+          if (enemy) {
+            enemy.flash = 1.0;
+            enemy.recoil = 18;
+            spawnPopup(enemy.x, enemy.y - 205, 'HIT!', '#ff8a65');
+          }
+        },
+        onMotion: (m) => {
+          const delay = m.delay || 0;
+          setTimeout(() => {
+            if (m.casterDashLanes) {
+              hero.lane = Math.min(2, hero.lane + m.casterDashLanes);
+              hero.targetX = LANES_X[hero.lane] - (hero.lane === enemies[0].lane ? 90 : 0);
+              spawnPopup(hero.x, hero.y - 220, `전진 +${m.casterDashLanes}칸`, '#6ee7b7');
+            }
+            if (m.knockbackLanes && affectedEnemies.length) {
+              affectedEnemies.forEach((e) => {
+                const prev = e.lane;
+                e.lane = Math.min(4, e.lane + m.knockbackLanes);
+                e.targetX = LANES_X[e.lane];
+                if (m.wallSlam && prev + m.knockbackLanes >= 4) {
+                  spawnPopup(LANES_X[4] + 20, e.y - 235, '벽 충돌 추가 피해!', '#ff5252');
+                }
+              });
+            }
+            if (m.pullLanes && affectedEnemies.length) {
+              const e = affectedEnemies[0];
+              e.lane = Math.max(hero.lane + 1, e.lane - m.pullLanes);
+              e.targetX = LANES_X[e.lane] - 55;
+              spawnPopup(e.x, e.y - 230, '끌어당김!', '#80d8ff');
+            }
+          }, delay);
+        },
+      });
+
+      resetTimer = setTimeout(() => {
+        resetPositions();
+      }, (handle?.durationMs || 800) + 550);
+    }
+
+    function renderCardList() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      filteredNames = cardNames.filter((name) => {
+        const c = config.cards[name];
+        const catKey = c.category.startsWith('스킬') ? '스킬' : c.category;
+        if (activeCat !== 'ALL' && catKey !== activeCat) return false;
+        if (q && !name.toLowerCase().includes(q) && !c.description.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      cardListEl.innerHTML = '';
+      for (const name of filteredNames) {
+        const c = config.cards[name];
+        const catKey = c.category.startsWith('스킬') ? '스킬' : c.category;
+        const usedSprites = [...new Set((c.layers || []).map((l) => l.sprite))];
+
+        const btn = document.createElement('button');
+        btn.className = 'card-item' + (name === selectedCard ? ' selected' : '');
+        btn.dataset.name = name;
+        btn.innerHTML = `
+          <div class="card-top">
+            <div class="card-left">
+              <span class="cost-orb">${c.cost}</span>
+              <span class="card-name">${name}</span>
+            </div>
+            <span class="cat-tag cat-${catKey}">${catKey}</span>
+          </div>
+          <div class="card-desc">${c.description}</div>
+          <div class="card-meta">
+            ${usedSprites.map((s) => `<span class="sprite-chip">${s}</span>`).join('')}
+          </div>
+        `;
+        btn.addEventListener('click', () => triggerCard(name));
+        cardListEl.appendChild(btn);
+      }
+    }
+
+    function drawBackground() {
+      const w = canvas.width;
+      const h = canvas.height;
+      // Dark purple & eerie abyss ruin gradient matching screenshot
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#120a24');
+      sky.addColorStop(0.55, '#251747');
+      sky.addColorStop(0.78, '#1a1230');
+      sky.addColorStop(1, '#0c0817');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle glowing moon / abyss rift
+      const glow = ctx.createRadialGradient(w * 0.62, h * 0.28, 15, w * 0.62, h * 0.28, 340);
+      glow.addColorStop(0, 'rgba(139, 92, 246, 0.28)');
+      glow.addColorStop(0.5, 'rgba(56, 189, 248, 0.08)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      // Gothic ruin arches silhouette
+      ctx.fillStyle = 'rgba(11, 7, 22, 0.65)';
+      for (let i = 0; i < 6; i++) {
+        const px = 80 + i * 225;
+        ctx.fillRect(px, 120, 44, 420);
+        ctx.beginPath();
+        ctx.arc(px + 112, 200, 90, Math.PI, 0);
+        ctx.lineTo(px + 202, 120);
+        ctx.lineTo(px + 22, 120);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Stone floor
+      const floor = ctx.createLinearGradient(0, GROUND_Y - 30, 0, h);
+      floor.addColorStop(0, '#1e1634');
+      floor.addColorStop(1, '#0b0714');
+      ctx.fillStyle = floor;
+      ctx.fillRect(0, GROUND_Y - 24, w, h - (GROUND_Y - 24));
+
+      // Floor horizon line
+      ctx.strokeStyle = 'rgba(147, 112, 219, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y - 24);
+      ctx.lineTo(w, GROUND_Y - 24);
+      ctx.stroke();
+
+      // 5 Lane markers
+      LANES_X.forEach((lx, i) => {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(lx - 96, GROUND_Y - 20, 192, 54);
+        ctx.fillStyle = 'rgba(196, 181, 253, 0.55)';
+        ctx.font = '700 13px sans-serif';
+        ctx.textAlign = 'center';
+        const label = i === 0 ? '1 · 벽' : i === 4 ? '5 · 벽' : `${i + 1}`;
+        ctx.fillText(label, lx, GROUND_Y + 52);
+        ctx.restore();
+      });
+    }
+
+    function drawUnit(u, isHero) {
+      ctx.save();
+      ctx.translate(u.x + (u.recoil || 0), u.y);
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 56, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bodyColor = isHero ? '#3b4a6b' : '#4a3240';
+      const trimColor = isHero ? '#93c5fd' : '#f87171';
+
+      // Stylized anime warrior / skeleton dummy scaled to 768x1024 proportion
+      ctx.strokeStyle = '#090612';
+      ctx.lineWidth = 3;
+
+      // Cloak / silhouette
+      ctx.fillStyle = isHero ? '#1e293b' : '#2d1b26';
+      ctx.beginPath();
+      ctx.moveTo(-26, -150);
+      ctx.lineTo(26, -150);
+      ctx.lineTo(42, -16);
+      ctx.lineTo(-42, -16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Torso armor
+      ctx.fillStyle = u.flash > 0.1 ? '#ffffff' : bodyColor;
+      ctx.beginPath();
+      ctx.roundRect(-24, -155, 48, 86, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Head / helmet
+      ctx.fillStyle = u.flash > 0.1 ? '#ffffff' : (isHero ? '#cbd5e1' : '#e2d4c8');
+      ctx.beginPath();
+      ctx.arc(0, -178, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Weapon / Shield hint
+      if (isHero) {
+        ctx.fillStyle = '#60a5fa';
+        ctx.beginPath();
+        ctx.roundRect(14, -142, 26, 56, 6);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#d4a373';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-30, -135);
+        ctx.lineTo(-56, -75);
+        ctx.stroke();
+      }
+
+      // Nameplate bar matching game screenshot
+      ctx.fillStyle = 'rgba(15, 10, 28, 0.86)';
+      ctx.strokeStyle = trimColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-64, 14, 128, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 11.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(u.name, 0, 29);
+
+      ctx.restore();
+    }
+
+    function drawPopups(dt) {
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.elapsed += dt * 1000;
+        const t = Math.min(1, p.elapsed / p.duration);
+        const y = p.y - t * 42;
+        ctx.save();
+        ctx.globalAlpha = 1 - t * t;
+        ctx.font = '800 17px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#0b0714';
+        ctx.lineWidth = 4;
+        ctx.strokeText(p.text, p.x, y);
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, p.x, y);
+        ctx.restore();
+        if (t >= 1) popups.splice(i, 1);
+      }
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Smooth unit movement
+      hero.x += (hero.targetX - hero.x) * Math.min(1, dt * 12);
+      enemies.forEach((e) => {
+        e.x += (e.targetX - e.x) * Math.min(1, dt * 12);
+        e.flash = Math.max(0, e.flash - dt * 5);
+        e.recoil *= Math.pow(0.04, dt);
+      });
+
+      updateVfx(dt);
+      const shake = getShakeOffset();
+
+      ctx.save();
+      ctx.translate(shake.x, shake.y);
+      drawBackground();
+      drawUnit(hero, true);
+      enemies.forEach((e) => drawUnit(e, false));
+      renderVfx(ctx);
+      drawPopups(dt);
+      ctx.restore();
+
+      requestAnimationFrame(loop);
+    }
+
+    // Bind UI controls
+    document.getElementById('btnReplay').addEventListener('click', () => {
+      if (selectedCard) triggerCard(selectedCard);
+    });
+    document.getElementById('btnResetPos').addEventListener('click', resetPositions);
+
+    document.querySelectorAll('[data-speed]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-speed]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        getVfxRenderer().timeScale = parseFloat(btn.dataset.speed);
+      });
+    });
+
+    document.getElementById('btnAutoPlay').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+        btn.classList.remove('active');
+        btn.textContent = '자동 순회 재생';
+        return;
+      }
+      btn.classList.add('active');
+      btn.textContent = '■ 순회 중지';
+      let idx = Math.max(0, filteredNames.indexOf(selectedCard));
+      const step = () => {
+        if (!filteredNames.length) return;
+        triggerCard(filteredNames[idx % filteredNames.length]);
+        idx++;
+      };
+      step();
+      autoPlayTimer = setInterval(step, 1700);
+    });
+
+    document.querySelectorAll('#catFilters button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#catFilters button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        renderCardList();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderCardList);
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement?.tagName === 'INPUT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (selectedCard) triggerCard(selectedCard);
+      } else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        if (!filteredNames.length) return;
+        const cur = filteredNames.indexOf(selectedCard);
+        const next = e.code === 'ArrowDown'
+          ? (cur + 1) % filteredNames.length
+          : (cur - 1 + filteredNames.length) % filteredNames.length;
+        triggerCard(filteredNames[next]);
+        const activeEl = cardListEl.querySelector(`[data-name="${CSS.escape(filteredNames[next])}"]`);
+        activeEl?.scrollIntoView({ block: 'nearest' });
+      }
+    });
+
+    // Sprite inspector modal
+    const modal = document.getElementById('spriteModal');
+    const spriteGrid = document.getElementById('spriteGrid');
+    document.getElementById('btnInspect').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('btnCloseModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+    document.getElementById('btnToggleBg').addEventListener('click', () => {
+      spriteGrid.querySelectorAll('.sprite-card').forEach((c) => c.classList.toggle('checker'));
+    });
+
+    // Initialize
+    async function boot() {
+      try {
+        config = await initVfx({ configUrl: './assets/vfx/vfx_config.json' });
+        cardNames = Object.keys(config.cards);
+        statusText.textContent = `로드 완료 · 스프라이트 ${Object.keys(config.sprites).length}종 / 카드 ${cardNames.length}장`;
+
+        spriteGrid.innerHTML = Object.entries(config.sprites)
+          .map(([id, meta]) => `
+            <div class="sprite-card">
+              <img src="./${meta.path}" alt="${id}" />
+              <div class="sname">${id}.png</div>
+            </div>
+          `).join('');
+
+        renderCardList();
+        triggerCard('강철 베기');
+      } catch (err) {
+        errorBanner.style.display = 'block';
+        errorBanner.innerHTML = `
+          <strong>에셋 로드 오류:</strong> ${err.message}<br/>
+          브라우저에서 <code>file://</code>로 직접 열면 ES Module/JSON 로드가 차단될 수 있습니다.<br/>
+          VS Code <strong>Live Server</strong>, <code>python3 -m http.server 8000</code>, 또는 <strong>GitHub Pages</strong> 환경에서 열어주세요.
+        `;
+        statusText.textContent = '로드 실패 (로컬 서버 필요)';
+      }
+      requestAnimationFrame(loop);
+    }
+
+    boot();
+  </script>
+</body>
+</html>

@@ -11,7 +11,7 @@ import {
   detachCardInteraction
 } from "./cardInteraction.js";
 import { fitCardsInContainer } from "./cardTextFit.js";
-import { playCombatFxSequence, clearCombatFxTimers } from "./combatFx.js";
+import { playCombatFxSequence, clearCombatFxTimers, syncVfxCanvasLoop } from "./combatFx.js";
 import { bindHeroLayerLoaders } from "./heroLayerRenderer.js";
 import { mountModularCanvases } from "./modularCharacterBridge.js";
 import { soundFx } from "../soundFx.js";
@@ -23,7 +23,7 @@ let logDrawerOpen = false;
 let tileInspectedUidMap = new Map();
 
 export function detachCombatListeners() {
-  clearCombatFxTimers();
+  clearCombatFxTimers(true);
   detachCardInteraction();
 }
 
@@ -520,6 +520,7 @@ export function renderCombat({
     lastPlayedFxSeq = 0;
     logDrawerOpen = false;
     tileInspectedUidMap.clear();
+    clearCombatFxTimers(true);
   }
 
   const { player, run, data } = combat;
@@ -579,7 +580,7 @@ export function renderCombat({
       <div class="combat-arena-layer">
 
         <div id="cb-drop-zone" class="cb-drop-zone hidden" aria-hidden="true"></div>
-        <div id="cb-vfx-layer" class="cb-vfx-layer" aria-hidden="true"></div>
+        <div id="cb-vfx-layer" class="cb-vfx-layer" aria-hidden="true"><canvas id="cb-vfx-canvas" class="cb-vfx-canvas"></canvas></div>
 
         <header class="cb-top-hud">
           <div class="cb-torch-box ${darkWarn ? "danger" : ""}" title="횃불 30% 이하 시 적 행동 예고 은폐">
@@ -1325,6 +1326,8 @@ export function renderCombat({
   requestAnimationFrame(() => fitCardsInContainer(root));
   if (fx) {
     requestAnimationFrame(() => playCombatFxSequence({ root, fx, combat }));
+  } else {
+    requestAnimationFrame(() => syncVfxCanvasLoop(root));
   }
 
   prevHandUids = currentUids;

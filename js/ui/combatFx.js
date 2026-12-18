@@ -5,13 +5,204 @@
  * - 순수 GPU transform/opacity + 경량 인라인 SVG 오버레이 (고부하 블러 필터 0)
  */
 import { soundFx } from "../soundFx.js";
+import {
+  initVfx,
+  mergeVfxConfig,
+  playCardVfx,
+  updateVfx,
+  renderVfx,
+  getShakeOffset,
+  getVfxRenderer
+} from "../vfxRenderer.js";
+
+let vfxInitPromise = null;
+let vfxRafId = null;
+let vfxLastTs = 0;
+let activeCanvasRoot = null;
+
+export function ensureVfxInitialized() {
+  if (!vfxInitPromise) {
+    vfxInitPromise = initVfx({
+      configUrl: "./assets/vfx/vfx_config.json",
+      basePath: "./",
+      scale: 1.0
+    }).catch((err) => {
+      console.warn("[combatFx] VFX config init fallback:", err);
+      return null;
+    });
+  }
+  return vfxInitPromise;
+}
+
+export function registerAdditionalVfxPatch(patchUrlOrObj) {
+  return ensureVfxInitialized().then(async () => {
+    let data = patchUrlOrObj;
+    if (typeof patchUrlOrObj === "string") {
+      const res = await fetch(patchUrlOrObj);
+      if (!res.ok) return null;
+      data = await res.json();
+    }
+    await mergeVfxConfig(data);
+    return data;
+  });
+}
+
+function stopVfxCanvasLoop(clearRenderer = false) {
+  if (vfxRafId !== null) {
+    cancelAnimationFrame(vfxRafId);
+    vfxRafId = null;
+  }
+  if (activeCanvasRoot) {
+    const vp = activeCanvasRoot.querySelector(".combat-viewport");
+    if (vp && vp.dataset.vfxShaking === "1") {
+      vp.style.transform = "";
+      delete vp.dataset.vfxShaking;
+    }
+  }
+  if (clearRenderer) {
+    try {
+      getVfxRenderer().clear();
+    } catch {}
+  }
+}
+
+function resizeVfxCanvasToLayer(canvas, layerEl) {
+  if (!canvas || !layerEl) return false;
+  const r = layerEl.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width));
+  const h = Math.max(1, Math.round(r.height));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  return w > 1 && h > 1;
+}
+
+function startVfxCanvasLoop(rootEl) {
+  if (!rootEl) return;
+  activeCanvasRoot = rootEl;
+  const renderer = getVfxRenderer();
+  if (!renderer.isActive && renderer.shakes.length === 0) return;
+
+  if (vfxRafId !== null) {
+    cancelAnimationFrame(vfxRafId);
+    vfxRafId = null;
+  }
+  vfxLastTs = performance.now();
+
+  const step = (now) => {
+    const dt = Math.min(0.05, Math.max(0.001, (now - vfxLastTs) / 1000));
+    vfxLastTs = now;
+
+    const layerEl = activeCanvasRoot && activeCanvasRoot.querySelector("#cb-vfx-layer");
+    const canvas = activeCanvasRoot && activeCanvasRoot.querySelector("#cb-vfx-canvas");
+    const vp = activeCanvasRoot && activeCanvasRoot.querySelector(".combat-viewport");
+
+    if (!layerEl || !canvas || !canvas.isConnected) {
+      vfxRafId = null;
+      return;
+    }
+
+    resizeVfxCanvasToLayer(canvas, layerEl);
+    updateVfx(dt);
+
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      renderVfx(ctx);
+    }
+
+    if (vp) {
+      const sh = getShakeOffset();
+      if (Math.abs(sh.x) > 0.15 || Math.abs(sh.y) > 0.15) {
+        vp.style.transform = `translate3d(${sh.x.toFixed(1)}px, ${sh.y.toFixed(1)}px, 0)`;
+        vp.dataset.vfxShaking = "1";
+      } else if (vp.dataset.vfxShaking === "1") {
+        vp.style.transform = "";
+        delete vp.dataset.vfxShaking;
+      }
+    }
+
+    if (renderer.isActive || renderer.shakes.length > 0) {
+      vfxRafId = requestAnimationFrame(step);
+    } else {
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (vp && vp.dataset.vfxShaking === "1") {
+        vp.style.transform = "";
+        delete vp.dataset.vfxShaking;
+      }
+      vfxRafId = null;
+    }
+  };
+
+  vfxRafId = requestAnimationFrame(step);
+}
+
+export function syncVfxCanvasLoop(rootEl) {
+  const renderer = getVfxRenderer();
+  if (renderer && (renderer.isActive || renderer.shakes.length > 0)) {
+    startVfxCanvasLoop(rootEl);
+  }
+}
+
+function getUnitFootPivot(layerEl, rootEl, tileIdx, { isPlayer = false, enemyUid = null } = {}) {
+  const layerRect = layerEl.getBoundingClientRect();
+  if (layerRect.width <= 0 || layerRect.height <= 0) return null;
+
+  let unitEl = null;
+  if (isPlayer) {
+    unitEl = rootEl.querySelector(".stage-unit.player-unit");
+  } else if (enemyUid) {
+    unitEl = rootEl.querySelector(`[data-enemy-uid="${CSS.escape(enemyUid)}"]`);
+  }
+
+  if (unitEl) {
+    const figEl = unitEl.querySelector(".unit-figure-wrap") || unitEl;
+    const r = figEl.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      return {
+        x: r.left + r.width * 0.5 - layerRect.left,
+        y: r.bottom - layerRect.top,
+        figH: r.height,
+        w: r.width
+      };
+    }
+  }
+
+  const slotEl = rootEl.querySelector(`.floor-slot[data-tile="${tileIdx}"]`);
+  if (!slotEl) return null;
+  const r = slotEl.getBoundingClientRect();
+  return {
+    x: r.left + r.width * 0.5 - layerRect.left,
+    y: r.bottom - layerRect.top - Math.min(24, r.height * 0.08),
+    figH: Math.max(110, r.height * 0.72),
+    w: r.width
+  };
+}
+
+function getWallEdgeX(layerEl, rootEl, facing) {
+  const layerRect = layerEl.getBoundingClientRect();
+  const edgeTile = facing < 0 ? 0 : 5;
+  const slotEl = rootEl.querySelector(`.floor-slot[data-tile="${edgeTile}"]`);
+  if (slotEl) {
+    const r = slotEl.getBoundingClientRect();
+    return facing < 0
+      ? Math.max(16, r.left - layerRect.left + 12)
+      : Math.min(layerRect.width - 16, r.right - layerRect.left - 12);
+  }
+  return facing < 0 ? 24 : Math.max(24, layerRect.width - 24);
+}
+
 
 let fxTimers = [];
 let fxAudioCtx = null;
 
-export function clearCombatFxTimers() {
+export function clearCombatFxTimers(clearCanvas = false) {
   fxTimers.forEach((id) => clearTimeout(id));
   fxTimers = [];
+  if (clearCanvas) {
+    stopVfxCanvasLoop(true);
+  }
 }
 
 function scheduleFx(fn, delayMs) {
@@ -450,6 +641,151 @@ export function playCombatFxSequence({ root, fx, combat }) {
     const wallHits = Array.isArray(fx.fxWallHits) ? fx.fxWallHits : [];
     const kills = Array.isArray(fx.fxKills) ? fx.fxKills : [];
     const isProjectile = kind === "arrow" || kind === "bolt" || kind === "dagger_throw";
+
+    // A-0) Canvas 2D 스프라이트 VFX 패치(vfx_config.json)에 등록된 카드면 최우선 적용!
+    const vfxRenderer = getVfxRenderer();
+    const lookupName = fx.cardName
+      ? (fx.cardSignature ? `${fx.cardName} [고유]` : fx.cardName)
+      : "";
+    const hasCustomCanvasVfx = Boolean(vfxRenderer && lookupName && vfxRenderer.resolveCard(lookupName));
+    const vfxCanvas = root.querySelector("#cb-vfx-canvas");
+
+    if (hasCustomCanvasVfx && vfxCanvas) {
+      resizeVfxCanvasToLayer(vfxCanvas, layerEl);
+
+      const movedSelf = typeof fx.playerPosBefore === "number" && typeof fx.playerPosAfter === "number" && fx.playerPosBefore !== fx.playerPosAfter;
+      const casterFoot =
+        movedSelf && (kind !== "block" && kind !== "heal" && kind !== "buff")
+          ? getUnitFootPivot(layerEl, root, fx.playerPosBefore, { isPlayer: false }) || getUnitFootPivot(layerEl, root, fx.playerPosAfter, { isPlayer: true })
+          : getUnitFootPivot(layerEl, root, fx.playerPosAfter ?? (combat && combat.player ? combat.player.pos : 1), { isPlayer: true });
+
+      const uniqueTargets = [];
+      const seenT = new Set();
+      hits.forEach((h) => {
+        const key = h.targetUid || `t_${h.tile}`;
+        if (!seenT.has(key)) {
+          seenT.add(key);
+          uniqueTargets.push({ uid: h.targetUid, tile: h.tile });
+        }
+      });
+      if (uniqueTargets.length === 0 && Array.isArray(fx.affectedTiles)) {
+        fx.affectedTiles.forEach((tIdx) => {
+          const key = `t_${tIdx}`;
+          if (!seenT.has(key)) {
+            seenT.add(key);
+            uniqueTargets.push({ uid: null, tile: tIdx });
+          }
+        });
+      }
+
+      const targetFootList = uniqueTargets
+        .map((ut) => getUnitFootPivot(layerEl, root, ut.tile, { enemyUid: ut.uid }))
+        .filter(Boolean);
+
+      const refH = (casterFoot && casterFoot.figH) || (targetFootList[0] && targetFootList[0].figH) || 190;
+      const dynScale = Math.max(0.48, Math.min(1.22, refH / 215));
+      const facing =
+        targetFootList[0] && casterFoot && targetFootList[0].x !== casterFoot.x
+          ? Math.sign(targetFootList[0].x - casterFoot.x)
+          : 1;
+      const wallX = getWallEdgeX(layerEl, root, facing);
+
+      const hitsByTargetIdx = new Map();
+      hits.forEach((h) => {
+        const tIdx = Math.max(0, uniqueTargets.findIndex((ut) => (ut.uid && h.targetUid ? ut.uid === h.targetUid : ut.tile === h.tile)));
+        if (!hitsByTargetIdx.has(tIdx)) hitsByTargetIdx.set(tIdx, []);
+        hitsByTargetIdx.get(tIdx).push(h);
+      });
+      const shownHits = new Set();
+
+      const emitHitFeedback = (h, visualIdx = 0) => {
+        if (!h || shownHits.has(h)) return;
+        shownHits.add(h);
+        const targetPt = getTileCenter(layerEl, root, h.tile, h.targetUid);
+        playImpactSfx(kind, tempo, h.isCrit);
+        pulseUnitHitFlash(root, h.targetUid, tempo);
+        if (targetPt) {
+          const jx = hits.length > 1 ? ((visualIdx % 3) - 1) * 18 : 0;
+          const jy = hits.length > 1 ? -visualIdx * 10 : 0;
+          const popText =
+            h.dmg > 0
+              ? h.isCrit
+                ? `💥 -${h.dmg}!`
+                : h.isIgnoreBlock
+                ? `⚡ -${h.dmg}`
+                : `-${h.dmg}`
+              : h.blocked > 0
+              ? `🛡️-${h.blocked}`
+              : "";
+          const popKind = h.isCrit
+            ? "crit"
+            : h.isIgnoreBlock
+            ? "pierce"
+            : h.dmg > 0
+            ? tempo === "heavy" && h.dmg >= 14
+              ? "heavy-dmg"
+              : "dmg"
+            : "block";
+          spawnFloatingPopup(layerEl, targetPt, popText, popKind, jx, jy);
+        }
+      };
+
+      const handle = playCardVfx(lookupName, casterFoot || { x: 260, y: 240 }, targetFootList, {
+        scale: dynScale,
+        facing,
+        wallX,
+        onHit: ({ targetIndex, hitIndex }) => {
+          const tIdx = targetIndex >= 0 ? targetIndex : 0;
+          const bucket = hitsByTargetIdx.get(tIdx) || hitsByTargetIdx.get(0) || [];
+          const nextHit = bucket.find((item) => !shownHits.has(item));
+          if (nextHit) {
+            emitHitFeedback(nextHit, hitIndex || 0);
+          } else if (hits.length === 0) {
+            playImpactSfx(kind, tempo, false);
+          }
+        }
+      });
+
+      if (handle) {
+        startVfxCanvasLoop(root);
+
+        if (hits.length === 0) {
+          playImpactSfx(kind, tempo, false);
+        }
+
+        if (hits.length > 0) {
+          const fallbackStart = Math.min(260, Math.round((handle.durationMs || 520) * 0.24));
+          hits.forEach((h, idx) => {
+            scheduleFx(() => emitHitFeedback(h, idx), fallbackStart + idx * staggerMs);
+          });
+        }
+
+        if (fx.playerPopup && playerPt) {
+          spawnFloatingPopup(layerEl, playerPt, fx.playerPopup, fx.playerPopupKind || "block", 0, -6);
+        }
+
+        if (wallHits.length > 0) {
+          const wallDelay = Math.min(340, Math.round((handle.durationMs || 600) * 0.42));
+          scheduleFx(() => {
+            playImpactSfx("wall", "heavy", true);
+            wallHits.forEach((wh) => {
+              const pt = getTileCenter(layerEl, root, wh.tile, wh.targetUid);
+              if (pt && wh.dmg > 0) {
+                spawnFloatingPopup(layerEl, pt, `💥 벽 충돌 -${wh.dmg}`, "crit", 0, -24);
+              }
+            });
+          }, wallDelay);
+        }
+
+        if (kills.length > 0) {
+          const killDelay = Math.min(440, Math.round((handle.durationMs || 600) * 0.55));
+          scheduleFx(() => {
+            playImpactSfx("kill", "heavy", true);
+          }, killDelay);
+        }
+        return;
+      }
+    }
 
     if (hits.length > 0) {
       // 타겟별 히트 시차 계산 (다단 연타 시 탁-탁-탁!)

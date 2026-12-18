@@ -1,10 +1,28 @@
 {
-  "currentVersion": "v0.76",
+  "currentVersion": "v0.77",
   "releases": [
+    {
+      "version": "v0.77",
+      "date": "2026-12-18",
+      "tag": "LATEST",
+      "title": "철갑 용병(파이터) 전용 Canvas 2D 고화질 스프라이트 VFX 패치 1탄 적용 (30종 전 카드 · 8종 스프라이트)",
+      "summary": "OATH_VFX_Patch1_Fighter 패키지의 Canvas 2D VFX 렌더러(vfxRenderer.js), 파이터 전용 512px 이펙트 스프라이트 8종, 전 30종 카드(일반 25종 + 고유 5종) 맞춤 연출 설정을 전투 화면에 완전 통합했습니다.",
+      "sections": [
+        {
+          "category": "💥 Canvas 2D 스프라이트 VFX 엔진 통합 (js/vfxRenderer.js, assets/vfx/vfx_config.json, assets/vfx/fighter/*.png)",
+          "items": [
+            "파이터 전용 8종 고화질 VFX 스프라이트(steel_slash, pierce_thrust, grapple_chain, throwing_axe, earth_crush, iron_barrier, thorn_bulwark, warcry_aura) 및 전 30종 카드(고유 5종 포함) 시퀀스 설정 적용",
+            "전투 아레나에 전용 Canvas 오버레이(#cb-vfx-canvas)를 배치해 모바일 가로/데스크톱 해상도에 맞춰 캐릭터 발밑 피벗과 스케일을 자동 보정하며, 카메라 흔들림·비네팅·화면 섬광·충격파 링·파티클을 60fps로 실시간 렌더링",
+            "vfxRenderer의 onHit 타이밍에 맞춰 적 히트 플래시·대미지 팝업·WebAudio 타격음을 정밀 동기화하고, 부팅 시 백그라운드 자동 프리로드 적용",
+            "나머지 5직업은 기존 SVG VFX가 정상 유지되며, 추후 패치 2~6(도적·성직자·마법사·레인저·바바리안)을 mergeVfxConfig()로 즉시 확장할 수 있는 구조 완비"
+          ]
+        }
+      ]
+    },
     {
       "version": "v0.76",
       "date": "2026-12-18",
-      "tag": "LATEST",
+      "tag": "UX",
       "title": "전투 타격감 · 무기별 템포 모션(단검·레이피어 쾌속 / 중무기·마법 묵직) · 속성별 SVG 이펙트 & WebAudio 타격음",
       "summary": "단검과 레이피어는 빠르고 경쾌한 템포(0.21초 · 68ms 연타)로, 나머지 모든 무기·활·석궁·마법·성마법은 예비 동작과 강한 반동이 강조된 묵직한 템포(0.44초 · 118ms 연타)로 분화하고, 무기·속성별 GPU SVG 이펙트·다단 연타 시차 팝업·3단계 화면 흔들림·절차적 WebAudio 타격음을 구현했습니다.",
       "sections": [
