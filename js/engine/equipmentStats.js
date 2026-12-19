@@ -590,6 +590,7 @@ export function getActiveWeaponResonances(profile, data) {
     dualDaggers: false,
     daggerCrossbow: false,
     rapierCrossbow: false,
+    rapierDagger: false,
     maceShield: false,
     holyStaff: false,
     bow: false,
@@ -710,6 +711,15 @@ export function getActiveWeaponResonances(profile, data) {
       icon: "☠️",
       label: "레이피어·석궁 독",
       desc: "모든 중독 부여량 +1, 중독 상태 적에게 가하는 공격이 적 방어도 50% 관통."
+    });
+  }
+  if ((mainIsRapier && offIsDagger) || (mainIsDagger && offIsRapier)) {
+    res.rapierDagger = true;
+    res.badges.push({
+      key: "rapierDagger",
+      icon: "🤺",
+      label: "레이피어·단검 결투",
+      desc: "1~2칸 공격 피해 +1, 방어 카드 사용 시 이번 턴 다음 공격 피해 +3 (턴당 1회)."
     });
   }
 

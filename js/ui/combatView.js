@@ -261,6 +261,42 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: `공격 카드 사용 시 적에게 중독 ${unit.poisonCoat}을(를) 추가로 부여합니다.`
       });
     }
+    if ((unit.extraLowCostHits || 0) > 0) {
+      entries.push({
+        key: "extraLowCostHits",
+        kind: "buff",
+        shape: "diamond",
+        fill: "#4c1d95",
+        stroke: "#d8b4fe",
+        val: `+${unit.extraLowCostHits}타`,
+        name: `그림자 춤 (+${unit.extraLowCostHits}타)`,
+        desc: `이번 턴 다음에 사용하는 0~1코스트 공격 카드의 타격 횟수가 +${unit.extraLowCostHits}회 증가합니다.`
+      });
+    }
+    if ((unit.decoyCounter || 0) > 0) {
+      entries.push({
+        key: "decoyCounter",
+        kind: "buff",
+        shape: "circle",
+        fill: "#3b0764",
+        stroke: "#c084fc",
+        val: `${unit.decoyCounter}`,
+        name: `그림자 분신 (${unit.decoyCounter}회)`,
+        desc: `적의 공격을 받으면 분신이 터져 공격한 적에게 중독 +2 & 약화 1턴을 반격합니다.`
+      });
+    }
+    if ((unit.nextAttackPoisonBonus || 0) > 0) {
+      entries.push({
+        key: "nextAttackPoisonBonus",
+        kind: "buff",
+        shape: "hex",
+        fill: "#14532d",
+        stroke: "#bef264",
+        val: `☠+${unit.nextAttackPoisonBonus}`,
+        name: `레이피어 응수 (독 +${unit.nextAttackPoisonBonus})`,
+        desc: `이번 턴 다음 1~2칸 공격 카드에 중독 +${unit.nextAttackPoisonBonus}을(를) 추가로 부여합니다.`
+      });
+    }
     if (unit.permPoisonCoat > 0 || unit.permDrawBonus > 0) {
       entries.push({
         key: "nightShroud",

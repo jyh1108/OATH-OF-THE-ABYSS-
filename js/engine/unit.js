@@ -29,6 +29,9 @@ export class Unit {
     this.stealth = 0;
     this.poison = 0;
     this.poisonCoat = 0;
+    this.extraLowCostHits = 0;
+    this.decoyCounter = 0;
+    this.nextAttackPoisonBonus = 0;
     this.burn = 0;
     this.mark = 0;
     this.runeCharge = 0;

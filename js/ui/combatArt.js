@@ -668,7 +668,25 @@ const CARD_ART_ID_MAP = {
   momentum_stride:      { file: "card_move_dash.jpg",           pos: "50% 34%" },
   heavy_windup:         { file: "card_iron_warcry.jpg",         pos: "50% 30%" },
   twin_heave:           { file: "card_iron_cleave.jpg",         pos: "50% 34%" },
-  greatsword_arc:       { file: "card_iron_whirlwind.jpg",      pos: "50% 44%" }
+  greatsword_arc:       { file: "card_iron_whirlwind.jpg",      pos: "50% 44%" },
+
+  // v0.87 그림자 약탈자(도적) 빌드 확장 신규 카드 16종 아트워크 매핑
+  hidden_shiv:      { file: "card_rogue_dagger_flurry.jpg",    pos: "50% 34%" },
+  twin_cut:         { file: "card_rogue_dagger_flurry.jpg",    pos: "48% 42%" },
+  shadow_dance:     { file: "card_rogue_phantom.jpg",          pos: "50% 34%" },
+  blade_tempo:      { file: "card_rogue_abyss_assassinate.jpg",pos: "50% 38%" },
+  torch_snuff:      { file: "card_rogue_night_shroud.jpg",     pos: "50% 38%" },
+  pickpocket_slash: { file: "card_rogue_prep.jpg",             pos: "50% 42%" },
+  phantom_decoy:    { file: "card_rogue_night_shroud.jpg",     pos: "46% 42%" },
+  eclipse_ambush:   { file: "card_rogue_abyss_assassinate.jpg",pos: "50% 42%" },
+  rapier_riposte:   { file: "card_rogue_prep.jpg",             pos: "48% 36%" },
+  rapier_lunge:     { file: "card_rogue_venom_thrust.jpg",     pos: "50% 40%" },
+  venom_contagion:  { file: "card_rogue_plague_eclipse.jpg",   pos: "50% 42%" },
+  corrosive_serum:  { file: "card_rogue_toxin_burst.jpg",      pos: "50% 44%" },
+  bolas_shot:       { file: "card_rogue_bolt_harass.jpg",      pos: "50% 44%" },
+  recoil_bolt:      { file: "card_rogue_venom_volley.jpg",     pos: "50% 42%" },
+  wire_snare:       { file: "card_rogue_shadow_barrage.jpg",   pos: "50% 44%" },
+  shadow_crossfire: { file: "card_rogue_shadow_barrage.jpg",   pos: "50% 40%" }
 };
 
 const ALL_CARD_ART_SRCS = Array.from(
