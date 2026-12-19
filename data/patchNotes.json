@@ -1,10 +1,27 @@
 {
-  "currentVersion": "v0.91",
+  "currentVersion": "v0.92",
   "releases": [
+    {
+      "version": "v0.92",
+      "date": "2026-12-19",
+      "tag": "LATEST",
+      "title": "심연 추적자(레인저) 확장 16종 카드 Canvas 2D VFX 적용 (전 234종 100% · 64종 스프라이트)",
+      "summary": "OATH_VFX_Patch_v0.92_Ranger16 패키지의 레인저 신규 4종 스프라이트와 v0.91에서 추가된 심연 추적자 확장 16종 카드 전용 VFX를 병합해, 현재 게임 내 전체 234종 카드(64종 스프라이트)의 Canvas 2D VFX를 100% 완성했습니다.",
+      "sections": [
+        {
+          "category": "🏹 심연 추적자 확장 16종 Canvas 2D VFX 통합 (js/vfxRenderer.js, assets/vfx/vfx_config.json, assets/vfx/ranger/*.png)",
+          "items": [
+            "레인저 신규 고화질 VFX 스프라이트 4종 추가 (arrow_cyclone, siege_shield_breaker, bounty_bullseye, bramble_snare_net) — 총 64종 512px 스프라이트 완비",
+            "심연 추적자 확장 16종 카드 전용 VFX 전면 매칭 완료 (활 연사·카이팅 4종: 바람의 시위·질풍 사격·곡사 도약·화살 폭풍의 서곡 / 양손석궁·공성 저격 4종: 저격수 호흡·중량 볼트 장전·장거리 저격·공성 관통 사격 / 표식·현상금 4종: 매의 정찰·표식 추적 사격·현상금 사냥·급소 일제 표식 / 덫·올가미·벽 충돌 4종: 가시 덩굴 덫·반격 올가미·충격파 볼트·사냥터 봉쇄)",
+            "기존 218종 카드 VFX와 완전 병합되어 게임 내 모든 234종 카드가 100% Canvas 2D VFX로 재생"
+          ]
+        }
+      ]
+    },
     {
       "version": "v0.91",
       "date": "2026-12-19",
-      "tag": "LATEST",
+      "tag": "BALANCE",
       "title": "심연 추적자(레인저) 빌드 특화 신규 카드 16종 추가 (활 연사·카이팅 / 양손석궁·공성 저격 / 표식·현상금 / 덫·벽충돌)",
       "summary": "심연 추적자의 4대 빌드(활 연사·카이팅, 양손석궁·공성 장전 저격, 표식 유지·현상금 사냥, 덫·올가미·벽 충돌 제어)를 더 전략적이고 개성 있게 구성할 수 있도록 신규 카드 16종을 추가했습니다.",
       "sections": [

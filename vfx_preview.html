@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OATH OF THE ABYSS — 전체 218장 전투 VFX 실시간 테스트 뷰어 (v0.89 클레릭 신규 16종)</title>
+  <title>OATH OF THE ABYSS — 전체 234장 전투 VFX 실시간 테스트 뷰어 (v0.92 레인저 신규 16종)</title>
   <style>
     :root {
       --bg-deep: #0b0714;
@@ -176,7 +176,7 @@
   <header>
     <div class="brand">
       <h1>OATH OF THE ABYSS · 전체 169장 전투 VFX 뷰어</h1>
-      <span class="badge">v0.89 패치 · 클레릭 신규 16종 추가 (총 218장 / 60종 스프라이트)</span>
+      <span class="badge">v0.92 패치 · 레인저 신규 16종 추가 (총 234장 / 64종 스프라이트)</span>
     </div>
     <div class="controls">
       <button id="btnReplay" class="primary">▶ 다시 재생 (Space)</button>
@@ -197,7 +197,7 @@
         <div class="stage-overlay">
           <div class="now-playing">
             <div id="npTitle" class="title">카드를 선택해 이펙트를 재생하세요</div>
-            <div id="npDesc" class="desc">5칸 레인 전투 · 전체 6직업 + 공용/저주 218장 (파이터 47 · 도적 44 · 성직자 43) 실시간 테스트 지원</div>
+            <div id="npDesc" class="desc">5칸 레인 전투 · 전체 6직업 + 공용/저주 234장 (파이터 47 · 도적 44 · 성직자 43 · 레인저 43) 실시간 테스트 지원</div>
           </div>
           <div class="hint-pill">Space: 재생 · ↑↓: 이전/다음 카드</div>
         </div>
@@ -215,13 +215,13 @@
           <button data-cls="wizard">마법사(27)</button>
           <button data-cls="common_curse">공용·저주(3)</button>
           <button data-cls="barbarian">바바리안(27)</button>
-          <button data-cls="ranger">레인저(27)</button>
-          <button data-cls="cleric" class="active">성직자(43)</button>
+          <button data-cls="ranger" class="active">레인저(43)</button>
+          <button data-cls="cleric">성직자(43)</button>
           <button data-cls="rogue">도적(44)</button>
           <button data-cls="fighter">파이터(47)</button>
-          <button data-cls="ALL">전체(218)</button>
+          <button data-cls="ALL">전체(234)</button>
         </div>
-        <input id="searchInput" class="search-box" type="text" placeholder="218장 카드 이름 또는 효과 검색..." />
+        <input id="searchInput" class="search-box" type="text" placeholder="234장 카드 이름 또는 효과 검색..." />
         <div class="filter-row" id="catFilters">
           <button data-cat="ALL" class="active">전체</button>
           <button data-cat="공격">공격</button>
@@ -300,7 +300,7 @@
     let cardNames = [];
     let filteredNames = [];
     let selectedCard = null;
-    let activeClass = 'cleric';
+    let activeClass = 'ranger';
     let activeCat = 'ALL';
     let autoPlayTimer = null;
     let resetTimer = null;
@@ -359,8 +359,9 @@
         affectedEnemies = [...enemies];
         targetPositions = affectedEnemies.map((e) => ({ x: LANES_X[e.lane], y: e.y }));
       } else {
+        const isFarRange = card.description.includes('3~4');
         const isLongRange = (card.class === 'ranger' || card.class === 'wizard' || card.class === 'rogue' || card.class === 'cleric') && (card.description.includes('2~4') || card.description.includes('2~3'));
-        const targetEnemy = isLongRange ? enemies[1] : enemies[0];
+        const targetEnemy = isFarRange ? enemies[2] : isLongRange ? enemies[1] : enemies[0];
         affectedEnemies = [targetEnemy];
         targetPositions = [{ x: LANES_X[targetEnemy.lane], y: targetEnemy.y }];
       }
@@ -406,7 +407,7 @@
       } else if (card.description.includes('횃불') && card.description.includes('소모')) {
         spawnPopup(casterPos.x, casterPos.y - 245, '횃불 -6% (암전)', '#c084fc');
       }
-      const goldMatch = card.description.match(/골드\s*(\d+G)/);
+      const goldMatch = card.description.match(/골드\s*\+?(\d+G)/);
       if (goldMatch) {
         setTimeout(() => spawnPopup(casterPos.x, casterPos.y - 220, `+${goldMatch[1]} 약탈!`, '#fde047'), 160);
       }
@@ -887,7 +888,7 @@
       if (!config) return;
       let entries;
       if (activeClass === 'ALL') {
-        modalTitle.textContent = '전체 슬라이싱 스프라이트 60종 (512×512 투명 PNG)';
+        modalTitle.textContent = '전체 슬라이싱 스프라이트 64종 (512×512 투명 PNG)';
         entries = Object.entries(config.sprites);
       } else if (activeClass === 'wizard' || activeClass === 'common_curse') {
         modalTitle.textContent = '심연의 룬술사(마법사) + 공용/저주 슬라이싱 스프라이트 8종 (512×512 투명 PNG)';
@@ -927,7 +928,7 @@
 
         renderCardList();
         renderSpriteModal();
-        triggerCard('성화 연소');
+        triggerCard('공성 관통 사격');
       } catch (err) {
         errorBanner.style.display = 'block';
         errorBanner.innerHTML = `
