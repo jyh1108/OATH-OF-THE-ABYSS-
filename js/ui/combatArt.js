@@ -722,7 +722,25 @@ const CARD_ART_ID_MAP = {
   briar_snare_trap:      { file: "card_hunter_bear_trap.jpg",        pos: "50% 42%" },
   counter_snare:         { file: "card_hunter_bear_trap.jpg",        pos: "48% 46%" },
   concussive_wall_bolt:  { file: "card_hunter_shield_pierce.jpg",    pos: "50% 42%" },
-  hunting_ground_lock:   { file: "card_hunter_arrow_rain.jpg",       pos: "48% 44%" }
+  hunting_ground_lock:   { file: "card_hunter_arrow_rain.jpg",       pos: "48% 44%" },
+
+  // v0.93 핏빛 서약자(바바리안) 빌드 확장 신규 카드 16종 아트워크 매핑
+  frenzy_dash:          { file: "card_blood_berserker.jpg",    pos: "50% 34%" },
+  berserk_double_chop:  { file: "card_blood_fury_axe.jpg",     pos: "50% 36%" },
+  rage_vent:            { file: "card_blood_whirlwind.jpg",    pos: "50% 42%" },
+  blood_rage_cleave:    { file: "card_blood_guillotine.jpg",   pos: "50% 40%" },
+  pain_surge:           { file: "card_blood_thirst.jpg",       pos: "50% 38%" },
+  blood_grit:           { file: "card_blood_barrier.jpg",      pos: "50% 42%" },
+  scar_retaliation:     { file: "card_blood_barrier.jpg",      pos: "48% 36%" },
+  crimson_desperation:  { file: "card_blood_execute.jpg",      pos: "50% 36%" },
+  blood_hook_lash:      { file: "card_blood_scythe_sweep.jpg", pos: "48% 42%" },
+  artery_slice:         { file: "card_blood_scythe.jpg",       pos: "50% 36%" },
+  hemorrhage_burst:     { file: "card_blood_execute.jpg",      pos: "52% 40%" },
+  crimson_reaper_dance: { file: "card_blood_moon_cleave.jpg",  pos: "50% 40%" },
+  sanguine_sip:         { file: "card_blood_life_drain.jpg",   pos: "50% 38%" },
+  blood_ward_reap:      { file: "card_blood_scythe.jpg",       pos: "48% 42%" },
+  crimson_transfusion:  { file: "card_blood_chalice.jpg",      pos: "50% 40%" },
+  vampiric_frenzy:      { file: "card_blood_life_drain.jpg",   pos: "52% 42%" }
 };
 
 const ALL_CARD_ART_SRCS = Array.from(

@@ -417,6 +417,18 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: `이번 전투 동안 모든 공격 카드의 피해가 +${unit.rage} 증가합니다. (최대 ${unit.maxRage || 8}스택)`
       });
     }
+    if ((unit.bloodCounter || 0) > 0) {
+      entries.push({
+        key: "bloodCounter",
+        kind: "buff",
+        shape: "diamond",
+        fill: "#881337",
+        stroke: "#fb7185",
+        val: `${unit.bloodCounter}`,
+        name: `피의 반격 (${unit.bloodCounter}회)`,
+        desc: `적의 공격을 받으면 반격해 공격한 적에게 출혈 +3을 부여하고 광폭 +1을 얻습니다.`
+      });
+    }
     if (unit.permSelfHarmBlock > 0 || unit.permSelfHarmNextAtk > 0) {
       entries.push({
         key: "berserkerAvatar",
