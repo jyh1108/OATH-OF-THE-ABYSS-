@@ -593,14 +593,14 @@ export class CombatSession {
     return total;
   }
 
-  healPlayerWithOverheal(amount, sourceTag = "") {
+  healPlayerWithOverheal(amount, sourceTag = "", forceOverhealToBlock = false) {
     if (!amount || amount <= 0) return { healed: 0, overBlock: 0 };
     const healed = this.player.heal(amount);
     const over = Math.max(0, amount - healed);
     let overBlock = 0;
     const wr = this.weaponResonances || {};
     const hasCrimsonBarrier = this.hasPerk("ks_blood_20_crimson_barrier");
-    if ((wr.bloodScythe || hasCrimsonBarrier || this.hasPerk("ks_inq_20_overheal_ward")) && over > 0) {
+    if ((forceOverhealToBlock || wr.bloodScythe || hasCrimsonBarrier || this.hasPerk("ks_inq_20_overheal_ward")) && over > 0) {
       const mult = wr.bloodScythe && hasCrimsonBarrier ? 1.5 : 1.0;
       const gainBlk = Math.max(1, Math.round(over * mult));
       this.player.gainBlock(gainBlk);
@@ -887,6 +887,9 @@ export class CombatSession {
     if (card.discountIfMovedTurn && this.movedThisTurn) {
       cost -= card.discountIfMovedTurn;
     }
+    if (card.discountIfTorchAtLeast && this.run.torch >= card.discountIfTorchAtLeast) {
+      cost -= card.discountIfTorchAmount || 1;
+    }
     if (card.discountPerPoisonApply2 && this.poisonAppliesThisCombat >= 2) {
       cost -= card.discountPerPoisonApply2 * Math.floor(this.poisonAppliesThisCombat / 2);
     }
@@ -1090,6 +1093,15 @@ export class CombatSession {
     }
     if (wr.holyStaff && card.staffDiscount) {
       notes.push(`🪄 성직자 공명: 비용 -${card.staffDiscount}`);
+    }
+    if (card.discountIfTorchAtLeast && this.run.torch >= card.discountIfTorchAtLeast) {
+      notes.push(`☀️ 광명 공명(횃불 ${this.run.torch}%): 비용 -${card.discountIfTorchAmount || 1}`);
+    }
+    if (card.ignoreBlockIfTorchAtLeast && this.run.torch >= card.ignoreBlockIfTorchAtLeast) {
+      notes.push(`🌟 퇴마 광명(횃불 ${this.run.torch}%): 적 방어도 완전 무시`);
+    }
+    if (card.bonusHitsIfSmite && this.player.smiteBuffTurns > 0) {
+      notes.push(`🔨 강타 연계: +${card.bonusHitsIfSmite}타 추가`);
     }
     if (wr.bow && card.type === "attack" && (card.hits || 1) >= 2) {
       notes.push("🏹 활 공명: 연타 타격당 피해 +1");
@@ -1395,6 +1407,13 @@ export class CombatSession {
       dmg += targetEnemy.burn;
       this.addLog(`화상 심판! 추가 피해 +${targetEnemy.burn}`);
     }
+    if (hitIdx === 0 && card.bonusDamageIfTorchAtLeast && this.run.torch >= card.bonusDamageIfTorchAtLeast) {
+      dmg += card.bonusDamageIfTorchAmount || 3;
+    }
+    if (hitIdx === 0 && card.bonusDamagePerSustainAction && this.sustainActionsThisCombat > 0) {
+      const sAdd = Math.min(card.maxSustainActionBonus || 10, this.sustainActionsThisCombat * card.bonusDamagePerSustainAction);
+      if (sAdd > 0) dmg += sAdd;
+    }
     if (hitIdx === 0 && extraRuneDmg > 0) {
       dmg += extraRuneDmg;
     }
@@ -1666,6 +1685,8 @@ export class CombatSession {
     const wasUnmovedBeforeThis = !this.movedThisTurn;
     const prevCardsPlayedTurn = this.cardsPlayedThisTurn;
     this._wasMovedBeforeCurrentCard = Boolean(this.movedThisTurn);
+    const wasDivineActiveBeforeThis = Boolean((this.player.divineProtection || 0) > 0 || (this.player.divineProtectionTurns || 0) > 0);
+    const wasTargetBurningBeforeThis = Boolean(target && target.isAlive() && target.burn > 0);
     const usedHeavyWindupHere = Boolean(
       card.type === "attack" &&
       (card.cost || 0) >= 2 &&
@@ -1877,7 +1898,7 @@ export class CombatSession {
     }
     if (card.heal) {
       const effHeal = this.getCardEffectiveHeal(card);
-      const { healed } = this.healPlayerWithOverheal(effHeal, card.name);
+      const { healed } = this.healPlayerWithOverheal(effHeal, card.name, Boolean(card.overhealToBlock));
       this.sustainActionsThisCombat += 1;
       this.holyActionsThisCombat += 1;
       if (healed > 0) this.addLog(`체력 +${healed} 회복${effHeal > card.heal ? ` (+${effHeal - card.heal})` : ""}`);
@@ -1940,6 +1961,33 @@ export class CombatSession {
       this.player.divineProtectionTurns += card.divineProtectionTurns;
       this.holyActionsThisCombat += 1;
       this.addLog(`🛡️ 신의 은총 발동! ${this.player.divineProtectionTurns}턴 동안 받는 모든 적 공격 피해 50% 감소!`);
+    }
+    if (wasDivineActiveBeforeThis && (card.bonusIfDivineActiveDraw || card.bonusIfDivineActiveHeal)) {
+      if (card.bonusIfDivineActiveDraw) {
+        this.deck.draw(card.bonusIfDivineActiveDraw);
+      }
+      if (card.bonusIfDivineActiveHeal) {
+        const effBonusHeal = card.bonusIfDivineActiveHeal + (this.weaponResonances && this.weaponResonances.holyStaff ? 3 : 0);
+        this.healPlayerWithOverheal(effBonusHeal, card.name);
+        this.sustainActionsThisCombat += 1;
+        this.holyActionsThisCombat += 1;
+      }
+      this.addLog(`🔔 은총의 공명! 신의 가호 유지 보너스 → ${card.bonusIfDivineActiveDraw ? `드로우 +${card.bonusIfDivineActiveDraw}` : ""}${card.bonusIfDivineActiveHeal ? ` · 체력 회복` : ""}`);
+    }
+    if (this.player.smiteBuffTurns > 0) {
+      if (card.bonusBlockIfSmite) {
+        this.player.gainBlock(card.bonusBlockIfSmite);
+        this.blockGainCountThisTurn += 1;
+        this.addLog(`⚜️ 강타 연계! 추가 방어도 +${card.bonusBlockIfSmite}`);
+      }
+      if (card.bonusNextAttackIfSmite) {
+        this.player.bonusNextAttack += card.bonusNextAttackIfSmite;
+        this.addLog(`⚜️ 강타 연계! 다음 공격 피해 +${card.bonusNextAttackIfSmite}`);
+      }
+      if (card.extendSmiteTurns) {
+        this.player.smiteBuffTurns += card.extendSmiteTurns;
+        this.addLog(`🛡️ 신성 방패 강타! 강타 지속 +${card.extendSmiteTurns}턴 연장 (남은 ${this.player.smiteBuffTurns}턴)`);
+      }
     }
     if (card.permSanctuaryHeal) {
       this.player.permSanctuaryHeal += card.permSanctuaryHeal;
@@ -2062,6 +2110,10 @@ export class CombatSession {
         this.player.extraLowCostHits = 0;
         hits += extraDance;
         this.addLog(`🌀 그림자 춤 발동! +${extraDance}타 추가 (총 ${hits}타)`);
+      }
+      if (card.bonusHitsIfSmite && this.player.smiteBuffTurns > 0) {
+        hits += card.bonusHitsIfSmite;
+        this.addLog(`🔨 강타의 연타! 강타 연계 +${card.bonusHitsIfSmite}타 추가 (총 ${hits}타)`);
       }
 
       // 과충전(Overcharge) 판정: 룬 충전이 기준 이상이면 소모해 증폭! (부족해도 기본 효과 정상 발동)
@@ -2202,7 +2254,8 @@ export class CombatSession {
         const isRangedCard = (card.maxRange || 0) >= 2 || Boolean(card.aoeAll) || this.distance(en) >= 2;
         const usedSiegeLoadHere = Boolean(isRangedCard && this.player.siegeLoad > 0);
         const execIgnore = Boolean(card.executeIgnoreBlockPct && en.hp / Math.max(1, en.maxHp) <= card.executeIgnoreBlockPct);
-        const effIgnoreBlock = Boolean(card.ignoreBlock || usedSiegeLoadHere || execIgnore || overchargeIgnoreBlock || steelJudgeActive || shadowSniperActive || wrathAvatarActive || piercingEyeActive || rageUnleashedActive || infiniteWellPierce);
+        const torchIgnoreBlock = Boolean(card.ignoreBlockIfTorchAtLeast && this.run.torch >= card.ignoreBlockIfTorchAtLeast);
+        const effIgnoreBlock = Boolean(card.ignoreBlock || torchIgnoreBlock || usedSiegeLoadHere || execIgnore || overchargeIgnoreBlock || steelJudgeActive || shadowSniperActive || wrathAvatarActive || piercingEyeActive || rageUnleashedActive || infiniteWellPierce);
         const blockPenPct = effIgnoreBlock
           ? 1
           : !isMagicDmg && (wr.blunt || (wr.rapierCrossbow && wasAlreadyPoisoned) || (wr.heavyCrossbow && isRangedCard))
@@ -2287,6 +2340,10 @@ export class CombatSession {
         if (card.energyOnWeak && wasWeakAtHitStart) {
           this.energy += card.energyOnWeak;
           this.addLog(`🧪 부식성 맹독 연계(약화)! 행동력 +${card.energyOnWeak} 환급`);
+        }
+        if (card.drawIfTargetBurnAtLeast && en.burn >= card.drawIfTargetBurnAtLeast) {
+          this.deck.draw(1);
+          this.addLog(`☄️ 재의 낙인(화상 ${en.burn})! 카드 1장 드로우`);
         }
 
         if (card.holyBonusDamage && en.isAlive()) {
@@ -2509,6 +2566,42 @@ export class CombatSession {
         this.handlePlagueSpreadOnKill(target);
         this.handleBountyHuntOnKill(target, target.mark > 0);
         this.handleSanguineFeastOnKill(target, target.bleed > 0);
+      }
+    }
+    if (card.burnDetonateAllMult) {
+      affectedEnemies.forEach((en) => {
+        if (en.isAlive() && en.burn > 0) {
+          let bBurst = Math.max(1, Math.round(en.burn * card.burnDetonateAllMult));
+          if (this.isPvp) bBurst = Math.max(1, Math.round(bBurst * 0.6));
+          en.takeDamage(bBurst, true);
+          if (this.isPvp) this.pvpTurnDmgDealt += bBurst;
+          this.addLog(`☀️ 성화 연소! ${en.name}에게 화상 비례 방어 무시 피해 ${bBurst}!`);
+          if (!en.isAlive()) {
+            killedAnyEnemy = true;
+            this.addLog(`💀 ${en.name} 처치!`);
+            this.handlePlagueSpreadOnKill(en);
+            this.handleBountyHuntOnKill(en, en.mark > 0);
+            this.handleSanguineFeastOnKill(en, en.bleed > 0);
+          }
+        }
+      });
+    }
+    if (card.spreadBurnIfAlreadyBurning && wasTargetBurningBeforeThis && target) {
+      const others = this.getLivingEnemies().filter((e) => e.uid !== target.uid);
+      if (others.length > 0) {
+        others.forEach((other) => {
+          this.applyBurnToEnemy(other, card.spreadBurnIfAlreadyBurning);
+        });
+        this.addLog(`🔥 불씨 옮기기! 다른 적 ${others.length}명에게 화상 +${card.spreadBurnIfAlreadyBurning} 확산!`);
+      }
+    }
+    if (card.blockPerBurningEnemy) {
+      const burningCnt = this.getLivingEnemies().filter((e) => e.burn > 0).length;
+      if (burningCnt > 0) {
+        const bGain = burningCnt * card.blockPerBurningEnemy;
+        this.player.gainBlock(bGain);
+        this.blockGainCountThisTurn += 1;
+        this.addLog(`🏮 연옥의 향로(화상 적 ${burningCnt}명)! 방어도 +${bGain}`);
       }
     }
     if (card.missingHpPctDamage && target && target.isAlive()) {

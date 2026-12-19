@@ -686,7 +686,25 @@ const CARD_ART_ID_MAP = {
   bolas_shot:       { file: "card_rogue_bolt_harass.jpg",      pos: "50% 44%" },
   recoil_bolt:      { file: "card_rogue_venom_volley.jpg",     pos: "50% 42%" },
   wire_snare:       { file: "card_rogue_shadow_barrage.jpg",   pos: "50% 44%" },
-  shadow_crossfire: { file: "card_rogue_shadow_barrage.jpg",   pos: "50% 40%" }
+  shadow_crossfire: { file: "card_rogue_shadow_barrage.jpg",   pos: "50% 40%" },
+
+  // v0.89 성역의 심판관(성직자) 빌드 확장 신규 카드 16종 아트워크 매핑
+  holy_advance:        { file: "card_move_dash.jpg",               pos: "54% 34%", flipX: false },
+  smite_flurry:        { file: "card_inquisitor_flail.jpg",        pos: "50% 30%" },
+  aegis_bash:          { file: "card_inq_divine_grace.jpg",        pos: "50% 42%" },
+  crusader_oath:       { file: "card_inq_retribution_flail.jpg",   pos: "50% 44%" },
+  ember_spread:        { file: "card_inq_purify_wave.jpg",         pos: "50% 40%" },
+  ash_mark:            { file: "card_inquisitor_flail.jpg",        pos: "48% 34%" },
+  purgatory_censer:    { file: "card_inq_purify_wave.jpg",         pos: "48% 44%" },
+  sacred_immolation:   { file: "card_inquisitor_pillar.jpg",       pos: "50% 36%" },
+  radiant_shard:       { file: "card_inq_holy_bolt.jpg",           pos: "50% 42%" },
+  luminous_prayer:     { file: "card_inq_blessing.jpg",            pos: "50% 42%" },
+  exorcism_beam:       { file: "card_inq_holy_bolt.jpg",           pos: "52% 46%" },
+  solar_lance:         { file: "card_inq_grand_judgment.jpg",      pos: "50% 42%" },
+  mercy_ward:          { file: "card_inq_heal_prayer.jpg",         pos: "50% 44%" },
+  martyr_crown:        { file: "card_inq_smite_buff.jpg",          pos: "50% 38%" },
+  bell_of_grace:       { file: "card_inq_sanctuary_cathedral.jpg", pos: "50% 40%" },
+  penance_retribution: { file: "card_inq_wrath_hammer.jpg",        pos: "50% 44%" }
 };
 
 const ALL_CARD_ART_SRCS = Array.from(
