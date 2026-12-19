@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OATH OF THE ABYSS — 전체 169장 전투 VFX 실시간 테스트 뷰어 (최종 완성본)</title>
+  <title>OATH OF THE ABYSS — 전체 186장 전투 VFX 실시간 테스트 뷰어 (v0.86 파이터 신규 17종)</title>
   <style>
     :root {
       --bg-deep: #0b0714;
@@ -63,7 +63,7 @@
       border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
       aspect-ratio: 16 / 9; width: 100%;
     }
-    canvas#battleCanvas { width: 100%; height: 100%; display: block; }
+    canvas#battleCanvas { width: 100%; height: 100%; display: block; pointer-events: none; }
     .stage-overlay {
       position: absolute; top: 12px; left: 14px; right: 14px;
       display: flex; justify-content: space-between; pointer-events: none; font-size: 12px;
@@ -176,7 +176,7 @@
   <header>
     <div class="brand">
       <h1>OATH OF THE ABYSS · 전체 169장 전투 VFX 뷰어</h1>
-      <span class="badge">6차 최종 완성 · 6직업 + 공용/저주 (169장 / 48종 스프라이트)</span>
+      <span class="badge">v0.86 패치 · 파이터 신규 17종 추가 (총 186장 / 52종 스프라이트)</span>
     </div>
     <div class="controls">
       <button id="btnReplay" class="primary">▶ 다시 재생 (Space)</button>
@@ -197,7 +197,7 @@
         <div class="stage-overlay">
           <div class="now-playing">
             <div id="npTitle" class="title">카드를 선택해 이펙트를 재생하세요</div>
-            <div id="npDesc" class="desc">5칸 레인 전투 · 전체 6직업 + 공용/저주 169장 실시간 테스트 지원</div>
+            <div id="npDesc" class="desc">5칸 레인 전투 · 전체 6직업 + 공용/저주 186장 (파이터 47장) 실시간 테스트 지원</div>
           </div>
           <div class="hint-pill">Space: 재생 · ↑↓: 이전/다음 카드</div>
         </div>
@@ -212,16 +212,16 @@
     <aside class="deck-panel">
       <div class="deck-header">
         <div class="class-tabs" id="classTabs">
-          <button data-cls="wizard" class="active">마법사(27)</button>
+          <button data-cls="wizard">마법사(27)</button>
           <button data-cls="common_curse">공용·저주(3)</button>
           <button data-cls="barbarian">바바리안(27)</button>
           <button data-cls="ranger">레인저(27)</button>
           <button data-cls="cleric">성직자(27)</button>
           <button data-cls="rogue">도적(28)</button>
-          <button data-cls="fighter">파이터(30)</button>
-          <button data-cls="ALL">전체(169)</button>
+          <button data-cls="fighter" class="active">파이터(47)</button>
+          <button data-cls="ALL">전체(186)</button>
         </div>
-        <input id="searchInput" class="search-box" type="text" placeholder="169장 카드 이름 또는 효과 검색..." />
+        <input id="searchInput" class="search-box" type="text" placeholder="186장 카드 이름 또는 효과 검색..." />
         <div class="filter-row" id="catFilters">
           <button data-cat="ALL" class="active">전체</button>
           <button data-cat="공격">공격</button>
@@ -300,7 +300,7 @@
     let cardNames = [];
     let filteredNames = [];
     let selectedCard = null;
-    let activeClass = 'wizard';
+    let activeClass = 'fighter';
     let activeCat = 'ALL';
     let autoPlayTimer = null;
     let resetTimer = null;
@@ -881,14 +881,15 @@
       if (!config) return;
       let entries;
       if (activeClass === 'ALL') {
-        modalTitle.textContent = '전체 슬라이싱 스프라이트 48종 (512×512 투명 PNG)';
+        modalTitle.textContent = '전체 슬라이싱 스프라이트 52종 (512×512 투명 PNG)';
         entries = Object.entries(config.sprites);
       } else if (activeClass === 'wizard' || activeClass === 'common_curse') {
         modalTitle.textContent = '심연의 룬술사(마법사) + 공용/저주 슬라이싱 스프라이트 8종 (512×512 투명 PNG)';
         entries = Object.entries(config.sprites).filter(([, m]) => m.class === 'wizard' || m.class === 'common');
       } else {
         const clsLabel = CLASS_LABELS[activeClass] || activeClass;
-        modalTitle.textContent = `${clsLabel} 슬라이싱 스프라이트 8종 (512×512 투명 PNG)`;
+        const clsEntries = Object.entries(config.sprites).filter(([, m]) => m.class === activeClass);
+        modalTitle.textContent = `${clsLabel} 슬라이싱 스프라이트 ${clsEntries.length}종 (512×512 투명 PNG)`;
         entries = Object.entries(config.sprites).filter(([, m]) => m.class === activeClass);
       }
       spriteGrid.innerHTML = entries
@@ -920,7 +921,7 @@
 
         renderCardList();
         renderSpriteModal();
-        triggerCard('공허 대붕괴');
+        triggerCard('폭풍의 대검격');
       } catch (err) {
         errorBanner.style.display = 'block';
         errorBanner.innerHTML = `

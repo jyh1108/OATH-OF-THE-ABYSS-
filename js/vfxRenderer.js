@@ -1,5 +1,5 @@
 /**
- * OATH OF THE ABYSS — Combat VFX Renderer v1.5 FINAL (Zero-build ES Module)
+ * OATH OF THE ABYSS — Combat VFX Renderer v0.86 (186 Cards / 52 Sprites) (Zero-build ES Module)
  * Complete 169-Card VFX Suite (All 6 Classes + Common + Curse, 48 Transparent 512x512 Sprites).
  *
  * Quick Start:
@@ -42,7 +42,7 @@ export class VfxRenderer {
   constructor(options = {}) {
     this.basePath = options.basePath || '';
     this.globalScale = options.scale ?? 1.0;
-    this.config = { version: '1.5.0', sprites: {}, cards: {} };
+    this.config = { version: '0.86', sprites: {}, cards: {} };
     this.cardAliasMap = new Map();
     this.classCardMap = new Map();
     this.images = new Map();
