@@ -45,6 +45,8 @@ export class Unit {
     this.permSanctuaryHeal = 0;
     this.permSanctuaryTorch = 0;
     this.siegeLoad = 0;
+    this.nextRangedExtraHits = 0;
+    this.hunterTrapCounter = 0;
     this.permHawkMark = 0;
     this.permRangedBonus = 0;
     this.bleed = 0;

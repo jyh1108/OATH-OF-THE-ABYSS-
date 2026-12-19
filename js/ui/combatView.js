@@ -369,6 +369,30 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: `다음 원거리 공격 ${unit.siegeLoad}회의 피해가 크게 증가(+8 / 양손석궁 +10)하고 적 방어도를 완전히 무시합니다.`
       });
     }
+    if ((unit.nextRangedExtraHits || 0) > 0) {
+      entries.push({
+        key: "nextRangedExtraHits",
+        kind: "buff",
+        shape: "tri-up",
+        fill: "#0f766e",
+        stroke: "#5eead4",
+        val: `+${unit.nextRangedExtraHits}타`,
+        name: `바람의 시위 (+${unit.nextRangedExtraHits}타)`,
+        desc: `이번 턴 다음에 사용하는 원거리 공격 카드의 타격 횟수가 +${unit.nextRangedExtraHits}회 증가합니다.`
+      });
+    }
+    if ((unit.hunterTrapCounter || 0) > 0) {
+      entries.push({
+        key: "hunterTrapCounter",
+        kind: "buff",
+        shape: "hex",
+        fill: "#115e59",
+        stroke: "#99f6e4",
+        val: `${unit.hunterTrapCounter}`,
+        name: `사냥꾼의 덫 (${unit.hunterTrapCounter}회)`,
+        desc: `적의 공격을 받으면 덫이 발동해 공격한 적을 1칸 밀쳐내고 표식 +1회를 부여합니다.`
+      });
+    }
     if (unit.permHawkMark > 0 || unit.permRangedBonus > 0) {
       entries.push({
         key: "hawkEye",

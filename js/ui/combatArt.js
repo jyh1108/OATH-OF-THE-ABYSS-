@@ -704,7 +704,25 @@ const CARD_ART_ID_MAP = {
   mercy_ward:          { file: "card_inq_heal_prayer.jpg",         pos: "50% 44%" },
   martyr_crown:        { file: "card_inq_smite_buff.jpg",          pos: "50% 38%" },
   bell_of_grace:       { file: "card_inq_sanctuary_cathedral.jpg", pos: "50% 40%" },
-  penance_retribution: { file: "card_inq_wrath_hammer.jpg",        pos: "50% 44%" }
+  penance_retribution: { file: "card_inq_wrath_hammer.jpg",        pos: "50% 44%" },
+
+  // v0.91 심연 추적자(레인저) 빌드 확장 신규 카드 16종 아트워크 매핑
+  wind_string_draw:      { file: "card_hunter_wind_quiver.jpg",      pos: "50% 42%" },
+  gale_snap_shot:        { file: "card_hunter_triple_shot.jpg",      pos: "50% 40%" },
+  acrobatic_volley:      { file: "card_hunter_gale_storm.jpg",       pos: "50% 42%" },
+  tempest_prelude:       { file: "card_hunter_starfall_barrage.jpg", pos: "50% 40%" },
+  sniper_breath:         { file: "card_hunter_hawk_eye.jpg",         pos: "50% 40%" },
+  heavy_bolt_load:       { file: "card_hunter_siege_load.jpg",       pos: "50% 44%" },
+  long_range_snipe:      { file: "card_hunter_snipe.jpg",            pos: "50% 34%" },
+  siege_breaker_shot:    { file: "card_hunter_abyss_railbolt.jpg",   pos: "50% 42%" },
+  hawk_scout:            { file: "card_hunter_hawk_eye.jpg",         pos: "48% 36%" },
+  mark_seeker_shot:      { file: "card_hunter_shot.jpg",             pos: "50% 34%" },
+  bounty_arrow:          { file: "card_hunter_snipe.jpg",            pos: "52% 38%" },
+  predator_mark_barrage: { file: "card_hunter_arrow_rain.jpg",       pos: "50% 40%" },
+  briar_snare_trap:      { file: "card_hunter_bear_trap.jpg",        pos: "50% 42%" },
+  counter_snare:         { file: "card_hunter_bear_trap.jpg",        pos: "48% 46%" },
+  concussive_wall_bolt:  { file: "card_hunter_shield_pierce.jpg",    pos: "50% 42%" },
+  hunting_ground_lock:   { file: "card_hunter_arrow_rain.jpg",       pos: "48% 44%" }
 };
 
 const ALL_CARD_ART_SRCS = Array.from(
