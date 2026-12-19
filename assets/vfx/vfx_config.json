@@ -1,7 +1,7 @@
 {
-  "version": "0.87",
+  "version": "0.89",
   "project": "OATH OF THE ABYSS",
-  "batch": "v0.87-rogue16",
+  "batch": "v0.89-cleric16",
   "includedClasses": [
     "fighter",
     "rogue",
@@ -572,6 +572,46 @@
         0.54
       ],
       "defaultSize": 295,
+      "blendMode": "source-over"
+    },
+    "holy_shield_bash": {
+      "path": "assets/vfx/cleric/holy_shield_bash.png",
+      "class": "cleric",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 300,
+      "blendMode": "source-over"
+    },
+    "purgatory_censer": {
+      "path": "assets/vfx/cleric/purgatory_censer.png",
+      "class": "cleric",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 325,
+      "blendMode": "source-over"
+    },
+    "exorcism_beam": {
+      "path": "assets/vfx/cleric/exorcism_beam.png",
+      "class": "cleric",
+      "anchor": [
+        0.3,
+        0.5
+      ],
+      "defaultSize": 370,
+      "blendMode": "lighter"
+    },
+    "saint_thorn_crown": {
+      "path": "assets/vfx/cleric/saint_thorn_crown.png",
+      "class": "cleric",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 300,
       "blendMode": "source-over"
     }
   },
@@ -16695,6 +16735,1296 @@
           "shape": "line",
           "direction": "right",
           "offsetY": -110
+        }
+      ]
+    },
+    "신성한 전진": {
+      "class": "cleric",
+      "cost": 0,
+      "category": "이동",
+      "targetMode": "self",
+      "description": "0코 이동. 1칸 전진 + 방어도 3",
+      "duration": 640,
+      "motion": {
+        "casterDashLanes": 1,
+        "duration": 220
+      },
+      "flash": {
+        "color": "#fef08a",
+        "alpha": 0.14,
+        "duration": 150,
+        "delay": 90
+      },
+      "layers": [
+        {
+          "sprite": "holy_bolt",
+          "type": "dash_strike",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 320,
+          "scaleFrom": 0.58,
+          "scaleTo": 0.88,
+          "offsetX": 35,
+          "offsetY": -108,
+          "afterimage": true,
+          "alpha": 0.82
+        },
+        {
+          "sprite": "holy_shield_bash",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 120,
+          "duration": 460,
+          "scaleFrom": 0.5,
+          "scaleTo": 0.88,
+          "offsetX": 62,
+          "offsetY": -108,
+          "easing": "easeOutBack",
+          "alpha": 0.96
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 125,
+          "duration": 340,
+          "color": "#fde68a",
+          "startRadius": 20,
+          "endRadius": 126,
+          "lineWidth": 3.5,
+          "offsetX": 60,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 20,
+          "count": 16,
+          "color": "#fef08a",
+          "secondaryColor": "#ffffff",
+          "speed": 260,
+          "size": 4.5,
+          "gravity": -30,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -108
+        }
+      ]
+    },
+    "강타의 연타": {
+      "class": "cleric",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "1코 공격. 3 피해 ×2, 강타 중이면 3타",
+      "duration": 800,
+      "shake": {
+        "intensity": 10,
+        "duration": 360,
+        "delay": 65
+      },
+      "flash": {
+        "color": "#fde047",
+        "alpha": 0.22,
+        "duration": 180,
+        "delay": 320
+      },
+      "layers": [
+        {
+          "sprite": "judgment_mace",
+          "type": "mace_slam",
+          "anchorTo": "target",
+          "delay": 0,
+          "hits": 3,
+          "hitInterval": 140,
+          "duration": 360,
+          "scaleFrom": 0.58,
+          "scaleTo": 1.08,
+          "offsetY": -8,
+          "afterimage": true,
+          "hitFilters": [
+            "brightness(1.08)",
+            "hue-rotate(-10deg) saturate(1.25) brightness(1.16)",
+            "hue-rotate(-18deg) saturate(1.45) brightness(1.25)"
+          ]
+        },
+        {
+          "sprite": "censer_arc",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 295,
+          "duration": 380,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.18,
+          "rotation": -32,
+          "rotationDelta": 38,
+          "offsetY": -105,
+          "blendMode": "lighter",
+          "alpha": 0.8
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 70,
+          "duration": 260,
+          "color": "#fde047",
+          "startRadius": 18,
+          "endRadius": 128,
+          "lineWidth": 4,
+          "scaleY": 0.4,
+          "offsetY": -12,
+          "count": 3,
+          "interval": 140
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 75,
+          "count": 26,
+          "color": "#fde047",
+          "secondaryColor": "#fb923c",
+          "speed": 310,
+          "size": 5.5,
+          "gravity": 240,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -45
+        }
+      ]
+    },
+    "신성 방패 강타": {
+      "class": "cleric",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "1코 공격. 방어도 5 + 5 피해",
+      "duration": 680,
+      "shake": {
+        "intensity": 9,
+        "duration": 220,
+        "delay": 105
+      },
+      "flash": {
+        "color": "#fef08a",
+        "alpha": 0.2,
+        "duration": 160,
+        "delay": 110
+      },
+      "layers": [
+        {
+          "sprite": "holy_shield_bash",
+          "type": "shield_bash",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 500,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.14,
+          "offsetY": -108,
+          "alpha": 0.98
+        },
+        {
+          "sprite": "sanctuary_dome",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 140,
+          "duration": 460,
+          "scaleFrom": 0.5,
+          "scaleTo": 0.86,
+          "offsetY": -108,
+          "alpha": 0.84
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 105,
+          "duration": 340,
+          "color": "#fef08a",
+          "startRadius": 20,
+          "endRadius": 152,
+          "lineWidth": 5,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 110,
+          "count": 22,
+          "color": "#fef08a",
+          "secondaryColor": "#ffffff",
+          "speed": 330,
+          "size": 5,
+          "gravity": 100,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -108
+        }
+      ]
+    },
+    "성전사의 서약": {
+      "class": "cleric",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "2코 공격. 전진 + 10 피해 + 신성 피해 4",
+      "duration": 900,
+      "motion": {
+        "casterDashLanes": 1,
+        "duration": 210
+      },
+      "shake": {
+        "intensity": 14,
+        "duration": 320,
+        "delay": 160
+      },
+      "flash": {
+        "color": "#fffbeb",
+        "alpha": 0.3,
+        "duration": 210,
+        "delay": 170
+      },
+      "vignette": {
+        "color": "#1a1103",
+        "alpha": 0.34,
+        "duration": 640
+      },
+      "layers": [
+        {
+          "sprite": "holy_shield_bash",
+          "type": "dash_strike",
+          "anchorTo": "between",
+          "delay": 0,
+          "duration": 380,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.05,
+          "offsetY": -108,
+          "afterimage": true,
+          "alpha": 0.92
+        },
+        {
+          "sprite": "judgment_mace",
+          "type": "mace_slam",
+          "anchorTo": "target",
+          "delay": 95,
+          "duration": 620,
+          "scaleFrom": 0.78,
+          "scaleTo": 1.38,
+          "offsetY": -6
+        },
+        {
+          "sprite": "solar_pillar",
+          "type": "pillar_drop",
+          "anchorTo": "target",
+          "delay": 185,
+          "duration": 580,
+          "scaleFrom": 0.58,
+          "scaleTo": 1.02,
+          "scaleX": 0.82,
+          "scaleY": 1.08,
+          "offsetY": -6,
+          "blendMode": "lighter",
+          "alpha": 0.92
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 165,
+          "duration": 440,
+          "color": "#fde047",
+          "startRadius": 26,
+          "endRadius": 205,
+          "lineWidth": 6,
+          "scaleY": 0.4,
+          "offsetY": -12,
+          "count": 2,
+          "interval": 110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 170,
+          "count": 34,
+          "color": "#fef08a",
+          "secondaryColor": "#fb923c",
+          "speed": 360,
+          "size": 6,
+          "gravity": 160,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -55
+        }
+      ]
+    },
+    "불씨 옮기기": {
+      "class": "cleric",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "all_enemies",
+      "description": "0코 스킬. 화상 2, 이미 화상이면 다른 적에게도 화상 2",
+      "duration": 800,
+      "shake": {
+        "intensity": 5,
+        "duration": 200,
+        "delay": 85
+      },
+      "flash": {
+        "color": "#fb923c",
+        "alpha": 0.16,
+        "duration": 160,
+        "delay": 140
+      },
+      "layers": [
+        {
+          "sprite": "purgatory_censer",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 420,
+          "scaleFrom": 0.52,
+          "scaleTo": 0.96,
+          "rotation": -18,
+          "rotationDelta": 34,
+          "offsetY": -108,
+          "afterimage": true
+        },
+        {
+          "sprite": "ashen_brand",
+          "type": "burst",
+          "anchorTo": "all_targets",
+          "delay": 120,
+          "stagger": 105,
+          "duration": 520,
+          "scaleFrom": 0.42,
+          "scaleTo": 0.88,
+          "offsetY": -108,
+          "blendMode": "lighter",
+          "alpha": 0.9
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 135,
+          "stagger": 105,
+          "duration": 340,
+          "color": "#fb923c",
+          "startRadius": 18,
+          "endRadius": 132,
+          "lineWidth": 4,
+          "offsetY": -108
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 135,
+          "stagger": 105,
+          "count": 16,
+          "color": "#fb923c",
+          "secondaryColor": "#fef08a",
+          "speed": 240,
+          "size": 5,
+          "gravity": -90,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -105
+        }
+      ]
+    },
+    "재의 낙인": {
+      "class": "cleric",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "1코 공격. 5 피해 + 화상 3",
+      "duration": 680,
+      "shake": {
+        "intensity": 7,
+        "duration": 190,
+        "delay": 75
+      },
+      "flash": {
+        "color": "#f97316",
+        "alpha": 0.18,
+        "duration": 160,
+        "delay": 80
+      },
+      "layers": [
+        {
+          "sprite": "censer_arc",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 360,
+          "scaleFrom": 0.62,
+          "scaleTo": 1.05,
+          "rotation": -28,
+          "rotationDelta": 32,
+          "offsetY": -110,
+          "afterimage": true
+        },
+        {
+          "sprite": "ashen_brand",
+          "type": "burst",
+          "anchorTo": "target",
+          "delay": 75,
+          "duration": 560,
+          "scaleFrom": 1.28,
+          "scaleTo": 0.98,
+          "offsetY": -110,
+          "filter": "saturate(1.25) contrast(1.08)",
+          "easing": "easeOutExpo",
+          "alpha": 0.98
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 75,
+          "duration": 340,
+          "color": "#f97316",
+          "startRadius": 110,
+          "endRadius": 18,
+          "lineWidth": 4,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 85,
+          "count": 20,
+          "color": "#fb923c",
+          "secondaryColor": "#94a3b8",
+          "speed": 250,
+          "size": 5,
+          "gravity": -70,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -105
+        }
+      ]
+    },
+    "연옥의 향로": {
+      "class": "cleric",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "all_enemies",
+      "description": "1코 공격. 모든 적 4 피해 + 화상 2",
+      "duration": 800,
+      "shake": {
+        "intensity": 8,
+        "duration": 260,
+        "delay": 75
+      },
+      "flash": {
+        "color": "#fb923c",
+        "alpha": 0.18,
+        "duration": 180,
+        "delay": 90
+      },
+      "layers": [
+        {
+          "sprite": "purgatory_censer",
+          "type": "slash",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 85,
+          "duration": 520,
+          "scaleFrom": 0.78,
+          "scaleTo": 1.26,
+          "rotation": -20,
+          "rotationDelta": 44,
+          "offsetY": -105,
+          "afterimage": true
+        },
+        {
+          "sprite": "censer_arc",
+          "type": "slash",
+          "anchorTo": "all_targets",
+          "delay": 100,
+          "stagger": 85,
+          "duration": 420,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.22,
+          "scaleX": 1.32,
+          "scaleY": 0.78,
+          "flipX": true,
+          "offsetY": -108,
+          "blendMode": "lighter",
+          "alpha": 0.72
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 75,
+          "stagger": 85,
+          "duration": 340,
+          "color": "#fb923c",
+          "startRadius": 22,
+          "endRadius": 152,
+          "lineWidth": 4.5,
+          "scaleY": 0.42,
+          "offsetY": -105
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 80,
+          "stagger": 85,
+          "count": 18,
+          "color": "#fb923c",
+          "secondaryColor": "#fef08a",
+          "speed": 280,
+          "size": 5,
+          "gravity": -40,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -105
+        }
+      ]
+    },
+    "성화 연소": {
+      "class": "cleric",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "all_enemies",
+      "description": "2코 공격. 모든 적 4 피해 + 화상만큼 추가 피해 + 횃불 +6%",
+      "duration": 1020,
+      "shake": {
+        "intensity": 15,
+        "duration": 420,
+        "delay": 180
+      },
+      "flash": {
+        "color": "#fb923c",
+        "alpha": 0.34,
+        "duration": 240,
+        "delay": 210
+      },
+      "vignette": {
+        "color": "#1e0902",
+        "alpha": 0.42,
+        "duration": 760
+      },
+      "layers": [
+        {
+          "sprite": "ashen_brand",
+          "type": "burst",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 70,
+          "duration": 440,
+          "scaleFrom": 0.5,
+          "scaleTo": 1.05,
+          "offsetY": -108,
+          "alpha": 0.95
+        },
+        {
+          "sprite": "purgatory_censer",
+          "type": "impact",
+          "anchorTo": "all_targets",
+          "delay": 180,
+          "stagger": 80,
+          "duration": 620,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.44,
+          "rotation": -16,
+          "rotationDelta": 48,
+          "offsetY": -104,
+          "filter": "saturate(1.35) brightness(1.16)",
+          "blendMode": "lighter"
+        },
+        {
+          "sprite": "solar_pillar",
+          "type": "pillar_drop",
+          "anchorTo": "all_targets",
+          "delay": 225,
+          "stagger": 80,
+          "duration": 620,
+          "scaleFrom": 0.58,
+          "scaleTo": 1.12,
+          "scaleX": 0.85,
+          "scaleY": 1.1,
+          "offsetY": -6,
+          "filter": "hue-rotate(-22deg) saturate(1.55)",
+          "blendMode": "lighter",
+          "alpha": 0.88
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 200,
+          "stagger": 80,
+          "duration": 440,
+          "color": "#fb923c",
+          "startRadius": 24,
+          "endRadius": 205,
+          "lineWidth": 6,
+          "scaleY": 0.4,
+          "offsetY": -14,
+          "count": 2,
+          "interval": 100
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 205,
+          "stagger": 80,
+          "count": 24,
+          "color": "#fb923c",
+          "secondaryColor": "#fef08a",
+          "speed": 360,
+          "size": 6,
+          "gravity": -110,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -60
+        }
+      ]
+    },
+    "성광의 파편": {
+      "class": "cleric",
+      "cost": 0,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "0코 공격. 사거리 2~3, 4 피해 + 횃불 +4%",
+      "duration": 540,
+      "shake": {
+        "intensity": 4,
+        "duration": 140,
+        "delay": 195
+      },
+      "flash": {
+        "color": "#fef08a",
+        "alpha": 0.14,
+        "duration": 140,
+        "delay": 200
+      },
+      "layers": [
+        {
+          "sprite": "exorcism_beam",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 215,
+          "scale": 0.72,
+          "arcHeight": 16,
+          "offsetY": -114,
+          "blendMode": "lighter",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 195,
+          "duration": 250,
+          "color": "#fef08a",
+          "startRadius": 12,
+          "endRadius": 95,
+          "lineWidth": 3.5,
+          "offsetY": -114
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 200,
+          "count": 16,
+          "color": "#fef08a",
+          "secondaryColor": "#ffffff",
+          "speed": 290,
+          "size": 4.5,
+          "gravity": 20,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -114
+        }
+      ]
+    },
+    "광명의 기도": {
+      "class": "cleric",
+      "cost": 1,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "1코 스킬. 횃불 +12% + 방어도 5 + 다음 턴 행동력 +1",
+      "duration": 880,
+      "shake": {
+        "intensity": 4,
+        "duration": 180,
+        "delay": 65
+      },
+      "flash": {
+        "color": "#fffbeb",
+        "alpha": 0.24,
+        "duration": 240,
+        "delay": 65
+      },
+      "layers": [
+        {
+          "sprite": "cathedral_halo",
+          "type": "eclipse",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 800,
+          "scaleFrom": 0.45,
+          "scaleTo": 1.24,
+          "rotation": 0,
+          "rotationDelta": 48,
+          "offsetY": -118,
+          "filter": "brightness(1.22)",
+          "blendMode": "lighter",
+          "alpha": 0.92
+        },
+        {
+          "sprite": "sanctuary_dome",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 70,
+          "duration": 680,
+          "scaleFrom": 0.56,
+          "scaleTo": 1.06,
+          "offsetY": -108,
+          "easing": "easeOutBack",
+          "alpha": 0.9
+        },
+        {
+          "sprite": "healing_prayer",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 120,
+          "duration": 700,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.15,
+          "offsetY": -8,
+          "blendMode": "lighter",
+          "alpha": 0.9
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 60,
+          "duration": 520,
+          "color": "#fde047",
+          "startRadius": 28,
+          "endRadius": 205,
+          "lineWidth": 4.5,
+          "offsetY": -112,
+          "count": 3,
+          "interval": 120
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 50,
+          "count": 30,
+          "color": "#fef08a",
+          "secondaryColor": "#fb923c",
+          "speed": 220,
+          "size": 5.5,
+          "gravity": -160,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -55
+        }
+      ]
+    },
+    "퇴마의 광선": {
+      "class": "cleric",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "1코 공격. 사거리 2~4, 6 피해 + 약화",
+      "duration": 660,
+      "shake": {
+        "intensity": 8,
+        "duration": 200,
+        "delay": 100
+      },
+      "flash": {
+        "color": "#fef08a",
+        "alpha": 0.22,
+        "duration": 170,
+        "delay": 105
+      },
+      "layers": [
+        {
+          "sprite": "exorcism_beam",
+          "type": "dash_strike",
+          "anchorTo": "between",
+          "delay": 0,
+          "duration": 460,
+          "scaleFrom": 0.85,
+          "scaleTo": 1.38,
+          "scaleX": 1.35,
+          "scaleY": 0.92,
+          "offsetY": -114,
+          "blendMode": "lighter",
+          "afterimage": true,
+          "alpha": 0.98
+        },
+        {
+          "sprite": "cathedral_halo",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 105,
+          "duration": 420,
+          "scaleFrom": 0.35,
+          "scaleTo": 0.88,
+          "rotation": 0,
+          "rotationDelta": 42,
+          "offsetY": -114,
+          "blendMode": "lighter",
+          "alpha": 0.88
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 105,
+          "duration": 340,
+          "color": "#fef08a",
+          "startRadius": 18,
+          "endRadius": 148,
+          "lineWidth": 4.5,
+          "offsetY": -114
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 110,
+          "count": 24,
+          "color": "#fef08a",
+          "secondaryColor": "#ffffff",
+          "speed": 390,
+          "size": 5,
+          "gravity": 20,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -114
+        }
+      ]
+    },
+    "태양의 심판선": {
+      "class": "cleric",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "all_enemies",
+      "description": "2코 공격. 모든 적 8 피해 + 횃불 +8%",
+      "duration": 1000,
+      "shake": {
+        "intensity": 14,
+        "duration": 380,
+        "delay": 135
+      },
+      "flash": {
+        "color": "#fffbeb",
+        "alpha": 0.34,
+        "duration": 240,
+        "delay": 145
+      },
+      "vignette": {
+        "color": "#1a1102",
+        "alpha": 0.38,
+        "duration": 720
+      },
+      "layers": [
+        {
+          "sprite": "exorcism_beam",
+          "type": "dash_strike",
+          "anchorTo": "all_targets_center",
+          "delay": 0,
+          "duration": 540,
+          "scaleFrom": 0.98,
+          "scaleTo": 1.72,
+          "scaleX": 1.65,
+          "scaleY": 1.05,
+          "offsetY": -114,
+          "blendMode": "lighter",
+          "afterimage": true,
+          "alpha": 1.0
+        },
+        {
+          "sprite": "solar_pillar",
+          "type": "pillar_drop",
+          "anchorTo": "all_targets",
+          "delay": 140,
+          "stagger": 85,
+          "duration": 660,
+          "scaleFrom": 0.62,
+          "scaleTo": 1.18,
+          "scaleX": 0.88,
+          "scaleY": 1.16,
+          "offsetY": -6,
+          "blendMode": "lighter",
+          "alpha": 0.94
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 145,
+          "stagger": 85,
+          "duration": 420,
+          "color": "#fde047",
+          "startRadius": 22,
+          "endRadius": 182,
+          "lineWidth": 5.5,
+          "scaleY": 0.38,
+          "offsetY": -12
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 150,
+          "stagger": 85,
+          "count": 22,
+          "color": "#fef08a",
+          "secondaryColor": "#fb923c",
+          "speed": 370,
+          "size": 5.5,
+          "gravity": -80,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -105
+        }
+      ]
+    },
+    "자비의 방벽": {
+      "class": "cleric",
+      "cost": 1,
+      "category": "방어",
+      "targetMode": "self",
+      "description": "1코 방어. 방어도 5 + 체력 4 회복",
+      "duration": 780,
+      "flash": {
+        "color": "#a7f3d0",
+        "alpha": 0.16,
+        "duration": 200,
+        "delay": 50
+      },
+      "layers": [
+        {
+          "sprite": "holy_shield_bash",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 640,
+          "scaleFrom": 0.56,
+          "scaleTo": 1.06,
+          "offsetY": -108,
+          "easing": "easeOutBack",
+          "alpha": 0.96
+        },
+        {
+          "sprite": "healing_prayer",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 75,
+          "duration": 660,
+          "scaleFrom": 0.62,
+          "scaleTo": 1.04,
+          "offsetY": -8,
+          "filter": "hue-rotate(58deg) saturate(1.25) brightness(1.16)",
+          "blendMode": "lighter",
+          "alpha": 0.9
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 40,
+          "duration": 460,
+          "color": "#6ee7b7",
+          "startRadius": 26,
+          "endRadius": 158,
+          "lineWidth": 4,
+          "scaleY": 0.36,
+          "offsetY": -12,
+          "count": 2,
+          "interval": 130
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 35,
+          "count": 22,
+          "color": "#6ee7b7",
+          "secondaryColor": "#fef08a",
+          "speed": 165,
+          "size": 5,
+          "gravity": -145,
+          "shape": "mote",
+          "direction": "up",
+          "offsetY": -55
+        }
+      ]
+    },
+    "성자의 가시관": {
+      "class": "cleric",
+      "cost": 1,
+      "category": "방어",
+      "targetMode": "self",
+      "description": "1코 방어. 방어도 6 + 가시 +2 + 체력 3 회복",
+      "duration": 840,
+      "shake": {
+        "intensity": 4,
+        "duration": 180,
+        "delay": 55
+      },
+      "flash": {
+        "color": "#fde68a",
+        "alpha": 0.18,
+        "duration": 200,
+        "delay": 60
+      },
+      "layers": [
+        {
+          "sprite": "sanctuary_dome",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 680,
+          "scaleFrom": 0.56,
+          "scaleTo": 1.02,
+          "offsetY": -108,
+          "alpha": 0.88
+        },
+        {
+          "sprite": "saint_thorn_crown",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 55,
+          "duration": 720,
+          "scaleFrom": 0.52,
+          "scaleTo": 1.15,
+          "rotation": -18,
+          "rotationDelta": 32,
+          "offsetY": -112,
+          "easing": "easeOutBack",
+          "alpha": 0.98
+        },
+        {
+          "sprite": "healing_prayer",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 115,
+          "duration": 620,
+          "scaleFrom": 0.55,
+          "scaleTo": 0.92,
+          "offsetY": -8,
+          "blendMode": "lighter",
+          "alpha": 0.78
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 55,
+          "duration": 460,
+          "color": "#fbbf24",
+          "startRadius": 28,
+          "endRadius": 168,
+          "lineWidth": 4.5,
+          "offsetY": -110,
+          "count": 2,
+          "interval": 135
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 55,
+          "count": 24,
+          "color": "#fde047",
+          "secondaryColor": "#fb7185",
+          "speed": 205,
+          "size": 5,
+          "gravity": -95,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -110
+        }
+      ]
+    },
+    "은총의 종소리": {
+      "class": "cleric",
+      "cost": 1,
+      "category": "방어",
+      "targetMode": "self",
+      "description": "1코 방어. 방어도 4 + 다음 피격 -50%",
+      "duration": 860,
+      "flash": {
+        "color": "#fef08a",
+        "alpha": 0.22,
+        "duration": 220,
+        "delay": 45
+      },
+      "layers": [
+        {
+          "sprite": "sanctuary_dome",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 760,
+          "scaleFrom": 0.62,
+          "scaleTo": 1.18,
+          "offsetY": -108,
+          "easing": "easeOutBack",
+          "alpha": 0.96
+        },
+        {
+          "sprite": "cathedral_halo",
+          "type": "eclipse",
+          "anchorTo": "caster",
+          "delay": 60,
+          "duration": 720,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.28,
+          "rotation": 0,
+          "rotationDelta": 30,
+          "offsetY": -112,
+          "filter": "brightness(1.24)",
+          "blendMode": "lighter",
+          "alpha": 0.68
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 25,
+          "duration": 540,
+          "color": "#fef08a",
+          "startRadius": 22,
+          "endRadius": 225,
+          "lineWidth": 4.5,
+          "offsetY": -118,
+          "count": 3,
+          "interval": 130
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 35,
+          "count": 24,
+          "color": "#fffbeb",
+          "secondaryColor": "#fde047",
+          "speed": 180,
+          "size": 5,
+          "gravity": -100,
+          "shape": "mote",
+          "direction": "radial",
+          "offsetY": -112
+        }
+      ]
+    },
+    "고행의 응보": {
+      "class": "cleric",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "2코 공격. 8 피해 + 치유·방어 사용 횟수만큼 추가",
+      "duration": 920,
+      "shake": {
+        "intensity": 15,
+        "duration": 340,
+        "delay": 150
+      },
+      "flash": {
+        "color": "#fde047",
+        "alpha": 0.3,
+        "duration": 220,
+        "delay": 155
+      },
+      "vignette": {
+        "color": "#1a0e04",
+        "alpha": 0.36,
+        "duration": 680
+      },
+      "layers": [
+        {
+          "sprite": "saint_thorn_crown",
+          "type": "eclipse",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 680,
+          "scaleFrom": 0.52,
+          "scaleTo": 1.38,
+          "rotation": 0,
+          "rotationDelta": 60,
+          "offsetY": -115,
+          "filter": "saturate(1.25) brightness(1.12)",
+          "alpha": 0.96
+        },
+        {
+          "sprite": "judgment_mace",
+          "type": "mace_slam",
+          "anchorTo": "target",
+          "delay": 80,
+          "duration": 680,
+          "scaleFrom": 0.8,
+          "scaleTo": 1.44,
+          "offsetY": -6
+        },
+        {
+          "sprite": "exorcism_beam",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 165,
+          "duration": 460,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.24,
+          "rotation": 90,
+          "offsetY": -112,
+          "blendMode": "lighter",
+          "alpha": 0.82
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 155,
+          "duration": 460,
+          "color": "#fde047",
+          "startRadius": 28,
+          "endRadius": 220,
+          "lineWidth": 6.5,
+          "scaleY": 0.4,
+          "offsetY": -12,
+          "count": 2,
+          "interval": 105
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 160,
+          "count": 36,
+          "color": "#fde047",
+          "secondaryColor": "#fb7185",
+          "speed": 370,
+          "size": 6.5,
+          "gravity": 240,
+          "shape": "shard",
+          "direction": "radial",
+          "offsetY": -55
         }
       ]
     }

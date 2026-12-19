@@ -1,10 +1,27 @@
 {
-  "currentVersion": "v0.89",
+  "currentVersion": "v0.90",
   "releases": [
+    {
+      "version": "v0.90",
+      "date": "2026-12-19",
+      "tag": "LATEST",
+      "title": "성역의 심판관(성직자) 확장 16종 카드 Canvas 2D VFX 적용 (전 218종 100% · 60종 스프라이트)",
+      "summary": "OATH_VFX_Patch_v0.89_Cleric16 패키지의 성직자 신규 4종 스프라이트와 v0.89에서 추가된 성역의 심판관 확장 16종 카드 전용 VFX를 병합해, 현재 게임 내 전체 218종 카드(60종 스프라이트)의 Canvas 2D VFX를 100% 완성했습니다.",
+      "sections": [
+        {
+          "category": "⚜️ 성역의 심판관 확장 16종 Canvas 2D VFX 통합 (js/vfxRenderer.js, assets/vfx/vfx_config.json, assets/vfx/cleric/*.png)",
+          "items": [
+            "성직자 신규 고화질 VFX 스프라이트 4종 추가 (holy_shield_bash, purgatory_censer, exorcism_beam, saint_thorn_crown) — 총 60종 512px 스프라이트 완비",
+            "성역의 심판관 확장 16종 카드 전용 VFX 전면 매칭 완료 (성기사 강타 4종: 신성한 전진·강타의 연타·신성 방패 강타·성전사의 서약 / 화상 연소 4종: 불씨 옮기기·재의 낙인·연옥의 향로·성화 연소 / 횃불 퇴마 4종: 성광의 파편·광명의 기도·퇴마의 광선·태양의 심판선 / 가호·응보 4종: 자비의 방벽·성자의 가시관·은총의 종소리·고행의 응보)",
+            "기존 202종 카드 VFX와 완전 병합되어 게임 내 모든 218종 카드가 100% Canvas 2D VFX로 재생"
+          ]
+        }
+      ]
+    },
     {
       "version": "v0.89",
       "date": "2026-12-19",
-      "tag": "LATEST",
+      "tag": "BALANCE",
       "title": "성역의 심판관(성직자) 빌드 특화 신규 카드 16종 추가 (성기사 강타 / 화상 연쇄 / 횃불 광명·퇴마 / 가호·초과치유)",
       "summary": "성역의 심판관 4대 빌드(둔기·방패 성기사 강타, 화상 연쇄 점화·광역 연소, 횃불 광명·지팡이 퇴마, 신의 가호·초과 치유·순교자 응보)를 더 전략적이고 다채롭게 구성할 수 있도록 신규 카드 16종을 추가했습니다.",
       "sections": [

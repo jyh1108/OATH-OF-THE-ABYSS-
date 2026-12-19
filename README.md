@@ -1,7 +1,7 @@
-# OATH OF THE ABYSS (v0.89)
+# OATH OF THE ABYSS (v0.90)
 
 다크 판타지 익스트랙션 로그라이크 덱빌딩 웹 프로토타입입니다.
 전체 버전별 변경 이력은 **`PATCH_NOTES.md`** 및 인게임 상단 바의 **`📜 패치노트`** 버튼에서 확인할 수 있습니다.
 
-## v0.89 주요 업데이트 (성역의 심판관 빌드 확장 신규 카드 16종 추가)
-- **성직자 신규 카드 16종 (`data/cards.json`, `js/engine/combat.js`, `js/ui/combatArt.js`):** 둔기·방패 성기사 강타(4)·화상 연쇄/연소(4)·횃불 광명/퇴마(4)·가호/초과 치유/응보(4) 총 16종을 추가했습니다.
+## v0.90 주요 업데이트 (성직자 확장 16종 Canvas 2D VFX 적용 — 전 218종 100% 완료)
+- **성직자 확장 16종 VFX (`js/vfxRenderer.js`, `assets/vfx/vfx_config.json`, `assets/vfx/cleric/*.png`):** 신규 스프라이트 4종(`holy_shield_bash`, `purgatory_censer`, `exorcism_beam`, `saint_thorn_crown`)과 성직자 확장 16종 카드 연출을 통합해 총 218종 카드(60종 스프라이트)의 Canvas 2D VFX를 100% 완성했습니다.
