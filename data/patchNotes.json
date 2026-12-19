@@ -1,10 +1,28 @@
 {
-  "currentVersion": "v0.87",
+  "currentVersion": "v0.88",
   "releases": [
+    {
+      "version": "v0.88",
+      "date": "2026-12-19",
+      "tag": "LATEST",
+      "title": "그림자 약탈자(도적) 확장 16종 카드 Canvas 2D VFX 적용 (전 202종 100% · 56종 스프라이트)",
+      "summary": "OATH_VFX_Patch_v0.87_Rogue16 패키지의 도적 신규 4종 스프라이트와 v0.87에서 추가된 그림자 약탈자 확장 16종 카드 전용 VFX를 병합해, 현재 게임 내 전체 202종 카드(56종 스프라이트)의 Canvas 2D VFX를 100% 완성했습니다.",
+      "sections": [
+        {
+          "category": "🗡️ 그림자 약탈자 확장 16종 Canvas 2D VFX 통합 (js/vfxRenderer.js, assets/vfx/vfx_config.json, assets/vfx/rogue/*.png, js/ui/combatFx.js)",
+          "items": [
+            "도적 신규 고화질 VFX 스프라이트 4종 추가 (shadow_decoy, gold_snatch_slash, rapier_venom_pierce, razor_wire_snare) — 총 56종 512px 스프라이트 완비",
+            "그림자 약탈자 확장 16종 카드 전용 VFX 전면 매칭 완료 (쌍수 콤보 4종: 암검 꺼내기·쌍수 교차 베기·그림자 춤·암살자의 박자 / 은신·약탈 4종: 등불 끄기·소매치기 베기·그림자 분신·월식 배후습격 / 레이피어·맹독 4종: 레이피어 응수·세검 관통 찌르기·역병 전파·부식성 맹독 / 석궁 견제 4종: 올가미 볼트·반동 속사·철사 함정·그림자 십자포화)",
+            "역병 전파 등 단일 대상 지정 후 전장 전체로 확산되는 비공격 스킬에서 주 표적(plague_flask)과 나머지 적 전체(smoke_veil)에 이펙트가 동시 재생되도록 combatFx.js 타겟 확장 보정 추가",
+            "기존 186종 카드 VFX와 완전 병합되어 게임 내 모든 202종 카드가 100% Canvas 2D VFX로 재생"
+          ]
+        }
+      ]
+    },
     {
       "version": "v0.87",
       "date": "2026-12-19",
-      "tag": "LATEST",
+      "tag": "BALANCE",
       "title": "그림자 약탈자(도적) 빌드 특화 신규 카드 16종 & '레이피어·단검 결투' 공명 추가",
       "summary": "도적의 4대 빌드(쌍수 단검 콤보 / 은신·어둠·약탈 / 레이피어·맹독 전파 / 단검·석궁 견제 카이팅)를 더 다채롭고 전략적으로 즐길 수 있도록 신규 카드 16종과 레이피어+단검 전용 무기 공명을 추가했습니다.",
       "sections": [

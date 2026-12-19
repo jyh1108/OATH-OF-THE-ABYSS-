@@ -684,15 +684,19 @@ export function playCombatFxSequence({ root, fx, combat }) {
       }
 
       if (
-        uniqueTargets.length === 0 &&
+        hits.length === 0 &&
         resolvedVfxCard &&
-        (resolvedVfxCard.targetMode === "all_enemies" || resolvedVfxCard.targetMode === "aoe") &&
+        (resolvedVfxCard.targetMode === "all_enemies" ||
+          (uniqueTargets.length === 0 && resolvedVfxCard.targetMode === "aoe")) &&
         combat &&
         typeof combat.getLivingEnemies === "function"
       ) {
         combat.getLivingEnemies().forEach((en) => {
-          const key = en.uid || `t_${en.pos}`;
-          if (!seenT.has(key)) {
+          const alreadyHas = uniqueTargets.some((ut) =>
+            ut.uid && en.uid ? ut.uid === en.uid : ut.tile === en.pos
+          );
+          if (!alreadyHas) {
+            const key = en.uid || `t_${en.pos}`;
             seenT.add(key);
             uniqueTargets.push({ uid: en.uid, tile: en.pos });
           }
