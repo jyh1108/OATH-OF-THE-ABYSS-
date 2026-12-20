@@ -200,6 +200,30 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: `현재 룬 ${unit.runeCharge}스택 보유 중. 룬 소모 및 [과충전] 카드에 소비해 주문을 증폭하거나 고코스트 비용을 할인합니다.`
       });
     }
+    if ((unit.aetherCounter || 0) > 0) {
+      entries.push({
+        key: "aetherCounter",
+        kind: "buff",
+        shape: "hex",
+        fill: "#164e63",
+        stroke: "#67e8f9",
+        val: `${unit.aetherCounter}`,
+        name: `에테르 거울 (${unit.aetherCounter}회)`,
+        desc: `적의 공격을 받으면 반격해 공격한 적을 1칸 밀쳐내고 룬 충전 +2를 얻습니다.`
+      });
+    }
+    if ((unit.nextRuneAttackBonus || 0) > 0) {
+      entries.push({
+        key: "nextRuneAttackBonus",
+        kind: "buff",
+        shape: "tri-up",
+        fill: "#312e81",
+        stroke: "#a5b4fc",
+        val: `+${unit.nextRuneAttackBonus}`,
+        name: `공허의 프리즘 (+${unit.nextRuneAttackBonus})`,
+        desc: `이번 턴 다음에 사용하는 룬 소모 또는 과충전 공격의 추가 피해가 +${unit.nextRuneAttackBonus} 증가합니다.`
+      });
+    }
     if (unit.doubleNextAttack) {
       entries.push({
         key: "doubleNextAttack",

@@ -35,6 +35,8 @@ export class Unit {
     this.burn = 0;
     this.mark = 0;
     this.runeCharge = 0;
+    this.aetherCounter = 0;
+    this.nextRuneAttackBonus = 0;
     this.retainBlock = false;
     this.permDrawBonus = 0;
     this.permPoisonCoat = 0;

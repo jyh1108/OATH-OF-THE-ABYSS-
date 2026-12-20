@@ -740,7 +740,25 @@ const CARD_ART_ID_MAP = {
   sanguine_sip:         { file: "card_blood_life_drain.jpg",   pos: "50% 38%" },
   blood_ward_reap:      { file: "card_blood_scythe.jpg",       pos: "48% 42%" },
   crimson_transfusion:  { file: "card_blood_chalice.jpg",      pos: "50% 40%" },
-  vampiric_frenzy:      { file: "card_blood_life_drain.jpg",   pos: "52% 42%" }
+  vampiric_frenzy:      { file: "card_blood_life_drain.jpg",   pos: "52% 42%" },
+
+  // v0.95 심연의 룬술사(마법사) 빌드 확장 신규 카드 16종 아트워크 매핑
+  rune_echo:        { file: "card_mage_mana_awaken.jpg",      pos: "50% 42%" },
+  starlight_bolt:   { file: "card_mage_rune_surge.jpg",       pos: "50% 40%" },
+  leyline_siphon:   { file: "card_mage_arcane_library.jpg",   pos: "50% 44%" },
+  astral_lance:     { file: "card_mage_astral_cannon.jpg",    pos: "50% 44%" },
+  spellblade_feint: { file: "card_mage_arcane_dagger.jpg",    pos: "48% 42%" },
+  arcane_slash:     { file: "card_mage_arcane_dagger.jpg",    pos: "52% 40%" },
+  phase_step_blade: { file: "card_mage_dagger_storm.jpg",     pos: "50% 42%" },
+  runeblade_flurry: { file: "card_mage_dagger_storm.jpg",     pos: "48% 46%" },
+  repulsion_spark:  { file: "card_mage_void_wave.jpg",        pos: "50% 42%" },
+  gravity_well:     { file: "card_mage_gravity_collapse.jpg", pos: "50% 42%" },
+  spatial_crush:    { file: "card_mage_gravity_collapse.jpg", pos: "48% 46%" },
+  event_horizon:    { file: "card_mage_void_cataclysm.jpg",   pos: "50% 42%" },
+  aether_mirror:    { file: "card_mage_orb_resonance.jpg",    pos: "50% 44%" },
+  rune_aegis:       { file: "card_mage_orb_resonance.jpg",    pos: "48% 46%" },
+  void_prism:       { file: "card_mage_mana_awaken.jpg",      pos: "52% 46%" },
+  celestial_rift:   { file: "card_mage_nova.jpg",             pos: "50% 40%" }
 };
 
 const ALL_CARD_ART_SRCS = Array.from(
