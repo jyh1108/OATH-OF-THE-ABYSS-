@@ -1,7 +1,7 @@
 {
-  "version": "0.93",
+  "version": "0.95",
   "project": "OATH OF THE ABYSS",
-  "batch": "v0.93-barbarian16",
+  "batch": "v0.95-wizard16",
   "includedClasses": [
     "fighter",
     "rogue",
@@ -692,6 +692,46 @@
         0.5
       ],
       "defaultSize": 325,
+      "blendMode": "source-over"
+    },
+    "arcane_blade_slash": {
+      "path": "assets/vfx/wizard/arcane_blade_slash.png",
+      "class": "wizard",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 325,
+      "blendMode": "source-over"
+    },
+    "aether_mirror_prism": {
+      "path": "assets/vfx/wizard/aether_mirror_prism.png",
+      "class": "wizard",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 300,
+      "blendMode": "source-over"
+    },
+    "gravity_well_vortex": {
+      "path": "assets/vfx/wizard/gravity_well_vortex.png",
+      "class": "wizard",
+      "anchor": [
+        0.5,
+        0.62
+      ],
+      "defaultSize": 345,
+      "blendMode": "source-over"
+    },
+    "constellation_rift": {
+      "path": "assets/vfx/wizard/constellation_rift.png",
+      "class": "wizard",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "defaultSize": 335,
       "blendMode": "source-over"
     }
   },
@@ -20876,6 +20916,1335 @@
           "shape": "mote",
           "direction": "left",
           "offsetY": -110
+        }
+      ]
+    },
+    "룬 메아리": {
+      "class": "wizard",
+      "cost": 0,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "0코 스킬. 룬 +2",
+      "duration": 720,
+      "flash": {
+        "color": "#67e8f9",
+        "alpha": 0.14,
+        "duration": 160,
+        "delay": 45
+      },
+      "layers": [
+        {
+          "sprite": "aether_mirror_prism",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 560,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.94,
+          "offsetY": -115,
+          "easing": "easeOutBack",
+          "alpha": 0.94
+        },
+        {
+          "sprite": "aether_mirror_prism",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 140,
+          "duration": 480,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.24,
+          "offsetY": -115,
+          "filter": "hue-rotate(32deg) brightness(1.24)",
+          "blendMode": "lighter",
+          "alpha": 0.54
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 35,
+          "duration": 440,
+          "color": "#67e8f9",
+          "startRadius": 20,
+          "endRadius": 162,
+          "lineWidth": 3.5,
+          "offsetY": -115,
+          "count": 3,
+          "interval": 115
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 35,
+          "count": 18,
+          "color": "#67e8f9",
+          "secondaryColor": "#fde047",
+          "speed": 175,
+          "size": 4.5,
+          "gravity": -110,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -100
+        }
+      ]
+    },
+    "별빛 화살": {
+      "class": "wizard",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "1코 공격. 사거리 2~4, 5 피해 + 룬 +1",
+      "duration": 640,
+      "shake": {
+        "intensity": 6,
+        "duration": 160,
+        "delay": 205
+      },
+      "flash": {
+        "color": "#fef08a",
+        "alpha": 0.16,
+        "duration": 150,
+        "delay": 210
+      },
+      "layers": [
+        {
+          "sprite": "arcane_bolt",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 220,
+          "scale": 1.02,
+          "arcHeight": 22,
+          "offsetY": -114,
+          "filter": "hue-rotate(-145deg) saturate(1.25) brightness(1.25)",
+          "afterimage": true
+        },
+        {
+          "sprite": "constellation_rift",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 200,
+          "duration": 380,
+          "scaleFrom": 0.34,
+          "scaleTo": 0.78,
+          "rotation": -18,
+          "rotationDelta": 26,
+          "offsetY": -114,
+          "blendMode": "lighter",
+          "alpha": 0.92
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 205,
+          "duration": 290,
+          "color": "#fde047",
+          "startRadius": 16,
+          "endRadius": 124,
+          "lineWidth": 4,
+          "offsetY": -114
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 210,
+          "count": 20,
+          "color": "#fde047",
+          "secondaryColor": "#67e8f9",
+          "speed": 310,
+          "size": 5,
+          "gravity": 25,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -114
+        }
+      ]
+    },
+    "지맥 역류": {
+      "class": "wizard",
+      "cost": 1,
+      "category": "방어",
+      "targetMode": "self",
+      "description": "1코 방어. 방어도 5 + 룬 +2",
+      "duration": 800,
+      "shake": {
+        "intensity": 4,
+        "duration": 170,
+        "delay": 55
+      },
+      "flash": {
+        "color": "#38bdf8",
+        "alpha": 0.18,
+        "duration": 180,
+        "delay": 60
+      },
+      "layers": [
+        {
+          "sprite": "gravity_well_vortex",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 680,
+          "scaleFrom": 0.58,
+          "scaleTo": 1.12,
+          "scaleY": 0.65,
+          "offsetY": -6,
+          "filter": "hue-rotate(-40deg) brightness(1.22)",
+          "alpha": 0.88
+        },
+        {
+          "sprite": "aether_barrier",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 65,
+          "duration": 640,
+          "scaleFrom": 0.56,
+          "scaleTo": 1.08,
+          "offsetY": -82,
+          "easing": "easeOutBack",
+          "alpha": 0.94
+        },
+        {
+          "sprite": "rune_awakening",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 100,
+          "duration": 620,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.04,
+          "offsetY": -8,
+          "blendMode": "lighter",
+          "alpha": 0.86
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 50,
+          "duration": 460,
+          "color": "#38bdf8",
+          "startRadius": 28,
+          "endRadius": 170,
+          "lineWidth": 4,
+          "scaleY": 0.36,
+          "offsetY": -12,
+          "count": 2,
+          "interval": 135
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "count": 24,
+          "color": "#67e8f9",
+          "secondaryColor": "#c084fc",
+          "speed": 205,
+          "size": 5,
+          "gravity": -160,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -30
+        }
+      ]
+    },
+    "성좌의 창": {
+      "class": "wizard",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "2코 공격. 9 피해, 과충전 시 +8·방어 무시",
+      "duration": 980,
+      "shake": {
+        "intensity": 16,
+        "duration": 360,
+        "delay": 245
+      },
+      "flash": {
+        "color": "#fef08a",
+        "alpha": 0.34,
+        "duration": 220,
+        "delay": 250
+      },
+      "vignette": {
+        "color": "#09041c",
+        "alpha": 0.44,
+        "duration": 760
+      },
+      "layers": [
+        {
+          "sprite": "constellation_rift",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 380,
+          "scaleFrom": 0.35,
+          "scaleTo": 0.88,
+          "offsetX": 46,
+          "offsetY": -115,
+          "blendMode": "lighter",
+          "alpha": 0.94
+        },
+        {
+          "sprite": "void_spear",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 105,
+          "duration": 165,
+          "scale": 1.44,
+          "scaleX": 1.32,
+          "scaleY": 1.0,
+          "arcHeight": 0,
+          "offsetY": -115,
+          "filter": "hue-rotate(-145deg) saturate(1.45) brightness(1.25)",
+          "afterimage": true
+        },
+        {
+          "sprite": "constellation_rift",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 240,
+          "duration": 620,
+          "scaleFrom": 0.62,
+          "scaleTo": 1.48,
+          "rotation": -14,
+          "rotationDelta": 34,
+          "offsetY": -115
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 180,
+          "color": "#fde047",
+          "startRadius": 135,
+          "endRadius": 18,
+          "lineWidth": 4,
+          "offsetX": 46,
+          "offsetY": -115
+        },
+        {
+          "anchorTo": "target",
+          "delay": 245,
+          "duration": 460,
+          "color": "#fde047",
+          "startRadius": 26,
+          "endRadius": 235,
+          "lineWidth": 6.5,
+          "offsetY": -115,
+          "count": 2,
+          "interval": 100
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 250,
+          "count": 38,
+          "color": "#fde047",
+          "secondaryColor": "#67e8f9",
+          "speed": 440,
+          "size": 6,
+          "gravity": 35,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -115
+        }
+      ]
+    },
+    "마검 흘리기": {
+      "class": "wizard",
+      "cost": 0,
+      "category": "방어",
+      "targetMode": "self",
+      "description": "0코 방어. 방어도 3 + 룬 +1",
+      "duration": 620,
+      "shake": {
+        "intensity": 3,
+        "duration": 130,
+        "delay": 45
+      },
+      "flash": {
+        "color": "#7dd3fc",
+        "alpha": 0.14,
+        "duration": 150,
+        "delay": 45
+      },
+      "layers": [
+        {
+          "sprite": "arcane_blade_slash",
+          "type": "slash",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 440,
+          "scaleFrom": 0.56,
+          "scaleTo": 0.96,
+          "rotation": -28,
+          "rotationDelta": 36,
+          "offsetX": 22,
+          "offsetY": -110,
+          "afterimage": true,
+          "alpha": 0.96
+        },
+        {
+          "sprite": "aether_barrier",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 60,
+          "duration": 480,
+          "scaleFrom": 0.52,
+          "scaleTo": 0.88,
+          "offsetY": -82,
+          "blendMode": "lighter",
+          "alpha": 0.62
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 40,
+          "duration": 320,
+          "color": "#7dd3fc",
+          "startRadius": 20,
+          "endRadius": 130,
+          "lineWidth": 3.5,
+          "offsetX": 18,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "count": 16,
+          "color": "#bae6fd",
+          "secondaryColor": "#c084fc",
+          "speed": 230,
+          "size": 4.5,
+          "gravity": 70,
+          "shape": "spark",
+          "direction": "right",
+          "offsetX": 20,
+          "offsetY": -110
+        }
+      ]
+    },
+    "비전 검격": {
+      "class": "wizard",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "1코 공격. 사거리 1~2, 6 피해 + 방어도 3",
+      "duration": 660,
+      "shake": {
+        "intensity": 7,
+        "duration": 180,
+        "delay": 55
+      },
+      "flash": {
+        "color": "#67e8f9",
+        "alpha": 0.18,
+        "duration": 150,
+        "delay": 60
+      },
+      "layers": [
+        {
+          "sprite": "arcane_blade_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 420,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.22,
+          "rotation": -18,
+          "rotationDelta": 26,
+          "offsetY": -110,
+          "afterimage": true
+        },
+        {
+          "sprite": "aether_barrier",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 145,
+          "duration": 460,
+          "scaleFrom": 0.48,
+          "scaleTo": 0.86,
+          "offsetY": -82,
+          "alpha": 0.86
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 55,
+          "duration": 300,
+          "color": "#67e8f9",
+          "startRadius": 18,
+          "endRadius": 135,
+          "lineWidth": 4,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 60,
+          "count": 20,
+          "color": "#67e8f9",
+          "secondaryColor": "#fde047",
+          "speed": 300,
+          "size": 5,
+          "gravity": 90,
+          "shape": "spark",
+          "direction": "right",
+          "offsetY": -110
+        }
+      ]
+    },
+    "위상 베기": {
+      "class": "wizard",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "1코 공격. 전진 + 6 피해 + 룬 +1",
+      "duration": 660,
+      "motion": {
+        "casterDashLanes": 1,
+        "duration": 200
+      },
+      "shake": {
+        "intensity": 8,
+        "duration": 190,
+        "delay": 115
+      },
+      "flash": {
+        "color": "#c084fc",
+        "alpha": 0.2,
+        "duration": 160,
+        "delay": 120
+      },
+      "layers": [
+        {
+          "sprite": "force_wave",
+          "type": "dash_strike",
+          "anchorTo": "between",
+          "delay": 0,
+          "duration": 340,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.05,
+          "offsetY": -108,
+          "filter": "hue-rotate(36deg) brightness(1.18)",
+          "afterimage": true,
+          "alpha": 0.82
+        },
+        {
+          "sprite": "arcane_blade_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 95,
+          "duration": 420,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.24,
+          "rotation": -32,
+          "rotationDelta": 38,
+          "offsetY": -110,
+          "filter": "hue-rotate(28deg) saturate(1.35) brightness(1.15)",
+          "afterimage": true
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 115,
+          "duration": 320,
+          "color": "#c084fc",
+          "startRadius": 18,
+          "endRadius": 140,
+          "lineWidth": 4.5,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 120,
+          "count": 22,
+          "color": "#c084fc",
+          "secondaryColor": "#67e8f9",
+          "speed": 340,
+          "size": 5,
+          "gravity": 50,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -110
+        }
+      ]
+    },
+    "룬검 연무": {
+      "class": "wizard",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "2코 공격. 4 피해 ×3",
+      "duration": 880,
+      "shake": {
+        "intensity": 11,
+        "duration": 420,
+        "delay": 55
+      },
+      "flash": {
+        "color": "#7dd3fc",
+        "alpha": 0.24,
+        "duration": 190,
+        "delay": 340
+      },
+      "layers": [
+        {
+          "sprite": "arcane_blade_slash",
+          "type": "slash",
+          "anchorTo": "target",
+          "delay": 0,
+          "hits": 3,
+          "hitInterval": 130,
+          "duration": 320,
+          "scaleFrom": 0.72,
+          "scaleTo": 1.26,
+          "rotation": -28,
+          "rotationDelta": 42,
+          "offsetY": -112,
+          "afterimage": true,
+          "hitFilters": [
+            "brightness(1.12)",
+            "hue-rotate(32deg) saturate(1.35) brightness(1.18)",
+            "hue-rotate(-36deg) saturate(1.45) brightness(1.26)"
+          ]
+        },
+        {
+          "sprite": "arcane_daggers",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 315,
+          "duration": 400,
+          "scaleFrom": 0.58,
+          "scaleTo": 1.18,
+          "offsetY": -112,
+          "blendMode": "lighter",
+          "alpha": 0.88
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 50,
+          "duration": 280,
+          "color": "#67e8f9",
+          "startRadius": 16,
+          "endRadius": 135,
+          "lineWidth": 4,
+          "offsetY": -112,
+          "count": 3,
+          "interval": 130
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 55,
+          "count": 32,
+          "color": "#67e8f9",
+          "secondaryColor": "#fde047",
+          "speed": 350,
+          "size": 5,
+          "gravity": 70,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -112
+        }
+      ]
+    },
+    "반발 불꽃": {
+      "class": "wizard",
+      "cost": 0,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "0코 공격. 3 피해 + 밀쳐냄",
+      "duration": 620,
+      "motion": {
+        "knockbackLanes": 1,
+        "delay": 215,
+        "duration": 210
+      },
+      "shake": {
+        "intensity": 6,
+        "duration": 160,
+        "delay": 205
+      },
+      "layers": [
+        {
+          "sprite": "arcane_bolt",
+          "type": "projectile",
+          "anchorTo": "target",
+          "delay": 0,
+          "duration": 210,
+          "scale": 0.9,
+          "arcHeight": 14,
+          "offsetY": -110,
+          "filter": "hue-rotate(60deg) saturate(1.4) brightness(1.2)",
+          "afterimage": true
+        },
+        {
+          "sprite": "force_wave",
+          "type": "impact",
+          "anchorTo": "target",
+          "delay": 195,
+          "duration": 360,
+          "scaleFrom": 0.5,
+          "scaleTo": 1.05,
+          "offsetY": -110,
+          "blendMode": "lighter",
+          "alpha": 0.9
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 200,
+          "duration": 280,
+          "color": "#c084fc",
+          "startRadius": 16,
+          "endRadius": 122,
+          "lineWidth": 4,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "target",
+          "delay": 205,
+          "count": 16,
+          "color": "#e879f9",
+          "secondaryColor": "#67e8f9",
+          "speed": 320,
+          "size": 4.5,
+          "gravity": 25,
+          "shape": "line",
+          "direction": "right",
+          "offsetY": -110
+        }
+      ]
+    },
+    "중력 우물": {
+      "class": "wizard",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "all_enemies",
+      "description": "1코 공격. 모든 적 4 피해 + 약화 + 룬 +1",
+      "duration": 900,
+      "shake": {
+        "intensity": 9,
+        "duration": 280,
+        "delay": 110
+      },
+      "flash": {
+        "color": "#8b5cf6",
+        "alpha": 0.18,
+        "duration": 180,
+        "delay": 120
+      },
+      "layers": [
+        {
+          "sprite": "gravity_well_vortex",
+          "type": "aura",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 80,
+          "duration": 740,
+          "scaleFrom": 0.52,
+          "scaleTo": 1.18,
+          "scaleY": 0.72,
+          "offsetY": -12,
+          "alpha": 0.96
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 20,
+          "stagger": 80,
+          "duration": 320,
+          "color": "#a855f7",
+          "startRadius": 148,
+          "endRadius": 18,
+          "lineWidth": 4,
+          "scaleY": 0.42,
+          "offsetY": -18
+        },
+        {
+          "anchorTo": "all_targets",
+          "delay": 210,
+          "stagger": 80,
+          "duration": 340,
+          "color": "#67e8f9",
+          "startRadius": 20,
+          "endRadius": 145,
+          "lineWidth": 4,
+          "scaleY": 0.42,
+          "offsetY": -18
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 120,
+          "stagger": 80,
+          "count": 16,
+          "color": "#a855f7",
+          "secondaryColor": "#67e8f9",
+          "speed": 240,
+          "size": 5,
+          "gravity": 210,
+          "shape": "shard",
+          "direction": "down",
+          "offsetY": -135
+        }
+      ]
+    },
+    "공간 압착": {
+      "class": "wizard",
+      "cost": 1,
+      "category": "공격",
+      "targetMode": "single",
+      "description": "1코 공격. 6 피해 + 2칸 밀쳐냄, 벽 충돌 시 +5",
+      "duration": 860,
+      "motion": {
+        "knockbackLanes": 2,
+        "wallSlam": true,
+        "delay": 160,
+        "duration": 250
+      },
+      "shake": {
+        "intensity": 13,
+        "duration": 300,
+        "delay": 215
+      },
+      "flash": {
+        "color": "#a855f7",
+        "alpha": 0.24,
+        "duration": 180,
+        "delay": 220
+      },
+      "layers": [
+        {
+          "sprite": "force_wave",
+          "type": "dash_strike",
+          "anchorTo": "between",
+          "delay": 0,
+          "duration": 420,
+          "scaleFrom": 0.78,
+          "scaleTo": 1.32,
+          "offsetY": -110,
+          "filter": "hue-rotate(42deg) saturate(1.4)",
+          "afterimage": true
+        },
+        {
+          "sprite": "gravity_well_vortex",
+          "type": "impact",
+          "anchorTo": "wall",
+          "delay": 210,
+          "duration": 540,
+          "scaleFrom": 0.55,
+          "scaleTo": 1.24,
+          "rotation": -90,
+          "offsetY": -110,
+          "alpha": 0.94
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "target",
+          "delay": 130,
+          "duration": 300,
+          "color": "#67e8f9",
+          "startRadius": 18,
+          "endRadius": 145,
+          "lineWidth": 4.5,
+          "offsetY": -110
+        },
+        {
+          "anchorTo": "wall",
+          "delay": 215,
+          "duration": 380,
+          "color": "#c084fc",
+          "startRadius": 22,
+          "endRadius": 175,
+          "lineWidth": 5.5,
+          "offsetY": -110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "wall",
+          "delay": 220,
+          "count": 26,
+          "color": "#c084fc",
+          "secondaryColor": "#67e8f9",
+          "speed": 340,
+          "size": 6,
+          "gravity": 180,
+          "shape": "shard",
+          "direction": "left",
+          "offsetY": -110
+        }
+      ]
+    },
+    "사건의 지평선": {
+      "class": "wizard",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "all_enemies",
+      "description": "2코 공격. 모든 적 8 피해 + 밀쳐냄 + 약화",
+      "duration": 1120,
+      "motion": {
+        "knockbackLanes": 1,
+        "delay": 325,
+        "duration": 260
+      },
+      "shake": {
+        "intensity": 17,
+        "duration": 440,
+        "delay": 270
+      },
+      "flash": {
+        "color": "#c084fc",
+        "alpha": 0.34,
+        "duration": 240,
+        "delay": 280
+      },
+      "vignette": {
+        "color": "#070216",
+        "alpha": 0.52,
+        "duration": 860
+      },
+      "layers": [
+        {
+          "sprite": "gravity_well_vortex",
+          "type": "aura",
+          "anchorTo": "all_targets_center",
+          "delay": 0,
+          "duration": 980,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.88,
+          "scaleY": 0.68,
+          "offsetY": -18,
+          "alpha": 0.96
+        },
+        {
+          "sprite": "cosmic_collapse",
+          "type": "singularity_collapse",
+          "anchorTo": "all_targets_center",
+          "delay": 35,
+          "duration": 940,
+          "scaleFrom": 0.6,
+          "scaleTo": 1.72,
+          "rotation": 0,
+          "rotationDelta": 125,
+          "offsetY": -135,
+          "alpha": 0.98
+        },
+        {
+          "sprite": "force_wave",
+          "type": "impact",
+          "anchorTo": "all_targets",
+          "delay": 280,
+          "stagger": 65,
+          "duration": 500,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.42,
+          "offsetY": -110,
+          "blendMode": "lighter",
+          "alpha": 0.88
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets_center",
+          "delay": 10,
+          "duration": 270,
+          "color": "#a855f7",
+          "startRadius": 250,
+          "endRadius": 24,
+          "lineWidth": 5.5,
+          "offsetY": -125
+        },
+        {
+          "anchorTo": "all_targets_center",
+          "delay": 285,
+          "duration": 520,
+          "color": "#67e8f9",
+          "startRadius": 35,
+          "endRadius": 320,
+          "lineWidth": 7,
+          "scaleY": 0.42,
+          "offsetY": -22,
+          "count": 2,
+          "interval": 110
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 285,
+          "stagger": 65,
+          "count": 24,
+          "color": "#c084fc",
+          "secondaryColor": "#67e8f9",
+          "speed": 390,
+          "size": 6,
+          "gravity": 60,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -108
+        }
+      ]
+    },
+    "에테르 거울": {
+      "class": "wizard",
+      "cost": 1,
+      "category": "방어",
+      "targetMode": "self",
+      "description": "1코 방어. 방어도 6 + 피격 시 밀쳐내고 룬 +2",
+      "duration": 800,
+      "shake": {
+        "intensity": 4,
+        "duration": 160,
+        "delay": 50
+      },
+      "flash": {
+        "color": "#bae6fd",
+        "alpha": 0.18,
+        "duration": 190,
+        "delay": 55
+      },
+      "layers": [
+        {
+          "sprite": "aether_barrier",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 680,
+          "scaleFrom": 0.56,
+          "scaleTo": 1.06,
+          "offsetY": -82,
+          "alpha": 0.82
+        },
+        {
+          "sprite": "aether_mirror_prism",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 45,
+          "duration": 700,
+          "scaleFrom": 0.52,
+          "scaleTo": 1.14,
+          "offsetX": 26,
+          "offsetY": -112,
+          "easing": "easeOutBack",
+          "alpha": 0.98
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 50,
+          "duration": 440,
+          "color": "#67e8f9",
+          "startRadius": 24,
+          "endRadius": 165,
+          "lineWidth": 4,
+          "offsetX": 24,
+          "offsetY": -112,
+          "count": 2,
+          "interval": 130
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 55,
+          "count": 22,
+          "color": "#bae6fd",
+          "secondaryColor": "#fde047",
+          "speed": 200,
+          "size": 5,
+          "gravity": -70,
+          "shape": "spark",
+          "direction": "right",
+          "offsetX": 24,
+          "offsetY": -112
+        }
+      ]
+    },
+    "룬 수호진": {
+      "class": "wizard",
+      "cost": 1,
+      "category": "방어",
+      "targetMode": "self",
+      "description": "1코 방어. 방어도 5 + 보유 룬당 +1",
+      "duration": 820,
+      "flash": {
+        "color": "#67e8f9",
+        "alpha": 0.18,
+        "duration": 200,
+        "delay": 55
+      },
+      "layers": [
+        {
+          "sprite": "rune_awakening",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 740,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.18,
+          "offsetY": -8,
+          "blendMode": "lighter",
+          "alpha": 0.92
+        },
+        {
+          "sprite": "aether_barrier",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 55,
+          "duration": 700,
+          "scaleFrom": 0.62,
+          "scaleTo": 1.22,
+          "offsetY": -82,
+          "easing": "easeOutBack",
+          "alpha": 0.96
+        },
+        {
+          "sprite": "aether_mirror_prism",
+          "type": "burst",
+          "anchorTo": "caster",
+          "delay": 120,
+          "duration": 560,
+          "scaleFrom": 0.45,
+          "scaleTo": 0.88,
+          "offsetY": -118,
+          "blendMode": "lighter",
+          "alpha": 0.68
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "duration": 480,
+          "color": "#38bdf8",
+          "startRadius": 30,
+          "endRadius": 182,
+          "lineWidth": 4.5,
+          "scaleY": 0.36,
+          "offsetY": -12,
+          "count": 3,
+          "interval": 115
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 45,
+          "count": 24,
+          "color": "#67e8f9",
+          "secondaryColor": "#fde047",
+          "speed": 180,
+          "size": 5,
+          "gravity": -125,
+          "shape": "spark",
+          "direction": "up",
+          "offsetY": -65
+        }
+      ]
+    },
+    "공허의 프리즘": {
+      "class": "wizard",
+      "cost": 1,
+      "category": "스킬(버프/유틸)",
+      "targetMode": "self",
+      "description": "1코 스킬. 룬 +3 + 다음 과충전 공격 +5",
+      "duration": 900,
+      "shake": {
+        "intensity": 5,
+        "duration": 200,
+        "delay": 70
+      },
+      "flash": {
+        "color": "#e879f9",
+        "alpha": 0.24,
+        "duration": 220,
+        "delay": 75
+      },
+      "layers": [
+        {
+          "sprite": "aether_mirror_prism",
+          "type": "eclipse",
+          "anchorTo": "caster",
+          "delay": 0,
+          "duration": 820,
+          "scaleFrom": 0.52,
+          "scaleTo": 1.32,
+          "rotation": -15,
+          "rotationDelta": 45,
+          "offsetY": -118,
+          "filter": "saturate(1.35) brightness(1.18)",
+          "alpha": 0.98
+        },
+        {
+          "sprite": "rune_awakening",
+          "type": "aura",
+          "anchorTo": "caster",
+          "delay": 75,
+          "duration": 740,
+          "scaleFrom": 0.65,
+          "scaleTo": 1.24,
+          "offsetY": -8,
+          "filter": "hue-rotate(38deg) saturate(1.4)",
+          "blendMode": "lighter",
+          "alpha": 0.88
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "caster",
+          "delay": 65,
+          "duration": 520,
+          "color": "#e879f9",
+          "startRadius": 24,
+          "endRadius": 200,
+          "lineWidth": 4.5,
+          "offsetY": -115,
+          "count": 3,
+          "interval": 115
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "caster",
+          "delay": 55,
+          "count": 30,
+          "color": "#f0abfc",
+          "secondaryColor": "#fde047",
+          "speed": 235,
+          "size": 5.5,
+          "gravity": -140,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -112
+        }
+      ]
+    },
+    "성좌 균열": {
+      "class": "wizard",
+      "cost": 2,
+      "category": "공격",
+      "targetMode": "all_enemies",
+      "description": "2코 공격. 모든 적 7 피해 + 룬 전부 소모해 추가 피해",
+      "duration": 1160,
+      "shake": {
+        "intensity": 18,
+        "duration": 480,
+        "delay": 220
+      },
+      "flash": {
+        "color": "#fef08a",
+        "alpha": 0.38,
+        "duration": 260,
+        "delay": 245
+      },
+      "vignette": {
+        "color": "#09031c",
+        "alpha": 0.52,
+        "duration": 900
+      },
+      "layers": [
+        {
+          "sprite": "constellation_rift",
+          "type": "burst",
+          "anchorTo": "all_targets",
+          "delay": 0,
+          "stagger": 85,
+          "duration": 840,
+          "scaleFrom": 0.45,
+          "scaleTo": 1.46,
+          "rotation": -18,
+          "rotationDelta": 34,
+          "offsetY": -114,
+          "easing": "easeOutBack",
+          "alpha": 0.98
+        },
+        {
+          "sprite": "cosmic_collapse",
+          "type": "singularity_collapse",
+          "anchorTo": "all_targets_center",
+          "delay": 110,
+          "duration": 920,
+          "scaleFrom": 0.58,
+          "scaleTo": 1.82,
+          "rotation": 0,
+          "rotationDelta": -115,
+          "offsetY": -145,
+          "blendMode": "lighter",
+          "alpha": 0.88
+        },
+        {
+          "sprite": "arcane_blade_slash",
+          "type": "slash",
+          "anchorTo": "all_targets",
+          "delay": 240,
+          "stagger": 85,
+          "duration": 460,
+          "scaleFrom": 0.78,
+          "scaleTo": 1.42,
+          "rotation": -28,
+          "rotationDelta": 42,
+          "offsetY": -114,
+          "blendMode": "lighter",
+          "afterimage": true,
+          "alpha": 0.88
+        }
+      ],
+      "rings": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 215,
+          "stagger": 85,
+          "duration": 460,
+          "color": "#fde047",
+          "startRadius": 24,
+          "endRadius": 215,
+          "lineWidth": 6,
+          "offsetY": -114,
+          "count": 2,
+          "interval": 100
+        }
+      ],
+      "particles": [
+        {
+          "anchorTo": "all_targets",
+          "delay": 225,
+          "stagger": 85,
+          "count": 26,
+          "color": "#fde047",
+          "secondaryColor": "#c084fc",
+          "speed": 410,
+          "size": 6,
+          "gravity": 50,
+          "shape": "spark",
+          "direction": "radial",
+          "offsetY": -114
         }
       ]
     }
