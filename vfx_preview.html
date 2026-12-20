@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OATH OF THE ABYSS — 전체 234장 전투 VFX 실시간 테스트 뷰어 (v0.92 레인저 신규 16종)</title>
+  <title>OATH OF THE ABYSS — 전체 250장 전투 VFX 실시간 테스트 뷰어 (v0.93 바바리안 신규 16종)</title>
   <style>
     :root {
       --bg-deep: #0b0714;
@@ -176,7 +176,7 @@
   <header>
     <div class="brand">
       <h1>OATH OF THE ABYSS · 전체 169장 전투 VFX 뷰어</h1>
-      <span class="badge">v0.92 패치 · 레인저 신규 16종 추가 (총 234장 / 64종 스프라이트)</span>
+      <span class="badge">v0.93 패치 · 바바리안 신규 16종 추가 (총 250장 / 68종 스프라이트)</span>
     </div>
     <div class="controls">
       <button id="btnReplay" class="primary">▶ 다시 재생 (Space)</button>
@@ -197,7 +197,7 @@
         <div class="stage-overlay">
           <div class="now-playing">
             <div id="npTitle" class="title">카드를 선택해 이펙트를 재생하세요</div>
-            <div id="npDesc" class="desc">5칸 레인 전투 · 전체 6직업 + 공용/저주 234장 (파이터 47 · 도적 44 · 성직자 43 · 레인저 43) 실시간 테스트 지원</div>
+            <div id="npDesc" class="desc">5칸 레인 전투 · 전체 6직업 + 공용/저주 250장 (파이터 47 · 도적 44 · 성직자 43 · 레인저 43 · 바바리안 43) 실시간 테스트 지원</div>
           </div>
           <div class="hint-pill">Space: 재생 · ↑↓: 이전/다음 카드</div>
         </div>
@@ -214,14 +214,14 @@
         <div class="class-tabs" id="classTabs">
           <button data-cls="wizard">마법사(27)</button>
           <button data-cls="common_curse">공용·저주(3)</button>
-          <button data-cls="barbarian">바바리안(27)</button>
-          <button data-cls="ranger" class="active">레인저(43)</button>
+          <button data-cls="barbarian" class="active">바바리안(43)</button>
+          <button data-cls="ranger">레인저(43)</button>
           <button data-cls="cleric">성직자(43)</button>
           <button data-cls="rogue">도적(44)</button>
           <button data-cls="fighter">파이터(47)</button>
-          <button data-cls="ALL">전체(234)</button>
+          <button data-cls="ALL">전체(250)</button>
         </div>
-        <input id="searchInput" class="search-box" type="text" placeholder="234장 카드 이름 또는 효과 검색..." />
+        <input id="searchInput" class="search-box" type="text" placeholder="250장 카드 이름 또는 효과 검색..." />
         <div class="filter-row" id="catFilters">
           <button data-cat="ALL" class="active">전체</button>
           <button data-cat="공격">공격</button>
@@ -300,7 +300,7 @@
     let cardNames = [];
     let filteredNames = [];
     let selectedCard = null;
-    let activeClass = 'ranger';
+    let activeClass = 'barbarian';
     let activeCat = 'ALL';
     let autoPlayTimer = null;
     let resetTimer = null;
@@ -888,7 +888,7 @@
       if (!config) return;
       let entries;
       if (activeClass === 'ALL') {
-        modalTitle.textContent = '전체 슬라이싱 스프라이트 64종 (512×512 투명 PNG)';
+        modalTitle.textContent = '전체 슬라이싱 스프라이트 68종 (512×512 투명 PNG)';
         entries = Object.entries(config.sprites);
       } else if (activeClass === 'wizard' || activeClass === 'common_curse') {
         modalTitle.textContent = '심연의 룬술사(마법사) + 공용/저주 슬라이싱 스프라이트 8종 (512×512 투명 PNG)';
@@ -928,7 +928,7 @@
 
         renderCardList();
         renderSpriteModal();
-        triggerCard('공성 관통 사격');
+        triggerCard('흡혈의 향연');
       } catch (err) {
         errorBanner.style.display = 'block';
         errorBanner.innerHTML = `
