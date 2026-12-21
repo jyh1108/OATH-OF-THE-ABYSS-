@@ -579,3 +579,225 @@
 .reward-range-pill {
   z-index: 4;
 }
+
+/* =========================================================
+   v1.04 4단계 카드 등급 통일 (장비와 동일: 일반 흰 · 희귀 파랑 · 영웅 보라 · 전설 황금/주황 · 고유 백금)
+   - 바깥 테두리 · 내부 장식선 · 코너 룬 장식 · 외곽 오라 · 쉬머는 100% 등급이 결정 (타입 색 간섭 0%)
+   ========================================================= */
+@keyframes cardAuraEpic {
+  0%, 100% {
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.88),
+      0 0 14px rgba(168, 85, 247, 0.52),
+      0 0 28px rgba(192, 132, 252, 0.30),
+      inset 0 0 10px rgba(192, 132, 252, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.90),
+      0 0 20px rgba(192, 132, 252, 0.72),
+      0 0 38px rgba(168, 85, 247, 0.44),
+      inset 0 0 14px rgba(216, 180, 254, 0.40);
+  }
+}
+
+@keyframes cardAuraLegendary {
+  0%, 100% {
+    box-shadow:
+      0 16px 34px rgba(0, 0, 0, 0.92),
+      0 0 18px rgba(250, 204, 21, 0.68),
+      0 0 36px rgba(249, 115, 22, 0.46),
+      inset 0 0 12px rgba(254, 240, 138, 0.36);
+  }
+  50% {
+    box-shadow:
+      0 16px 36px rgba(0, 0, 0, 0.94),
+      0 0 26px rgba(253, 224, 71, 0.88),
+      0 0 48px rgba(249, 115, 22, 0.65),
+      inset 0 0 16px rgba(254, 249, 195, 0.52);
+  }
+}
+
+@keyframes cardShimmerSweep {
+  0%   { transform: translateX(-165%) skewX(-24deg); opacity: 0; }
+  12%  { opacity: 0.9; }
+  45%  { transform: translateX(185%) skewX(-24deg); opacity: 0; }
+  100% { transform: translateX(185%) skewX(-24deg); opacity: 0; }
+}
+
+/* 공용 등급 텍스트/필 색상 통일 (보상 모달 · 확대 카드 · 던전 상인) */
+.draft-rarity-pill.rarity-starter   { color: #cbd5e1; border-color: #94a3b8; }
+.draft-rarity-pill.rarity-common    { color: #f1f5f9; border-color: #cbd5e1; }
+.draft-rarity-pill.rarity-uncommon,
+.draft-rarity-pill.rarity-rare      { color: #60a5fa; border-color: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.28); }
+.draft-rarity-pill.rarity-epic      { color: #d8b4fe; border-color: #c084fc; box-shadow: 0 0 10px rgba(192, 132, 252, 0.38); }
+.draft-rarity-pill.rarity-legendary { color: #fde047; border-color: #fb923c; background: rgba(45, 22, 6, 0.88); box-shadow: 0 0 12px rgba(250, 204, 21, 0.45); }
+.draft-rarity-pill.rarity-signature { color: #fef08a; border-color: #a5f3fc; }
+.draft-rarity-pill.rarity-curse     { color: #94a3b8; border-color: #52525b; }
+
+.reward-rarity-word {
+  font-weight: 900;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.reward-rarity-word.rarity-starter,
+.reward-rarity-word.rarity-common    { color: #334155; background: rgba(241, 245, 249, 0.72); }
+.reward-rarity-word.rarity-uncommon,
+.reward-rarity-word.rarity-rare      { color: #0369a1; background: rgba(186, 230, 253, 0.78); }
+.reward-rarity-word.rarity-epic      { color: #6b21a8; background: rgba(233, 213, 255, 0.85); }
+.reward-rarity-word.rarity-legendary { color: #9a3412; background: linear-gradient(180deg, #fef08a, #fdba74); box-shadow: 0 0 5px rgba(245, 158, 11, 0.55); }
+.reward-rarity-word.rarity-signature { color: #581c87; background: linear-gradient(180deg, #fef9c3, #bae6fd); }
+
+/* 내부 쉬머 클리핑 레이어 (보상 카드) */
+.reward-tier-shimmer {
+  position: absolute;
+  inset: 2px;
+  border-radius: 9px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+.gothic-reward-card.rarity-epic .reward-tier-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: -20% 0;
+  width: 44%;
+  background: linear-gradient(90deg, transparent 0%, rgba(216, 180, 254, 0.34) 50%, transparent 100%);
+  animation: cardShimmerSweep 4.2s ease-in-out infinite;
+}
+.gothic-reward-card.rarity-legendary .reward-tier-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: -20% 0;
+  width: 52%;
+  background: linear-gradient(90deg, transparent 0%, rgba(254, 240, 138, 0.55) 45%, rgba(251, 146, 60, 0.38) 60%, transparent 100%);
+  animation: cardShimmerSweep 2.9s ease-in-out infinite;
+}
+
+/* 1단계: 기본 / 일반 (백은·흰색 단선 · 무광) */
+.gothic-reward-card.rarity-starter,
+.gothic-reward-card.rarity-common,
+.gothic-mini-card.rarity-starter,
+.gothic-mini-card.rarity-common {
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 0 0 1.5px rgba(15, 18, 26, 0.88);
+}
+.gothic-reward-card.rarity-starter::before,
+.gothic-reward-card.rarity-common::before,
+.gothic-mini-card.rarity-starter::before,
+.gothic-mini-card.rarity-common::before {
+  border-color: rgba(226, 232, 240, 0.28);
+}
+
+/* 2단계: 희귀 (사파이어 파랑 · 청색 금속 테두리 + 코너 리벳 장식 + 푸른 글로우) */
+.gothic-reward-card.rarity-uncommon,
+.gothic-reward-card.rarity-rare,
+.gothic-mini-card.rarity-uncommon,
+.gothic-mini-card.rarity-rare {
+  border-color: #38bdf8 !important;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.86),
+    0 0 15px rgba(56, 189, 248, 0.45),
+    inset 0 0 0 1.5px rgba(14, 42, 74, 0.9);
+}
+.gothic-reward-card.rarity-uncommon::before,
+.gothic-reward-card.rarity-rare::before,
+.gothic-mini-card.rarity-uncommon::before,
+.gothic-mini-card.rarity-rare::before {
+  border: 1.5px solid rgba(125, 211, 252, 0.62);
+  box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.26);
+  background:
+    radial-gradient(circle at 4px 4px, #bae6fd 0 2.4px, transparent 3px),
+    radial-gradient(circle at calc(100% - 4px) 4px, #bae6fd 0 2.4px, transparent 3px),
+    radial-gradient(circle at 4px calc(100% - 4px), #bae6fd 0 2.4px, transparent 3px),
+    radial-gradient(circle at calc(100% - 4px) calc(100% - 4px), #bae6fd 0 2.4px, transparent 3px);
+}
+.gothic-reward-card.rarity-uncommon .reward-art-frame,
+.gothic-reward-card.rarity-rare .reward-art-frame {
+  border-color: rgba(125, 211, 252, 0.85);
+}
+
+/* 3단계: 영웅 (자수정 보라 · 이중 자수정 테두리 + 코너 룬 브래킷 + 맥동 보라 오라) */
+.gothic-reward-card.rarity-epic,
+.gothic-mini-card.rarity-epic {
+  border-color: #c084fc !important;
+  animation: draftCardPop 0.28s cubic-bezier(0.2, 0.85, 0.25, 1.05) both, cardAuraEpic 3.2s ease-in-out infinite;
+}
+.gothic-mini-card.rarity-epic {
+  animation: none;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.85), 0 0 14px rgba(168, 85, 247, 0.52);
+}
+.gothic-reward-card.rarity-epic::before,
+.gothic-mini-card.rarity-epic::before {
+  border: 1.8px solid rgba(216, 180, 254, 0.82);
+  box-shadow: inset 0 0 12px rgba(168, 85, 247, 0.38);
+  background:
+    linear-gradient(135deg, #e879f9 0 8px, transparent 8px) top left / 14px 14px no-repeat,
+    linear-gradient(225deg, #e879f9 0 8px, transparent 8px) top right / 14px 14px no-repeat,
+    linear-gradient(45deg,  #c084fc 0 8px, transparent 8px) bottom left / 14px 14px no-repeat,
+    linear-gradient(315deg, #c084fc 0 8px, transparent 8px) bottom right / 14px 14px no-repeat;
+}
+.gothic-reward-card.rarity-epic .reward-art-frame {
+  border-color: rgba(216, 180, 254, 0.92);
+  box-shadow: inset 0 0 14px rgba(88, 28, 135, 0.55);
+}
+.gothic-reward-card.rarity-epic .reward-card-cta {
+  border-color: rgba(216, 180, 254, 0.72);
+  color: #f3e8ff;
+}
+
+/* 4단계: 전설 (태양 황금·주황 · 황금 왕관 코너 장식 + 타오르는 금빛 오라 + 황금 쉬머) */
+.gothic-reward-card.rarity-legendary,
+.gothic-mini-card.rarity-legendary {
+  border-color: #facc15 !important;
+  outline: 1.5px solid rgba(251, 146, 60, 0.75);
+  outline-offset: 1px;
+  animation: draftCardPop 0.28s cubic-bezier(0.2, 0.85, 0.25, 1.05) both, cardAuraLegendary 2.4s ease-in-out infinite;
+}
+.gothic-mini-card.rarity-legendary {
+  animation: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.88), 0 0 16px rgba(250, 204, 21, 0.65), 0 0 26px rgba(249, 115, 22, 0.42);
+}
+.gothic-reward-card.rarity-legendary::before,
+.gothic-mini-card.rarity-legendary::before {
+  border: 2px solid rgba(254, 240, 138, 0.94);
+  box-shadow: inset 0 0 14px rgba(245, 158, 11, 0.48), 0 0 8px rgba(250, 204, 21, 0.42);
+  background:
+    linear-gradient(135deg, #fef08a 0 10px, transparent 10px) top left / 18px 18px no-repeat,
+    linear-gradient(225deg, #fef08a 0 10px, transparent 10px) top right / 18px 18px no-repeat,
+    linear-gradient(45deg,  #fb923c 0 10px, transparent 10px) bottom left / 18px 18px no-repeat,
+    linear-gradient(315deg, #fb923c 0 10px, transparent 10px) bottom right / 18px 18px no-repeat;
+}
+.gothic-reward-card.rarity-legendary .reward-art-frame {
+  border-color: #fde047;
+  box-shadow: inset 0 0 16px rgba(180, 83, 9, 0.5);
+}
+.gothic-reward-card.rarity-legendary .reward-name-ribbon {
+  background: linear-gradient(180deg, #fef3c7 0%, #f5c35e 58%, #d4942a 100%);
+  border-color: #7c3f08;
+}
+.gothic-reward-card.rarity-legendary .reward-card-cta {
+  background: linear-gradient(180deg, rgba(120, 53, 15, 0.92), rgba(69, 26, 3, 0.96));
+  border-color: #fde047;
+  color: #fef9c3;
+}
+
+/* 보상 카드 호버 시 각 등급 색상을 유지하며 강조 */
+.gothic-reward-card.rarity-common:hover,
+.gothic-reward-card.rarity-starter:hover {
+  border-color: #ffffff !important;
+  box-shadow: 0 20px 36px rgba(0, 0, 0, 0.92), 0 0 20px rgba(241, 245, 249, 0.45);
+}
+.gothic-reward-card.rarity-rare:hover,
+.gothic-reward-card.rarity-uncommon:hover {
+  border-color: #7dd3fc !important;
+  box-shadow: 0 20px 36px rgba(0, 0, 0, 0.92), 0 0 28px rgba(56, 189, 248, 0.72);
+}
+.gothic-reward-card.rarity-epic:hover {
+  border-color: #e879f9 !important;
+  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.94), 0 0 32px rgba(192, 132, 252, 0.82);
+}
+.gothic-reward-card.rarity-legendary:hover {
+  border-color: #fef08a !important;
+  box-shadow: 0 22px 42px rgba(0, 0, 0, 0.95), 0 0 38px rgba(250, 204, 21, 0.95), 0 0 54px rgba(249, 115, 22, 0.7);
+}

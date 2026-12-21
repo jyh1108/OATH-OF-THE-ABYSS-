@@ -189,22 +189,22 @@ export function getItemAllowedClasses(item) {
     return ["iron_mercenary"];
   }
   if (arch === "axe_battle" || arch === "scythe_blood") {
-    return ["iron_mercenary", "blood_oathbound"];
+    return ["blood_oathbound"];
   }
   if (arch === "mace_hammer" || arch === "mace_morning" || arch === "shield_light" || arch === "shield_heater") {
     return ["iron_mercenary", "sanctum_inquisitor"];
   }
   if (arch === "dagger_rondel" || arch === "dagger_stiletto" || arch === "sword_short") {
-    return ["iron_mercenary", "shadow_raider", "abyss_runecaster"];
+    return ["shadow_raider", "abyss_runecaster"];
   }
   if (arch === "sword_rapier") {
-    return ["iron_mercenary", "shadow_raider"];
+    return ["shadow_raider"];
   }
   if (arch === "crossbow") {
-    return twoH ? ["iron_mercenary", "abyss_hunter"] : ["iron_mercenary", "shadow_raider"];
+    return twoH ? ["abyss_hunter"] : ["shadow_raider"];
   }
   if (arch === "bow_survival" || arch === "bow_long" || arch === "bow_recurve") {
-    return ["iron_mercenary", "abyss_hunter"];
+    return ["abyss_hunter"];
   }
   if (arch === "magic_staff") {
     return ["sanctum_inquisitor", "abyss_runecaster"];

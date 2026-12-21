@@ -289,6 +289,11 @@ function hydrateCharacter(rawChar, data) {
       merged.equipped[sKey] = null;
     }
   });
+  // v1.04 착용 제한 마이그레이션 후 주무기가 모두 비어 있으면 기본 무장 자동 복구
+  if (!merged.equipped.weapon && !merged.equipped.weapon2 && base.equipped.weapon) {
+    merged.equipped.weapon = base.equipped.weapon;
+    merged.activeWeaponSet = 1;
+  }
   merged._v054StarterFixed = true;
   merged.selectedSignatureCard = resolveCharacterSignatureCardId(merged, data);
   return ensurePerkTreeFields(ensureHideoutFields(merged), data);
@@ -646,14 +651,50 @@ export function getEquippedItems(profile, data) {
   return EQUIP_SLOT_KEYS.map((slotKey) => getEquippedSlotInstance(profile, slotKey, data)).filter(Boolean);
 }
 
+/**
+ * v1.04 직업 고정 기본 시작 덱 (장비 교체·무기 스왑과 완전 분리)
+ * - 장비는 능력치 · 무기 공명 패시브 · 외형만 담당하고, 덱 카드는 직업 고유 시작 덱 + 탐험 드래프트로만 구성됩니다.
+ */
+export const CLASS_STARTER_DECK_IDS = {
+  iron_mercenary: [
+    "step_forward", "step_back",
+    "strike_slash", "strike_slash", "pommel_bash", "lunging_thrust",
+    "iron_guard", "iron_guard", "shield_slam"
+  ],
+  shadow_raider: [
+    "step_forward", "step_back",
+    "bolt_shot", "venom_stab", "flank_step", "shadow_ambush",
+    "quick_dagger", "feint_parry", "throwing_knife"
+  ],
+  sanctum_inquisitor: [
+    "step_forward", "step_back",
+    "holy_smite", "holy_smite", "cinder_wave", "radiant_verdict",
+    "sanctified_ward", "sanctified_ward", "shield_slam"
+  ],
+  abyss_runecaster: [
+    "step_forward", "step_back",
+    "arcane_bolt", "arcane_bolt", "force_pulse", "void_lance",
+    "rune_channel", "mana_barrier"
+  ],
+  abyss_hunter: [
+    "step_forward", "step_back",
+    "bolt_shot", "bolt_shot", "snare_shot", "trackers_mark",
+    "quick_reload", "ranger_roll"
+  ],
+  blood_oathbound: [
+    "step_forward", "step_back",
+    "blood_slash", "blood_slash", "crimson_reap", "sanguine_offering",
+    "clot_armor", "crimson_lunge"
+  ]
+};
+
 export function buildEquipmentDeckIds(profile, data) {
-  const deck = ["step_forward", "step_back"];
-  getActiveEquippedItems(profile, data).forEach((item) => {
-    if (Array.isArray(item.cards)) {
-      item.cards.forEach((cid) => deck.push(cid));
-    }
-  });
-  return deck;
+  const cid = (profile && profile.classId) || "iron_mercenary";
+  const baseDeck = CLASS_STARTER_DECK_IDS[cid] || CLASS_STARTER_DECK_IDS.iron_mercenary;
+  if (data && data.cardMap) {
+    return baseDeck.filter((id) => Boolean(data.cardMap[id]));
+  }
+  return [...baseDeck];
 }
 
 export function calcBaseMaxHp(profile, data) {

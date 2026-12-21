@@ -218,7 +218,6 @@
       "modularWeapon": "rapier",
       "modularIcon": "rapier",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -251,7 +250,6 @@
       "modularWeapon": "rapier",
       "modularIcon": "rapier",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -284,7 +282,6 @@
       "modularWeapon": "rapier",
       "modularIcon": "rapier",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -317,7 +314,6 @@
       "modularWeapon": "rapier",
       "modularIcon": "rapier",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -350,7 +346,6 @@
       "modularWeapon": "rapier",
       "modularIcon": "rapier",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -383,7 +378,6 @@
       "modularWeapon": "rapier",
       "modularIcon": "rapier",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -610,7 +604,6 @@
         "abyss_runecaster"
       ],
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -648,7 +641,6 @@
         "abyss_runecaster"
       ],
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -686,7 +678,6 @@
         "abyss_runecaster"
       ],
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -724,7 +715,6 @@
         "abyss_runecaster"
       ],
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -762,7 +752,6 @@
         "abyss_runecaster"
       ],
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -800,7 +789,6 @@
         "abyss_runecaster"
       ],
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -1240,7 +1228,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1273,7 +1260,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1306,7 +1292,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1339,7 +1324,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1372,7 +1356,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1405,7 +1388,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1438,7 +1420,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow_and_arrow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1471,7 +1452,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow_and_arrow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1505,7 +1485,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow_and_arrow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1539,7 +1518,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow_and_arrow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1573,7 +1551,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow_and_arrow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1607,7 +1584,6 @@
       "modularWeapon": "bow",
       "modularIcon": "bow_and_arrow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1641,7 +1617,6 @@
       "modularIcon": "hand_crossbow",
       "canOffhand": true,
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -1676,7 +1651,6 @@
       "modularIcon": "hand_crossbow",
       "canOffhand": true,
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -1711,7 +1685,6 @@
       "modularIcon": "hand_crossbow",
       "canOffhand": true,
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -1746,7 +1719,6 @@
       "modularIcon": "hand_crossbow",
       "canOffhand": true,
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -1781,7 +1753,6 @@
       "modularIcon": "hand_crossbow",
       "canOffhand": true,
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -1816,7 +1787,6 @@
       "modularIcon": "hand_crossbow",
       "canOffhand": true,
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider"
       ]
     },
@@ -1850,7 +1820,6 @@
       "modularWeapon": "crossbow",
       "modularIcon": "crossbow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1884,7 +1853,6 @@
       "modularWeapon": "crossbow",
       "modularIcon": "crossbow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1918,7 +1886,6 @@
       "modularWeapon": "crossbow",
       "modularIcon": "crossbow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1952,7 +1919,6 @@
       "modularWeapon": "crossbow",
       "modularIcon": "crossbow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -1986,7 +1952,6 @@
       "modularWeapon": "crossbow",
       "modularIcon": "crossbow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -2020,7 +1985,6 @@
       "modularWeapon": "crossbow",
       "modularIcon": "crossbow",
       "allowedClasses": [
-        "iron_mercenary",
         "abyss_hunter"
       ]
     },
@@ -2054,7 +2018,6 @@
       "modularWeapon": "battleaxe",
       "modularIcon": "battleaxe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     },
@@ -2087,7 +2050,6 @@
       "modularWeapon": "battleaxe",
       "modularIcon": "battleaxe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     },
@@ -2120,7 +2082,6 @@
       "modularWeapon": "battleaxe",
       "modularIcon": "battleaxe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     },
@@ -2153,7 +2114,6 @@
       "modularWeapon": "battleaxe",
       "modularIcon": "battleaxe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     },
@@ -2186,7 +2146,6 @@
       "modularWeapon": "battleaxe",
       "modularIcon": "battleaxe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     },
@@ -2219,7 +2178,6 @@
       "modularWeapon": "battleaxe",
       "modularIcon": "battleaxe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     },
@@ -2659,7 +2617,6 @@
       "modularWeapon": "dagger",
       "modularIcon": "dagger",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -2694,7 +2651,6 @@
       "modularWeapon": "dagger",
       "modularIcon": "dagger",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -2729,7 +2685,6 @@
       "modularWeapon": "dagger",
       "modularIcon": "dagger",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -2764,7 +2719,6 @@
       "modularWeapon": "dagger",
       "modularIcon": "dagger",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -2799,7 +2753,6 @@
       "modularWeapon": "dagger",
       "modularIcon": "dagger",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -2834,7 +2787,6 @@
       "modularWeapon": "dagger",
       "modularIcon": "dagger",
       "allowedClasses": [
-        "iron_mercenary",
         "shadow_raider",
         "abyss_runecaster"
       ]
@@ -8057,7 +8009,6 @@
       "modularWeapon": "halberd",
       "modularIcon": "blood_scythe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     },
@@ -8090,7 +8041,6 @@
       "modularWeapon": "halberd",
       "modularIcon": "blood_scythe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     },
@@ -8124,7 +8074,6 @@
       "modularWeapon": "halberd",
       "modularIcon": "blood_scythe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     },
@@ -8158,7 +8107,6 @@
       "modularWeapon": "halberd",
       "modularIcon": "blood_scythe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     },
@@ -8192,7 +8140,6 @@
       "modularWeapon": "halberd",
       "modularIcon": "blood_scythe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     },
@@ -8226,7 +8173,6 @@
       "modularWeapon": "halberd",
       "modularIcon": "blood_scythe",
       "allowedClasses": [
-        "iron_mercenary",
         "blood_oathbound"
       ]
     }

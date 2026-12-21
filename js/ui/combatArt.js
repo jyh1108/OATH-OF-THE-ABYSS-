@@ -425,29 +425,44 @@ export function renderEnemyCombatSvg(enemyId) {
  *   · curse            : 흑요석 암자주 (방해)
  */
 const RARITY_GEM_PALETTE = {
-  starter:  { label: "기본", hi: "#f8fafc", mid: "#cbd5e1", low: "#475569", rim: "#94a3b8", frame: "#6b5a42" },
-  common:   { label: "일반", hi: "#ffffff", mid: "#dbe4ee", low: "#64748b", rim: "#cbd5e1", frame: "#8c7450" },
-  uncommon: { label: "고급", hi: "#e0f2fe", mid: "#38bdf8", low: "#0369a1", rim: "#7dd3fc", frame: "#d4af62" },
-  rare:     { label: "희귀", hi: "#fefce8", mid: "#facc15", low: "#b45309", rim: "#fde047", frame: "#f5cf70" },
-  curse:     { label: "방해", hi: "#d8b4fe", mid: "#6b21a8", low: "#1e1030", rim: "#9333ea", frame: "#52525b" },
-  signature: { label: "고유", hi: "#fef9c3", mid: "#f59e0b", low: "#7e22ce", rim: "#fde047", frame: "#facc15" }
+  starter:   { label: "기본", hi: "#f8fafc", mid: "#cbd5e1", low: "#475569", rim: "#e2e8f0", frame: "#94a3b8", tier: 1 },
+  common:    { label: "일반", hi: "#ffffff", mid: "#e2e8f0", low: "#64748b", rim: "#f8fafc", frame: "#cbd5e1", tier: 1 },
+  uncommon:  { label: "희귀", hi: "#e0f2fe", mid: "#38bdf8", low: "#1d4ed8", rim: "#93c5fd", frame: "#60a5fa", tier: 2 },
+  rare:      { label: "희귀", hi: "#e0f2fe", mid: "#38bdf8", low: "#1d4ed8", rim: "#93c5fd", frame: "#60a5fa", tier: 2 },
+  epic:      { label: "영웅", hi: "#f5d0fe", mid: "#a855f7", low: "#581c87", rim: "#e879f9", frame: "#c084fc", tier: 3 },
+  legendary: { label: "전설", hi: "#fefce8", mid: "#fb923c", low: "#b45309", rim: "#fde047", frame: "#facc15", tier: 4 },
+  curse:     { label: "방해", hi: "#cbd5e1", mid: "#475569", low: "#0f172a", rim: "#64748b", frame: "#52525b", tier: 0 },
+  signature: { label: "고유", hi: "#ffffff", mid: "#a5f3fc", low: "#7e22ce", rim: "#fef08a", frame: "#fef08a", tier: 4 }
 };
 
 export function renderCardRarityGemSvg(rarity = "common") {
-  const key = RARITY_GEM_PALETTE[rarity] ? rarity : "common";
+  const normKey = rarity === "uncommon" ? "rare" : rarity;
+  const key = RARITY_GEM_PALETTE[normKey] ? normKey : "common";
   const p = RARITY_GEM_PALETTE[key];
+  const crownProngs =
+    p.tier >= 4
+      ? `<polygon points="12,0 14.4,3.8 12,2.4 9.6,3.8" fill="${p.rim}" />
+         <polygon points="24,12 20.2,14.4 21.6,12 20.2,9.6" fill="${p.rim}" />
+         <polygon points="12,24 9.6,20.2 12,21.6 14.4,20.2" fill="${p.rim}" />
+         <polygon points="0,12 3.8,9.6 2.4,12 3.8,14.4" fill="${p.rim}" />`
+      : p.tier === 3
+      ? `<circle cx="12" cy="1.8" r="1.4" fill="${p.rim}" />
+         <circle cx="22.2" cy="12" r="1.2" fill="${p.rim}" />
+         <circle cx="1.8" cy="12" r="1.2" fill="${p.rim}" />`
+      : "";
   return `
     <span class="card-rarity-gem rarity-${key}" title="등급: ${p.label}" aria-label="등급 ${p.label}">
       <svg class="rarity-gem-svg" viewBox="0 0 24 24" aria-hidden="true">
+        ${crownProngs}
         <!-- 금속 보석 받침(베젤) -->
-        <polygon points="12,1 22,12 12,23 2,12" fill="#18120e" stroke="${p.frame}" stroke-width="2" />
+        <polygon points="12,1.6 22.4,12 12,22.4 1.6,12" fill="#151018" stroke="${p.frame}" stroke-width="2" />
         <!-- 다면체 보석 컷팅 -->
-        <polygon points="12,3.5 19.5,12 12,20.5 4.5,12" fill="${p.mid}" stroke="${p.rim}" stroke-width="0.9" />
-        <polygon points="12,3.5 19.5,12 12,12" fill="${p.hi}" opacity="0.72" />
-        <polygon points="12,20.5 4.5,12 12,12" fill="${p.low}" opacity="0.82" />
-        <polygon points="12,20.5 19.5,12 12,12" fill="${p.low}" opacity="0.48" />
+        <polygon points="12,4 19.6,12 12,20 4.4,12" fill="${p.mid}" stroke="${p.rim}" stroke-width="0.9" />
+        <polygon points="12,4 19.6,12 12,12" fill="${p.hi}" opacity="0.78" />
+        <polygon points="12,20 4.4,12 12,12" fill="${p.low}" opacity="0.82" />
+        <polygon points="12,20 19.6,12 12,12" fill="${p.low}" opacity="0.48" />
         <!-- 중앙 반짝임 하이라이트 -->
-        <polygon points="12,7.5 15.5,12 12,16.5 8.5,12" fill="${p.hi}" opacity="0.88" />
+        <polygon points="12,7.6 15.6,12 12,16.4 8.4,12" fill="${p.hi}" opacity="0.9" />
         <circle cx="10.2" cy="9.6" r="1.4" fill="#ffffff" />
       </svg>
     </span>

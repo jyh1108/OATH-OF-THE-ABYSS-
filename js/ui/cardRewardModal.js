@@ -31,6 +31,7 @@ function renderDraftCardHtml(card, idx, accentColor, extraAttr = "") {
         data-draft-idx="${idx}"
         ${extraAttr}
       >
+        <span class="reward-tier-shimmer" aria-hidden="true"></span>
         <span class="reward-gem-cost">${card.cost}</span>
         <span class="reward-top-gem">${renderCardRarityGemSvg(rarity)}</span>
 
@@ -41,7 +42,7 @@ function renderDraftCardHtml(card, idx, accentColor, extraAttr = "") {
         <div class="reward-name-ribbon">${card.name}</div>
 
         <div class="reward-body-parchment">
-          <div class="reward-meta-line">${typeLabel} · ${rLabel} · ${rangeText}${card.exhaust ? " · 소멸" : ""}</div>
+          <div class="reward-meta-line">${typeLabel} · <span class="reward-rarity-word rarity-${rarity}">${rLabel}</span> · ${rangeText}${card.exhaust ? " · 소멸" : ""}</div>
           <p class="reward-desc-text">${card.desc}</p>
         </div>
 
@@ -64,9 +65,9 @@ export function showCardRewardModal({
   const root = document.getElementById("modal-root");
   const accent = (classDef && classDef.themeColor) || "#e3963e";
   const tierBanner = isBoss
-    ? "👑 보스 토벌 — 희귀 직업 카드 보상!"
+    ? "👑 보스 토벌 — 영웅·전설 직업 카드 보상!"
     : isElite
-    ? "💀 강적 처치 — 고급·희귀 직업 카드 보상!"
+    ? "💀 강적 처치 — 희귀·영웅·전설 카드 보상!"
     : `🃏 ${classDef.name} 전용 카드 보상`;
 
   root.classList.remove("hidden");
@@ -194,7 +195,7 @@ export function showDeckViewerModal({
             ${
               isRemove
                 ? "불필요한 기본 카드를 제거해 덱 순환력을 높이세요. (이번 탐험 한정)"
-                : `${classDef.icon} ${classDef.name} · 장비 시작 카드 + 이번 탐험 획득 전용 카드 ${draftedCount}장`
+                : `${classDef.icon} ${classDef.name} · 직업 고정 기본 덱 + 이번 탐험 획득 전용 카드 ${draftedCount}장`
             }
           </p>
         </div>

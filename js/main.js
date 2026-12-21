@@ -218,7 +218,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.03";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.04";
       }
     }
   }
@@ -799,10 +799,7 @@ function startDungeonRun(mode = "normal") {
 }
 
 function syncRunEquipmentStats() {
-  // 현재 활성 무기 세트 + 방어구/장신구 카드 + 이번 탐험 드래프트 카드로 덱 정확히 재구성
-  const baseEqCards = buildEquipmentDeckIds(app.profile, app.data);
-  const drafted = Array.isArray(app.run.draftedCardIds) ? app.run.draftedCardIds : [];
-  app.run.deckIds = [...baseEqCards, ...drafted];
+  // v1.04 장비 교체·무기 스왑 시 덱 카드는 유지하고 능력치 · 무기 공명 · 무게 한도만 즉시 갱신
 
   const prevMaxHp = app.run.maxHp;
   app.run.equipStats = calcCharacterTotalStats(app.profile, app.data);
