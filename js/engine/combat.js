@@ -3199,6 +3199,8 @@ export class CombatSession {
       tempo: fxStyle.tempo,
       vfxKind: fxStyle.vfxKind,
       playerMotion: fxStyle.playerMotion,
+      weaponMainArch: (this.weaponResonances && this.weaponResonances.mainArch) || "",
+      weaponOffArch: (this.weaponResonances && this.weaponResonances.offArch) || "",
       playerLunge: Boolean(card.damage),
       playerPosBefore,
       playerPosAfter: this.player.pos,
@@ -3667,6 +3669,13 @@ export class CombatSession {
       }
 
       const newDist = this.distance(enemy);
+      const isSpecialPose = Boolean(
+        enemy.isBoss &&
+        (intent.phase2Only ||
+          ((enemy.phase || 1) >= 2 &&
+            (intent.type === "heavy" || intent.selfHeal || intent.selfStrength || intent.selfThorns || (intent.hits || 1) >= 2)))
+      );
+      const actionPoseMode = isSpecialPose ? "special" : "attack";
       let applyBossDebuffs = false;
 
       if ((intent.damage || 0) > 0 && newDist >= intent.minRange && newDist <= intent.maxRange) {
@@ -3682,7 +3691,9 @@ export class CombatSession {
             fullyBlocked: false,
             stealthDodged: true,
             isMagic: intent.damageKind === "magic",
-            isRanged: newDist >= 2
+            isRanged: newDist >= 2,
+            isSpecial: isSpecialPose,
+            poseMode: actionPoseMode
           });
           this.addLog(`은신 회피! ${enemy.name}의 [${intent.name}]을(를) 완전히 흘려냈습니다!`);
           if (this.hasPerk("ks_rogue_20_first_veil")) {
@@ -3730,7 +3741,10 @@ export class CombatSession {
               fullyBlocked: Boolean(res.fullyBlocked),
               stealthDodged: false,
               isMagic: isMagicIntent,
-              isRanged: newDist >= 2
+              isRanged: newDist >= 2,
+              isSpecial: isSpecialPose,
+              poseMode: actionPoseMode,
+              hitIndex: ehIdx
             });
             this.addLog(`${enemy.name}의 [${intent.name}]${hitTag}${weakTag}! ${incomingDmg} 피해${penTag}${mitTag}${graceTag} (막음 ${res.blocked}, 체력 -${res.hpLoss})`);
 
@@ -3842,9 +3856,13 @@ export class CombatSession {
       }
 
       const eLoss = Math.max(0, snapEhp - enemy.hp);
-      if (didLunge || eLoss > 0) {
+      const didSkillAction = Boolean((intent.damage || 0) === 0 && (intent.block || intent.selfHeal || intent.selfStrength || intent.selfThorns));
+      if (didLunge || didSkillAction || eLoss > 0) {
         enemyFx[enemy.uid] = {
           lunge: didLunge,
+          skillPose: didSkillAction,
+          isSpecial: isSpecialPose,
+          poseMode: actionPoseMode,
           hit: eLoss > 0,
           popup: eLoss > 0 ? `-${eLoss}` : ""
         };

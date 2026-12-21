@@ -127,21 +127,27 @@
       "facing": "left",
       "heightPct": 92,
       "offsetY": 0,
-      "alt": "역병의 좀비왕"
+      "alt": "역병의 좀비왕",
+      "attackSrc": "./assets/enemies/zombie_king_attack.png",
+      "specialSrc": "./assets/enemies/zombie_king_special.png"
     },
     "skeleton_knight": {
       "src": "./assets/enemies/skeleton_knight.png",
       "facing": "left",
       "heightPct": 92,
       "offsetY": 0,
-      "alt": "스켈레톤 나이트"
+      "alt": "스켈레톤 나이트",
+      "attackSrc": "./assets/enemies/skeleton_knight_attack.png",
+      "specialSrc": "./assets/enemies/skeleton_knight_special.png"
     },
     "banshee": {
       "src": "./assets/enemies/banshee.png",
       "facing": "left",
       "heightPct": 88,
       "offsetY": -18,
-      "alt": "통곡의 벤시"
+      "alt": "통곡의 벤시",
+      "attackSrc": "./assets/enemies/banshee_attack.png",
+      "specialSrc": "./assets/enemies/banshee_special.png"
     }
   },
   "backgrounds": {

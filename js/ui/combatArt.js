@@ -1304,9 +1304,12 @@ export function renderEnemyCombatArt(enemyId, { faceRight = false, isBoss = fals
       <img
         class="combat-sprite-img sprite-idle-breathe enemy-idle-delay"
         src="${escapeHtmlAttr(def.src)}"
+        data-idle-src="${escapeHtmlAttr(def.src)}"
+        ${def.attackSrc ? `data-attack-src="${escapeHtmlAttr(def.attackSrc)}"` : ""}
+        ${def.specialSrc ? `data-special-src="${escapeHtmlAttr(def.specialSrc)}"` : ""}
         alt="${escapeHtmlAttr(def.alt || "적")}"
         draggable="false"
-        onerror="this.classList.add('hidden');const fb=this.nextElementSibling;if(fb)fb.classList.remove('hidden');"
+        onerror="if(this.dataset.idleSrc&&this.getAttribute('src')!==this.dataset.idleSrc){this.setAttribute('src',this.dataset.idleSrc);return;}this.classList.add('hidden');const fb=this.nextElementSibling;if(fb)fb.classList.remove('hidden');"
       />
       <div class="sprite-svg-fallback hidden" aria-hidden="true">
         ${renderEnemyCombatSvg(enemyId)}
@@ -1372,6 +1375,16 @@ export function resolveFloorBackground(floor = 1, data = null, room = null) {
  */
 // 프리로드된 배경/스프라이트 비트맵 캐시 (브라우저 메모리 유지 -> 전투 진입 시 지연/깜빡임 0ms)
 const preloadedImageCache = new Map();
+
+export function isPreloadedImageReady(src) {
+  if (!src) return false;
+  const cached = preloadedImageCache.get(src);
+  return Boolean(cached && cached.ready);
+}
+
+export function ensureImagePreloaded(src) {
+  return preloadImageSrc(src);
+}
 
 function preloadImageSrc(src) {
   if (!src) return Promise.resolve();
@@ -1477,7 +1490,10 @@ export function preloadCombatAssets(data = null) {
   const enemySrcs = [];
   const enemies = (data && data.sprites && data.sprites.enemies) || {};
   Object.values(enemies).forEach((e) => {
-    if (e && e.src) enemySrcs.push(e.src);
+    if (!e) return;
+    if (e.src) enemySrcs.push(e.src);
+    if (e.attackSrc) enemySrcs.push(e.attackSrc);
+    if (e.specialSrc) enemySrcs.push(e.specialSrc);
   });
 
   // 초기 화면 로딩과 경합하지 않도록 450ms 뒤부터 3개씩 조용히 프리로드
@@ -1508,9 +1524,12 @@ export function ensureCombatBackgroundReady(
     extra.enemyDefs.forEach((ed) => {
       if (!ed || !ed.id) return;
       const eDef = getEnemyArtDef(ed.id, data, Boolean(ed.isBoss));
-      if (eDef && eDef.src) {
-        const cached = preloadedImageCache.get(eDef.src);
-        if (!cached || !cached.ready) tasks.push(preloadImageSrc(eDef.src));
+      if (eDef) {
+        [eDef.src, eDef.attackSrc, eDef.specialSrc].forEach((s) => {
+          if (!s) return;
+          const cached = preloadedImageCache.get(s);
+          if (!cached || !cached.ready) tasks.push(preloadImageSrc(s));
+        });
       }
     });
   }

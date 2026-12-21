@@ -5,6 +5,8 @@
  * - 순수 GPU transform/opacity + 경량 인라인 SVG 오버레이 (고부하 블러 필터 0)
  */
 import { soundFx } from "../soundFx.js";
+import { triggerPlayerWeaponMotion, stopPlayerWeaponMotions } from "./modularCharacterBridge.js";
+import { isPreloadedImageReady, ensureImagePreloaded } from "./combatArt.js";
 import {
   initVfx,
   mergeVfxConfig,
@@ -197,10 +199,107 @@ function getWallEdgeX(layerEl, rootEl, facing) {
 let fxTimers = [];
 let fxAudioCtx = null;
 
+const activeSwappedEnemyImgs = new Set();
+const activeHitstopEls = new Set();
+
+function restoreAllEnemyPoses() {
+  activeSwappedEnemyImgs.forEach((img) => {
+    if (img && img.dataset && img.dataset.idleSrc) {
+      img.setAttribute("src", img.dataset.idleSrc);
+      img.classList.remove("is-pose-swapped", "is-special-pose");
+    }
+  });
+  activeSwappedEnemyImgs.clear();
+}
+
+function clearAllHitstops() {
+  activeHitstopEls.forEach((el) => {
+    if (el && el.classList) el.classList.remove("fx-hitstop");
+  });
+  activeHitstopEls.clear();
+}
+
+function triggerHitstop(elements, durationMs = 50) {
+  const list = (elements || []).filter(Boolean);
+  if (list.length === 0) return;
+  list.forEach((el) => {
+    el.classList.add("fx-hitstop");
+    activeHitstopEls.add(el);
+  });
+  scheduleFx(() => {
+    list.forEach((el) => {
+      el.classList.remove("fx-hitstop");
+      activeHitstopEls.delete(el);
+    });
+  }, durationMs);
+}
+
+/**
+ * 몬스터 공격 시 공격/필살 포즈 PNG 스왑 + 전방 돌진/기울임 + 대기 포즈 자동 복귀 (v1.08)
+ * - 공격 PNG가 없거나 아직 미로드된 몬스터는 대기 PNG에 돌진·기울임만 적용해 깨진 이미지 0건 보장!
+ */
+function triggerEnemyAttackPose(rootEl, enemyUid, { isSpecial = false, isRanged = false, isSkillOnly = false, durationMs = 400 } = {}) {
+  if (!rootEl || !enemyUid) return;
+  const unitEl = rootEl.querySelector(`[data-enemy-uid="${CSS.escape(enemyUid)}"]`);
+  if (!unitEl) return;
+
+  const img = unitEl.querySelector("img.combat-sprite-img");
+  const idleSrc = img && img.dataset ? img.dataset.idleSrc : "";
+  const attackSrc = img && img.dataset ? img.dataset.attackSrc : "";
+  const specialSrc = img && img.dataset ? img.dataset.specialSrc : "";
+
+  const candidateSrc = isSpecial ? (specialSrc || attackSrc) : attackSrc;
+  if (img && candidateSrc && idleSrc) {
+    if (isPreloadedImageReady(candidateSrc)) {
+      img.setAttribute("src", candidateSrc);
+      img.classList.add("is-pose-swapped");
+      if (isSpecial && specialSrc) img.classList.add("is-special-pose");
+      activeSwappedEnemyImgs.add(img);
+    } else {
+      ensureImagePreloaded(candidateSrc);
+    }
+  }
+
+  const figWrap = unitEl.querySelector(".unit-figure-wrap");
+  const facesRight = Boolean(figWrap && figWrap.classList.contains("flip-x"));
+  const dir = facesRight ? "right" : "left";
+  const motionCls = isSkillOnly
+    ? (isSpecial ? "fx-enemy-cast-special" : "fx-cast-surge")
+    : isSpecial
+    ? `fx-enemy-spc-${dir}`
+    : isRanged
+    ? `fx-enemy-ranged-${dir}`
+    : `fx-enemy-atk-${dir}`;
+
+  unitEl.classList.remove(
+    "fx-lunge-heavy-left", "fx-lunge-heavy-right",
+    "fx-enemy-atk-left", "fx-enemy-atk-right",
+    "fx-enemy-spc-left", "fx-enemy-spc-right",
+    "fx-enemy-ranged-left", "fx-enemy-ranged-right",
+    "fx-enemy-cast-special", "fx-cast-surge"
+  );
+  void unitEl.offsetWidth;
+  unitEl.classList.add(motionCls);
+
+  scheduleFx(() => {
+    if (img && idleSrc && img.isConnected) {
+      img.setAttribute("src", idleSrc);
+      img.classList.remove("is-pose-swapped", "is-special-pose");
+      activeSwappedEnemyImgs.delete(img);
+    }
+    if (unitEl.isConnected) {
+      unitEl.classList.remove(motionCls);
+    }
+  }, durationMs);
+}
+
 export function clearCombatFxTimers(clearCanvas = false) {
   fxTimers.forEach((id) => clearTimeout(id));
   fxTimers = [];
+  restoreAllEnemyPoses();
+  clearAllHitstops();
   if (clearCanvas) {
+    stopPlayerWeaponMotions();
     stopVfxCanvasLoop(true);
   }
 }
@@ -638,6 +737,10 @@ export function playCombatFxSequence({ root, fx, combat }) {
   if (fx.actor === "player") {
     const kind = fx.vfxKind || "heavy_cleave";
     const hits = Array.isArray(fx.fxHits) ? fx.fxHits : [];
+    const playerUnitEl = root.querySelector(".stage-unit.player-unit");
+    if (fx.playerMotion && fx.playerMotion !== "dash_fwd" && fx.playerMotion !== "dash_back") {
+      triggerPlayerWeaponMotion(root, { fx });
+    }
     const wallHits = Array.isArray(fx.fxWallHits) ? fx.fxWallHits : [];
     const kills = Array.isArray(fx.fxKills) ? fx.fxKills : [];
     const isProjectile = kind === "arrow" || kind === "bolt" || kind === "dagger_throw";
@@ -741,6 +844,10 @@ export function playCombatFxSequence({ root, fx, combat }) {
         const targetPt = getTileCenter(layerEl, root, h.tile, h.targetUid);
         playImpactSfx(kind, tempo, h.isCrit);
         pulseUnitHitFlash(root, h.targetUid, tempo);
+        const struckEl = h.targetUid ? root.querySelector(`[data-enemy-uid="${CSS.escape(h.targetUid)}"]`) : null;
+        if (visualIdx === 0 || h.isCrit) {
+          triggerHitstop([playerUnitEl, struckEl], 50);
+        }
         if (targetPt) {
           const jx = hits.length > 1 ? ((visualIdx % 3) - 1) * 18 : 0;
           const jy = hits.length > 1 ? -visualIdx * 10 : 0;
@@ -846,6 +953,10 @@ export function playCombatFxSequence({ root, fx, combat }) {
             );
             playImpactSfx(kind, tempo, hit.isCrit);
             pulseUnitHitFlash(root, hit.targetUid, tempo);
+            const struckEl2 = hit.targetUid ? root.querySelector(`[data-enemy-uid="${CSS.escape(hit.targetUid)}"]`) : null;
+            if (idx === 0 || hit.isCrit) {
+              triggerHitstop([playerUnitEl, struckEl2], 50);
+            }
 
             if (idx === 0 || hit.isCrit || tempo === "heavy") {
               const hitShake = hit.isCrit ? Math.max(2, fx.shakeLevel || 2) : (fx.shakeLevel || (tempo === "fast" ? 1 : 2));
@@ -986,12 +1097,41 @@ export function playCombatFxSequence({ root, fx, combat }) {
   // --- B) 적 턴 공격 연출 ---
   if (fx.actor === "enemy") {
     const attacks = Array.isArray(fx.enemyAttacks) ? fx.enemyAttacks : [];
+    const playerUnitEl = root.querySelector(".stage-unit.player-unit");
+    const posedEnemyUids = new Set();
+
+    // 비공격 보스 스킬(자가 재생 · 가시 방진 · 저주의 장막 등) 포즈 연출
+    if (fx.enemyFx && typeof fx.enemyFx === "object") {
+      Object.entries(fx.enemyFx).forEach(([eUid, info]) => {
+        if (info && info.skillPose && !info.lunge) {
+          posedEnemyUids.add(eUid);
+          triggerEnemyAttackPose(root, eUid, {
+            isSpecial: Boolean(info.isSpecial),
+            isSkillOnly: true,
+            durationMs: info.isSpecial ? 520 : 420
+          });
+        }
+      });
+    }
+
     attacks.forEach((atk, idx) => {
       scheduleFx(() => {
         const fromPt = getTileCenter(layerEl, root, atk.fromTile, atk.enemyUid);
+        const enemyUnitEl = atk.enemyUid ? root.querySelector(`[data-enemy-uid="${CSS.escape(atk.enemyUid)}"]`) : null;
+        if (atk.enemyUid && (!posedEnemyUids.has(atk.enemyUid) || (atk.hitIndex || 0) === 0)) {
+          posedEnemyUids.add(atk.enemyUid);
+          triggerEnemyAttackPose(root, atk.enemyUid, {
+            isSpecial: Boolean(atk.isSpecial),
+            isRanged: Boolean(atk.isRanged),
+            durationMs: atk.isSpecial ? 520 : 400
+          });
+        }
         if (!playerPt) return;
 
         const onEnemyHitLand = () => {
+          if (!atk.stealthDodged && (atk.dmg > 0 || atk.fullyBlocked)) {
+            triggerHitstop([enemyUnitEl, playerUnitEl], 50);
+          }
           if (atk.stealthDodged) {
             playImpactSfx("stealth", "fast", false);
             spawnVfxNode(
@@ -1034,7 +1174,7 @@ export function playCombatFxSequence({ root, fx, combat }) {
         if (atk.isRanged && fromPt) {
           spawnProjectile(layerEl, fromPt, playerPt, atk.isMagic ? "dagger_throw" : "arrow", "heavy", onEnemyHitLand);
         } else {
-          onEnemyHitLand();
+          scheduleFx(onEnemyHitLand, 95);
         }
       }, idx * 140);
     });

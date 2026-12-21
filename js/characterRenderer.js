@@ -82,16 +82,41 @@ export class ModularCharacterRenderer {
   }
 
   /**
-   * Build ordered layer file paths for a given character + equipment loadout.
+   * 정적 몸통 레이어(하의 · 신발 · 갑옷 · 얼굴 · 투구) 경로만 반환 (무기/손 포즈 분리용 · v1.08)
    */
-  getLayerPaths(eq, flutter = true, timeMs = 0) {
+  getStaticBodyLayerPaths(eq) {
     const cls = eq.characterClass || eq.classId || 'fighter';
     const gender = eq.gender || 'male';
     const headgear = eq.headgear !== undefined ? eq.headgear : (eq.head || 'none');
+    const paths = [
+      `parts/pants/pants_${eq.pants || 'cloth'}.png`,
+      `parts/boots/boots_${eq.boots || 'cloth'}.png`,
+      `parts/armor/armor_${eq.armor || 'cloth'}.png`,
+    ];
+    const hasHelm = headgear && headgear !== 'none';
+    paths.push(hasHelm
+      ? `parts/faces_helm/${cls}_${gender}.png`
+      : `parts/faces/${cls}_${gender}.png`);
+    if (hasHelm) {
+      paths.push(`parts/headgear/headgear_${headgear}.png`);
+    }
+    return paths;
+  }
+
+  /**
+   * 무기 · 손 포즈 단독 레이어 경로 반환 (실시간 무기 스윙 회전/궤적 연출용 · v1.08)
+   */
+  getWeaponPoseLayerPath(eq) {
     const pose = eq.pose || resolveWeaponPose(eq.mainHand, eq.offHand);
     const handsMat = eq.hands || eq.armor || 'plate';
-    const paths = [];
+    return `parts/poses/${pose}/${pose}_${handsMat}.png`;
+  }
 
+  /**
+   * Build ordered layer file paths for a given character + equipment loadout.
+   */
+  getLayerPaths(eq, flutter = true, timeMs = 0) {
+    const paths = [];
     if (eq.cape && eq.cape !== 'none') {
       if (flutter) {
         const frameIdx = Math.floor(timeMs / this.capeFrameMs) % this.capeFrames;
@@ -100,21 +125,8 @@ export class ModularCharacterRenderer {
         paths.push(`parts/cape/cape_${eq.cape}.png`);
       }
     }
-
-    paths.push(`parts/pants/pants_${eq.pants || 'cloth'}.png`);
-    paths.push(`parts/boots/boots_${eq.boots || 'cloth'}.png`);
-    paths.push(`parts/armor/armor_${eq.armor || 'cloth'}.png`);
-
-    const hasHelm = headgear && headgear !== 'none';
-    paths.push(hasHelm
-      ? `parts/faces_helm/${cls}_${gender}.png`
-      : `parts/faces/${cls}_${gender}.png`);
-
-    if (hasHelm) {
-      paths.push(`parts/headgear/headgear_${headgear}.png`);
-    }
-
-    paths.push(`parts/poses/${pose}/${pose}_${handsMat}.png`);
+    paths.push(...this.getStaticBodyLayerPaths(eq));
+    paths.push(this.getWeaponPoseLayerPath(eq));
     return paths;
   }
 

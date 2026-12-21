@@ -316,12 +316,14 @@ export function renderModularCharacterCanvasHtml({
 }
 
 // ==========================================================
-// 저발열 180ms setInterval 루프 + 정적 몸통(6레이어) 사전 합성 캐시
-// - 60fps RAF를 돌리지 않고 망토 프레임이 바뀌는 180ms마다 딱 1회만 깨어남
-// - 망토 프레임 교체 시 7장 전부 다시 그리지 않고 [망토 1장 + 캐싱된 몸통 1장] 2회만 합성!
+// v1.08 저발열 180ms 망토 루프 + 몸통/무기 레이어 분리 캐시 + 60fps 실시간 무기 스윙 모션
+// - 평상시에는 180ms 망토 프레임만 합성해 저발열 유지
+// - 공격 순간에만 무기·손 포즈 레이어를 어깨/손 피벗 기준으로 독립 회전·이동·궤적 렌더링 + 50ms 히트스톱!
 // ==========================================================
 const mountedEntries = new Map();
 let capeIntervalId = null;
+let swingRafId = null;
+let globalCapeFrame = 0;
 
 function createOffscreen(w, h) {
   const c = document.createElement("canvas");
@@ -343,54 +345,476 @@ function drawFlippedImage(ctx, img, w, h, flipX) {
   }
 }
 
-async function ensureStaticBodyCached(entry) {
+async function ensureBodyAndPoseCached(entry) {
   const { eq, flipX, w, h } = entry;
-  const bodyKey = `${eq.characterClass}|${eq.gender}|${eq.headgear}|${eq.armor}|${eq.pants}|${eq.boots}|${eq.hands}|${eq.pose}|${flipX}|${w}x${h}`;
-  if (entry.bodyKey === bodyKey && entry.bodyCache) return;
+  const bodyKey = `${eq.characterClass}|${eq.gender}|${eq.headgear}|${eq.armor}|${eq.pants}|${eq.boots}|${flipX}|${w}x${h}`;
+  const poseKey = `${eq.pose}|${eq.hands || eq.armor}|${w}x${h}`;
 
-  // 망토를 제외한 정적 6레이어만 1회 합성
-  const noCapeEq = { ...eq, cape: "none" };
-  const paths = modularRenderer.getLayerPaths(noCapeEq, false, 0);
-  const imgs = await Promise.all(paths.map((p) => modularRenderer.loadImage(p)));
-
-  if (!entry.bodyCache) entry.bodyCache = createOffscreen(w, h);
-  entry.bodyCache.ctx.clearRect(0, 0, w, h);
-  for (const img of imgs) {
-    drawFlippedImage(entry.bodyCache.ctx, img, w, h, flipX);
+  if (entry.bodyKey !== bodyKey || !entry.bodyCache) {
+    const bodyPaths = modularRenderer.getStaticBodyLayerPaths(eq);
+    const bodyImgs = await Promise.all(bodyPaths.map((p) => modularRenderer.loadImage(p)));
+    if (!entry.bodyCache) entry.bodyCache = createOffscreen(w, h);
+    entry.bodyCache.ctx.clearRect(0, 0, w, h);
+    for (const img of bodyImgs) {
+      drawFlippedImage(entry.bodyCache.ctx, img, w, h, flipX);
+    }
+    entry.bodyKey = bodyKey;
   }
-  entry.bodyKey = bodyKey;
+
+  if (entry.poseKey !== poseKey || !entry.poseImg) {
+    const posePath = modularRenderer.getWeaponPoseLayerPath(eq);
+    entry.poseImg = await modularRenderer.loadImage(posePath);
+    entry.poseKey = poseKey;
+  }
+}
+
+async function resolveCapeImg(entry, frameIdx) {
+  const { eq, flutter } = entry;
+  if (!eq.cape || eq.cape === "none") return null;
+  const capePath = flutter
+    ? `parts/cape_anim/cape_${eq.cape}_f${frameIdx}.png`
+    : `parts/cape/cape_${eq.cape}.png`;
+  const img = await modularRenderer.loadImage(capePath);
+  if (flutter && entry.preloadedCape !== eq.cape) {
+    entry.preloadedCape = eq.cape;
+    for (let f = 0; f < modularRenderer.capeFrames; f++) {
+      modularRenderer.loadImage(`parts/cape_anim/cape_${eq.cape}_f${f}.png`);
+    }
+  }
+  entry.cachedCapeImg = img;
+  return img;
+}
+
+/**
+ * 무기 종류 · 카드 연출에 따라 회전 각도 · 이동량 · 속도 · 궤적 색상 결정
+ */
+function resolveWeaponMotionProfile(eq, fx = null) {
+  const mh = String((eq && eq.mainHand) || "").toLowerCase();
+  const oh = String((eq && eq.offHand) || "").toLowerCase();
+  const pose = String((eq && eq.pose) || "").toLowerCase();
+  const vfxKind = (fx && fx.vfxKind) || "";
+  const pm = (fx && fx.playerMotion) || "";
+  const mainArch = String((fx && fx.weaponMainArch) || "").toLowerCase();
+
+  // 방패/방어 카드
+  if (pm === "shield" || vfxKind === "block") {
+    return {
+      style: "shield",
+      durationMs: 320,
+      windupEnd: 0.22,
+      strikeEnd: 0.56,
+      hitstopMs: 0,
+      windDeg: 6,
+      strikeDeg: -10,
+      windTx: -4,
+      strikeTx: 16,
+      windTy: 2,
+      strikeTy: -4,
+      bodyLeanDeg: 3,
+      trailColor: "rgba(125, 211, 252, 0.72)",
+      trailCore: "rgba(224, 242, 254, 0.9)"
+    };
+  }
+
+  // 마법 시전 (지팡이 · 수정구 · 마법/성마법/버프 카드)
+  if (
+    pm === "cast" ||
+    vfxKind === "arcane" ||
+    vfxKind === "holy" ||
+    vfxKind === "heal" ||
+    vfxKind === "buff" ||
+    mh === "mage_staff" ||
+    mh === "crystal_orb" ||
+    (mh === "none" && oh === "crystal_orb")
+  ) {
+    const isHoly = vfxKind === "holy" || vfxKind === "heal";
+    return {
+      style: "cast",
+      durationMs: 390,
+      windupEnd: 0.34,
+      strikeEnd: 0.62,
+      hitstopMs: (fx && fx.fxHits && fx.fxHits.length > 0) ? 45 : 0,
+      windDeg: -20,
+      strikeDeg: 18,
+      windTx: -6,
+      strikeTx: 20,
+      windTy: -22,
+      strikeTy: -6,
+      bodyLeanDeg: 5,
+      trailColor: isHoly ? "rgba(253, 224, 71, 0.78)" : "rgba(167, 139, 250, 0.80)",
+      trailCore: isHoly ? "rgba(255, 251, 235, 0.95)" : "rgba(224, 242, 254, 0.95)"
+    };
+  }
+
+  // 활 · 석궁 (조준 유지 후 사격 반동)
+  if (
+    pm === "ranged_fast" ||
+    pm === "ranged_heavy" ||
+    vfxKind === "arrow" ||
+    vfxKind === "bolt" ||
+    mh === "bow" ||
+    mh === "crossbow" ||
+    mh === "hand_crossbow" ||
+    mainArch.includes("bow") ||
+    mainArch.includes("crossbow")
+  ) {
+    const isLight = mh === "hand_crossbow" || pm === "ranged_fast";
+    return {
+      style: "ranged",
+      durationMs: isLight ? 280 : 340,
+      windupEnd: 0.34,
+      strikeEnd: 0.62,
+      hitstopMs: 40,
+      windDeg: -5,
+      strikeDeg: -17,
+      windTx: 14,
+      strikeTx: -22,
+      windTy: -4,
+      strikeTy: -10,
+      bodyLeanDeg: -4,
+      trailColor: isLight ? "rgba(125, 211, 252, 0.70)" : "rgba(110, 231, 183, 0.72)",
+      trailCore: "rgba(254, 240, 138, 0.95)"
+    };
+  }
+
+  // 단검 · 쌍단검 · 레이피어 (빠른 고속 찌르기)
+  if (
+    mh === "dagger" ||
+    mh === "rapier" ||
+    pose === "dual_daggers" ||
+    pose === "dagger_right" ||
+    vfxKind === "thrust" ||
+    vfxKind === "slash" ||
+    vfxKind === "dagger_throw" ||
+    pm === "melee_fast"
+  ) {
+    return {
+      style: "dagger",
+      durationMs: 250,
+      windupEnd: 0.20,
+      strikeEnd: 0.56,
+      hitstopMs: 48,
+      windDeg: -16,
+      strikeDeg: 18,
+      windTx: -14,
+      strikeTx: 48,
+      windTy: 4,
+      strikeTy: -6,
+      bodyLeanDeg: 8,
+      trailColor: vfxKind === "poison" ? "rgba(74, 222, 128, 0.80)" : "rgba(125, 211, 252, 0.82)",
+      trailCore: "rgba(255, 255, 255, 0.96)"
+    };
+  }
+
+  // 둔기 · 배틀액스 (무겁게 치켜올린 뒤 강력한 내리찍기)
+  if (
+    mh === "morningstar" ||
+    mh === "battleaxe" ||
+    vfxKind === "blunt" ||
+    mainArch.includes("mace") ||
+    mainArch.includes("axe")
+  ) {
+    return {
+      style: "blunt",
+      durationMs: 440,
+      windupEnd: 0.36,
+      strikeEnd: 0.64,
+      hitstopMs: 55,
+      windDeg: -56,
+      strikeDeg: 62,
+      windTx: -18,
+      strikeTx: 30,
+      windTy: -26,
+      strikeTy: 18,
+      bodyLeanDeg: 10,
+      trailColor: vfxKind === "blood" ? "rgba(244, 63, 94, 0.84)" : "rgba(251, 146, 60, 0.86)",
+      trailCore: "rgba(254, 240, 138, 0.96)"
+    };
+  }
+
+  // 검류 · 대검 · 할버드 · 선혈 대낫 (크고 호쾌한 휘두르기)
+  const isHeavyBlade = mh === "greatsword" || mh === "halberd" || mainArch.includes("halberd") || mainArch.includes("scythe");
+  return {
+    style: "sword",
+    durationMs: isHeavyBlade ? 410 : 350,
+    windupEnd: 0.28,
+    strikeEnd: 0.58,
+    hitstopMs: 52,
+    windDeg: isHeavyBlade ? -48 : -40,
+    strikeDeg: isHeavyBlade ? 58 : 50,
+    windTx: -14,
+    strikeTx: isHeavyBlade ? 34 : 28,
+    windTy: -14,
+    strikeTy: 10,
+    bodyLeanDeg: isHeavyBlade ? 9 : 7,
+    trailColor: vfxKind === "blood" ? "rgba(244, 63, 94, 0.86)" : "rgba(226, 232, 240, 0.84)",
+    trailCore: vfxKind === "blood" ? "rgba(254, 205, 211, 0.96)" : "rgba(255, 255, 255, 0.96)"
+  };
+}
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+function easeInOutQuad(t) {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+function easeOutBack(t) {
+  const c1 = 1.45;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+
+/**
+ * 실시간 무기 레이어 스윙 궤적(호/찌르기 선/시전 광채)을 캐릭터 캔버스에 직접 합성
+ */
+function drawWeaponSwingTrail(ctx, w, h, profile, phase, prog, px, py) {
+  if (phase !== "strike" && phase !== "hitstop" && phase !== "recover") return;
+  const fade = phase === "strike" ? Math.min(1, prog * 1.4) : phase === "hitstop" ? 1.0 : Math.max(0, 1 - prog * 1.7);
+  if (fade <= 0.04) return;
+
+  ctx.save();
+  ctx.globalAlpha = fade * 0.88;
+  ctx.lineCap = "round";
+
+  if (profile.style === "sword" || profile.style === "blunt") {
+    const r = Math.min(w, h) * (profile.style === "blunt" ? 0.37 : 0.40);
+    const startAng = (-68 * Math.PI) / 180;
+    const endAng = (54 * Math.PI) / 180;
+    const curEnd = phase === "strike" ? startAng + (endAng - startAng) * Math.min(1, prog * 1.15) : endAng;
+    const curStart = phase === "recover" ? startAng + (endAng - startAng) * Math.min(0.85, prog) : startAng;
+
+    ctx.beginPath();
+    ctx.arc(px + w * 0.04, py + h * 0.02, r, curStart, curEnd);
+    ctx.strokeStyle = profile.trailColor;
+    ctx.lineWidth = Math.max(10, w * 0.055) * fade;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(px + w * 0.05, py + h * 0.02, r * 0.96, curStart + 0.1, curEnd);
+    ctx.strokeStyle = profile.trailCore;
+    ctx.lineWidth = Math.max(4, w * 0.020) * fade;
+    ctx.stroke();
+  } else if (profile.style === "dagger") {
+    const len = w * 0.42 * (phase === "strike" ? Math.min(1, prog * 1.35) : 1);
+    const sy = py + h * 0.04;
+    const sx = px + w * 0.06;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + len, sy - h * 0.03);
+    ctx.strokeStyle = profile.trailColor;
+    ctx.lineWidth = Math.max(8, w * 0.036) * fade;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(sx + len * 0.18, sy - h * 0.005);
+    ctx.lineTo(sx + len * 1.08, sy - h * 0.034);
+    ctx.strokeStyle = profile.trailCore;
+    ctx.lineWidth = Math.max(3, w * 0.014) * fade;
+    ctx.stroke();
+  } else if (profile.style === "cast") {
+    const cx = px + w * 0.20;
+    const cy = py - h * 0.08;
+    const rad = w * (0.10 + 0.14 * (phase === "strike" ? prog : 1));
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.strokeStyle = profile.trailColor;
+    ctx.lineWidth = Math.max(4, w * 0.018) * fade;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad * 0.52, 0, Math.PI * 2);
+    ctx.fillStyle = profile.trailCore;
+    ctx.globalAlpha = fade * 0.34;
+    ctx.fill();
+  } else if (profile.style === "ranged") {
+    const sx = px + w * 0.24;
+    const sy = py - h * 0.03;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + w * 0.26, sy - h * 0.01);
+    ctx.strokeStyle = profile.trailColor;
+    ctx.lineWidth = Math.max(5, w * 0.018) * fade;
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function drawEntryFrameSync(entry, nowMs) {
+  if (!entry || !entry.canvas.isConnected) return;
+  const { ctx, w, h, flipX, bodyCache, poseImg, cachedCapeImg } = entry;
+  ctx.clearRect(0, 0, w, h);
+
+  // 1) 망토
+  if (cachedCapeImg) {
+    drawFlippedImage(ctx, cachedCapeImg, w, h, flipX);
+  }
+  // 2) 정적 몸통 (하의·신발·갑옷·얼굴·투구)
+  if (bodyCache) {
+    ctx.drawImage(bodyCache.canvas, 0, 0);
+  }
+  // 3) 무기 · 손 포즈 레이어 (평상시 정적 / 공격 시 독립 회전+이동+궤적+히트스톱!)
+  if (!poseImg) return;
+
+  const anim = entry.swingAnim;
+  if (!anim) {
+    drawFlippedImage(ctx, poseImg, w, h, flipX);
+    return;
+  }
+
+  const p = anim.profile;
+  const elapsed = Math.max(0, nowMs - anim.startMs);
+  const hitstopMs = p.hitstopMs || 0;
+  const strikeTime = p.durationMs * p.strikeEnd;
+  const totalWithStop = p.durationMs + hitstopMs;
+
+  let deg = 0;
+  let tx = 0;
+  let ty = 0;
+  let phase = "windup";
+  let prog = 0;
+
+  if (elapsed >= totalWithStop) {
+    entry.swingAnim = null;
+    drawFlippedImage(ctx, poseImg, w, h, flipX);
+    return;
+  }
+
+  let effElapsed = elapsed;
+  if (hitstopMs > 0 && elapsed >= strikeTime && elapsed < strikeTime + hitstopMs) {
+    // 50ms 히트스톱 — 타격 정점 프레임에 고정!
+    phase = "hitstop";
+    prog = 1;
+    deg = p.strikeDeg;
+    tx = p.strikeTx;
+    ty = p.strikeTy;
+  } else {
+    if (hitstopMs > 0 && elapsed >= strikeTime + hitstopMs) {
+      effElapsed = elapsed - hitstopMs;
+    }
+    const u = Math.min(1, effElapsed / Math.max(1, p.durationMs));
+    if (u < p.windupEnd) {
+      phase = "windup";
+      prog = easeInOutQuad(u / p.windupEnd);
+      deg = p.windDeg * prog;
+      tx = p.windTx * prog;
+      ty = p.windTy * prog;
+      if (p.style === "cast") {
+        // 시전 진동
+        tx += Math.sin(elapsed * 0.09) * 3.5;
+      }
+    } else if (u < p.strikeEnd) {
+      phase = "strike";
+      const k = easeOutBack((u - p.windupEnd) / Math.max(0.01, p.strikeEnd - p.windupEnd));
+      prog = Math.max(0, Math.min(1, (u - p.windupEnd) / Math.max(0.01, p.strikeEnd - p.windupEnd)));
+      deg = p.windDeg + (p.strikeDeg - p.windDeg) * k;
+      tx = p.windTx + (p.strikeTx - p.windTx) * k;
+      ty = p.windTy + (p.strikeTy - p.windTy) * k;
+    } else {
+      phase = "recover";
+      prog = easeOutCubic((u - p.strikeEnd) / Math.max(0.01, 1 - p.strikeEnd));
+      deg = p.strikeDeg * (1 - prog);
+      tx = p.strikeTx * (1 - prog);
+      ty = p.strikeTy * (1 - prog);
+    }
+  }
+
+  const scaleToCanvas = w / 384;
+  const px = w * 0.50;
+  const py = h * 0.44;
+
+  ctx.save();
+  if (flipX) {
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
+  }
+  // 스윙 궤적은 무기 바로 뒤에 그려 입체감 강조
+  drawWeaponSwingTrail(ctx, w, h, p, phase, prog, px, py);
+
+  ctx.translate(px + tx * scaleToCanvas, py + ty * scaleToCanvas);
+  ctx.rotate((deg * Math.PI) / 180);
+  ctx.translate(-px, -py);
+  ctx.drawImage(poseImg, 0, 0, w, h);
+  ctx.restore();
+}
+
+function tickSwingRaf(nowMs) {
+  let anyActive = false;
+  for (const [canvas, entry] of mountedEntries.entries()) {
+    if (!canvas.isConnected) {
+      mountedEntries.delete(canvas);
+      continue;
+    }
+    if (entry.swingAnim) {
+      drawEntryFrameSync(entry, nowMs);
+      if (entry.swingAnim) anyActive = true;
+    }
+  }
+  if (anyActive) {
+    swingRafId = requestAnimationFrame(tickSwingRaf);
+  } else {
+    swingRafId = null;
+  }
+}
+
+function ensureSwingRafRunning() {
+  if (swingRafId !== null) return;
+  swingRafId = requestAnimationFrame(tickSwingRaf);
+}
+
+/**
+ * 전투 중 플레이어 카드 사용 시 무기 레이어 독립 스윙 모션 재생 (v1.08)
+ */
+export function triggerPlayerWeaponMotion(rootEl, { fx = null } = {}) {
+  if (!rootEl) return null;
+  const canvas = rootEl.querySelector(".stage-unit.player-unit canvas[data-modular-eq]");
+  if (!canvas) return null;
+  const entry = mountedEntries.get(canvas);
+  if (!entry) return null;
+
+  const profile = resolveWeaponMotionProfile(entry.eq, fx);
+  const startNow = () => {
+    if (!entry.canvas.isConnected) return;
+    entry.swingAnim = {
+      profile,
+      startMs: performance.now()
+    };
+    drawEntryFrameSync(entry, entry.swingAnim.startMs);
+    ensureSwingRafRunning();
+  };
+
+  if (entry.bodyCache && entry.poseImg) {
+    startNow();
+  } else {
+    ensureBodyAndPoseCached(entry).then(startNow);
+  }
+  return profile;
+}
+
+export function stopPlayerWeaponMotions() {
+  if (swingRafId !== null) {
+    cancelAnimationFrame(swingRafId);
+    swingRafId = null;
+  }
+  for (const entry of mountedEntries.values()) {
+    if (entry.swingAnim) {
+      entry.swingAnim = null;
+      if (entry.canvas.isConnected) {
+        drawEntryFrameSync(entry, performance.now());
+      }
+    }
+  }
 }
 
 async function renderEntry(entry, frameIdx) {
   if (entry.drawing || !entry.canvas.isConnected) return;
   entry.drawing = true;
   try {
-    const { ctx, eq, flipX, flutter, canvas, w, h } = entry;
-    await ensureStaticBodyCached(entry);
-
-    let capeImg = null;
-    if (eq.cape && eq.cape !== "none") {
-      const capePath = flutter
-        ? `parts/cape_anim/cape_${eq.cape}_f${frameIdx}.png`
-        : `parts/cape/cape_${eq.cape}.png`;
-      capeImg = await modularRenderer.loadImage(capePath);
-
-      // 4프레임 백그라운드 1회 프리로드
-      if (flutter && entry.preloadedCape !== eq.cape) {
-        entry.preloadedCape = eq.cape;
-        for (let f = 0; f < modularRenderer.capeFrames; f++) {
-          modularRenderer.loadImage(`parts/cape_anim/cape_${eq.cape}_f${f}.png`);
-        }
-      }
-    }
-
-    if (!canvas.isConnected) return;
-    ctx.clearRect(0, 0, w, h);
-    if (capeImg) {
-      drawFlippedImage(ctx, capeImg, w, h, flipX);
-    }
-    if (entry.bodyCache) {
-      ctx.drawImage(entry.bodyCache.canvas, 0, 0);
+    await ensureBodyAndPoseCached(entry);
+    await resolveCapeImg(entry, frameIdx);
+    if (!entry.canvas.isConnected) return;
+    if (!entry.swingAnim) {
+      drawEntryFrameSync(entry, performance.now());
     }
     entry.hasDrawnOnce = true;
     entry.lastFrameIdx = frameIdx;
@@ -398,8 +822,6 @@ async function renderEntry(entry, frameIdx) {
     entry.drawing = false;
   }
 }
-
-let globalCapeFrame = 0;
 
 function tickCapeInterval() {
   if (document.hidden) return;
@@ -463,6 +885,10 @@ export function mountModularCanvases(root) {
         h,
         bodyCache: null,
         bodyKey: "",
+        poseImg: null,
+        poseKey: "",
+        cachedCapeImg: null,
+        swingAnim: null,
         eq,
         eqKey,
         flipX,
@@ -480,6 +906,7 @@ export function mountModularCanvases(root) {
       entry.flipX = flipX;
       entry.flutter = flutter;
       entry.hasDrawnOnce = false;
+      entry.swingAnim = null;
       renderEntry(entry, globalCapeFrame);
     }
 

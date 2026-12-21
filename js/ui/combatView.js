@@ -56,12 +56,14 @@ function renderIntentOverhead(intent, enemy, visible, stackIdx = -1) {
     `;
   }
 
-  const dmg = enemy.weak > 0 ? Math.max(1, Math.floor(intent.damage * 0.75)) : intent.damage;
+  const hasDmg = Boolean(intent.damage && intent.damage > 0);
+  const dmg = hasDmg ? (enemy.weak > 0 ? Math.max(1, Math.floor(intent.damage * 0.75)) : intent.damage) : 0;
+  const hitCount = Math.max(1, intent.hits || 1);
   const hasBlock = Boolean(intent.block && intent.block > 0);
   const rangeStr = `${intent.minRange}~${intent.maxRange}칸`;
 
   return `
-    <div class="intent-overhead ${stackIdx >= 0 ? "is-compact-intent" : ""}" title="${enemy.name} · ${intent.name} (사거리 ${rangeStr})">
+    <div class="intent-overhead ${intent.phase2Only ? "is-boss-special-intent" : ""} ${stackIdx >= 0 ? "is-compact-intent" : ""}" title="${enemy.name} · ${intent.name} (사거리 ${rangeStr})">
       ${badgeHtml}
       ${
         hasBlock
@@ -70,21 +72,27 @@ function renderIntentOverhead(intent, enemy, visible, stackIdx = -1) {
           <span class="intent-ico">🛡️</span>
           <div class="intent-num-col">
             <strong>${intent.block}</strong>
-            <span>방어</span>
+            <span>${hasDmg ? "방어" : intent.name}</span>
           </div>
         </div>
-        <span class="intent-slash">/</span>
+        ${hasDmg ? `<span class="intent-slash">/</span>` : ""}
       `
           : ""
       }
-      <div class="intent-pill attack">
-        <span class="intent-ico">${intent.damageKind === "magic" ? "🔮" : "⚔️"}</span>
-        <div class="intent-num-col">
-          <strong>${dmg}${enemy.weak > 0 ? "↓" : ""}</strong>
-          <span>${intent.name}</span>
+      ${
+        hasDmg
+          ? `
+        <div class="intent-pill attack">
+          <span class="intent-ico">${intent.phase2Only ? "👑" : intent.damageKind === "magic" ? "🔮" : "⚔️"}</span>
+          <div class="intent-num-col">
+            <strong>${dmg}${hitCount > 1 ? `×${hitCount}` : ""}${enemy.weak > 0 ? "↓" : ""}</strong>
+            <span>${intent.name}</span>
+          </div>
         </div>
-      </div>
-      <span class="intent-range-tag">${rangeStr}</span>
+      `
+          : ""
+      }
+      ${hasDmg ? `<span class="intent-range-tag">${rangeStr}</span>` : ""}
     </div>
   `;
 }
@@ -513,7 +521,91 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: `다음 내 턴이 시작될 때 행동력 +${unit.nextTurnEnergy}을(를) 추가로 얻습니다.`
       });
     }
+    if (unit.poison > 0) {
+      entries.push({
+        key: "poison",
+        kind: "debuff",
+        shape: "tri-down",
+        fill: "#14532d",
+        stroke: "#86efac",
+        val: `${unit.poison}`,
+        name: `중독 (${unit.poison})`,
+        desc: `내 턴 시작 시 방어도를 무시하고 ${unit.poison} 독 피해를 입은 뒤 수치가 1 감소합니다.`
+      });
+    }
+    if (unit.bleed > 0) {
+      entries.push({
+        key: "bleed",
+        kind: "debuff",
+        shape: "circle",
+        fill: "#881337",
+        stroke: "#fb7185",
+        val: `${unit.bleed}`,
+        name: `출혈 (${unit.bleed})`,
+        desc: `내 턴 시작 시 방어도를 무시하고 ${unit.bleed} 출혈 피해를 입은 뒤 수치가 1 감소합니다.`
+      });
+    }
+    if (unit.weak > 0) {
+      entries.push({
+        key: "weak",
+        kind: "debuff",
+        shape: "tri-down",
+        fill: "#4c1d95",
+        stroke: "#d8b4fe",
+        val: `${unit.weak}`,
+        name: `약화 (${unit.weak}턴)`,
+        desc: `앞으로 ${unit.weak}턴 동안 내 공격 카드의 피해량이 25% 감소합니다.`
+      });
+    }
+    if ((unit.nextTurnEnergyDrain || 0) > 0) {
+      entries.push({
+        key: "energyDrain",
+        kind: "debuff",
+        shape: "diamond",
+        fill: "#3b0764",
+        stroke: "#f0abfc",
+        val: `-${unit.nextTurnEnergyDrain}`,
+        name: `행동력 약탈 (-${unit.nextTurnEnergyDrain})`,
+        desc: `다음 내 턴 시작 시 행동력이 ${unit.nextTurnEnergyDrain} 감소합니다.`
+      });
+    }
   } else {
+    if ((unit.phase || 1) >= 2) {
+      entries.push({
+        key: "bossPhase2",
+        kind: "buff",
+        shape: "star",
+        fill: "#7f1d1d",
+        stroke: "#fde047",
+        val: "2P",
+        name: "보스 2페이즈 각성",
+        desc: "체력 50% 이하로 2페이즈 각성 상태입니다. 영구 피해 증가와 전용 필살 패턴이 해금되었습니다."
+      });
+    }
+    if ((unit.strength || 0) > 0) {
+      entries.push({
+        key: "enemyStrength",
+        kind: "buff",
+        shape: "tri-up",
+        fill: "#991b1b",
+        stroke: "#fca5a5",
+        val: `+${unit.strength}`,
+        name: `적 강화 (+${unit.strength})`,
+        desc: `이 적의 모든 공격 피해가 영구적으로 +${unit.strength} 증가합니다.`
+      });
+    }
+    if ((unit.thorns || 0) > 0) {
+      entries.push({
+        key: "enemyThorns",
+        kind: "buff",
+        shape: "hex",
+        fill: "#78350f",
+        stroke: "#fbbf24",
+        val: `${unit.thorns}`,
+        name: `적 가시 반격 (${unit.thorns})`,
+        desc: `이번 턴 이 적을 공격할 때마다 공격자가 ${unit.thorns} 반사 피해를 받습니다.`
+      });
+    }
     if (unit.poison > 0) {
       entries.push({
         key: "poison",
@@ -819,7 +911,7 @@ export function renderCombat({
                 const eFacesRight = e.pos < player.pos;
                 const eHpPct = Math.max(0, Math.min(100, Math.round((e.hp / Math.max(1, e.maxHp)) * 100)));
                 const eFx = (fx && fx.enemyFx && fx.enemyFx[e.uid]) || null;
-                const lungeCls = eFx && eFx.lunge ? (eFacesRight ? "fx-lunge-heavy-right" : "fx-lunge-heavy-left") : "";
+                const lungeCls = "";
                 const hasRichHits = Boolean(fx && fx.actor === "player" && Array.isArray(fx.fxHits) && fx.fxHits.length > 0);
                 const hitCls = eFx && eFx.hit ? (fx && fx.tempo === "fast" ? "fx-hit-fast" : "fx-hit-heavy") : "";
                 const isSelectedTarget = primaryTarget && primaryTarget.uid === e.uid;
@@ -872,7 +964,7 @@ export function renderCombat({
                     const eIntent = combat.getEnemyIntent(e);
                     const eFacesRight = e.pos < player.pos;
                     const eFx = (fx && fx.enemyFx && fx.enemyFx[e.uid]) || null;
-                    const lungeCls = eFx && eFx.lunge ? (eFacesRight ? "fx-lunge-heavy-right" : "fx-lunge-heavy-left") : "";
+                    const lungeCls = "";
                     const hasRichHits = Boolean(fx && fx.actor === "player" && Array.isArray(fx.fxHits) && fx.fxHits.length > 0);
                     const hitCls = eFx && eFx.hit ? (fx && fx.tempo === "fast" ? "fx-hit-fast" : "fx-hit-heavy") : "";
                     const isSelectedTarget = primaryTarget && primaryTarget.uid === e.uid;

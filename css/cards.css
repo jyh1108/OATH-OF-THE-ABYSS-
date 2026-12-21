@@ -5579,3 +5579,121 @@
   border-color: #64748b !important;
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.86);
 }
+
+/* =========================================================
+   v1.08 플레이어 무기 스윙 연동 전신 돌진·기울임 + 50ms 히트스톱 + 몬스터 공격/필살 포즈 스왑 모션
+   ========================================================= */
+.fx-hitstop,
+.fx-hitstop * {
+  animation-play-state: paused !important;
+}
+
+@keyframes unitLungeFastRight {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  20%  { transform: translate3d(-8px, 1px, 0) rotate(-3deg) scale(0.97, 1.02); }
+  48%  { transform: translate3d(38px, -3px, 0) rotate(7deg) scale(1.07, 0.95); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+@keyframes unitLungeFastLeft {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  20%  { transform: translate3d(8px, 1px, 0) rotate(3deg) scale(0.97, 1.02); }
+  48%  { transform: translate3d(-38px, -3px, 0) rotate(-7deg) scale(1.07, 0.95); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes unitLungeHeavyRight {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  24%  { transform: translate3d(-14px, 2px, 0) rotate(-6deg) scale(0.95, 1.04); }
+  52%  { transform: translate3d(44px, -5px, 0) rotate(9deg) scale(1.11, 0.94); }
+  68%  { transform: translate3d(34px, -2px, 0) rotate(5deg) scale(1.05, 0.97); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+@keyframes unitLungeHeavyLeft {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  24%  { transform: translate3d(14px, 2px, 0) rotate(6deg) scale(0.95, 1.04); }
+  52%  { transform: translate3d(-44px, -5px, 0) rotate(-9deg) scale(1.11, 0.94); }
+  68%  { transform: translate3d(-34px, -2px, 0) rotate(-5deg) scale(1.05, 0.97); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes unitRecoilHeavyRight {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  28%  { transform: translate3d(10px, -2px, 0) rotate(3deg) scale(1.03); }
+  56%  { transform: translate3d(-20px, 1px, 0) rotate(-5deg) scale(0.95, 1.04); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+@keyframes unitRecoilHeavyLeft {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  28%  { transform: translate3d(-10px, -2px, 0) rotate(-3deg) scale(1.03); }
+  56%  { transform: translate3d(20px, 1px, 0) rotate(5deg) scale(0.95, 1.04); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+
+.fx-enemy-atk-left     { animation: enemyAtkLeft 0.39s cubic-bezier(0.2, 0.92, 0.28, 1); z-index: 25 !important; }
+.fx-enemy-atk-right    { animation: enemyAtkRight 0.39s cubic-bezier(0.2, 0.92, 0.28, 1); z-index: 25 !important; }
+.fx-enemy-ranged-left  { animation: enemyRangedLeft 0.36s cubic-bezier(0.2, 0.9, 0.3, 1); z-index: 22 !important; }
+.fx-enemy-ranged-right { animation: enemyRangedRight 0.36s cubic-bezier(0.2, 0.9, 0.3, 1); z-index: 22 !important; }
+.fx-enemy-spc-left     { animation: enemySpcLeft 0.50s cubic-bezier(0.18, 0.94, 0.25, 1); z-index: 30 !important; }
+.fx-enemy-spc-right    { animation: enemySpcRight 0.50s cubic-bezier(0.18, 0.94, 0.25, 1); z-index: 30 !important; }
+.fx-enemy-cast-special { animation: enemyCastSpecial 0.50s cubic-bezier(0.2, 0.9, 0.3, 1); z-index: 30 !important; }
+
+@keyframes enemyAtkLeft {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  18%  { transform: translate3d(12px, 2px, 0) rotate(5deg) scale(0.97, 1.03); }
+  46%  { transform: translate3d(-44px, -5px, 0) rotate(-8deg) scale(1.10, 0.95); }
+  66%  { transform: translate3d(-34px, -2px, 0) rotate(-4deg) scale(1.05, 0.98); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+@keyframes enemyAtkRight {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  18%  { transform: translate3d(-12px, 2px, 0) rotate(-5deg) scale(0.97, 1.03); }
+  46%  { transform: translate3d(44px, -5px, 0) rotate(8deg) scale(1.10, 0.95); }
+  66%  { transform: translate3d(34px, -2px, 0) rotate(4deg) scale(1.05, 0.98); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes enemyRangedLeft {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  26%  { transform: translate3d(-14px, -4px, 0) rotate(-4deg) scale(1.05); }
+  58%  { transform: translate3d(12px, 1px, 0) rotate(4deg) scale(0.97, 1.03); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+@keyframes enemyRangedRight {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  26%  { transform: translate3d(14px, -4px, 0) rotate(4deg) scale(1.05); }
+  58%  { transform: translate3d(-12px, 1px, 0) rotate(-4deg) scale(0.97, 1.03); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes enemySpcLeft {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); filter: brightness(1); }
+  22%  { transform: translate3d(16px, -10px, 0) rotate(7deg) scale(1.06); filter: brightness(1.38) saturate(1.25); }
+  48%  { transform: translate3d(-54px, -6px, 0) rotate(-10deg) scale(1.16, 0.96); filter: brightness(1.55) saturate(1.35); }
+  70%  { transform: translate3d(-40px, -2px, 0) rotate(-5deg) scale(1.09); filter: brightness(1.22); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); filter: brightness(1); }
+}
+@keyframes enemySpcRight {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); filter: brightness(1); }
+  22%  { transform: translate3d(-16px, -10px, 0) rotate(-7deg) scale(1.06); filter: brightness(1.38) saturate(1.25); }
+  48%  { transform: translate3d(54px, -6px, 0) rotate(10deg) scale(1.16, 0.96); filter: brightness(1.55) saturate(1.35); }
+  70%  { transform: translate3d(40px, -2px, 0) rotate(5deg) scale(1.09); filter: brightness(1.22); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); filter: brightness(1); }
+}
+
+@keyframes enemyCastSpecial {
+  0%   { transform: translate3d(0, 0, 0) scale(1); filter: brightness(1); }
+  36%  { transform: translate3d(0, -16px, 0) scale(1.14); filter: brightness(1.55) saturate(1.35); }
+  100% { transform: translate3d(0, 0, 0) scale(1); filter: brightness(1); }
+}
+
+.combat-sprite-img.is-pose-swapped {
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.28));
+}
+.combat-sprite-img.is-special-pose {
+  filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.72)) drop-shadow(0 0 28px rgba(244, 63, 94, 0.45));
+}
+
+.intent-overhead.is-boss-special-intent {
+  border-color: rgba(250, 204, 21, 0.85) !important;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.55), 0 0 22px rgba(250, 204, 21, 0.35);
+}

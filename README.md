@@ -1,8 +1,8 @@
-# OATH OF THE ABYSS (v1.07)
+# OATH OF THE ABYSS (v1.08)
 
 다크 판타지 익스트랙션 로그라이크 덱빌딩 웹 프로토타입입니다.
 전체 버전별 변경 이력은 **`PATCH_NOTES.md`** 및 인게임 상단 바의 **`📜 패치노트`** 버튼에서 확인할 수 있습니다.
 
-## v1.07 주요 업데이트
-- **1층 신규 보스 3종 + 투명 PNG 원화 (`assets/enemies/zombie_king.png`, `skeleton_knight.png`, `banshee.png`, `data/enemies.json`, `data/sprites.json`, `mapGenerator.js`, `main.js`):** 1층 보스방에 좀비왕 · 스켈레톤 나이트 · 벤시 중 1마리가 단독 랜덤 출현하며, 각 보스마다 8종의 고난도 패턴과 HP 50% 2페이즈 각성을 갖추었습니다.
-- **하드코어 보스 전투 엔진 (`js/engine/combat.js`):** 가변 보스 AI, 다단 연타, 적 방어 관통, 흡혈·재생·가시·힘 누적, 플레이어 중독·출혈·약화·행동력 약탈·횃불 소멸 기믹을 전면 구현했습니다.
+## v1.08 주요 업데이트
+- **플레이어 실시간 무기 스윙 모션 & 50ms 히트스톱 (`characterRenderer.js`, `modularCharacterBridge.js`, `combatFx.js`, `css/cards.css`):** 무기 레이어 독립 회전·궤적(검·단검·둔기·활/석궁·지팡이/수정구)과 전신 돌진·기울임, 타격 순간 50ms 히트스톱을 구현했습니다.
+- **몬스터 공격 포즈 PNG 스왑 & 보스 2페이즈 필살 포즈 (`assets/enemies/*_attack/special.png`, `sprites.json`, `combatArt.js`, `combat.js`, `combatView.js`, `combatFx.js`):** 1층 보스 3종의 공격·필살 포즈 6종을 추가하고, 포즈 PNG가 없는 몬스터는 대기 PNG + 돌진/기울임으로 안전 폴백 처리했습니다.
