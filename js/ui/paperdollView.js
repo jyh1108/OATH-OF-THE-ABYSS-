@@ -91,8 +91,8 @@ function renderCharacterDetailTab({
       name: "신속",
       val: totalSwiftWithPerk,
       breakdown: `기본 ${cb.swift} + 장비 ${eqOnly.swift}${pb.bonusSwift ? ` + 퍽 ${pb.bonusSwift}` : ""}`,
-      effect: "행동 속도 · 적 이상 시 전투 선공",
-      rule: "선공 판정"
+      effect: "도망 성공률 상승 · PvP 선공 판정 (PvE 확정 선공)",
+      rule: "도망 / PvP 선공"
     },
     {
       ico: "🔮",

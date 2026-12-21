@@ -1291,7 +1291,7 @@ export function renderHeroCombatArt(classId, { faceLeft = false, data = null, pr
 export function renderEnemyCombatArt(enemyId, { faceRight = false, isBoss = false, data = null } = {}) {
   const def = getEnemyArtDef(enemyId, data, isBoss);
   const needsFlip = (def.facing === "right" && !faceRight) || (def.facing !== "right" && faceRight);
-  const heightPct = Math.max(66, Math.min(94, Number(def.heightPct) || (isBoss ? 92 : 82)));
+  const heightPct = Math.max(50, Math.min(94, Number(def.heightPct) || (isBoss ? 92 : 82)));
   const offsetY = Number(def.offsetY) || 0;
 
   return `

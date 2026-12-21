@@ -267,7 +267,7 @@ export class CombatSession {
     }
 
     const maxEnemySwift = this.getMaxEnemySwift();
-    if (maxEnemySwift > this.player.swift) {
+    if (this.isPvp && maxEnemySwift > this.player.swift) {
       this.firstMover = "enemy";
       this.addLog(`⚠️ 적의 신속 우세 (적 ⚡${maxEnemySwift} > 내 ⚡${this.player.swift}) — 적이 먼저 선공합니다!`);
       this.executeEnemyTurn();
@@ -277,7 +277,11 @@ export class CombatSession {
       }
     } else {
       this.firstMover = "player";
-      this.addLog(`⚡ 신속 우세 (내 ⚡${this.player.swift} vs 적 ⚡${maxEnemySwift}) — 선공을 잡았습니다!`);
+      if (this.isPvp) {
+        this.addLog(`⚡ 신속 우세 (내 ⚡${this.player.swift} vs 적 ⚡${maxEnemySwift}) — 선공을 잡았습니다!`);
+      } else {
+        this.addLog(`⚔️ 선공 확보! 플레이어가 먼저 전투를 시작합니다.`);
+      }
       this.startPlayerTurn();
     }
   }
@@ -3489,7 +3493,7 @@ export class CombatSession {
       if (intent.block) enemy.gainBlock(intent.block);
 
       const newDist = this.distance(enemy);
-      if (newDist >= intent.minRange && newDist <= intent.maxRange) {
+      if ((intent.damage || 0) > 0 && newDist >= intent.minRange && newDist <= intent.maxRange) {
         didLunge = true;
         if (this.player.stealth > 0) {
           this.player.stealth -= 1;

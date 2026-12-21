@@ -5,9 +5,17 @@
       "name": "1층: 폐허 예배당",
       "enemies": [
         "skeleton_swordsman",
-        "crypt_archer"
+        "crypt_archer",
+        "crypt_rat",
+        "skeleton_shieldbearer",
+        "crypt_acolyte",
+        "crypt_bat"
       ],
-      "elite": "bone_warden"
+      "elite": "bone_warden",
+      "elites": [
+        "bone_warden",
+        "fallen_paladin"
+      ]
     },
     {
       "floor": 2,
@@ -268,6 +276,205 @@
       "swift": 5,
       "armorRating": 140,
       "wardRating": 110
+    },
+    "crypt_rat": {
+      "id": "crypt_rat",
+      "name": "역병 지하쥐",
+      "icon": "🐀",
+      "maxHp": 22,
+      "preferredRange": 1,
+      "rewardGold": 20,
+      "pattern": [
+        {
+          "type": "lunge",
+          "damage": 5,
+          "moveTowards": 1,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "도약 물기",
+          "damageKind": "physical"
+        },
+        {
+          "type": "attack",
+          "damage": 7,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "할퀴기",
+          "damageKind": "physical"
+        },
+        {
+          "type": "retreat_shot",
+          "damage": 4,
+          "moveAway": 1,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "날쌘 후퇴",
+          "damageKind": "physical"
+        }
+      ],
+      "swift": 3,
+      "armorRating": 10,
+      "wardRating": 10
+    },
+    "skeleton_shieldbearer": {
+      "id": "skeleton_shieldbearer",
+      "name": "해골 방패병",
+      "icon": "🛡️",
+      "maxHp": 36,
+      "preferredRange": 1,
+      "rewardGold": 28,
+      "pattern": [
+        {
+          "type": "defend_attack",
+          "damage": 5,
+          "block": 8,
+          "knockback": 1,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "방패 밀치기",
+          "damageKind": "physical"
+        },
+        {
+          "type": "defend_attack",
+          "damage": 3,
+          "block": 11,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "철벽 태세",
+          "damageKind": "physical"
+        },
+        {
+          "type": "attack",
+          "damage": 8,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "녹슨 검격",
+          "damageKind": "physical"
+        }
+      ],
+      "swift": 0,
+      "armorRating": 75,
+      "wardRating": 20
+    },
+    "crypt_acolyte": {
+      "id": "crypt_acolyte",
+      "name": "폐허의 이단 사제",
+      "icon": "🕯️",
+      "maxHp": 26,
+      "preferredRange": 3,
+      "rewardGold": 32,
+      "pattern": [
+        {
+          "type": "attack",
+          "damage": 7,
+          "minRange": 2,
+          "maxRange": 4,
+          "name": "저주 화살",
+          "damageKind": "magic"
+        },
+        {
+          "type": "retreat_shot",
+          "damage": 4,
+          "block": 6,
+          "moveAway": 1,
+          "minRange": 1,
+          "maxRange": 4,
+          "name": "어둠의 보호막",
+          "damageKind": "magic"
+        },
+        {
+          "type": "heavy",
+          "damage": 10,
+          "minRange": 2,
+          "maxRange": 4,
+          "name": "부패의 기도",
+          "damageKind": "magic"
+        }
+      ],
+      "swift": 2,
+      "armorRating": 15,
+      "wardRating": 55
+    },
+    "crypt_bat": {
+      "id": "crypt_bat",
+      "name": "동굴 흡혈박쥐",
+      "icon": "🦇",
+      "maxHp": 20,
+      "preferredRange": 2,
+      "rewardGold": 24,
+      "pattern": [
+        {
+          "type": "retreat_shot",
+          "damage": 6,
+          "moveAway": 1,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "급강하 할퀴기",
+          "damageKind": "physical"
+        },
+        {
+          "type": "lunge",
+          "damage": 7,
+          "moveTowards": 2,
+          "minRange": 1,
+          "maxRange": 3,
+          "name": "비행 돌진",
+          "damageKind": "physical"
+        },
+        {
+          "type": "attack",
+          "damage": 6,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "송곳니 물기",
+          "damageKind": "physical"
+        }
+      ],
+      "swift": 5,
+      "armorRating": 10,
+      "wardRating": 20
+    },
+    "fallen_paladin": {
+      "id": "fallen_paladin",
+      "name": "타락한 예배당 기사",
+      "icon": "⚔️",
+      "maxHp": 58,
+      "preferredRange": 1,
+      "rewardGold": 72,
+      "isElite": true,
+      "pattern": [
+        {
+          "type": "defend_attack",
+          "damage": 10,
+          "block": 8,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "성화 참격",
+          "damageKind": "magic"
+        },
+        {
+          "type": "lunge",
+          "damage": 13,
+          "moveTowards": 1,
+          "knockback": 1,
+          "minRange": 1,
+          "maxRange": 3,
+          "name": "심판 돌진",
+          "damageKind": "physical"
+        },
+        {
+          "type": "defend_attack",
+          "damage": 7,
+          "block": 14,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "타락한 방벽",
+          "damageKind": "physical"
+        }
+      ],
+      "swift": 2,
+      "armorRating": 105,
+      "wardRating": 80
     }
   }
 }

@@ -86,6 +86,41 @@
       "heightPct": 91,
       "offsetY": 0,
       "alt": "혈월의 기사단장"
+    },
+    "crypt_rat": {
+      "src": "./assets/enemies/crypt_rat.png",
+      "facing": "left",
+      "heightPct": 58,
+      "offsetY": 0,
+      "alt": "역병 지하쥐"
+    },
+    "skeleton_shieldbearer": {
+      "src": "./assets/enemies/skeleton_shieldbearer.png",
+      "facing": "left",
+      "heightPct": 81,
+      "offsetY": 0,
+      "alt": "해골 방패병"
+    },
+    "crypt_acolyte": {
+      "src": "./assets/enemies/crypt_acolyte.png",
+      "facing": "left",
+      "heightPct": 82,
+      "offsetY": 0,
+      "alt": "폐허의 이단 사제"
+    },
+    "crypt_bat": {
+      "src": "./assets/enemies/crypt_bat.png",
+      "facing": "left",
+      "heightPct": 72,
+      "offsetY": -22,
+      "alt": "동굴 흡혈박쥐"
+    },
+    "fallen_paladin": {
+      "src": "./assets/enemies/fallen_paladin.png",
+      "facing": "left",
+      "heightPct": 88,
+      "offsetY": 0,
+      "alt": "타락한 예배당 기사"
     }
   },
   "backgrounds": {

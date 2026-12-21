@@ -116,7 +116,11 @@ function rollMonsterPack(floor, floorDef, maxCount = 3) {
 
 function rollElitePack(floor, floorDef) {
   const pool = floorDef.enemies || ["skeleton_swordsman"];
-  const pack = [floorDef.elite];
+  const elitePool = Array.isArray(floorDef.elites) && floorDef.elites.length > 0
+    ? floorDef.elites
+    : [floorDef.elite];
+  const pickedElite = elitePool[Math.floor(Math.random() * elitePool.length)] || floorDef.elite;
+  const pack = [pickedElite];
   const r = Math.random();
   if (floor === 3) {
     const escorts = r < 0.65 ? 1 : 2;
