@@ -37,7 +37,7 @@ export const ROOM_META = {
   start:    { icon: "🕯️", label: "입구",   desc: "지하로 내려온 낡은 석조 계단 앞입니다. 횃불을 들고 넓은 심연 속으로 나아가세요." },
   combat:   { icon: "⚔️", label: "전투",   desc: "교전의 흔적이 남은 음습한 석실입니다." },
   elite:    { icon: "💀", label: "강적",   desc: "위압적인 기운이 서렸던 어두운 회랑입니다." },
-  boss:     { icon: "👑", label: "보스",   desc: "혈월의 기운이 소용돌이치던 심연의 제단입니다." },
+  boss:     { icon: "👑", label: "보스",   desc: "심연의 군주가 도사리고 있던 거대한 보스 제단입니다." },
   treasure: { icon: "🧰", label: "보물",   desc: "수호 몬스터가 지키던 비밀 보물 보관실입니다." },
   salvage:  { icon: "⛏️", label: "잔해",   desc: "무너진 무구와 목재가 흩어진 폐허 잔해 구역입니다." },
   altar:    { icon: "🔮", label: "각인",   desc: "고대 룬 문자가 희미하게 빛나는 각인 제단입니다." },
@@ -136,6 +136,14 @@ function rollElitePack(floor, floorDef) {
   return pack.slice(0, 3);
 }
 
+function rollSoloBossPack(floorDef) {
+  const bossPool = Array.isArray(floorDef.bosses) && floorDef.bosses.length > 0
+    ? floorDef.bosses
+    : [floorDef.elite];
+  const pickedBoss = bossPool[Math.floor(Math.random() * bossPool.length)] || floorDef.elite;
+  return [pickedBoss];
+}
+
 export function hasUnclaimedLoot(cell) {
   return Boolean(cell && cell.lootContainer && Array.isArray(cell.lootContainer.items) && cell.lootContainer.items.length > 0);
 }
@@ -220,6 +228,13 @@ export function generateFloorMap(floor, data) {
   eliteRoom.type = floor === 3 ? "boss" : "elite";
   eliteRoom.enemyIds = rollElitePack(floor, floorDef);
   eliteRoom.enemyId = eliteRoom.enemyIds[0];
+
+  if (Array.isArray(floorDef.bosses) && floorDef.bosses.length > 0) {
+    const bossRoom = pickRoomFrom(farRooms);
+    bossRoom.type = "boss";
+    bossRoom.enemyIds = rollSoloBossPack(floorDef);
+    bossRoom.enemyId = bossRoom.enemyIds[0];
+  }
 
   if (floor < 3) {
     const stairsRoom = pickRoomFrom(farRooms);

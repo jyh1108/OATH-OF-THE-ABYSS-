@@ -15,6 +15,11 @@
       "elites": [
         "bone_warden",
         "fallen_paladin"
+      ],
+      "bosses": [
+        "zombie_king",
+        "skeleton_knight",
+        "banshee"
       ]
     },
     {
@@ -475,6 +480,314 @@
       "swift": 2,
       "armorRating": 105,
       "wardRating": 80
+    },
+    "zombie_king": {
+      "id": "zombie_king",
+      "name": "역병의 좀비왕",
+      "icon": "🧟",
+      "maxHp": 185,
+      "preferredRange": 1,
+      "rewardGold": 220,
+      "isElite": true,
+      "isBoss": true,
+      "bossAI": true,
+      "phase2HpPct": 0.5,
+      "phase2Block": 20,
+      "phase2Strength": 3,
+      "phase2Log": "역병의 좀비왕이 썩은 왕관을 쥐어뜯으며 2페이즈 각성! (방어도 +20 · 영구 피해 +3 · 부패 대폭발 해금)",
+      "bossTitle": "1층 보스 · 썩은 왕좌의 군주",
+      "bossHint": "초고체력 · 맹독 누적 · 자가 재생 · 끌어당김 — 화력과 방어가 부족하면 독과 재생에 잠식됩니다.",
+      "swift": 2,
+      "armorRating": 115,
+      "wardRating": 85,
+      "pattern": [
+        {
+          "type": "lunge",
+          "damage": 16,
+          "moveTowards": 1,
+          "minRange": 1,
+          "maxRange": 2,
+          "playerPoison": 3,
+          "name": "역병 대검격 (독+3)",
+          "damageKind": "physical"
+        },
+        {
+          "type": "attack",
+          "damage": 11,
+          "minRange": 1,
+          "maxRange": 4,
+          "playerWeak": 2,
+          "playerPoison": 2,
+          "name": "부패의 포효 (약화2·독2)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "attack",
+          "damage": 14,
+          "minRange": 1,
+          "maxRange": 3,
+          "armorPenPct": 0.4,
+          "playerPoison": 4,
+          "name": "왕의 산성 토사 (관통·독4)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "defend",
+          "damage": 0,
+          "block": 22,
+          "selfHeal": 14,
+          "minRange": 1,
+          "maxRange": 5,
+          "name": "시체 갑주 재생 (💚+14)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "heavy",
+          "damage": 22,
+          "moveTowards": 2,
+          "knockback": 2,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "썩은 왕좌의 짓밟기 (넉백2)",
+          "damageKind": "physical"
+        },
+        {
+          "type": "attack",
+          "damage": 12,
+          "minRange": 2,
+          "maxRange": 4,
+          "pullPlayer": 2,
+          "selfStrength": 2,
+          "name": "망자의 사슬 끌기 (끌기·힘+2)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "heavy",
+          "damage": 10,
+          "hits": 2,
+          "lifesteal": 0.5,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "역병 군주의 연참 (×2·흡혈)",
+          "damageKind": "physical"
+        },
+        {
+          "type": "heavy",
+          "damage": 19,
+          "block": 14,
+          "minRange": 1,
+          "maxRange": 4,
+          "playerPoison": 4,
+          "selfStrength": 2,
+          "phase2Only": true,
+          "name": "부패 대폭발 (독4·힘+2)",
+          "damageKind": "magic"
+        }
+      ]
+    },
+    "skeleton_knight": {
+      "id": "skeleton_knight",
+      "name": "스켈레톤 나이트",
+      "icon": "💀",
+      "maxHp": 165,
+      "preferredRange": 1,
+      "rewardGold": 230,
+      "isElite": true,
+      "isBoss": true,
+      "bossAI": true,
+      "phase2HpPct": 0.5,
+      "phase2Block": 20,
+      "phase2Strength": 3,
+      "phase2Log": "스켈레톤 나이트의 혈룬 검이 붉게 타오르며 2페이즈 각성! (방어도 +20 · 영구 피해 +3 · 처형검 해금)",
+      "bossTitle": "1층 보스 · 칠흑 혈룬 기사",
+      "bossHint": "초고갑주(180) · 가시 반격 · 방어 관통 연격 · 출혈 — 갑주 세팅과 관통·방어 타이밍이 필수입니다.",
+      "swift": 3,
+      "armorRating": 180,
+      "wardRating": 95,
+      "pattern": [
+        {
+          "type": "attack",
+          "damage": 17,
+          "minRange": 1,
+          "maxRange": 2,
+          "playerBleed": 3,
+          "name": "혈룬 참격 (출혈+3)",
+          "damageKind": "physical"
+        },
+        {
+          "type": "defend",
+          "damage": 0,
+          "block": 28,
+          "selfThorns": 5,
+          "minRange": 1,
+          "maxRange": 5,
+          "name": "철벽의 가시 방진 (가시5)",
+          "damageKind": "physical"
+        },
+        {
+          "type": "lunge",
+          "damage": 18,
+          "block": 12,
+          "moveTowards": 2,
+          "knockback": 2,
+          "minRange": 1,
+          "maxRange": 3,
+          "name": "중갑 파쇄 돌진 (넉백2)",
+          "damageKind": "physical"
+        },
+        {
+          "type": "heavy",
+          "damage": 11,
+          "hits": 2,
+          "armorPenPct": 0.35,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "쌍격 룬검무 (×2·관통)",
+          "damageKind": "physical"
+        },
+        {
+          "type": "defend_attack",
+          "damage": 14,
+          "block": 18,
+          "playerWeak": 2,
+          "minRange": 1,
+          "maxRange": 1,
+          "name": "방패 후려치기 (약화2)",
+          "damageKind": "physical"
+        },
+        {
+          "type": "attack",
+          "damage": 15,
+          "minRange": 1,
+          "maxRange": 3,
+          "playerEnergyDrain": 1,
+          "name": "죽음의 선고 (⚡-1)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "defend",
+          "damage": 0,
+          "block": 24,
+          "selfStrength": 3,
+          "minRange": 1,
+          "maxRange": 5,
+          "name": "칠흑 갑주 재정비 (힘+3)",
+          "damageKind": "physical"
+        },
+        {
+          "type": "heavy",
+          "damage": 28,
+          "moveTowards": 1,
+          "armorPenPct": 0.35,
+          "playerBleed": 4,
+          "minRange": 1,
+          "maxRange": 2,
+          "phase2Only": true,
+          "name": "기사단장의 처형검 (관통·출혈4)",
+          "damageKind": "physical"
+        }
+      ]
+    },
+    "banshee": {
+      "id": "banshee",
+      "name": "통곡의 벤시",
+      "icon": "👻",
+      "maxHp": 150,
+      "preferredRange": 3,
+      "rewardGold": 240,
+      "isElite": true,
+      "isBoss": true,
+      "bossAI": true,
+      "phase2HpPct": 0.5,
+      "phase2Block": 20,
+      "phase2Strength": 3,
+      "phase2Log": "통곡의 벤시가 지하 예배당을 울리는 비명으로 2페이즈 각성! (방어도 +20 · 영구 마력 +3 · 절망의 진혼곡 해금)",
+      "bossTitle": "1층 보스 · 폐허의 원혼 여왕",
+      "bossHint": "초고항마(185) · 마법 연타 · 행동력 약탈 · 횃불 소멸 · 후퇴 교란 — 항마와 추격/원거리 대응이 필수입니다.",
+      "swift": 6,
+      "armorRating": 75,
+      "wardRating": 185,
+      "pattern": [
+        {
+          "type": "attack",
+          "damage": 16,
+          "armorPenPct": 0.35,
+          "minRange": 2,
+          "maxRange": 4,
+          "name": "영혼 찢기 (관통)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "attack",
+          "damage": 13,
+          "minRange": 1,
+          "maxRange": 4,
+          "playerEnergyDrain": 1,
+          "playerWeak": 1,
+          "name": "죽음의 통곡 (⚡-1·약화)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "defend_attack",
+          "damage": 12,
+          "block": 16,
+          "minRange": 1,
+          "maxRange": 4,
+          "torchDrain": 18,
+          "name": "등불 끄는 한기 (🔥-18%)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "retreat_shot",
+          "damage": 14,
+          "block": 14,
+          "moveAway": 2,
+          "minRange": 1,
+          "maxRange": 2,
+          "name": "유령 위상 도약 (후퇴2)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "heavy",
+          "damage": 8,
+          "hits": 3,
+          "minRange": 1,
+          "maxRange": 4,
+          "name": "원혼 연쇄 폭격 (×3)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "attack",
+          "damage": 15,
+          "lifesteal": 1.0,
+          "minRange": 1,
+          "maxRange": 3,
+          "name": "생명력 착취 (흡혈100%)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "defend",
+          "damage": 0,
+          "block": 24,
+          "selfStrength": 3,
+          "playerPoison": 3,
+          "minRange": 1,
+          "maxRange": 5,
+          "name": "저주의 장막 (마력+3·독3)",
+          "damageKind": "magic"
+        },
+        {
+          "type": "heavy",
+          "damage": 24,
+          "minRange": 1,
+          "maxRange": 4,
+          "torchDrain": 12,
+          "playerEnergyDrain": 1,
+          "phase2Only": true,
+          "name": "절망의 진혼곡 (🔥-12%·⚡-1)",
+          "damageKind": "magic"
+        }
+      ]
     }
   }
 }

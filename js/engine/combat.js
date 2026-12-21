@@ -175,9 +175,15 @@ export class CombatSession {
       unit.def = def;
       unit.isBoss = Boolean(def.isBoss);
       unit.isElite = Boolean(def.isElite);
-      unit.intentIndex = idx % Math.max(1, (def.pattern || []).length);
+      unit.phase = 1;
+      unit.recentIntentIndices = [];
+      unit.intentUseCounts = {};
+      unit.intentIndex = def.bossAI
+        ? this.pickNextBossIntentIndex(unit, -1)
+        : idx % Math.max(1, (def.pattern || []).length);
       return unit;
     });
+    this.player.nextTurnEnergyDrain = 0;
 
     this.selectedTargetUid = this.enemies[0] ? this.enemies[0].uid : null;
     this.deck = new DeckManager(run.deckIds, data.cardMap, run.burdenCards, run.signatureCardId || null);
@@ -361,6 +367,115 @@ export class CombatSession {
     if (this.logs.length > 30) this.logs.pop();
   }
 
+  pickNextBossIntentIndex(enemy, lastIdx = -1) {
+    const list = (enemy && enemy.def && enemy.def.pattern) || [];
+    if (list.length === 0) return 0;
+    const phase = enemy.phase || 1;
+    const hpPct = enemy.hp / Math.max(1, enemy.maxHp);
+    const dist = this.player ? this.distance(enemy) : (enemy.def.preferredRange || 1);
+    const recent = Array.isArray(enemy.recentIntentIndices) ? enemy.recentIntentIndices : [];
+    const counts = enemy.intentUseCounts || {};
+
+    let candidates = [];
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (p.phase2Only && phase < 2) continue;
+      candidates.push(i);
+    }
+    if (candidates.length === 0) candidates = [0];
+
+    // 직전 행동 반복 방지 및 최근 2턴 행동 우선 회피로 8종 패턴을 고르게 전개
+    const nonRepeat = candidates.filter((i) => i !== lastIdx);
+    const freshPool = nonRepeat.filter((i) => !recent.includes(i));
+    const pool = freshPool.length > 0 ? freshPool : nonRepeat.length > 0 ? nonRepeat : candidates;
+
+    const weights = pool.map((i) => {
+      const p = list[i];
+      const used = counts[i] || 0;
+      let w = 2.4 / (1 + used * 0.9);
+      if (p.phase2Only && phase >= 2) w *= 2.4;
+      if (p.selfHeal) {
+        if (hpPct > 0.88) w *= 0.15;
+        else if (hpPct <= 0.65) w *= 2.2;
+      }
+      if (p.lifesteal && hpPct <= 0.72) w *= 1.6;
+      if (p.torchDrain && this.run && this.run.torch <= 30) w *= 0.45;
+      if ((p.damage || 0) > 0) {
+        const minR = p.minRange || 1;
+        const maxR = p.maxRange || 4;
+        const canReach = (dist >= minR && dist <= maxR) || Boolean(p.moveTowards);
+        w *= canReach ? 1.35 : 0.45;
+      }
+      if (lastIdx === -1 && p.damage === 0) {
+        // 첫 턴은 공격/위협 패턴 비중을 살짝 높여 초반 긴장감 확보
+        w *= 0.55;
+      }
+      return Math.max(0.05, w);
+    });
+
+    const totalW = weights.reduce((s, x) => s + x, 0);
+    let r = Math.random() * totalW;
+    for (let k = 0; k < pool.length; k++) {
+      r -= weights[k];
+      if (r <= 0) return pool[k];
+    }
+    return pool[pool.length - 1];
+  }
+
+  checkBossPhaseTransitions() {
+    (this.enemies || []).forEach((en) => {
+      if (!en || !en.isAlive() || !en.isBoss || !en.def || !en.def.phase2HpPct) return;
+      if ((en.phase || 1) >= 2) return;
+      if (en.hp / Math.max(1, en.maxHp) <= en.def.phase2HpPct) {
+        en.phase = 2;
+        if (en.def.phase2Block) en.gainBlock(en.def.phase2Block);
+        if (en.def.phase2Strength) en.strength = (en.strength || 0) + en.def.phase2Strength;
+        const p2Idx = (en.def.pattern || []).findIndex((p) => p && p.phase2Only);
+        if (p2Idx >= 0) {
+          en.intentIndex = p2Idx;
+        }
+        this.addLog(`🔥 [2페이즈 각성] ${en.def.phase2Log || `${en.name}이(가) 광폭 각성했습니다!`}`);
+      }
+    });
+  }
+
+  tryTriggerPlayerDeathSave() {
+    if (this.player.isAlive()) return false;
+    if (this.hasPerk("ks_iron_30_undying") && !this.undyingUsedCombat) {
+      this.undyingUsedCombat = true;
+      this.player.hp = 1;
+      this.player.gainBlock(20);
+      this.addLog("💀 불사신 용병 발동! 체력 1로 생존 + 즉시 방어도 20 획득!");
+      return true;
+    }
+    if (this.hasPerk("ks_inq_30_martyr_miracle") && !this.martyrMiracleUsedCombat) {
+      this.martyrMiracleUsedCombat = true;
+      this.player.hp = Math.min(this.player.maxHp, 10);
+      this.player.divineProtection += 1;
+      this.player.gainBlock(12);
+      this.addLog("⛪ 순교자의 기적 발동! 체력 10 부활 + 신의 가호 1회 + 방어도 12 획득!");
+      return true;
+    }
+    if (this.hasPerk("ks_blood_30_undying_oath") && !this.undyingOathUsedCombat) {
+      this.undyingOathUsedCombat = true;
+      this.player.hp = Math.min(this.player.maxHp, 15);
+      const rCap = this.player.maxRage || 8;
+      this.player.rage = Math.min(rCap, this.player.rage + 4);
+      this.player.gainBlock(10);
+      this.addLog(`💀 불멸의 서약 발동! 체력 15 부활 + 광폭 +4 (${this.player.rage}/${rCap}) + 방어도 10!`);
+      return true;
+    }
+    if (this.hasPerk("ks_mage_30_astral_aegis") && !this.astralAegisUsedCombat) {
+      this.astralAegisUsedCombat = true;
+      this.player.hp = Math.min(this.player.maxHp, 10);
+      this.player.gainBlock(18);
+      this.gainRunes(4, "👑 성좌의 수호");
+      this.addLog("👑 성좌의 수호 발동! 체력 10 생존 + 즉시 방어도 18 + 룬 +4!");
+      return true;
+    }
+    return false;
+  }
+
   getEnemyIntent(enemyUnit = null) {
     const unit = enemyUnit || this.getTargetEnemy();
     if (!unit || !unit.def || !unit.def.pattern) {
@@ -376,9 +491,11 @@ export class CombatSession {
         ? 0.88
         : 1.0;
     const totalMult = dmgMult * packDmgScale;
+    const strBonus = unit.strength || 0;
+    const scaledDmg = base.damage ? Math.max(1, Math.round((base.damage + strBonus) * totalMult)) : 0;
     return {
       ...base,
-      damage: base.damage ? Math.max(1, Math.round(base.damage * totalMult)) : 0,
+      damage: scaledDmg,
       block: base.block ? Math.max(1, Math.round(base.block * totalMult)) : base.block
     };
   }
@@ -723,6 +840,31 @@ export class CombatSession {
     this.pvpTurnDmgDealt = 0;
     this.energy = this.isPvp && this.turn === 1 ? 2 : this.maxEnergy;
     this.movedThisTurn = false;
+
+    if ((this.player.nextTurnEnergyDrain || 0) > 0) {
+      const drained = this.player.nextTurnEnergyDrain;
+      this.player.nextTurnEnergyDrain = 0;
+      this.energy = Math.max(1, this.energy - drained);
+      this.addLog(`💀 행동력 약탈 발동! 이번 턴 행동력 -${drained} (현재 ⚡${this.energy})`);
+    }
+    if (this.player.poison > 0) {
+      const pDmg = this.player.poison;
+      this.player.takeDamage(pDmg, true);
+      this.player.poison = Math.max(0, this.player.poison - 1);
+      this.addLog(`☠️ 중독 피해! 방어 무시 -${pDmg} (남은 중독 ${this.player.poison})`);
+      this.tryTriggerPlayerDeathSave();
+    }
+    if (this.player.isAlive() && this.player.bleed > 0) {
+      const bDmg = this.player.bleed;
+      this.player.takeDamage(bDmg, true);
+      this.player.bleed = Math.max(0, this.player.bleed - 1);
+      this.addLog(`🩸 출혈 피해! 방어 무시 -${bDmg} (남은 출혈 ${this.player.bleed})`);
+      this.tryTriggerPlayerDeathSave();
+    }
+    if (!this.player.isAlive()) {
+      this.checkOutcome();
+      return;
+    }
 
     if (this.turn === 1 && this.hasInscription("insc_heavy_momentum")) {
       this.energy += 1;
@@ -1553,6 +1695,9 @@ export class CombatSession {
       dmg += pctAdd;
       this.player.nextAttackPctBonus = 0;
       this.addLog(`🔥 칼날 집중 발동! 피해 +${pctAdd} (+${Math.round(pct * 100)}%)`);
+    }
+    if (this.player.weak > 0) {
+      dmg = Math.max(1, Math.round(dmg * 0.75));
     }
     if (this.isPvp && targetEnemy) {
       // PvP 결투 보정: 기본 피해 -40% + 한 턴 최대 체력 45% 초과 시 60% 추가 감쇄
@@ -2487,6 +2632,12 @@ export class CombatSession {
           const mitTag = mit.reducedPct > 0 ? ` [${isMagicDmg ? "항마" : "갑주"} -${mit.reducedPct}%]` : "";
           const penTag = effIgnoreBlock ? (usedSiegeLoadHere ? " [공성 관통]" : " [방어 무시]") : blockPenPct > 0 && res.blocked > 0 ? " [관통]" : "";
           this.addLog(`${card.name}${hitLabel} → ${en.name} ${mit.finalDamage} 피해${mitTag}${penTag} (체력 -${res.hpLoss})`);
+          if (en.thorns > 0 && this.player.isAlive()) {
+            const thRes = this.player.takeDamage(en.thorns);
+            this.addLog(`🌵 ${en.name}의 가시 반격! ${en.thorns} 피해 (막음 ${thRes.blocked}, 체력 -${thRes.hpLoss})`);
+            this.tryTriggerPlayerDeathSave();
+            if (!this.player.isAlive()) break;
+          }
 
           if (card.lifesteal && res.hpLoss > 0) {
             const perkLs = ((this.perkBonuses.lifestealBonusPct || 0) / 100);
@@ -3390,6 +3541,9 @@ export class CombatSession {
         this.player.smiteBuffBonus = 0;
       }
     }
+    if (this.player.weak > 0) {
+      this.player.weak = Math.max(0, this.player.weak - 1);
+    }
     this.deck.discardHand();
     this.executeEnemyTurn();
     this.checkOutcome();
@@ -3419,6 +3573,7 @@ export class CombatSession {
       const snapEhp = enemy.hp;
       let didLunge = false;
       enemy.block = 0;
+      enemy.thorns = 0;
 
       if (enemy.poison > 0) {
         const eternal = this.hasPerk("ks_rogue_30_eternal_venom");
@@ -3481,8 +3636,15 @@ export class CombatSession {
         }
       }
 
+      const usedIntentIdx = enemy.intentIndex || 0;
       const intent = this.getEnemyIntent(enemy);
-      enemy.intentIndex = (enemy.intentIndex || 0) + 1;
+      if (enemy.def && enemy.def.bossAI) {
+        enemy.intentUseCounts = enemy.intentUseCounts || {};
+        enemy.intentUseCounts[usedIntentIdx] = (enemy.intentUseCounts[usedIntentIdx] || 0) + 1;
+        enemy.recentIntentIndices = [...(enemy.recentIntentIndices || []), usedIntentIdx].slice(-2);
+      } else {
+        enemy.intentIndex = usedIntentIdx + 1;
+      }
 
       if (intent.moveTowards) this.moveUnit(enemy, this.player, intent.moveTowards);
 
@@ -3491,8 +3653,22 @@ export class CombatSession {
       else if (dist < intent.minRange) this.moveUnit(enemy, this.player, -1);
 
       if (intent.block) enemy.gainBlock(intent.block);
+      if (intent.selfHeal) {
+        const eh = enemy.heal(intent.selfHeal);
+        this.addLog(`💚 ${enemy.name}의 [${intent.name}]! 방어도 +${intent.block || 0} · 체력 +${eh} 재생!`);
+      }
+      if (intent.selfStrength) {
+        enemy.strength = (enemy.strength || 0) + intent.selfStrength;
+        this.addLog(`🔥 ${enemy.name}의 [${intent.name}]! 영구 피해 +${intent.selfStrength} (누적 +${enemy.strength})`);
+      }
+      if (intent.selfThorns) {
+        enemy.thorns = (enemy.thorns || 0) + intent.selfThorns;
+        this.addLog(`🌵 ${enemy.name}의 [${intent.name}]! 방어도 +${intent.block || 0} · 가시 반격 ${enemy.thorns} 전개!`);
+      }
 
       const newDist = this.distance(enemy);
+      let applyBossDebuffs = false;
+
       if ((intent.damage || 0) > 0 && newDist >= intent.minRange && newDist <= intent.maxRange) {
         didLunge = true;
         if (this.player.stealth > 0) {
@@ -3515,116 +3691,143 @@ export class CombatSession {
             this.addLog("🌑 그림자 첫걸음 반격 준비! 다음 턴 행동력 +1 · 드로우 +1");
           }
         } else {
-          const rawEnemyDmg =
-            enemy.weak > 0
-              ? Math.max(1, Math.floor(intent.damage * 0.75))
-              : intent.damage;
-          const isMagicIntent = intent.damageKind === "magic";
-          const playerResist = isMagicIntent ? this.player.wardRating : this.player.armorRating;
-          const mit = applyDamageReduction(rawEnemyDmg, playerResist);
-          let incomingDmg = mit.finalDamage;
-          let graceTag = "";
-          let divineTriggered = false;
-          if (this.player.divineProtectionTurns > 0 && incomingDmg > 0) {
-            incomingDmg = Math.max(1, Math.floor(incomingDmg * 0.5));
-            graceTag = " · 🛡️신의 은총 -50%";
-            divineTriggered = true;
-          } else if (this.player.divineProtection > 0 && incomingDmg > 0) {
-            this.player.divineProtection -= 1;
-            incomingDmg = Math.max(1, Math.floor(incomingDmg * 0.5));
-            graceTag = " · 🛡️신의 가호 -50%";
-            divineTriggered = true;
-          }
-          const weakTag = enemy.weak > 0 ? " 약화" : "";
-          const mitTag = mit.reducedPct > 0 ? ` · ${isMagicIntent ? "항마" : "갑주"} -${mit.reducedPct}%` : "";
-          const res = this.player.takeDamage(incomingDmg);
-          enemyAttacks.push({
-            enemyUid: enemy.uid,
-            fromTile: enemy.pos,
-            toTile: this.player.pos,
-            dmg: res.hpLoss,
-            blocked: res.blocked,
-            fullyBlocked: Boolean(res.fullyBlocked),
-            stealthDodged: false,
-            isMagic: isMagicIntent,
-            isRanged: newDist >= 2
-          });
-          this.addLog(`${enemy.name}의 [${intent.name}]${weakTag}! ${incomingDmg} 피해${mitTag}${graceTag} (막음 ${res.blocked}, 체력 -${res.hpLoss})`);
+          applyBossDebuffs = true;
+          const enemyHits = Math.max(1, intent.hits || 1);
+          const armorPen = Math.max(0, Math.min(0.8, intent.armorPenPct || 0));
+          for (let ehIdx = 0; ehIdx < enemyHits && enemy.isAlive() && this.player.isAlive(); ehIdx++) {
+            const rawEnemyDmg =
+              enemy.weak > 0
+                ? Math.max(1, Math.floor(intent.damage * 0.75))
+                : intent.damage;
+            const isMagicIntent = intent.damageKind === "magic";
+            const basePlayerResist = isMagicIntent ? this.player.wardRating : this.player.armorRating;
+            const effPlayerResist = armorPen > 0 ? Math.round(basePlayerResist * (1 - armorPen)) : basePlayerResist;
+            const mit = applyDamageReduction(rawEnemyDmg, effPlayerResist);
+            let incomingDmg = mit.finalDamage;
+            let graceTag = "";
+            let divineTriggered = false;
+            if (this.player.divineProtectionTurns > 0 && incomingDmg > 0) {
+              incomingDmg = Math.max(1, Math.floor(incomingDmg * 0.5));
+              graceTag = " · 🛡️신의 은총 -50%";
+              divineTriggered = true;
+            } else if (this.player.divineProtection > 0 && incomingDmg > 0) {
+              this.player.divineProtection -= 1;
+              incomingDmg = Math.max(1, Math.floor(incomingDmg * 0.5));
+              graceTag = " · 🛡️신의 가호 -50%";
+              divineTriggered = true;
+            }
+            const weakTag = enemy.weak > 0 ? " 약화" : "";
+            const hitTag = enemyHits > 1 ? ` (${ehIdx + 1}/${enemyHits}타)` : "";
+            const penTag = armorPen > 0 ? ` · 관통 ${Math.round(armorPen * 100)}%` : "";
+            const mitTag = mit.reducedPct > 0 ? ` · ${isMagicIntent ? "항마" : "갑주"} -${mit.reducedPct}%` : "";
+            const res = this.player.takeDamage(incomingDmg, false, armorPen);
+            enemyAttacks.push({
+              enemyUid: enemy.uid,
+              fromTile: enemy.pos,
+              toTile: this.player.pos,
+              dmg: res.hpLoss,
+              blocked: res.blocked,
+              fullyBlocked: Boolean(res.fullyBlocked),
+              stealthDodged: false,
+              isMagic: isMagicIntent,
+              isRanged: newDist >= 2
+            });
+            this.addLog(`${enemy.name}의 [${intent.name}]${hitTag}${weakTag}! ${incomingDmg} 피해${penTag}${mitTag}${graceTag} (막음 ${res.blocked}, 체력 -${res.hpLoss})`);
 
-          if (this.player.thorns > 0 && enemy.isAlive()) {
-            enemy.takeDamage(this.player.thorns);
-            this.addLog(`가시 반격! ${enemy.name}에게 ${this.player.thorns} 피해!`);
+            if (intent.lifesteal && res.hpLoss > 0 && enemy.isAlive()) {
+              const eDrain = Math.max(1, Math.round(res.hpLoss * intent.lifesteal));
+              const eHealed = enemy.heal(eDrain);
+              if (eHealed > 0) this.addLog(`🩸 ${enemy.name} 흡혈! 체력 +${eHealed} 회복`);
+            }
+
+            if (this.player.thorns > 0 && enemy.isAlive()) {
+              enemy.takeDamage(this.player.thorns);
+              this.addLog(`가시 반격! ${enemy.name}에게 ${this.player.thorns} 피해!`);
+            }
+            if ((this.player.decoyCounter || 0) > 0 && enemy.isAlive()) {
+              this.player.decoyCounter -= 1;
+              this.applyPoisonToEnemy(enemy, 2);
+              enemy.weak += 1;
+              this.addLog(`👤 그림자 분신 반격! ${enemy.name}에게 중독 +2 & 약화 1턴!`);
+            }
+            if ((this.player.hunterTrapCounter || 0) > 0 && enemy.isAlive()) {
+              this.player.hunterTrapCounter -= 1;
+              enemy.mark += 1;
+              this.sniperPrepActionsThisCombat += 1;
+              this.pushOrPullEnemy(enemy, 1, null);
+              this.addLog(`🪤 사냥꾼의 덫 발동! ${enemy.name} 1칸 밀쳐냄 & 표식 +1!`);
+            }
+            if ((this.player.bloodCounter || 0) > 0 && enemy.isAlive()) {
+              this.player.bloodCounter -= 1;
+              this.applyBleedToEnemy(enemy, 3);
+              const rCap = this.player.maxRage || 8;
+              this.player.rage = Math.min(rCap, this.player.rage + 1);
+              this.addLog(`🩸 상처의 반격 발동! ${enemy.name} 출혈 +3 & 광폭 +1 (${this.player.rage}/${rCap})!`);
+            }
+            if ((this.player.aetherCounter || 0) > 0 && enemy.isAlive()) {
+              this.player.aetherCounter -= 1;
+              this.pushOrPullEnemy(enemy, 1, null);
+              this.gainRunes(2, "🪞 에테르 거울 반격");
+              this.addLog(`🪞 에테르 거울 반격! ${enemy.name} 1칸 밀쳐냄 & 룬 충전 +2!`);
+            }
+            if (res.fullyBlocked && this.hasPerk("ks_iron_10_counter") && enemy.isAlive()) {
+              const cDmg = 8;
+              enemy.takeDamage(cDmg);
+              this.addLog(`🛡️ 철벽 반격 발동! ${enemy.name}에게 ${cDmg} 반격 피해!`);
+            }
+            if (divineTriggered && this.hasPerk("ks_inq_20_divine_shield") && enemy.isAlive()) {
+              enemy.takeDamage(6, true);
+              if (enemy.isAlive()) this.applyBurnToEnemy(enemy, 2);
+              this.addLog(`🛡️ 천사의 가호 반격! ${enemy.name}에게 방어 무시 6 피해 & 화상 2!`);
+            }
+            this.tryTriggerPlayerDeathSave();
           }
-          if ((this.player.decoyCounter || 0) > 0 && enemy.isAlive()) {
-            this.player.decoyCounter -= 1;
-            this.applyPoisonToEnemy(enemy, 2);
-            enemy.weak += 1;
-            this.addLog(`👤 그림자 분신 반격! ${enemy.name}에게 중독 +2 & 약화 1턴!`);
-          }
-          if ((this.player.hunterTrapCounter || 0) > 0 && enemy.isAlive()) {
-            this.player.hunterTrapCounter -= 1;
-            enemy.mark += 1;
-            this.sniperPrepActionsThisCombat += 1;
-            this.pushOrPullEnemy(enemy, 1, null);
-            this.addLog(`🪤 사냥꾼의 덫 발동! ${enemy.name} 1칸 밀쳐냄 & 표식 +1!`);
-          }
-          if ((this.player.bloodCounter || 0) > 0 && enemy.isAlive()) {
-            this.player.bloodCounter -= 1;
-            this.applyBleedToEnemy(enemy, 3);
-            const rCap = this.player.maxRage || 8;
-            this.player.rage = Math.min(rCap, this.player.rage + 1);
-            this.addLog(`🩸 상처의 반격 발동! ${enemy.name} 출혈 +3 & 광폭 +1 (${this.player.rage}/${rCap})!`);
-          }
-          if ((this.player.aetherCounter || 0) > 0 && enemy.isAlive()) {
-            this.player.aetherCounter -= 1;
-            this.pushOrPullEnemy(enemy, 1, null);
-            this.gainRunes(2, "🪞 에테르 거울 반격");
-            this.addLog(`🪞 에테르 거울 반격! ${enemy.name} 1칸 밀쳐냄 & 룬 충전 +2!`);
-          }
-          if (res.fullyBlocked && this.hasPerk("ks_iron_10_counter") && enemy.isAlive()) {
-            const cDmg = this.hasPerk("ks_iron_10_counter") ? 8 : 6;
-            enemy.takeDamage(cDmg);
-            this.addLog(`🛡️ 철벽 반격 발동! ${enemy.name}에게 ${cDmg} 반격 피해!`);
-          }
-          if (divineTriggered && this.hasPerk("ks_inq_20_divine_shield") && enemy.isAlive()) {
-            enemy.takeDamage(6, true);
-            if (enemy.isAlive()) this.applyBurnToEnemy(enemy, 2);
-            this.addLog(`🛡️ 천사의 가호 반격! ${enemy.name}에게 방어 무시 6 피해 & 화상 2!`);
-          }
-          if (!this.player.isAlive() && this.hasPerk("ks_iron_30_undying") && !this.undyingUsedCombat) {
-            this.undyingUsedCombat = true;
-            this.player.hp = 1;
-            this.player.gainBlock(20);
-            this.addLog("💀 불사신 용병 발동! 체력 1로 생존 + 즉시 방어도 20 획득!");
-          }
-          if (!this.player.isAlive() && this.hasPerk("ks_inq_30_martyr_miracle") && !this.martyrMiracleUsedCombat) {
-            this.martyrMiracleUsedCombat = true;
-            this.player.hp = Math.min(this.player.maxHp, 10);
-            this.player.divineProtection += 1;
-            this.player.gainBlock(12);
-            this.addLog("⛪ 순교자의 기적 발동! 체력 10 부활 + 신의 가호 1회 + 방어도 12 획득!");
-          }
-          if (!this.player.isAlive() && this.hasPerk("ks_blood_30_undying_oath") && !this.undyingOathUsedCombat) {
-            this.undyingOathUsedCombat = true;
-            this.player.hp = Math.min(this.player.maxHp, 15);
-            const rCap = this.player.maxRage || 8;
-            this.player.rage = Math.min(rCap, this.player.rage + 4);
-            this.player.gainBlock(10);
-            this.addLog(`💀 불멸의 서약 발동! 체력 15 부활 + 광폭 +4 (${this.player.rage}/${rCap}) + 방어도 10!`);
-          }
-          if (!this.player.isAlive() && this.hasPerk("ks_mage_30_astral_aegis") && !this.astralAegisUsedCombat) {
-            this.astralAegisUsedCombat = true;
-            this.player.hp = Math.min(this.player.maxHp, 10);
-            this.player.gainBlock(18);
-            this.gainRunes(4, "👑 성좌의 수호");
-            this.addLog("👑 성좌의 수호 발동! 체력 10 생존 + 즉시 방어도 18 + 룬 +4!");
-          }
+
           if (intent.knockback && this.player.isAlive()) {
-            this.moveUnit(this.player, enemy, -intent.knockback);
+            const posBeforeKb = this.player.pos;
+            const pushed = this.moveUnit(this.player, enemy, -intent.knockback);
+            if (pushed < intent.knockback && (this.player.pos === 0 || this.player.pos === this.maxTile)) {
+              const wallRes = this.player.takeDamage(5);
+              this.addLog(`🧱 벽 충돌! 추가 피해 5 (막음 ${wallRes.blocked}, 체력 -${wallRes.hpLoss})`);
+              this.tryTriggerPlayerDeathSave();
+            }
+            void posBeforeKb;
           }
+          if (intent.pullPlayer && this.player.isAlive()) {
+            const pulled = this.moveUnit(this.player, enemy, intent.pullPlayer);
+            if (pulled > 0) this.addLog(`⛓️ ${enemy.name}의 사슬! 플레이어가 ${pulled}칸 끌려왔습니다!`);
+          }
+        }
+      } else if ((intent.damage || 0) === 0) {
+        applyBossDebuffs = true;
+        if (!intent.selfHeal && !intent.selfStrength && !intent.selfThorns) {
+          this.addLog(`🛡️ ${enemy.name}의 [${intent.name}]! 방어도 +${intent.block || 0}`);
         }
       } else {
         this.addLog(`${enemy.name}이(가) 거리를 좁혔으나 사거리가 닿지 않았습니다!`);
+      }
+
+      if (applyBossDebuffs && this.player.isAlive()) {
+        if (intent.playerPoison) {
+          this.player.poison = (this.player.poison || 0) + intent.playerPoison;
+          this.addLog(`☠️ 중독 +${intent.playerPoison} 감염! (현재 중독 ${this.player.poison})`);
+        }
+        if (intent.playerBleed) {
+          this.player.bleed = (this.player.bleed || 0) + intent.playerBleed;
+          this.addLog(`🩸 출혈 +${intent.playerBleed} 부여! (현재 출혈 ${this.player.bleed})`);
+        }
+        if (intent.playerWeak) {
+          this.player.weak = (this.player.weak || 0) + intent.playerWeak;
+          this.addLog(`💢 약화 ${intent.playerWeak}턴 부여! (플레이어 공격 피해 -25%)`);
+        }
+        if (intent.playerEnergyDrain) {
+          this.player.nextTurnEnergyDrain = (this.player.nextTurnEnergyDrain || 0) + intent.playerEnergyDrain;
+          this.addLog(`💀 다음 턴 행동력 -${intent.playerEnergyDrain} 예약!`);
+        }
+        if (intent.torchDrain) {
+          this.run.torch = Math.max(0, this.run.torch - intent.torchDrain);
+          this.addLog(`🌑 냉기 침식! 횃불 -${intent.torchDrain}% (현재 ${this.run.torch}%)`);
+        }
       }
 
       if (enemy.weak > 0) {
@@ -3633,6 +3836,9 @@ export class CombatSession {
 
       if (intent.moveAway && enemy.isAlive()) {
         this.moveUnit(enemy, this.player, -intent.moveAway);
+      }
+      if (enemy.isAlive() && enemy.def && enemy.def.bossAI) {
+        enemy.intentIndex = this.pickNextBossIntentIndex(enemy, usedIntentIdx);
       }
 
       const eLoss = Math.max(0, snapEhp - enemy.hp);
@@ -3675,6 +3881,7 @@ export class CombatSession {
   }
 
   checkOutcome() {
+    this.checkBossPhaseTransitions();
     this.run.hp = this.player.hp;
     if (this.getLivingEnemies().length === 0) {
       this.status = "victory";

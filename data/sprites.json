@@ -121,6 +121,27 @@
       "heightPct": 88,
       "offsetY": 0,
       "alt": "타락한 예배당 기사"
+    },
+    "zombie_king": {
+      "src": "./assets/enemies/zombie_king.png",
+      "facing": "left",
+      "heightPct": 92,
+      "offsetY": 0,
+      "alt": "역병의 좀비왕"
+    },
+    "skeleton_knight": {
+      "src": "./assets/enemies/skeleton_knight.png",
+      "facing": "left",
+      "heightPct": 92,
+      "offsetY": 0,
+      "alt": "스켈레톤 나이트"
+    },
+    "banshee": {
+      "src": "./assets/enemies/banshee.png",
+      "facing": "left",
+      "heightPct": 88,
+      "offsetY": -18,
+      "alt": "통곡의 벤시"
     }
   },
   "backgrounds": {

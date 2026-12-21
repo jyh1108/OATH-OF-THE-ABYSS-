@@ -218,7 +218,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.06";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.07";
       }
     }
   }
@@ -1756,6 +1756,36 @@ function triggerRoomEvent(cell) {
       });
       return;
     }
+
+    if (cell.type === "boss" && primaryDef && primaryDef.isBoss) {
+      const bTitle = primaryDef.bossTitle || `${app.run.floor}층 심연 보스`;
+      const bHint = primaryDef.bossHint || "강력한 보스입니다. 장비와 덱을 충분히 갖춘 뒤 도전하세요.";
+      showModal({
+        title: `👑 보스 조우 — ${primaryDef.name}`,
+        bodyHtml: `
+          <p><strong>${primaryDef.icon || "👑"} ${primaryDef.name}</strong> <span class="muted">(${bTitle})</span>이(가) 제단 앞을 가로막습니다!</p>
+          <p style="margin-top:6px;">❤️ 체력 <strong>${primaryDef.maxHp}</strong> · 🛡️ 갑주 <strong>${primaryDef.armorRating || 0}</strong> · ✨ 항마 <strong>${primaryDef.wardRating || 0}</strong> · 💰 처치 보상 <strong>+${primaryDef.rewardGold || 200}G</strong></p>
+          <p class="muted" style="margin-top:6px;">⚠️ ${bHint}</p>
+        `,
+        actions: [
+          {
+            label: "🏃 직전 방으로 물러서기",
+            onClick: () => {
+              retreatToPreviousRoom();
+              pushRunLog(app.run, `👑 [${primaryDef.name}] 보스 방을 확인하고 직전 방으로 물러섰습니다.`);
+              render();
+            }
+          },
+          {
+            label: "⚔️ 보스에게 도전!",
+            className: "btn-danger",
+            onClick: () => startCombat(enemyDefs, { cell, isTreasureGuard: false })
+          }
+        ]
+      });
+      return;
+    }
+
     startCombat(enemyDefs, { cell, isTreasureGuard: false });
     return;
   }
