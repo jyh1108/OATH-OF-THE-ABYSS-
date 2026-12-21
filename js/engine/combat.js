@@ -187,7 +187,7 @@ export class CombatSession {
       this.addLog(`⚠️ 몬스터 ${packCount}마리 조우! (${this.enemies.map((e) => e.name).join(", ")})`);
     }
 
-    if (this.hasPerk("perk_arcane_resonance") || this.hasPerk("ks_mage_10_arcane_resonance")) {
+    if (this.hasPerk("ks_mage_10_arcane_resonance")) {
       this.player.runeCharge += 2;
       this.runesGainedThisCombat += 2;
       this.addLog("🔮 비전 공명 발동! 전투 시작 룬 충전 +2");
@@ -384,7 +384,7 @@ export class CombatSession {
   }
 
   isIntentVisible() {
-    return this.run.torch > 30 || this.hasPerk("perk_dark_eyes") || this.hasPerk("ks_rogue_10_dark_eyes");
+    return this.run.torch > 30 || this.hasPerk("ks_rogue_10_dark_eyes");
   }
 
   getFleeChance() {
@@ -430,7 +430,7 @@ export class CombatSession {
   applyBurnToEnemy(targetUnit, baseAmount) {
     const target = targetUnit || this.getTargetEnemy();
     if (!baseAmount || !target || !target.isAlive()) return;
-    const total = baseAmount + (this.hasPerk("perk_sanctified_ash") || this.hasPerk("ks_inq_10_sanctified_ash") ? 1 : 0);
+    const total = baseAmount + (this.hasPerk("ks_inq_10_sanctified_ash") ? 1 : 0);
     target.burn += total;
     this.holyActionsThisCombat += 1;
     this.addLog(`${target.name} 화상 +${total} 부여! (현재 화상 ${target.burn})`);
@@ -516,7 +516,7 @@ export class CombatSession {
     this.player.runeCharge -= req;
     this.runesSpentThisCombat += req;
     this.runeSpendEventsThisTurn += 1;
-    if (this.hasPerk("ks_mage_10_arcane_resonance") || this.hasPerk("perk_arcane_resonance")) {
+    if (this.hasPerk("ks_mage_10_arcane_resonance")) {
       const arBlk = this.hasPerk("ks_mage_10_arcane_resonance") ? 4 : 3;
       this.player.gainBlock(arBlk);
       this.blockGainCountThisTurn += 1;
@@ -625,7 +625,7 @@ export class CombatSession {
       this.player.bonusNextAttack += this.player.permSelfHarmNextAtk;
       this.addLog(`🔥 광폭의 화신! 다음 공격 피해 +${this.player.permSelfHarmNextAtk}`);
     }
-    if (this.hasPerk("perk_blood_tithe") || this.hasPerk("ks_blood_10_blood_tithe")) {
+    if (this.hasPerk("ks_blood_10_blood_tithe")) {
       this.player.gainBlock(4);
       this.blockGainCountThisTurn += 1;
       this.addLog("🩸 선혈의 십일조 발동! 방어도 +4");
@@ -769,7 +769,7 @@ export class CombatSession {
       this.energy += this.hideout.firstTurnBonusEnergy;
       this.addLog(`서약의 제단 축복! 1턴 행동력 +${this.hideout.firstTurnBonusEnergy}`);
     }
-    if ((this.hasPerk("perk_torch_bearer") || this.hasPerk("ks_inq_10_torch_bearer")) && this.run.torch >= 60) {
+    if (this.hasPerk("ks_inq_10_torch_bearer") && this.run.torch >= 60) {
       this.player.gainBlock(3);
       this.addLog("꺼지지 않는 등불 발동! 방어도 +3");
     }
@@ -1474,10 +1474,10 @@ export class CombatSession {
     if (wr.bow && card.type === "attack" && (card.hits || 1) >= 2) {
       dmg += 1;
     }
-    if (wr.heavyCrossbow && isRangedAtk && isSingleTargetCard) {
+    if (hitIdx === 0 && wr.heavyCrossbow && isRangedAtk && isSingleTargetCard) {
       dmg += 3;
     }
-    if (wr.heavyCrossbow && wasMarked) {
+    if (hitIdx === 0 && wr.heavyCrossbow && wasMarked) {
       dmg += 3;
     }
     if (isRangedAtk && (this.perkBonuses.rangedBonusDamage || 0) > 0) {
@@ -1493,16 +1493,15 @@ export class CombatSession {
     if ((this.perkBonuses.heavyAttackBonus || 0) > 0 && card.type === "attack" && (card.cost || 0) >= 2) {
       dmg += this.perkBonuses.heavyAttackBonus;
     }
-    if (!this.player.isShield && (this.hasPerk("perk_dual_frenzy") || this.hasPerk("ks_iron_20_unshielded_frenzy") || this.hasPerk("ks_blood_10_berserk_rush"))) dmg += 2;
-    if (this.hasPerk("perk_weapon_master") && (dist >= 2 || isBackstab)) dmg += 3;
+    if (!this.player.isShield && (this.hasPerk("ks_iron_20_unshielded_frenzy") || this.hasPerk("ks_blood_10_berserk_rush"))) dmg += 2;
     if (this.hasPerk("ks_iron_10_polearm") && dist >= 2) dmg += 3;
-    if ((this.hasPerk("perk_backstab_ambush") || this.hasPerk("ks_rogue_10_backstab")) && (isBackstab || wasStealth)) dmg += 4;
+    if (this.hasPerk("ks_rogue_10_backstab") && (isBackstab || wasStealth)) dmg += 4;
     if ((this.perkBonuses.ambushBonusDamage || 0) > 0 && (isBackstab || wasStealth)) dmg += this.perkBonuses.ambushBonusDamage;
     if ((this.perkBonuses.poisonBonusDamage || 0) > 0 && targetEnemy && targetEnemy.poison > 0) dmg += this.perkBonuses.poisonBonusDamage;
     if ((this.perkBonuses.burnBonusDamage || 0) > 0 && targetEnemy && targetEnemy.burn > 0) dmg += this.perkBonuses.burnBonusDamage;
-    if ((this.hasPerk("perk_dark_eyes") || this.hasPerk("ks_rogue_10_dark_eyes")) && this.run.torch <= 30) dmg += 3;
-    if ((this.hasPerk("perk_deadeye_range") || this.hasPerk("ks_hunter_10_deadeye")) && dist >= 3) dmg += 4;
-    if ((this.hasPerk("perk_blood_tithe") || this.hasPerk("ks_blood_10_blood_tithe")) && this.player.hp / Math.max(1, this.player.maxHp) <= 0.6) dmg += 4;
+    if (this.hasPerk("ks_rogue_10_dark_eyes") && this.run.torch <= 30) dmg += 3;
+    if (this.hasPerk("ks_hunter_10_deadeye") && dist >= 3) dmg += 4;
+    if (this.hasPerk("ks_blood_10_blood_tithe") && this.player.hp / Math.max(1, this.player.maxHp) <= 0.6) dmg += 4;
     if (wr.bloodAxe && card.type === "attack" && this.player.hp / Math.max(1, this.player.maxHp) <= 0.6) dmg += 3;
     if (card.bleedTargetBonus && targetEnemy && targetEnemy.bleed > 0) dmg += card.bleedTargetBonus;
     if ((this.perkBonuses.bleedBonusDamage || 0) > 0 && targetEnemy && targetEnemy.bleed > 0) dmg += this.perkBonuses.bleedBonusDamage;
@@ -1525,7 +1524,7 @@ export class CombatSession {
         targetEnemy.mark = Math.max(0, targetEnemy.mark - 1);
         this.addLog("표식 급소 명중! 피해량 1.5배!");
       }
-      if (this.hasPerk("perk_deadeye_range") || this.hasPerk("ks_hunter_10_deadeye")) {
+      if (this.hasPerk("ks_hunter_10_deadeye")) {
         this.deck.draw(1);
         this.addLog("🎯 매의 눈 발동! 표식 명중 드로우 +1");
       }
@@ -1691,6 +1690,10 @@ export class CombatSession {
 
     const snapPlayerHp = this.player.hp;
     const snapPlayerBlock = this.player.block;
+    const blockGainCountBeforeCard = this.blockGainCountThisTurn;
+    const sustainBeforeCard = this.sustainActionsThisCombat;
+    const holyBeforeCard = this.holyActionsThisCombat;
+    const bloodCycleBeforeCard = this.bloodCycleActionsThisCombat;
     const playerPosBefore = this.player.pos;
     const fxHits = [];
     const fxWallHits = [];
@@ -1862,14 +1865,13 @@ export class CombatSession {
     }
     if (card.nextRangedExtraHitsGain) {
       this.player.nextRangedExtraHits = (this.player.nextRangedExtraHits || 0) + card.nextRangedExtraHitsGain;
-      this.sniperPrepActionsThisCombat += 1;
       this.addLog(`💨 바람의 시위! 이번 턴 다음 원거리 공격 타격 횟수 +${card.nextRangedExtraHitsGain}회`);
     }
     if (card.hunterTrapCounterGain) {
       this.player.hunterTrapCounter = (this.player.hunterTrapCounter || 0) + card.hunterTrapCounterGain;
       this.addLog(`🪤 사냥꾼의 덫 설치! (피격 시 적 1칸 밀쳐냄 + 표식 1회 · 현재 ${this.player.hunterTrapCounter}회)`);
     }
-    if (card.bloodCycleAction) {
+    if (card.bloodCycleAction && this.bloodCycleActionsThisCombat === bloodCycleBeforeCard) {
       this.bloodCycleActionsThisCombat += 1;
     }
     if (card.drawIfSelfHarmedTurn && hadSelfHarmBeforeThis) {
@@ -1982,8 +1984,8 @@ export class CombatSession {
     if (card.heal) {
       const effHeal = this.getCardEffectiveHeal(card);
       const { healed } = this.healPlayerWithOverheal(effHeal, card.name, Boolean(card.overhealToBlock));
-      this.sustainActionsThisCombat += 1;
-      this.holyActionsThisCombat += 1;
+      if (this.sustainActionsThisCombat === sustainBeforeCard) this.sustainActionsThisCombat += 1;
+      if (this.holyActionsThisCombat === holyBeforeCard) this.holyActionsThisCombat += 1;
       if (healed > 0) this.addLog(`체력 +${healed} 회복${effHeal > card.heal ? ` (+${effHeal - card.heal})` : ""}`);
       if (this.hasPerk("ks_inq_20_overheal_ward") && !this.overhealWardDrawUsedTurn) {
         this.overhealWardDrawUsedTurn = true;
@@ -2023,7 +2025,7 @@ export class CombatSession {
         if (card.healPerBleedingEnemy) {
           const hAdd = bleedingCnt * card.healPerBleedingEnemy;
           const { healed } = this.healPlayerWithOverheal(hAdd, card.name);
-          this.bloodCycleActionsThisCombat += 1;
+          if (this.bloodCycleActionsThisCombat === bloodCycleBeforeCard) this.bloodCycleActionsThisCombat += 1;
           if (healed > 0) this.addLog(`🩸 출혈 연계 회복! 체력 +${healed}`);
         }
       }
@@ -2037,12 +2039,12 @@ export class CombatSession {
     }
     if (card.divineProtection) {
       this.player.divineProtection += card.divineProtection;
-      this.holyActionsThisCombat += 1;
+      if (this.holyActionsThisCombat === holyBeforeCard) this.holyActionsThisCombat += 1;
       this.addLog(`🛡️ 신의 가호 +${card.divineProtection}회 획득! (다음 피격 피해 50% 감소)`);
     }
     if (card.divineProtectionTurns) {
       this.player.divineProtectionTurns += card.divineProtectionTurns;
-      this.holyActionsThisCombat += 1;
+      if (this.holyActionsThisCombat === holyBeforeCard) this.holyActionsThisCombat += 1;
       this.addLog(`🛡️ 신의 은총 발동! ${this.player.divineProtectionTurns}턴 동안 받는 모든 적 공격 피해 50% 감소!`);
     }
     if (wasDivineActiveBeforeThis && (card.bonusIfDivineActiveDraw || card.bonusIfDivineActiveHeal)) {
@@ -2052,8 +2054,8 @@ export class CombatSession {
       if (card.bonusIfDivineActiveHeal) {
         const effBonusHeal = card.bonusIfDivineActiveHeal + (this.weaponResonances && this.weaponResonances.holyStaff ? 3 : 0);
         this.healPlayerWithOverheal(effBonusHeal, card.name);
-        this.sustainActionsThisCombat += 1;
-        this.holyActionsThisCombat += 1;
+        if (this.sustainActionsThisCombat === sustainBeforeCard) this.sustainActionsThisCombat += 1;
+        if (this.holyActionsThisCombat === holyBeforeCard) this.holyActionsThisCombat += 1;
       }
       this.addLog(`🔔 은총의 공명! 신의 가호 유지 보너스 → ${card.bonusIfDivineActiveDraw ? `드로우 +${card.bonusIfDivineActiveDraw}` : ""}${card.bonusIfDivineActiveHeal ? ` · 체력 회복` : ""}`);
     }
@@ -2165,7 +2167,6 @@ export class CombatSession {
     }
     if (card.bonusNextAttack) {
       this.player.bonusNextAttack += card.bonusNextAttack;
-      this.sniperPrepActionsThisCombat += 1;
       this.addLog(`🎯 조준 강화! 다음 공격 피해 +${card.bonusNextAttack}`);
     }
     if (card.siegeLoadGain) {
@@ -2176,7 +2177,6 @@ export class CombatSession {
     }
     if (card.permHawkMark) {
       this.player.permHawkMark += card.permHawkMark;
-      this.sniperPrepActionsThisCombat += 1;
     }
     if (card.permRangedBonus) {
       this.player.permRangedBonus += card.permRangedBonus;
@@ -2490,7 +2490,7 @@ export class CombatSession {
             const drain = Math.max(1, Math.round(res.hpLoss * effLs));
             const { healed } = this.healPlayerWithOverheal(drain, "흡혈", Boolean(card.overhealToBlock));
             if (healed > 0 && !fxLifestealTiles.includes(en.pos)) fxLifestealTiles.push(en.pos);
-            this.bloodCycleActionsThisCombat += 1;
+            if (this.bloodCycleActionsThisCombat === bloodCycleBeforeCard) this.bloodCycleActionsThisCombat += 1;
             if (healed > 0) this.addLog(`흡혈! 체력 +${healed} 회복${wr.bloodScythe ? " (대낫 +20%)" : ""}`);
           }
 
@@ -2499,7 +2499,7 @@ export class CombatSession {
             addPoison += this.player.nextAttackPoisonBonus;
             usedRipostePoisonThisCard = true;
           }
-          if ((this.hasPerk("perk_backstab_ambush") || this.hasPerk("ks_rogue_10_backstab")) && (isBackstab || wasStealth)) addPoison += 1;
+          if (this.hasPerk("ks_rogue_10_backstab") && (isBackstab || wasStealth)) addPoison += 1;
           if (addPoison > 0 && en.isAlive()) {
             this.applyPoisonToEnemy(en, addPoison);
           }
@@ -2516,7 +2516,7 @@ export class CombatSession {
         if (en.bleed > 0) {
           const bleedHealAmt = 2 + (this.hasPerk("ks_blood_10_reaper_harvest") ? 2 : 0);
           const { healed: bHeal } = this.healPlayerWithOverheal(bleedHealAmt, "출혈 흡혈");
-          this.bloodCycleActionsThisCombat += 1;
+          if (this.bloodCycleActionsThisCombat === bloodCycleBeforeCard) this.bloodCycleActionsThisCombat += 1;
           if (bHeal > 0) this.addLog(`🩸 출혈 흡혈! 체력 +${bHeal} 회복`);
         }
 
@@ -2698,19 +2698,21 @@ export class CombatSession {
         const liveTargets = this.getLivingEnemies();
         if (liveTargets.length > 0) {
           const tempestDmg = this.isPvp ? 3 : 5;
+          let tempestMarkedAny = false;
           liveTargets.forEach((ten) => {
             const hadMark = ten.mark > 0;
             ten.takeDamage(tempestDmg, true);
             if (this.isPvp) this.pvpTurnDmgDealt += tempestDmg;
             if (ten.isAlive()) {
               ten.mark += 1;
+              tempestMarkedAny = true;
             } else {
               this.addLog(`💀 ${ten.name} 화살 폭풍에 쓰러짐!`);
               this.handlePlagueSpreadOnKill(ten);
               this.handleBountyHuntOnKill(ten, hadMark);
             }
           });
-          this.sniperPrepActionsThisCombat += 1;
+          if (tempestMarkedAny) this.sniperPrepActionsThisCombat += 1;
           this.addLog(`🌪️ 화살 폭풍의 주인 발동! 전장 모든 적에게 방어 무시 ${tempestDmg} 추가 사격 & 표식 +1!`);
         }
       }
@@ -2963,12 +2965,13 @@ export class CombatSession {
 
     const playerHealDelta = Math.max(0, this.player.hp - snapPlayerHp);
     const playerBlkGain = Math.max(0, this.player.block - snapPlayerBlock);
-    if (playerBlkGain > 0) {
+    if (playerBlkGain > 0 && this.blockGainCountThisTurn === blockGainCountBeforeCard) {
       this.blockGainCountThisTurn += 1;
+    }
+    if ((playerBlkGain > 0 || playerHealDelta > 0) && this.sustainActionsThisCombat === sustainBeforeCard) {
       this.sustainActionsThisCombat += 1;
     }
-    if (playerHealDelta > 0) {
-      this.sustainActionsThisCombat += 1;
+    if (playerHealDelta > 0 && this.holyActionsThisCombat === holyBeforeCard) {
       this.holyActionsThisCombat += 1;
     }
     const enemyFx = {};
@@ -3067,7 +3070,7 @@ export class CombatSession {
     if (
       !this.movedThisTurn &&
       !this.player.isShield &&
-      (this.hasPerk("perk_dual_frenzy") || this.hasPerk("ks_iron_20_unshielded_frenzy") || this.hasPerk("ks_blood_10_berserk_rush"))
+      (this.hasPerk("ks_iron_20_unshielded_frenzy") || this.hasPerk("ks_blood_10_berserk_rush"))
     ) {
       this.deck.draw(1);
       const lbl = this.hasPerk("ks_blood_10_berserk_rush")
@@ -3304,7 +3307,6 @@ export class CombatSession {
     } else if (skillId === "skill_volley_prep") {
       this.energy += 1;
       this.player.bonusNextAttack += 5;
-      this.sniperPrepActionsThisCombat += 1;
       this.addLog("[속사 장전] 행동력 +1, 다음 공격 피해 +5!");
     } else if (skillId === "skill_blood_pact") {
       this.applySelfHpCost(5);
@@ -3329,10 +3331,11 @@ export class CombatSession {
     const playerBlkGain = Math.max(0, this.player.block - snapPlayerBlock);
     if (playerBlkGain > 0) {
       this.blockGainCountThisTurn += 1;
+    }
+    if (playerBlkGain > 0 || playerHealDelta > 0) {
       this.sustainActionsThisCombat += 1;
     }
     if (playerHealDelta > 0) {
-      this.sustainActionsThisCombat += 1;
       this.holyActionsThisCombat += 1;
     }
     const enemyFx = {};
@@ -3364,7 +3367,7 @@ export class CombatSession {
 
   endPlayerTurn() {
     if (this.status !== "ongoing") return;
-    if ((this.hasPerk("perk_sanctified_ash") || this.hasPerk("ks_inq_10_sanctified_ash")) && this.getLivingEnemies().some((e) => e.burn > 0)) {
+    if (this.hasPerk("ks_inq_10_sanctified_ash") && this.getLivingEnemies().some((e) => e.burn > 0)) {
       this.player.gainBlock(3);
       this.addLog("정화된 잿불 발동! 화상 적 대응 방어도 +3");
     }
@@ -3405,6 +3408,7 @@ export class CombatSession {
     const actors = [...this.getLivingEnemies()].sort(
       (a, b) => Math.abs(a.pos - this.player.pos) - Math.abs(b.pos - this.player.pos)
     );
+    let eternalHemCountedTurn = false;
 
     for (const enemy of actors) {
       if (!enemy.isAlive() || !this.player.isAlive()) continue;
@@ -3458,7 +3462,10 @@ export class CombatSession {
         if (eternalHem) {
           const drainAmt = Math.max(1, Math.round(blDmg * 0.3));
           const { healed: hemHeal } = this.healPlayerWithOverheal(drainAmt, "끝없는 출혈");
-          this.bloodCycleActionsThisCombat += 1;
+          if (!eternalHemCountedTurn) {
+            eternalHemCountedTurn = true;
+            this.bloodCycleActionsThisCombat += 1;
+          }
           if (hemHeal > 0) this.addLog(`🌘 끝없는 출혈 흡수! 체력 +${hemHeal}`);
         }
         if (!enemy.isAlive()) {
@@ -3570,7 +3577,7 @@ export class CombatSession {
             this.gainRunes(2, "🪞 에테르 거울 반격");
             this.addLog(`🪞 에테르 거울 반격! ${enemy.name} 1칸 밀쳐냄 & 룬 충전 +2!`);
           }
-          if (res.fullyBlocked && (this.hasPerk("ks_iron_10_counter") || this.hasPerk("perk_iron_counter")) && enemy.isAlive()) {
+          if (res.fullyBlocked && this.hasPerk("ks_iron_10_counter") && enemy.isAlive()) {
             const cDmg = this.hasPerk("ks_iron_10_counter") ? 8 : 6;
             enemy.takeDamage(cDmg);
             this.addLog(`🛡️ 철벽 반격 발동! ${enemy.name}에게 ${cDmg} 반격 피해!`);

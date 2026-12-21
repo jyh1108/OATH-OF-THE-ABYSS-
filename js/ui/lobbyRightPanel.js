@@ -324,16 +324,6 @@ function renderSkillsPanel({ profile, data }) {
         }
       </div>
     `;
-  } else {
-    const perkNames = (profile.selectedPerks || [])
-      .map((pid) => data.perkMap[pid])
-      .filter(Boolean);
-    perkPreviewHtml = `
-      <div class="preview-sub-label" style="margin-top:4px;">장착 출정 퍽 (${perkNames.length}/3)</div>
-      <div class="preview-chip-grid">
-        ${perkNames.map((p) => `<span class="badge">✦ ${p.name}</span>`).join("")}
-      </div>
-    `;
   }
 
   return `
@@ -356,11 +346,7 @@ function renderSkillsPanel({ profile, data }) {
 
     <div class="quest-mini-card">
       <span class="muted" style="font-size:0.71rem;">
-        ${
-          classTree
-            ? "5pt 투자마다 상위 티어가 열리며, Lv.10·20·30 핵심 퍽과 포인트는 언제든 무료 초기화 가능합니다."
-            : "출정 전 스킬 2개와 패시브 퍽 최대 3개를 자유롭게 조합할 수 있습니다."
-        }
+        5pt 투자마다 상위 티어가 열리며, Lv.10·20·30 핵심 퍽과 포인트는 언제든 무료 초기화 가능합니다.
       </span>
     </div>
   `;

@@ -262,29 +262,11 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
     `;
   } else {
     perkSectionHtml = `
-      <div class="coming-soon-banner" style="margin-top:12px;margin-bottom:10px;">
+      <div class="coming-soon-banner" style="margin-top:12px;">
         <div>
-          <strong>🔮 ${curClass.name} 전용 퍽 트리는 순차 개편 예정입니다</strong>
-          <p class="muted" style="margin-top:4px;">
-            현재 철갑 용병 · 그림자 약탈자 · 성역의 심판관 · 심연 추적자 · 핏빛 서약자(5/6) 전용 퍽 트리가 적용되었으며, 마지막 심연의 룬술사도 곧 개편됩니다.
-          </p>
+          <strong>🌳 ${curClass.name} 전용 퍽 트리 정보를 불러올 수 없습니다</strong>
+          <p class="muted" style="margin-top:4px;">페이지를 새로고침해 주세요.</p>
         </div>
-        <span class="pill-soon">순차 개편 중</span>
-      </div>
-      <h3 style="margin-top:10px;">✨ 출정 퍽 선택 (${profile.selectedPerks.length} / 3)</h3>
-      <div class="choice-grid">
-        ${data.lobbyPerks
-          .map((p) => {
-            const active = profile.selectedPerks.includes(p.id);
-            return `
-              <button class="choice-btn ${active ? "selected" : ""}" data-perk="${p.id}">
-                <strong>${p.name}</strong>
-                <span class="badge">${p.tag}</span>
-                <span class="muted">${p.desc}</span>
-              </button>
-            `;
-          })
-          .join("")}
       </div>
     `;
   }
@@ -429,15 +411,5 @@ export function renderLobbySubComingSoon({ root, tab, profile, data, animateEnte
     });
   });
 
-  // 타 직업 기존 임시 퍽 선택
-  root.querySelectorAll("[data-perk]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const pid = btn.dataset.perk;
-      const idx = profile.selectedPerks.indexOf(pid);
-      if (idx >= 0) profile.selectedPerks.splice(idx, 1);
-      else if (profile.selectedPerks.length < 3) profile.selectedPerks.push(pid);
-      saveProfile(profile);
-      onProfileChange();
-    });
-  });
+
 }

@@ -130,7 +130,7 @@ export function createCharacterFromClass(classId, rawName, data, gender = "male"
       chest: null
     },
     defaultSkills: ["skill_tactical_charge", "skill_hone_blade"],
-    defaultPerks: ["perk_iron_counter", "perk_weapon_master"]
+    defaultPerks: []
   };
 
   const trimmed = (rawName || "").trim().slice(0, 14);
@@ -182,7 +182,7 @@ export function createCharacterFromClass(classId, rawName, data, gender = "male"
     equipped,
     selectedSkills: [...(cls.defaultSkills || [])],
     selectedSignatureCard: resolveCharacterSignatureCardId({ classId: cls.id, selectedSkills: cls.defaultSkills || [] }, data),
-    selectedPerks: [...(cls.defaultPerks || [])],
+    selectedPerks: [],
     level: 1,
     xp: 0,
     perkPointsSpent: {},
@@ -257,7 +257,7 @@ function hydrateCharacter(rawChar, data) {
     activeWeaponSet: rawChar.activeWeaponSet === 2 ? 2 : 1,
     equipped,
     selectedSkills: Array.isArray(rawChar.selectedSkills) ? rawChar.selectedSkills : base.selectedSkills,
-    selectedPerks: Array.isArray(rawChar.selectedPerks) ? rawChar.selectedPerks : base.selectedPerks,
+    selectedPerks: [],
     materials: { ...base.materials, ...(rawChar.materials || {}) },
     supplies: { ...base.supplies, ...(rawChar.supplies || {}) },
     hideout: { ...DEFAULT_HIDEOUT_STATE, ...(rawChar.hideout || {}) },

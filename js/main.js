@@ -218,7 +218,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.04";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.05";
       }
     }
   }
@@ -810,7 +810,7 @@ function syncRunEquipmentStats() {
   app.run.weaponResonances = getActiveWeaponResonances(app.profile, app.data);
 
   app.run.perkBonuses = calcPerkTreeBonuses(app.profile, app.data);
-  const packBonus = (app.run.perks.includes("perk_pack_mule") ? 4 : 0) + (app.run.perkBonuses.bonusWeight || 0);
+  const packBonus = app.run.perkBonuses.bonusWeight || 0;
   const hoWeight = (app.run.hideoutBonuses && app.run.hideoutBonuses.bonusWeight) || 0;
   app.run.maxWeight = BASE_MAX_WEIGHT + packBonus + hoWeight + (app.run.equipStats.bonusWeight || 0);
   saveProfile(app.profile);
@@ -1634,12 +1634,10 @@ function triggerRoomEvent(cell) {
 
   if (cell.type === "trap") {
     cell.cleared = true;
-    if (app.run.perks.includes("perk_pack_mule") || app.run.perks.includes("ks_rogue_10_dark_eyes") || app.run.perks.includes("ks_hunter_10_trap_master")) {
+    if (app.run.perks.includes("ks_rogue_10_dark_eyes") || app.run.perks.includes("ks_hunter_10_trap_master")) {
       const trapPerkLabel = app.run.perks.includes("ks_hunter_10_trap_master")
         ? "덫 전문가"
-        : app.run.perks.includes("ks_rogue_10_dark_eyes")
-        ? "어둠의 시야"
-        : "능숙한 도굴꾼";
+        : "어둠의 시야";
       const mat = wrapLootEntry(rollMaterialDrop(app.data, app.run.floor, false, app.run.mode));
       app.run.goldEarned += 20;
       cell.lootContainer = {

@@ -608,6 +608,7 @@ export function getActiveWeaponResonances(profile, data) {
   };
   if (!profile || !profile.equipped || !data || !data.itemMap) return res;
 
+  const cid = profile.classId || "";
   const activeSet = profile.activeWeaponSet === 2 ? 2 : 1;
   const { mainKey, offKey } = getWeaponSetKeys(activeSet);
   const mainEntry = profile.equipped[mainKey];
@@ -622,7 +623,8 @@ export function getActiveWeaponResonances(profile, data) {
     res.mainArch = mainDef.visualArchetype || "";
     res.armorPenPct += Number(mainDef.armorPen) || 0;
     const arch = mainDef.visualArchetype || "";
-    if (arch === "polearm_halberd") {
+    // 파이터 전용 무기 공명 (할버드 · 검술 숙련 · 양손 중무기)
+    if (cid === "iron_mercenary" && arch === "polearm_halberd") {
       res.halberd = true;
       res.badges.push({
         key: "halberd",
@@ -631,7 +633,7 @@ export function getActiveWeaponResonances(profile, data) {
         desc: "모든 1칸 근접 공격 사거리가 1~2칸으로 확장됩니다. (미늘창 휩쓸기 1~3칸 · +2 피해)"
       });
     }
-    if (arch === "sword_arming" || arch === "sword_falchion") {
+    if (cid === "iron_mercenary" && (arch === "sword_arming" || arch === "sword_falchion")) {
       res.sword = true;
       res.badges.push({
         key: "sword",
@@ -640,7 +642,7 @@ export function getActiveWeaponResonances(profile, data) {
         desc: "검술 태그 카드 피해 +2(방어 카드 +2), 매 턴 1칸 근접 공격 2회 적중 시 방어도 +3 (턴당 1회)."
       });
     }
-    if (mainDef.twoHanded && (arch === "axe_battle" || arch === "sword_arming" || arch === "polearm_halberd")) {
+    if (cid === "iron_mercenary" && mainDef.twoHanded && (arch === "axe_battle" || arch === "sword_arming" || arch === "polearm_halberd")) {
       res.heavy2h = true;
       res.badges.push({
         key: "heavy2h",
@@ -649,7 +651,8 @@ export function getActiveWeaponResonances(profile, data) {
         desc: "기본 2코스트 이상 고코스트 공격 카드의 피해가 +25% 증가합니다."
       });
     }
-    if (arch === "mace_hammer" || arch === "mace_morning") {
+    // 파이터 · 성직자 공용 둔기 공명
+    if ((cid === "iron_mercenary" || cid === "sanctum_inquisitor") && (arch === "mace_hammer" || arch === "mace_morning")) {
       res.blunt = true;
       res.badges.push({
         key: "blunt",
@@ -665,7 +668,11 @@ export function getActiveWeaponResonances(profile, data) {
     res.offArch = offDef.visualArchetype || "";
     res.armorPenPct += Number(offDef.armorPen) || 0;
     const offArch = offDef.visualArchetype || "";
-    if (offArch === "shield_light" || offArch === "shield_heater" || offDef.id.includes("shield") || offDef.id.includes("aegis")) {
+    // 파이터 · 성직자 공용 방패 공명
+    if (
+      (cid === "iron_mercenary" || cid === "sanctum_inquisitor") &&
+      (offArch === "shield_light" || offArch === "shield_heater" || offDef.id.includes("shield") || offDef.id.includes("aegis"))
+    ) {
       res.shield = true;
       res.badges.push({
         key: "shield",
@@ -676,7 +683,7 @@ export function getActiveWeaponResonances(profile, data) {
     }
   }
 
-  // 도적 3대 무기 조합 공명 (쌍수단검 · 단검+한손석궁 견제 · 레이피어+한손석궁 독조합)
+  // 도적(shadow_raider) 전용 4대 무기 조합 공명 (쌍수단검 · 단검+한손석궁 · 레이피어+한손석궁 · 레이피어+단검)
   const mainArch = mainDef ? (mainDef.visualArchetype || "") : "";
   const offArch = offDef ? (offDef.visualArchetype || "") : "";
   const mainIsDagger = mainArch === "dagger_rondel" || mainArch === "dagger_stiletto" || mainArch === "sword_short";
@@ -686,126 +693,137 @@ export function getActiveWeaponResonances(profile, data) {
   const mainIsRapier = mainArch === "sword_rapier";
   const offIsRapier = offArch === "sword_rapier";
 
-  if (mainIsDagger && offIsDagger) {
-    res.dualDaggers = true;
-    res.badges.push({
-      key: "dualDaggers",
-      icon: "🗡️",
-      label: "쌍수단검",
-      desc: "0~1코스트 공격 피해 +1, 배후 침투·은신 기습 시 카드 1장 드로우 (턴당 1회)."
-    });
-  }
-  if ((mainIsHandXbow && offIsDagger) || (mainIsDagger && offIsHandXbow)) {
-    res.daggerCrossbow = true;
-    res.badges.push({
-      key: "daggerCrossbow",
-      icon: "🏹",
-      label: "단검·석궁 견제",
-      desc: "원거리(2칸+) 공격 피해 +2, 이동·후퇴 시 다음 공격 사거리 +1칸 & 방어도 +2, 그림자 탄막 비용 -1."
-    });
-  }
-  if ((mainIsRapier && offIsHandXbow) || (mainIsHandXbow && offIsRapier)) {
-    res.rapierCrossbow = true;
-    res.badges.push({
-      key: "rapierCrossbow",
-      icon: "☠️",
-      label: "레이피어·석궁 독",
-      desc: "모든 중독 부여량 +1, 중독 상태 적에게 가하는 공격이 적 방어도 50% 관통."
-    });
-  }
-  if ((mainIsRapier && offIsDagger) || (mainIsDagger && offIsRapier)) {
-    res.rapierDagger = true;
-    res.badges.push({
-      key: "rapierDagger",
-      icon: "🤺",
-      label: "레이피어·단검 결투",
-      desc: "1~2칸 공격 피해 +1, 방어 카드 사용 시 이번 턴 다음 공격 피해 +3 (턴당 1회)."
-    });
+  if (cid === "shadow_raider") {
+    if (mainIsDagger && offIsDagger) {
+      res.dualDaggers = true;
+      res.badges.push({
+        key: "dualDaggers",
+        icon: "🗡️",
+        label: "쌍수단검",
+        desc: "0~1코스트 공격 피해 +1, 배후 침투·은신 기습 시 카드 1장 드로우 (턴당 1회)."
+      });
+    }
+    if ((mainIsHandXbow && offIsDagger) || (mainIsDagger && offIsHandXbow)) {
+      res.daggerCrossbow = true;
+      res.badges.push({
+        key: "daggerCrossbow",
+        icon: "🏹",
+        label: "단검·석궁 견제",
+        desc: "원거리(2칸+) 공격 피해 +2, 이동·후퇴 시 다음 공격 사거리 +1칸 & 방어도 +2, 그림자 탄막 비용 -1."
+      });
+    }
+    if ((mainIsRapier && offIsHandXbow) || (mainIsHandXbow && offIsRapier)) {
+      res.rapierCrossbow = true;
+      res.badges.push({
+        key: "rapierCrossbow",
+        icon: "☠️",
+        label: "레이피어·석궁 독",
+        desc: "모든 중독 부여량 +1, 중독 상태 적에게 가하는 공격이 적 방어도 50% 관통."
+      });
+    }
+    if ((mainIsRapier && offIsDagger) || (mainIsDagger && offIsRapier)) {
+      res.rapierDagger = true;
+      res.badges.push({
+        key: "rapierDagger",
+        icon: "🤺",
+        label: "레이피어·단검 결투",
+        desc: "1~2칸 공격 피해 +1, 방어 카드 사용 시 이번 턴 다음 공격 피해 +3 (턴당 1회)."
+      });
+    }
   }
 
-  // 성역의 심판관 2대 무기 공명 (둔기+방패 성기사 vs 지팡이 성직자)
+  // 성역의 심판관(sanctum_inquisitor) 전용 2대 무기 공명 (둔기+방패 성기사 vs 지팡이 성직자)
   const mainIsStaff = mainArch === "magic_staff";
-  if (res.blunt && res.shield) {
-    res.maceShield = true;
-    res.badges.push({
-      key: "maceShield",
-      icon: "⚜️",
-      label: "둔기·방패 성기사",
-      desc: "1칸 근접 공격 시 신성 추가 피해 +3, 강타 버프 +1턴, 신의 가호 발동 시 방어도 +3."
-    });
-  }
-  if (mainIsStaff && profile.classId === "sanctum_inquisitor") {
-    res.holyStaff = true;
-    res.badges.push({
-      key: "holyStaff",
-      icon: "🪄",
-      label: "지팡이 성직자",
-      desc: "성마법 사거리 +1칸(최대 4칸), 몬스터 대상 성마법 피해 +35%, 치유 카드 회복량 +3, 성역의 대성당 비용 -1."
-    });
-  } else if (mainIsStaff) {
-    res.arcaneStaff = true;
-    res.badges.push({
-      key: "arcaneStaff",
-      icon: "🔮",
-      label: "비전 지팡이",
-      desc: "모든 룬 충전 획득량 +1, 룬 소모·과충전 추가 피해 +25%, 비전 도서관 비용 -1."
-    });
+  if (cid === "sanctum_inquisitor") {
+    if (res.blunt && res.shield) {
+      res.maceShield = true;
+      res.badges.push({
+        key: "maceShield",
+        icon: "⚜️",
+        label: "둔기·방패 성기사",
+        desc: "1칸 근접 공격 시 신성 추가 피해 +3, 강타 버프 +1턴, 신의 가호 발동 시 방어도 +3."
+      });
+    }
+    if (mainIsStaff) {
+      res.holyStaff = true;
+      res.badges.push({
+        key: "holyStaff",
+        icon: "🪄",
+        label: "지팡이 성직자",
+        desc: "성마법 사거리 +1칸(최대 4칸), 몬스터 대상 성마법 피해 +35%, 치유 카드 회복량 +3, 성역의 대성당 비용 -1."
+      });
+    }
   }
 
-  // 심연 추적자 2대 무기 공명 (활 연사·카이팅 vs 양손석궁 장전·관통 저격)
+  // 심연 추적자(abyss_hunter) 전용 2대 무기 공명 (활 연사·카이팅 vs 양손석궁 장전·관통 저격)
   const mainIsBow = mainArch === "bow_survival" || mainArch === "bow_long" || mainArch === "bow_recurve";
   const mainIsHeavyXbow = Boolean(mainDef && mainDef.twoHanded && mainArch === "crossbow");
-  if (mainIsBow) {
-    res.bow = true;
-    res.badges.push({
-      key: "bow",
-      icon: "🏹",
-      label: "활 연사",
-      desc: "2회 이상 연타 타격당 피해 +1, 이동·후퇴 시 방어도 +2 & 1드로우(턴당 1회), 질풍 화살 폭풍 비용 -1."
-    });
-  }
-  if (mainIsHeavyXbow) {
-    res.heavyCrossbow = true;
-    res.badges.push({
-      key: "heavyCrossbow",
-      icon: "🎯",
-      label: "양손석궁 저격",
-      desc: "원거리 공격 방어도 50% 관통, 단일 원거리 피해 +3, 표식 공격 추가 +3, 공성 장전 피해 +2."
-    });
+  if (cid === "abyss_hunter") {
+    if (mainIsBow) {
+      res.bow = true;
+      res.badges.push({
+        key: "bow",
+        icon: "🏹",
+        label: "활 연사",
+        desc: "2회 이상 연타 타격당 피해 +1, 이동·후퇴 시 방어도 +2 & 1드로우(턴당 1회), 질풍 화살 폭풍 비용 -1."
+      });
+    }
+    if (mainIsHeavyXbow) {
+      res.heavyCrossbow = true;
+      res.badges.push({
+        key: "heavyCrossbow",
+        icon: "🎯",
+        label: "양손석궁 저격",
+        desc: "원거리 공격 방어도 50% 관통, 단일 원거리 피해 +3(카드당 1회), 표식 공격 추가 +3(카드당 1회), 공성 장전 피해 +2."
+      });
+    }
   }
 
-  // 핏빛 서약자 2대 무기 공명 (배틀액스 광폭 vs 신규 선혈 대낫 흡혈)
+  // 핏빛 서약자(blood_oathbound) 전용 2대 무기 공명 (배틀액스 광폭 vs 선혈 대낫 흡혈)
   const mainIsBattleaxe = Boolean(mainDef && mainArch === "axe_battle");
   const mainIsBloodScythe = Boolean(mainDef && mainArch === "scythe_blood");
-  if (mainIsBattleaxe) {
-    res.bloodAxe = true;
-    res.badges.push({
-      key: "bloodAxe",
-      icon: "🪓",
-      label: "배틀액스 광폭",
-      desc: "자해 시 체력 소모 -1(최소 1) & 광폭 +1(최대 8), 체력 60% 이하 시 공격 피해 +3, 광폭의 화신 비용 -1."
-    });
-  }
-  if (mainIsBloodScythe) {
-    res.bloodScythe = true;
-    res.badges.push({
-      key: "bloodScythe",
-      icon: "🩸",
-      label: "선혈 대낫",
-      desc: "1칸 근접 사거리 1~2칸 확장, 출혈 부여 +1, 흡혈 +20%, 초과 치유량을 방어도(혈막)로 전환, 선혈의 성배 비용 -1."
-    });
+  if (cid === "blood_oathbound") {
+    if (mainIsBattleaxe) {
+      res.bloodAxe = true;
+      res.badges.push({
+        key: "bloodAxe",
+        icon: "🪓",
+        label: "배틀액스 광폭",
+        desc: "자해 시 체력 소모 -1(최소 1) & 광폭 +1(최대 8), 체력 60% 이하 시 공격 피해 +3, 광폭의 화신 비용 -1."
+      });
+    }
+    if (mainIsBloodScythe) {
+      res.bloodScythe = true;
+      res.badges.push({
+        key: "bloodScythe",
+        icon: "🩸",
+        label: "선혈 대낫",
+        desc: "1칸 근접 사거리 1~2칸 확장, 출혈 부여 +1, 흡혈 +20%, 초과 치유량을 방어도(혈막)로 전환, 선혈의 성배 비용 -1."
+      });
+    }
   }
 
-  // 심연의 룬술사 단검+수정구 공명 (비전 마검사)
+  // 심연의 룬술사(abyss_runecaster) 전용 2대 무기 공명 (비전 지팡이 vs 단검+수정구 마검사)
   const offIsOrb = Boolean(offDef && (offArch === "magic_crystal_ball" || offDef.modularWeapon === "crystal_orb"));
-  if (mainIsDagger && offIsOrb) {
-    res.daggerOrb = true;
-    res.badges.push({
-      key: "daggerOrb",
-      icon: "🗡️",
-      label: "단검·수정구 마검사",
-      desc: "1~2칸 공격 피해 +2, 0~1코 카드 사용 시 룬 +1(턴당 2회), 룬 소모 공격 시 방어 +3 & 1드로우(턴당 1회), 비전 단검 폭풍 비용 -1."
-    });
+  if (cid === "abyss_runecaster") {
+    if (mainIsStaff) {
+      res.arcaneStaff = true;
+      res.badges.push({
+        key: "arcaneStaff",
+        icon: "🔮",
+        label: "비전 지팡이",
+        desc: "모든 룬 충전 획득량 +1, 룬 소모·과충전 추가 피해 +25%, 비전 도서관 비용 -1."
+      });
+    }
+    if (mainIsDagger && offIsOrb) {
+      res.daggerOrb = true;
+      res.badges.push({
+        key: "daggerOrb",
+        icon: "🗡️",
+        label: "단검·수정구 마검사",
+        desc: "1~2칸 공격 피해 +2, 0~1코 카드 사용 시 룬 +1(턴당 2회), 룬 소모 공격 시 방어 +3 & 1드로우(턴당 1회), 비전 단검 폭풍 비용 -1."
+      });
+    }
   }
 
   res.armorPenPct = Math.min(60, res.armorPenPct);

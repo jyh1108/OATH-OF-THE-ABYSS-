@@ -2,7 +2,7 @@ import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile, b
 import { createGrid, addItemToGrid, canPlaceAt, getGridStats } from "./gridInventory.js";
 import { generateFloorMap } from "./mapGenerator.js";
 import { ensureHideoutFields, getHideoutBonuses } from "./hideout.js";
-import { getClassPerkTree, calcPerkTreeBonuses, getActiveKeystoneIds } from "./perkTree.js";
+import { calcPerkTreeBonuses, getActiveKeystoneIds } from "./perkTree.js";
 import {
   EQUIP_SLOT_KEYS,
   DUNGEON_MODES,
@@ -19,14 +19,11 @@ export function createDungeonRun(profile, data, mode = "normal") {
   const modeDef = DUNGEON_MODES[mode] || DUNGEON_MODES.normal;
   const hideoutBonuses = getHideoutBonuses(profile, data);
   const perkBonuses = calcPerkTreeBonuses(profile, data);
-  const hasClassTree = Boolean(getClassPerkTree(profile.classId, data));
-  const activeRunPerks = hasClassTree
-    ? getActiveKeystoneIds(profile, data)
-    : [...(profile.selectedPerks || [])];
+  const activeRunPerks = getActiveKeystoneIds(profile, data);
   const equipStats = calcCharacterTotalStats(profile, data);
   const weaponResonances = getActiveWeaponResonances(profile, data);
   const maxHp = calcBaseMaxHp(profile, data);
-  const packBonus = (activeRunPerks.includes("perk_pack_mule") ? 4 : 0) + (perkBonuses.bonusWeight || 0);
+  const packBonus = perkBonuses.bonusWeight || 0;
 
   const bagGrid = createGrid(BAG_COLS, BAG_ROWS);
   const safeCols = Math.max(1, hideoutBonuses.safeCols || 1);
@@ -129,7 +126,7 @@ export function consumeTorchOnMove(run, isClearedRoom = false) {
   if (savePct > 0) {
     cost = Math.max(1, Math.round(cost * (1 - savePct / 100)));
   }
-  if (run.perks.includes("perk_torch_bearer") || run.perks.includes("ks_inq_10_torch_bearer")) {
+  if (run.perks.includes("ks_inq_10_torch_bearer")) {
     cost = Math.max(1, Math.ceil(cost / 2));
   }
 
@@ -264,7 +261,7 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
 
 export function settleExtraction(profile, run) {
   ensureHideoutFields(profile);
-  const perkGoldBonus = (run.perks.includes("perk_pack_mule") || run.perks.includes("ks_hunter_20_bounty_hunt") ? 0.2 : 0) + (((run.perkBonuses && run.perkBonuses.goldBonusPct) || 0) / 100);
+  const perkGoldBonus = (run.perks.includes("ks_hunter_20_bounty_hunt") ? 0.2 : 0) + (((run.perkBonuses && run.perkBonuses.goldBonusPct) || 0) / 100);
   const hideoutGoldBonus = (run.hideoutBonuses && run.hideoutBonuses.goldBonusRate) || 0;
   const equipGoldBonus = ((run.equipStats && run.equipStats.goldBonus) || 0) / 100;
   const modeGoldMult = (run.modeDef && run.modeDef.goldMult) || 1.0;
