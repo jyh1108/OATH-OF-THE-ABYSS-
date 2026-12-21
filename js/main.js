@@ -218,7 +218,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.01";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.03";
       }
     }
   }
@@ -1762,7 +1762,11 @@ function triggerRoomEvent(cell) {
       return;
     }
     startCombat(enemyDefs, { cell, isTreasureGuard: false });
+    return;
   }
+
+  cell.cleared = true;
+  render();
 }
 
 function retreatToPreviousRoom() {
