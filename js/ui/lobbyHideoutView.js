@@ -268,6 +268,23 @@ export function renderLobbyHideout({
   root.querySelectorAll("[data-craft-id]").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (craftRecipe(profile, btn.dataset.craftId, data)) {
+        const rec = data.recipes && data.recipes.find((r) => r.id === btn.dataset.craftId);
+        if (rec && rec.resultKind === "supply" && profile.supplies && (profile.supplies[rec.resultId] || 0) > 0) {
+          if (!profile.belt) profile.belt = { belt_potion: null, belt_oil: null };
+          const bKey = rec.resultId === "loot_torch_oil" ? "belt_oil" : "belt_potion";
+          const curB = profile.belt[bKey];
+          if (!curB) {
+            profile.belt[bKey] = { id: rec.resultId, qty: 1 };
+            profile.supplies[rec.resultId] = Math.max(0, profile.supplies[rec.resultId] - 1);
+          } else if (curB.id === rec.resultId && curB.qty < 3) {
+            profile.belt[bKey] = { id: rec.resultId, qty: curB.qty + 1 };
+            profile.supplies[rec.resultId] = Math.max(0, profile.supplies[rec.resultId] - 1);
+          } else {
+            profile.stash.push({ kind: "treasure", id: rec.resultId, rarity: "common", qty: 1 });
+            profile.supplies[rec.resultId] = Math.max(0, profile.supplies[rec.resultId] - 1);
+          }
+          saveProfile(profile);
+        }
         soundFx.playForge();
         saveProfile(profile);
         onProfileChange();

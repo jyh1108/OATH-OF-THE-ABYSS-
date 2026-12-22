@@ -46,7 +46,8 @@ export function createDungeonRun(profile, data, mode = "normal") {
   });
   profile.lobbyBag = [];
 
-  // 연금 작업대 무료 보급품 + 하이드아웃 제작 보급품 (최대 3개씩 겹쳐서 자동 적재!)
+  // v1.09 벨트 3번 장착 소모품 유지 + 연금 무료 보급품은 벨트 우선 적재 후 잔여량 가방 적재
+  if (!profile.belt) profile.belt = { belt_potion: null, belt_oil: null };
   const potDef = data.treasureMap.loot_potion;
   const oilDef = data.treasureMap.loot_torch_oil;
 
@@ -60,6 +61,23 @@ export function createDungeonRun(profile, data, mode = "normal") {
   if (profile.supplies.loot_torch_oil > 0) {
     totalOils += profile.supplies.loot_torch_oil;
     profile.supplies.loot_torch_oil = 0;
+  }
+
+  if (totalPotions > 0 && (!profile.belt.belt_potion || profile.belt.belt_potion.id === "loot_potion")) {
+    const curQ = profile.belt.belt_potion ? profile.belt.belt_potion.qty : 0;
+    const addQ = Math.min(3 - curQ, totalPotions);
+    if (addQ > 0) {
+      profile.belt.belt_potion = { id: "loot_potion", qty: curQ + addQ };
+      totalPotions -= addQ;
+    }
+  }
+  if (totalOils > 0 && (!profile.belt.belt_oil || profile.belt.belt_oil.id === "loot_torch_oil")) {
+    const curQ = profile.belt.belt_oil ? profile.belt.belt_oil.qty : 0;
+    const addQ = Math.min(3 - curQ, totalOils);
+    if (addQ > 0) {
+      profile.belt.belt_oil = { id: "loot_torch_oil", qty: curQ + addQ };
+      totalOils -= addQ;
+    }
   }
   saveProfile(profile);
 
@@ -82,6 +100,7 @@ export function createDungeonRun(profile, data, mode = "normal") {
     goldEarned: 0,
     bagGrid,
     safeGrid,
+    belt: profile.belt,
     selectedInv: null,
     maxWeight: BASE_MAX_WEIGHT + packBonus + (hideoutBonuses.bonusWeight || 0) + (equipStats.bonusWeight || 0),
     burdenCards: 0,
@@ -235,12 +254,30 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
     };
   }
 
-  // 보물 & 소모품 드롭
-  const tPool = isHR
-    ? data.treasures.filter((t) => ["rare", "epic", "legendary"].includes(t.rarity) || t.type === "consumable")
-    : data.treasures;
-  const source = tPool.length > 0 ? tPool : data.treasures;
-  const t = source[Math.floor(Math.random() * source.length)];
+  // 보물 & 등급별 소모품 드롭 (v1.09)
+  const nonConsumables = data.treasures.filter((t) => t.type !== "consumable");
+  const consumables = data.treasures.filter((t) => t.type === "consumable");
+  let t = null;
+  if (consumables.length > 0 && Math.random() < 0.42) {
+    const cr = Math.random();
+    let cRar = "common";
+    if (isHR || isElite) {
+      cRar = cr < 0.14 ? "legendary" : cr < 0.44 ? "epic" : cr < 0.80 ? "rare" : "uncommon";
+    } else if (floor >= 2) {
+      cRar = cr < 0.05 ? "legendary" : cr < 0.22 ? "epic" : cr < 0.58 ? "rare" : cr < 0.88 ? "uncommon" : "common";
+    } else {
+      cRar = cr < 0.02 ? "epic" : cr < 0.16 ? "rare" : cr < 0.52 ? "uncommon" : "common";
+    }
+    const cPool = consumables.filter((c) => c.rarity === cRar);
+    const pickFrom = cPool.length > 0 ? cPool : consumables;
+    t = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+  } else {
+    const tPool = isHR
+      ? nonConsumables.filter((x) => ["rare", "epic", "legendary"].includes(x.rarity))
+      : nonConsumables;
+    const source = tPool.length > 0 ? tPool : data.treasures;
+    t = source[Math.floor(Math.random() * source.length)];
+  }
   return {
     kind: "treasure",
     id: t.id,
@@ -255,6 +292,9 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
     value: t.value,
     safeAllowed: t.safeAllowed,
     type: t.type,
+    consumableSlot: t.consumableSlot || null,
+    healAmount: t.healAmount || 0,
+    torchAmount: t.torchAmount || 0,
     desc: t.desc
   };
 }
@@ -287,6 +327,14 @@ export function settleExtraction(profile, run) {
     } else if (item.kind === "material") {
       profile.materials[item.id] = (profile.materials[item.id] || 0) + qty;
       extractedMatCounts[item.name] = (extractedMatCounts[item.name] || 0) + qty;
+    } else if (item.type === "consumable") {
+      profile.stash.push({
+        kind: "treasure",
+        id: item.id,
+        rarity: item.rarity || "common",
+        qty
+      });
+      extractedEquip.push(`${item.name} ×${qty}`);
     } else {
       totalGold += Math.round((item.value || 0) * qty * goldBonusRate);
     }
@@ -311,6 +359,13 @@ export function settleDeath(profile, run, data) {
     if (item.kind === "material") {
       profile.materials[item.id] = (profile.materials[item.id] || 0) + qty;
       savedMatCounts[item.name] = (savedMatCounts[item.name] || 0) + qty;
+    } else if (item.type === "consumable") {
+      profile.stash.push({
+        kind: "treasure",
+        id: item.id,
+        rarity: item.rarity || "common",
+        qty
+      });
     } else {
       savedGold += (item.value || 0) * qty;
     }
@@ -349,6 +404,10 @@ export function settleDeath(profile, run, data) {
   }
   if (starterMap.chest && data.itemMap[starterMap.chest] && !profile.equipped.chest) {
     profile.equipped.chest = rollEquipmentInstance(data.itemMap[starterMap.chest]);
+  }
+  if (profile.belt) {
+    if (profile.belt.belt_potion) profile.belt.belt_potion = null;
+    if (profile.belt.belt_oil) profile.belt.belt_oil = null;
   }
   profile.activeWeaponSet = 1;
 

@@ -14,7 +14,7 @@ import {
 } from "../engine/equipmentStats.js";
 import { getHideoutBonuses } from "../engine/hideout.js";
 import { getClassPerkTree, calcPerkTreeBonuses, getActiveKeystoneObjects } from "../engine/perkTree.js";
-import { getEquippedSlotInstance, resolveCharacterSignatureCardId, BASE_MAX_WEIGHT } from "../state.js";
+import { getEquippedSlotInstance, getBeltSlotInstance, resolveCharacterSignatureCardId, BASE_MAX_WEIGHT } from "../state.js";
 import { renderClassPortraitSvg } from "./heroArt.js";
 import { renderModularPortraitHtml } from "./modularCharacterBridge.js";
 import { renderEmptySlotSilhouetteSvg, renderItemArtSvg } from "./itemArt.js";
@@ -483,11 +483,66 @@ export function renderLeftEquipmentSheet({
               <small>스왑</small>
             </button>
 
-            <!-- 하단 6~9행 (다리 행): 벨트3 | 반지1(2행)+장갑(2행) | 다리(4행) | 반지2(2행)+신발(2행) | 벨트4 -->
-            <div class="oath-belt area-belt3" title="출정 보급함 (연금 작업대 제작)">
+            <!-- 하단 6~9행 (다리 행): 벨트3(등급별 물약·횃불 장착) | 반지1+장갑 | 다리 | 반지2+신발 | 벨트4 -->
+            <div class="oath-belt area-belt3" title="3번 소모품 벨트 (물약 · 횃불 기름 드래그/클릭 장착)">
               <span class="belt-num">3</span>
-              <div class="belt-cell" title="출정 물약 보급"><span>🧪</span><small>${supPot}</small></div>
-              <div class="belt-cell" title="출정 횃불 기름 보급"><span>🔥</span><small>${supOil}</small></div>
+              ${(() => {
+                const renderBeltSlot = (bKey, emptyIcon, emptyLabel) => {
+                  const bItem = getBeltSlotInstance(profile, bKey, data);
+                  const isSel = selected && selected.zone === "equip" && selected.slotKey === bKey;
+                  if (!bItem) {
+                    const fallbackLegacy = bKey === "belt_potion" ? supPot : supOil;
+                    return `
+                      <button
+                        type="button"
+                        class="belt-cell belt-equip-slot empty ${isSel ? "selected" : ""}"
+                        data-equip-slot="${bKey}"
+                        data-slot-label="${emptyLabel}"
+                        title="${emptyLabel} 벨트 슬롯 — 가방/창고에서 드래그하여 장착 (최대 3개)"
+                      >
+                        <span class="belt-empty-ico">${emptyIcon}</span>
+                        <small>${fallbackLegacy}</small>
+                      </button>
+                    `;
+                  }
+                  const rarInfo = getRarityInfo(bItem.rarity);
+                  const dragAttr = !readOnly
+                    ? `data-equipped-drag-slot="${bKey}" data-equipped-item='${JSON.stringify({
+                        kind: "treasure",
+                        id: bItem.id,
+                        name: bItem.name,
+                        icon: bItem.icon,
+                        type: "consumable",
+                        consumableSlot: bKey,
+                        healAmount: bItem.healAmount || 0,
+                        torchAmount: bItem.torchAmount || 0,
+                        rarity: rarInfo.id,
+                        qty: bItem.qty,
+                        maxStack: bItem.maxStack || 3,
+                        w: 1,
+                        h: 1,
+                        weight: bItem.weight || 1,
+                        value: bItem.value || 25,
+                        safeAllowed: Boolean(bItem.safeAllowed),
+                        desc: bItem.desc
+                      }).replace(/'/g, "&#39;")}'`
+                    : "";
+                  return `
+                    <button
+                      type="button"
+                      class="belt-cell belt-equip-slot filled rarity-box-${rarInfo.id} ${isSel ? "selected" : ""}"
+                      data-equip-slot="${bKey}"
+                      data-slot-label="${emptyLabel}"
+                      ${dragAttr}
+                      title="${bItem.name} [${rarInfo.label}] ×${bItem.qty} — 클릭하여 확인/사용, 드래그하여 해제"
+                    >
+                      <span class="belt-item-art">${renderItemArtSvg(bItem)}</span>
+                      <small class="belt-qty-tag">×${bItem.qty}</small>
+                    </button>
+                  `;
+                };
+                return renderBeltSlot("belt_potion", "🧪", "치유 물약") + renderBeltSlot("belt_oil", "🔥", "횃불 기름");
+              })()}
             </div>
 
             ${renderSingleSocket("ring")}

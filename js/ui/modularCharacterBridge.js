@@ -404,12 +404,12 @@ function resolveWeaponMotionProfile(eq, fx = null) {
       windupEnd: 0.22,
       strikeEnd: 0.56,
       hitstopMs: 0,
-      windDeg: 6,
-      strikeDeg: -10,
-      windTx: -4,
-      strikeTx: 16,
-      windTy: 2,
-      strikeTy: -4,
+      windDeg: 10,
+      strikeDeg: -16,
+      windTx: -8,
+      strikeTx: 26,
+      windTy: 4,
+      strikeTy: -8,
       bodyLeanDeg: 3,
       trailColor: "rgba(125, 211, 252, 0.72)",
       trailCore: "rgba(224, 242, 254, 0.9)"
@@ -434,12 +434,12 @@ function resolveWeaponMotionProfile(eq, fx = null) {
       windupEnd: 0.34,
       strikeEnd: 0.62,
       hitstopMs: (fx && fx.fxHits && fx.fxHits.length > 0) ? 45 : 0,
-      windDeg: -20,
-      strikeDeg: 18,
-      windTx: -6,
-      strikeTx: 20,
-      windTy: -22,
-      strikeTy: -6,
+      windDeg: -30,
+      strikeDeg: 28,
+      windTx: -10,
+      strikeTx: 32,
+      windTy: -34,
+      strikeTy: -10,
       bodyLeanDeg: 5,
       trailColor: isHoly ? "rgba(253, 224, 71, 0.78)" : "rgba(167, 139, 250, 0.80)",
       trailCore: isHoly ? "rgba(255, 251, 235, 0.95)" : "rgba(224, 242, 254, 0.95)"
@@ -465,12 +465,12 @@ function resolveWeaponMotionProfile(eq, fx = null) {
       windupEnd: 0.34,
       strikeEnd: 0.62,
       hitstopMs: 40,
-      windDeg: -5,
-      strikeDeg: -17,
-      windTx: 14,
-      strikeTx: -22,
-      windTy: -4,
-      strikeTy: -10,
+      windDeg: -8,
+      strikeDeg: -26,
+      windTx: 22,
+      strikeTx: -34,
+      windTy: -6,
+      strikeTy: -16,
       bodyLeanDeg: -4,
       trailColor: isLight ? "rgba(125, 211, 252, 0.70)" : "rgba(110, 231, 183, 0.72)",
       trailCore: "rgba(254, 240, 138, 0.95)"
@@ -490,16 +490,16 @@ function resolveWeaponMotionProfile(eq, fx = null) {
   ) {
     return {
       style: "dagger",
-      durationMs: 250,
+      durationMs: 270,
       windupEnd: 0.20,
       strikeEnd: 0.56,
-      hitstopMs: 48,
-      windDeg: -16,
-      strikeDeg: 18,
-      windTx: -14,
-      strikeTx: 48,
-      windTy: 4,
-      strikeTy: -6,
+      hitstopMs: 50,
+      windDeg: -24,
+      strikeDeg: 28,
+      windTx: -22,
+      strikeTx: 68,
+      windTy: 6,
+      strikeTy: -10,
       bodyLeanDeg: 8,
       trailColor: vfxKind === "poison" ? "rgba(74, 222, 128, 0.80)" : "rgba(125, 211, 252, 0.82)",
       trailCore: "rgba(255, 255, 255, 0.96)"
@@ -516,16 +516,16 @@ function resolveWeaponMotionProfile(eq, fx = null) {
   ) {
     return {
       style: "blunt",
-      durationMs: 440,
+      durationMs: 460,
       windupEnd: 0.36,
       strikeEnd: 0.64,
-      hitstopMs: 55,
-      windDeg: -56,
-      strikeDeg: 62,
-      windTx: -18,
-      strikeTx: 30,
-      windTy: -26,
-      strikeTy: 18,
+      hitstopMs: 58,
+      windDeg: -74,
+      strikeDeg: 82,
+      windTx: -26,
+      strikeTx: 44,
+      windTy: -38,
+      strikeTy: 28,
       bodyLeanDeg: 10,
       trailColor: vfxKind === "blood" ? "rgba(244, 63, 94, 0.84)" : "rgba(251, 146, 60, 0.86)",
       trailCore: "rgba(254, 240, 138, 0.96)"
@@ -536,16 +536,16 @@ function resolveWeaponMotionProfile(eq, fx = null) {
   const isHeavyBlade = mh === "greatsword" || mh === "halberd" || mainArch.includes("halberd") || mainArch.includes("scythe");
   return {
     style: "sword",
-    durationMs: isHeavyBlade ? 410 : 350,
+    durationMs: isHeavyBlade ? 430 : 370,
     windupEnd: 0.28,
     strikeEnd: 0.58,
-    hitstopMs: 52,
-    windDeg: isHeavyBlade ? -48 : -40,
-    strikeDeg: isHeavyBlade ? 58 : 50,
-    windTx: -14,
-    strikeTx: isHeavyBlade ? 34 : 28,
-    windTy: -14,
-    strikeTy: 10,
+    hitstopMs: 55,
+    windDeg: isHeavyBlade ? -68 : -58,
+    strikeDeg: isHeavyBlade ? 78 : 68,
+    windTx: -22,
+    strikeTx: isHeavyBlade ? 48 : 40,
+    windTy: -22,
+    strikeTy: 18,
     bodyLeanDeg: isHeavyBlade ? 9 : 7,
     trailColor: vfxKind === "blood" ? "rgba(244, 63, 94, 0.86)" : "rgba(226, 232, 240, 0.84)",
     trailCore: vfxKind === "blood" ? "rgba(254, 205, 211, 0.96)" : "rgba(255, 255, 255, 0.96)"
@@ -577,39 +577,48 @@ function drawWeaponSwingTrail(ctx, w, h, profile, phase, prog, px, py) {
   ctx.lineCap = "round";
 
   if (profile.style === "sword" || profile.style === "blunt") {
-    const r = Math.min(w, h) * (profile.style === "blunt" ? 0.37 : 0.40);
-    const startAng = (-68 * Math.PI) / 180;
-    const endAng = (54 * Math.PI) / 180;
-    const curEnd = phase === "strike" ? startAng + (endAng - startAng) * Math.min(1, prog * 1.15) : endAng;
+    const r = Math.min(w, h) * (profile.style === "blunt" ? 0.42 : 0.45);
+    const startAng = (-86 * Math.PI) / 180;
+    const endAng = (68 * Math.PI) / 180;
+    const curEnd = phase === "strike" ? startAng + (endAng - startAng) * Math.min(1, prog * 1.18) : endAng;
     const curStart = phase === "recover" ? startAng + (endAng - startAng) * Math.min(0.85, prog) : startAng;
+
+    ctx.beginPath();
+    ctx.arc(px + w * 0.04, py + h * 0.02, r * 1.03, curStart, curEnd);
+    ctx.strokeStyle = profile.trailColor;
+    ctx.globalAlpha = fade * 0.42;
+    ctx.lineWidth = Math.max(24, w * 0.11) * fade;
+    ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(px + w * 0.04, py + h * 0.02, r, curStart, curEnd);
     ctx.strokeStyle = profile.trailColor;
-    ctx.lineWidth = Math.max(10, w * 0.055) * fade;
+    ctx.globalAlpha = fade * 0.92;
+    ctx.lineWidth = Math.max(15, w * 0.072) * fade;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(px + w * 0.05, py + h * 0.02, r * 0.96, curStart + 0.1, curEnd);
+    ctx.arc(px + w * 0.05, py + h * 0.02, r * 0.96, curStart + 0.08, curEnd);
     ctx.strokeStyle = profile.trailCore;
-    ctx.lineWidth = Math.max(4, w * 0.020) * fade;
+    ctx.globalAlpha = fade;
+    ctx.lineWidth = Math.max(6, w * 0.028) * fade;
     ctx.stroke();
   } else if (profile.style === "dagger") {
-    const len = w * 0.42 * (phase === "strike" ? Math.min(1, prog * 1.35) : 1);
-    const sy = py + h * 0.04;
-    const sx = px + w * 0.06;
+    const len = w * 0.50 * (phase === "strike" ? Math.min(1, prog * 1.35) : 1);
+    const sy = py + h * 0.03;
+    const sx = px + w * 0.04;
     ctx.beginPath();
     ctx.moveTo(sx, sy);
-    ctx.lineTo(sx + len, sy - h * 0.03);
+    ctx.lineTo(sx + len, sy - h * 0.035);
     ctx.strokeStyle = profile.trailColor;
-    ctx.lineWidth = Math.max(8, w * 0.036) * fade;
+    ctx.lineWidth = Math.max(14, w * 0.058) * fade;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(sx + len * 0.18, sy - h * 0.005);
-    ctx.lineTo(sx + len * 1.08, sy - h * 0.034);
+    ctx.moveTo(sx + len * 0.12, sy - h * 0.004);
+    ctx.lineTo(sx + len * 1.12, sy - h * 0.040);
     ctx.strokeStyle = profile.trailCore;
-    ctx.lineWidth = Math.max(3, w * 0.014) * fade;
+    ctx.lineWidth = Math.max(5, w * 0.022) * fade;
     ctx.stroke();
   } else if (profile.style === "cast") {
     const cx = px + w * 0.20;
@@ -720,8 +729,8 @@ function drawEntryFrameSync(entry, nowMs) {
   }
 
   const scaleToCanvas = w / 384;
-  const px = w * 0.50;
-  const py = h * 0.44;
+  const px = w * 0.45;
+  const py = h * 0.43;
 
   ctx.save();
   if (flipX) {

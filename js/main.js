@@ -9,6 +9,7 @@ import {
   calcBaseMaxHp,
   hasShieldEquipped,
   getEquippedSlotInstance,
+  getBeltSlotInstance,
   buildEquipmentDeckIds,
   BASE_MAX_WEIGHT,
   MAX_CHARACTER_SLOTS
@@ -45,7 +46,9 @@ import {
   formatAffixList,
   getWeaponSetKeys,
   getSlotSetNum,
-  canEquipItemToSlot
+  canEquipItemToSlot,
+  isBeltSlotKey,
+  getConsumableBeltSlot
 } from "./engine/equipmentStats.js";
 import { markRoomVisited, hasUnclaimedLoot, hasReadyTreasureChest, advanceFloorStepAndSpawnPortal } from "./engine/mapGenerator.js";
 import {
@@ -218,7 +221,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.08";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.09";
       }
     }
   }
@@ -511,11 +514,20 @@ function renderInventory() {
     onDragMove: handleInvDragMove,
     onDragMerge: handleInvDragMerge,
     onDragEquip: ({ fromZone, uid, fromSlotKey, slotKey }) => {
-      if (fromZone === "bag") equipBagItemInRun(uid, slotKey);
-      else if (fromZone === "equip" && fromSlotKey) moveEquippedInRun(fromSlotKey, slotKey);
+      if (isBeltSlotKey(slotKey) && (fromZone === "bag" || fromZone === "safe")) {
+        equipBeltFromGridInRun(fromZone, uid, slotKey);
+      } else if (fromZone === "bag") {
+        equipBagItemInRun(uid, slotKey);
+      } else if (fromZone === "equip" && fromSlotKey) {
+        moveEquippedInRun(fromSlotKey, slotKey);
+      }
     },
     onDragUnequip: ({ slotKey, toZone, spot }) => {
-      if (toZone === "bag") unequipSlotToBagInRun(slotKey, spot);
+      if (isBeltSlotKey(slotKey)) {
+        unequipBeltToGridInRun(slotKey, toZone, spot);
+      } else if (toZone === "bag") {
+        unequipSlotToBagInRun(slotKey, spot);
+      }
     },
     onSwitchWeaponSet: (setNum) => {
       switchWeaponSetInRun(setNum);
@@ -855,6 +867,99 @@ function switchWeaponSetInRun(setNum) {
   render();
 }
 
+function equipBeltFromGridInRun(fromZone, uid, preferredSlotKey = null) {
+  if (!app.run || app.screen === "combat") return false;
+  const srcGrid = fromZone === "safe" ? app.run.safeGrid : app.run.bagGrid;
+  const item = srcGrid.items.find((i) => i.uid === uid);
+  if (!item) return false;
+  const beltKey = getConsumableBeltSlot(item);
+  if (!beltKey) return false;
+  if (preferredSlotKey && preferredSlotKey !== beltKey) {
+    soundFx.playClassSelect("locked");
+    return false;
+  }
+  if (!app.profile.belt) app.profile.belt = { belt_potion: null, belt_oil: null };
+  const cur = getBeltSlotInstance(app.profile, beltKey, app.data);
+  const maxS = item.maxStack || 3;
+  const srcQty = Math.max(1, item.qty || 1);
+
+  if (cur && cur.id === item.id) {
+    const room = Math.max(0, maxS - cur.qty);
+    if (room <= 0) {
+      soundFx.playClassSelect("locked");
+      return false;
+    }
+    const moved = Math.min(room, srcQty);
+    app.profile.belt[beltKey] = { id: cur.id, qty: cur.qty + moved };
+    if (srcQty - moved <= 0) {
+      removeItemFromGrid(srcGrid, item.uid);
+    } else {
+      item.qty = srcQty - moved;
+    }
+  } else {
+    removeItemFromGrid(srcGrid, item.uid);
+    if (cur) {
+      const targetReturnGrid = fromZone === "safe" && cur.safeAllowed ? app.run.safeGrid : app.run.bagGrid;
+      const placed = addItemToGrid(targetReturnGrid, { ...cur });
+      if (!placed) {
+        addItemToGrid(srcGrid, { ...item });
+        soundFx.playClassSelect("locked");
+        return false;
+      }
+    }
+    const equipQty = Math.min(maxS, srcQty);
+    app.profile.belt[beltKey] = { id: item.id, qty: equipQty };
+    if (srcQty > equipQty) {
+      addItemToGrid(srcGrid, { ...item, qty: srcQty - equipQty });
+    }
+  }
+  app.run.belt = app.profile.belt;
+  app.run.selectedInv = { zone: "equip", slotKey: beltKey };
+  updateBurdenCards(app.run);
+  saveProfile(app.profile);
+  soundFx.playLoot();
+  render();
+  return true;
+}
+
+function unequipBeltToGridInRun(slotKey, toZone = "bag", targetSpot = null) {
+  if (!app.run || app.screen === "combat") return false;
+  const bItem = getBeltSlotInstance(app.profile, slotKey, app.data);
+  if (!bItem) return false;
+  if (toZone === "safe" && !bItem.safeAllowed) {
+    soundFx.playClassSelect("locked");
+    return false;
+  }
+  const dstGrid = toZone === "safe" ? app.run.safeGrid : app.run.bagGrid;
+  let placed = null;
+  if (targetSpot) {
+    placed = {
+      ...bItem,
+      uid: Date.now() + Math.floor(Math.random() * 10000),
+      x: targetSpot.x,
+      y: targetSpot.y,
+      w: targetSpot.w,
+      h: targetSpot.h,
+      rotated: Boolean(targetSpot.autoRotated)
+    };
+    dstGrid.items.push(placed);
+  } else {
+    placed = addItemToGrid(dstGrid, { ...bItem });
+    if (!placed) {
+      soundFx.playClassSelect("locked");
+      return false;
+    }
+  }
+  app.profile.belt[slotKey] = null;
+  app.run.belt = app.profile.belt;
+  app.run.selectedInv = { zone: toZone, uid: placed.uid };
+  updateBurdenCards(app.run);
+  saveProfile(app.profile);
+  soundFx.playClick();
+  render();
+  return true;
+}
+
 function equipBagItemInRun(bagUid, preferredSlotKey = null) {
   if (!app.run || app.screen === "combat") return false;
   const item = app.run.bagGrid.items.find((i) => i.uid === bagUid);
@@ -1153,7 +1258,35 @@ function handleInvAction(action) {
   if (!sel) return;
 
   if (action === "unequip-to-bag" && sel.zone === "equip") {
-    unequipSlotToBagInRun(sel.slotKey);
+    if (isBeltSlotKey(sel.slotKey)) {
+      unequipBeltToGridInRun(sel.slotKey, "bag");
+    } else {
+      unequipSlotToBagInRun(sel.slotKey);
+    }
+    return;
+  }
+  if (action === "use-belt" && sel.zone === "equip" && isBeltSlotKey(sel.slotKey)) {
+    const bItem = getBeltSlotInstance(app.profile, sel.slotKey, app.data);
+    if (!bItem) return;
+    const bRate = (app.run.hideoutBonuses && app.run.hideoutBonuses.consumableBonusRate) || 1.0;
+    const beltKind = getConsumableBeltSlot(bItem);
+    if (beltKind === "belt_potion") {
+      const healAmt = Math.round((bItem.healAmount || 18) * bRate);
+      app.run.hp = Math.min(app.run.maxHp, app.run.hp + healAmt);
+    } else if (beltKind === "belt_oil") {
+      const oilAmt = Math.round((bItem.torchAmount || 35) * bRate);
+      app.run.torch = Math.min(100, app.run.torch + oilAmt);
+    }
+    if (bItem.qty <= 1) {
+      app.profile.belt[sel.slotKey] = null;
+      app.run.selectedInv = null;
+    } else {
+      app.profile.belt[sel.slotKey] = { id: bItem.id, qty: bItem.qty - 1 };
+    }
+    app.run.belt = app.profile.belt;
+    saveProfile(app.profile);
+    soundFx.playClick();
+    render();
     return;
   }
 
@@ -1184,13 +1317,20 @@ function handleInvAction(action) {
       render();
     }
     return;
+  } else if (action === "equip-belt") {
+    equipBeltFromGridInRun(sel.zone, item.uid);
+    return;
   } else if (action === "use") {
-    if (item.id === "loot_potion") {
-      const healAmt = Math.round(18 * rate);
+    const cSlot = getConsumableBeltSlot(item);
+    const tDef = app.data && app.data.treasureMap ? app.data.treasureMap[item.id] : null;
+    if (cSlot === "belt_potion") {
+      const healBase = item.healAmount || (tDef && tDef.healAmount) || 18;
+      const healAmt = Math.round(healBase * rate);
       app.run.hp = Math.min(app.run.maxHp, app.run.hp + healAmt);
     }
-    if (item.id === "loot_torch_oil") {
-      const oilAmt = Math.round(35 * rate);
+    if (cSlot === "belt_oil") {
+      const oilBase = item.torchAmount || (tDef && tDef.torchAmount) || 35;
+      const oilAmt = Math.round(oilBase * rate);
       app.run.torch = Math.min(100, app.run.torch + oilAmt);
     }
     const prevQty = Math.max(1, item.qty || 1);

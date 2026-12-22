@@ -1738,10 +1738,52 @@ export class CombatSession {
     const isBloodArch = mainArch === "scythe_blood" || mainArch === "axe_battle" || card.classId === "blood_oathbound";
     const isMagic = card.damageKind === "magic" || card.classId === "abyss_runecaster";
     const isHoly = card.classId === "sanctum_inquisitor" && (isMagic || card.burn || card.heal || card.divineProtection || card.divineProtectionTurns);
+    const isProjectileCardId =
+      id.includes("bolt") ||
+      id.includes("arrow") ||
+      id.includes("shot") ||
+      id.includes("snipe") ||
+      id.includes("volley") ||
+      id.includes("throwing") ||
+      id.includes("harass") ||
+      id.includes("barrage") ||
+      id.includes("crossfire") ||
+      id.includes("caltrop") ||
+      id.includes("trap") ||
+      id.includes("railbolt") ||
+      id.includes("starfall") ||
+      id === "sig_hunter_vault";
+
+    const isMeleeReachCard =
+      card.weaponTag === "halberd" ||
+      card.weaponTag === "sword" ||
+      Boolean(card.pull) ||
+      (card.moveSelf || 0) > 0 ||
+      id.includes("hook") ||
+      id.includes("snag") ||
+      id.includes("sweep") ||
+      id.includes("skewer") ||
+      id.includes("splitter") ||
+      id.includes("charge") ||
+      id.includes("lunge") ||
+      id.includes("thrust") ||
+      id.includes("slash") ||
+      id.includes("cleave") ||
+      id.includes("verdict") ||
+      id.includes("crush") ||
+      id.includes("stomp") ||
+      id.includes("hammer") ||
+      id.includes("reap") ||
+      id.includes("whirlwind") ||
+      id.includes("guillotine") ||
+      id.includes("ambush") ||
+      id.includes("assassinate");
+
     const isRangedCard = Boolean(
       card.type === "attack" &&
       !isMagic &&
-      (dist >= 2 || (card.minRange || 0) >= 2 || (card.maxRange || 0) >= 3 || id.includes("bolt") || id.includes("arrow") || id.includes("shot") || id.includes("snipe") || id.includes("volley") || id.includes("throwing") || id.includes("harass") || id.includes("barrage"))
+      !isMeleeReachCard &&
+      (isProjectileCardId || card.classId === "abyss_hunter" || isBowArch || isCrossbowArch)
     );
 
     // 템포 규칙: 단검·레이피어는 빠르고 경쾌하게("fast"), 나머지는 전부 묵직하고 강조되게("heavy")!
@@ -3281,40 +3323,75 @@ export class CombatSession {
     ].filter((g) => g.grid && Array.isArray(g.grid.items));
 
     const rate = (this.hideout && this.hideout.consumableBonusRate) || 1.0;
-    const specs = [
-      {
-        id: "loot_potion",
-        name: "응급 치유 물약",
-        shortName: "치유 물약",
-        icon: "🧪",
-        imgSrc: "./assets/icons/loot_potion.png",
-        amount: Math.round(18 * rate),
-        desc: `즉시 체력을 +${Math.round(18 * rate)} 회복합니다. (행동력 소모 없음)`
-      },
-      {
-        id: "loot_torch_oil",
-        name: "정제 횃불 기름",
-        shortName: "횃불 기름",
-        icon: "🔥",
-        imgSrc: "./assets/icons/loot_torch_oil.png",
-        amount: Math.round(35 * rate),
-        desc: `즉시 횃불 밝기를 +${Math.round(35 * rate)}% 복원합니다. (행동력 소모 없음)`
-      }
-    ];
+    const tMap = (this.data && this.data.treasureMap) || {};
+    const byId = new Map();
 
-    const list = [];
-    for (const sp of specs) {
-      let count = 0;
-      for (const { grid } of grids) {
-        for (const it of grid.items) {
-          if (it && it.id === sp.id) count += Math.max(1, it.qty || 1);
+    const addEntry = (id, qty, fromBelt = false, beltSlotKey = null) => {
+      if (!id || qty <= 0) return;
+      const def = tMap[id];
+      const isPot = id === "loot_potion" || id.startsWith("loot_potion_") || (def && def.consumableSlot === "belt_potion");
+      const isOil = id === "loot_torch_oil" || id.startsWith("loot_torch_oil_") || (def && def.consumableSlot === "belt_oil");
+      if (!isPot && !isOil) return;
+
+      const existing = byId.get(id);
+      if (existing) {
+        existing.count += qty;
+        if (fromBelt) {
+          existing.fromBelt = true;
+          existing.beltSlotKey = beltSlotKey;
         }
+        return;
       }
-      if (count > 0) {
-        list.push({ ...sp, count });
+
+      const rar = (def && def.rarity) || "common";
+      const baseAmt = isPot
+        ? ((def && def.healAmount) || 18)
+        : ((def && def.torchAmount) || 35);
+      const amount = Math.round(baseAmt * rate);
+      const name = (def && def.name) || (isPot ? "응급 치유 물약" : "정제 횃불 기름");
+      const shortName = isPot
+        ? (rar === "common" ? "치유 물약" : name.replace(" 치유 물약", " 물약"))
+        : (rar === "common" ? "횃불 기름" : name.replace(" 횃불 기름", " 기름"));
+
+      byId.set(id, {
+        id,
+        kind: isPot ? "heal" : "torch",
+        rarity: rar,
+        name,
+        shortName,
+        icon: isPot ? "🧪" : "🔥",
+        imgSrc: `./assets/icons/${id}.png`,
+        amount,
+        count: qty,
+        fromBelt,
+        beltSlotKey,
+        desc: isPot
+          ? `즉시 체력을 +${amount} 회복합니다. (행동력 소모 없음)`
+          : `즉시 횃불 밝기를 +${amount}% 복원합니다. (행동력 소모 없음)`
+      });
+    };
+
+    // 1) 벨트 3번 장착 소모품 최우선 집계
+    const belt = this.run && this.run.belt;
+    if (belt) {
+      if (belt.belt_potion && belt.belt_potion.id) {
+        addEntry(belt.belt_potion.id, Math.max(1, belt.belt_potion.qty || 1), true, "belt_potion");
+      }
+      if (belt.belt_oil && belt.belt_oil.id) {
+        addEntry(belt.belt_oil.id, Math.max(1, belt.belt_oil.qty || 1), true, "belt_oil");
       }
     }
-    return list;
+
+    // 2) 가방 · 안전보관함 소모품 추가 집계
+    for (const { grid } of grids) {
+      for (const it of grid.items) {
+        if (it && it.type === "consumable") {
+          addEntry(it.id, Math.max(1, it.qty || 1), false, null);
+        }
+      }
+    }
+
+    return Array.from(byId.values());
   }
 
   canUseCombatPotion(potionId) {
@@ -3325,10 +3402,10 @@ export class CombatSession {
     if (!found || found.count <= 0) {
       return { ok: false, reason: "보유한 소모품이 없습니다." };
     }
-    if (potionId === "loot_potion" && this.player.hp >= this.player.maxHp) {
+    if (found.kind === "heal" && this.player.hp >= this.player.maxHp) {
       return { ok: false, reason: "체력이 이미 가득 차 있어 치유 물약을 사용할 수 없습니다." };
     }
-    if (potionId === "loot_torch_oil" && this.run.torch >= 100) {
+    if (found.kind === "torch" && this.run.torch >= 100) {
       return { ok: false, reason: "횃불이 이미 100%여서 횃불 기름을 사용할 수 없습니다." };
     }
     return { ok: true, reason: "", potion: found };
@@ -3338,36 +3415,55 @@ export class CombatSession {
     const check = this.canUseCombatPotion(potionId);
     if (!check.ok) return { ok: false, reason: check.reason };
 
-    const grids = [this.run && this.run.bagGrid, this.run && this.run.safeGrid].filter(
-      (g) => g && Array.isArray(g.items)
-    );
     let consumed = false;
-    for (const grid of grids) {
-      const stack = grid.items.find((it) => it && it.id === potionId);
-      if (stack) {
-        consumeOneFromStack(grid, stack.uid);
-        consumed = true;
-        break;
+    // 1) 벨트 3번에서 먼저 소비
+    const belt = this.run && this.run.belt;
+    if (belt) {
+      for (const bk of ["belt_potion", "belt_oil"]) {
+        if (belt[bk] && belt[bk].id === potionId && (belt[bk].qty || 0) > 0) {
+          if (belt[bk].qty <= 1) {
+            belt[bk] = null;
+          } else {
+            belt[bk] = { id: belt[bk].id, qty: belt[bk].qty - 1 };
+          }
+          consumed = true;
+          break;
+        }
+      }
+    }
+
+    // 2) 없으면 가방 · 안전보관함에서 소비
+    if (!consumed) {
+      const grids = [this.run && this.run.bagGrid, this.run && this.run.safeGrid].filter(
+        (g) => g && Array.isArray(g.items)
+      );
+      for (const grid of grids) {
+        const stack = grid.items.find((it) => it && it.id === potionId);
+        if (stack) {
+          consumeOneFromStack(grid, stack.uid);
+          consumed = true;
+          break;
+        }
       }
     }
     if (!consumed) return { ok: false, reason: "소모품을 찾을 수 없습니다." };
 
     const amount = check.potion.amount;
-    if (potionId === "loot_potion") {
+    if (check.potion.kind === "heal") {
       const healed = this.player.heal(amount);
       this.run.hp = this.player.hp;
-      this.addLog(`🧪 [응급 치유 물약] 체력 +${healed} 회복! (${this.player.hp}/${this.player.maxHp})`);
+      this.addLog(`🧪 [${check.potion.name}] 체력 +${healed} 회복! (${this.player.hp}/${this.player.maxHp})`);
       this.recordFx({
         actor: "player",
         playerPopup: `+${healed}`,
         playerPopupKind: "heal",
         enemyFx: {}
       });
-    } else if (potionId === "loot_torch_oil") {
+    } else if (check.potion.kind === "torch") {
       const before = this.run.torch;
       this.run.torch = Math.min(100, this.run.torch + amount);
       const gained = this.run.torch - before;
-      this.addLog(`🔥 [정제 횃불 기름] 횃불 +${gained}% 복원! (${this.run.torch}%)`);
+      this.addLog(`🔥 [${check.potion.name}] 횃불 +${gained}% 복원! (${this.run.torch}%)`);
       this.recordFx({
         actor: "player",
         playerPopup: `🔥+${gained}%`,

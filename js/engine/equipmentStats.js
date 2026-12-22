@@ -228,8 +228,29 @@ export function formatAllowedClasses(item) {
   return allowed.map((cid) => CLASS_EQUIP_LABELS[cid] || cid).join(" · ");
 }
 
+export const BELT_SLOT_KEYS = ["belt_potion", "belt_oil"];
+
+export function isBeltSlotKey(slotKey) {
+  return slotKey === "belt_potion" || slotKey === "belt_oil";
+}
+
+export function getConsumableBeltSlot(item) {
+  if (!item) return null;
+  if (item.consumableSlot === "belt_potion" || item.consumableSlot === "belt_oil") {
+    return item.consumableSlot;
+  }
+  const id = String(item.id || "");
+  if (id === "loot_potion" || id.startsWith("loot_potion_")) return "belt_potion";
+  if (id === "loot_torch_oil" || id.startsWith("loot_torch_oil_")) return "belt_oil";
+  return null;
+}
+
 export function canEquipItemToSlot(item, targetSlotKey, classId = null) {
-  if (!item || item.kind !== "equipment") return false;
+  if (!item) return false;
+  if (isBeltSlotKey(targetSlotKey)) {
+    return getConsumableBeltSlot(item) === targetSlotKey;
+  }
+  if (item.kind !== "equipment") return false;
   if (classId && !canClassEquipItem(item, classId)) return false;
   const itemSlot = normalizeSlotKey(item.slot);
   if (itemSlot === "weapon") {

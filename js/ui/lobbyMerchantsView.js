@@ -161,32 +161,43 @@ export function renderLobbyMerchants({
       </div>
     `;
   } else {
+    const buyableSupplies = (data.treasures || []).filter(
+      (t) => t.type === "consumable" && t.rarity !== "legendary"
+    );
     rightContentHtml = `
-      <div class="coming-soon-banner">
-        <div>
-          <strong>🕯️ 원정 보급품 · 상위 던전 열쇠 (준비중)</strong>
-          <p class="muted" style="margin-top:4px;">
-            추후 횃불 묶음, 해독제, 2·3번 던전 입장 열쇠, 안전 보관함 확장권이 추가될 예정입니다.
-          </p>
-        </div>
-        <span class="pill-soon">업데이트 예정</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <p class="muted">보유 골드: <strong style="color:var(--accent-torch);">${profile.gold}G</strong> · 구매한 물약·횃불 기름은 창고에 보관되며 <strong>벨트 3번 칸</strong>에 장착할 수 있습니다 (전설은 던전 드롭 전용)</p>
       </div>
-      <div class="stash-grid" style="margin-top:12px;">
-        <div class="stash-item-card">
-          <strong>🗝️ 흑요석 광산 열쇠</strong>
-          <span class="muted">중급 던전 입장권</span>
-          <span class="pill-soon">준비중</span>
-        </div>
-        <div class="stash-item-card">
-          <strong>🔥 정제 횃불 묶음</strong>
-          <span class="muted">출정 시 가방에 횃불 기름 지참</span>
-          <span class="pill-soon">준비중</span>
-        </div>
-        <div class="stash-item-card">
-          <strong>🔒 보관함 확장권</strong>
-          <span class="muted">안전 보관함 슬롯 확장</span>
-          <span class="pill-soon">준비중</span>
-        </div>
+      <div class="stash-grid">
+        ${buyableSupplies
+          .map((item) => {
+            const canBuy = profile.gold >= item.value;
+            const rarInfo = getRarityInfo(item.rarity);
+            const effectBadge = item.healAmount
+              ? `❤️ 체력 +${item.healAmount}`
+              : `🔥 횃불 +${item.torchAmount || 35}%`;
+            return `
+              <button class="stash-item-card rarity-box-${rarInfo.id}" data-buy-supply="${item.id}" ${canBuy ? "" : "disabled"}>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+                  <span class="badge">${item.healAmount ? "🧪 물약" : "🔥 기름"}</span>
+                  <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
+                  <span class="badge">${effectBadge}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <div class="shop-item-icon">${renderItemArtSvg({ kind: "treasure", ...item })}</div>
+                  <div style="min-width:0;flex:1 1 auto;">
+                    <strong class="rarity-${rarInfo.id}" style="display:block;">${item.name}</strong>
+                    <span class="muted" style="font-size:0.64rem;">1×1 · 최대 ${item.maxStack || 3}개 중첩</span>
+                  </div>
+                </div>
+                <span class="muted" style="font-size:0.68rem;">${item.desc}</span>
+                <span style="color:var(--accent-torch);font-size:0.78rem;font-weight:700;">
+                  ${item.value}G 구매
+                </span>
+              </button>
+            `;
+          })
+          .join("")}
       </div>
     `;
   }
@@ -271,6 +282,24 @@ export function renderLobbyMerchants({
       if (!item || profile.gold < item.value) return;
       profile.gold -= item.value;
       profile.stash.push(rollEquipmentInstance(item));
+      buildLobbyStashGrid(profile, data);
+      soundFx.playCoin();
+      saveProfile(profile);
+      onProfileChange();
+    });
+  });
+
+  root.querySelectorAll("[data-buy-supply]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = data.treasureMap && data.treasureMap[btn.dataset.buySupply];
+      if (!item || profile.gold < item.value) return;
+      profile.gold -= item.value;
+      profile.stash.push({
+        kind: "treasure",
+        id: item.id,
+        rarity: item.rarity || "common",
+        qty: 1
+      });
       buildLobbyStashGrid(profile, data);
       soundFx.playCoin();
       saveProfile(profile);

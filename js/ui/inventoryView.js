@@ -1,7 +1,7 @@
 import { getGridStats, calcItemStackWeight, getItemMaxStack } from "../engine/gridInventory.js";
 import { getRarityInfo, normalizeRarity } from "../engine/rarity.js";
-import { getInstanceGearScore, getSlotIcon, canClassEquipItem } from "../engine/equipmentStats.js";
-import { getEquippedSlotInstance } from "../state.js";
+import { getInstanceGearScore, getSlotIcon, canClassEquipItem, isBeltSlotKey, getConsumableBeltSlot } from "../engine/equipmentStats.js";
+import { getEquippedSlotInstance, getBeltSlotInstance } from "../state.js";
 import {
   renderLeftEquipmentSheet,
   renderEquipStatBlockHtml
@@ -65,6 +65,26 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
   if (!sel) return "";
 
   if (sel.zone === "equip") {
+    if (isBeltSlotKey(sel.slotKey)) {
+      const bItem = getBeltSlotInstance(profile, sel.slotKey, data);
+      if (!bItem) return "";
+      const rarInfo = getRarityInfo(bItem.rarity);
+      return `
+        <div class="inv-float-popover">
+          <div class="insp-top-line">
+            <strong class="rarity-${rarInfo.id}">${bItem.icon || "🧪"} ${bItem.name}</strong>
+            <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
+            <span class="badge">벨트 3 · ${bItem.qty}/${bItem.maxStack || 3}</span>
+            <div style="margin-left:auto;display:flex;gap:5px;">
+              ${!readOnly ? `<button class="btn-primary btn-inv-tool" data-inv-action="use-belt">즉시 사용</button>` : ""}
+              ${!readOnly ? `<button class="btn-inv-tool" data-inv-action="unequip-to-bag">🎒 해제</button>` : ""}
+              <button class="btn-inv-tool" data-inv-action="clear-sel">✕</button>
+            </div>
+          </div>
+          <p class="muted" style="margin-top:3px;font-size:0.7rem;">${bItem.desc}</p>
+        </div>
+      `;
+    }
     const eq = getEquippedSlotInstance(profile, sel.slotKey, data);
     if (!eq) return "";
     const rarInfo = getRarityInfo(eq.rarity);
@@ -114,7 +134,7 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
           ? `
         <div class="inv-inspector-actions">
           ${sel.zone === "bag" && selectedItem.kind === "equipment" ? (!canClassEquipItem(eqDef || selectedItem, profile.classId) ? `<span class="badge equip-class-locked">🚫 현재 직업 착용 불가</span>` : (eqDef && eqDef.canOffhand ? `<button class="btn-primary" data-inv-action="equip-s1">1번 주</button><button class="btn-primary" data-inv-action="equip-s1-off">1번 보조</button><button class="btn-primary" data-inv-action="equip-s2">2번 주</button><button class="btn-primary" data-inv-action="equip-s2-off">2번 보조</button>` : (selectedItem.slot === "weapon" || selectedItem.slot === "offhand" ? `<button class="btn-primary" data-inv-action="equip-s1">1번 장착</button><button class="btn-primary" data-inv-action="equip-s2">2번 장착</button>` : `<button class="btn-primary" data-inv-action="equip">⚔️ 장착</button>`))) : ""}
-          ${selectedItem.type === "consumable" ? `<button class="btn-primary" data-inv-action="use">즉시 사용</button>` : ""}
+          ${getConsumableBeltSlot(selectedItem) ? `<button class="btn-primary" data-inv-action="equip-belt">${getConsumableBeltSlot(selectedItem) === "belt_oil" ? "🔥 벨트 장착" : "🧪 벨트 장착"}</button>` : ""}${selectedItem.type === "consumable" ? `<button class="btn-primary" data-inv-action="use">즉시 사용</button>` : ""}
           ${canRotate ? `<button data-inv-action="rotate">🔄 회전</button>` : ""}
           ${sel.zone === "bag" && selectedItem.safeAllowed ? `<button class="btn-portal" data-inv-action="to-safe">🔒 보관함</button>` : ""}
           ${sel.zone === "safe" ? `<button data-inv-action="to-bag">🎒 가방</button>` : ""}

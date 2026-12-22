@@ -1923,3 +1923,97 @@ border: 1.5px solid var(--accent-torch);
   border-color: rgba(248, 113, 113, 0.72);
   font-weight: 800;
 }
+
+/* =========================================================
+   v1.09 3번 소모품 벨트 (등급별 치유 물약 · 횃불 기름 장착 슬롯)
+   ========================================================= */
+.belt-cell.belt-equip-slot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  padding: 2px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.belt-cell.belt-equip-slot.empty {
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.34);
+  background: rgba(18, 15, 28, 0.85);
+}
+
+.belt-cell.belt-equip-slot.empty:hover {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(36, 29, 52, 0.92);
+}
+
+.belt-cell.belt-equip-slot.empty .belt-empty-ico {
+  opacity: 0.55;
+  font-size: clamp(0.76rem, 1.8vh, 1.05rem);
+}
+
+.belt-cell.belt-equip-slot.filled {
+  padding: 2px;
+  border-width: 1.8px;
+  border-style: solid;
+}
+
+.belt-cell.belt-equip-slot.selected {
+  outline: 2px solid #fef08a;
+  outline-offset: -1px;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+}
+
+.belt-cell.belt-equip-slot.equip-drop-valid {
+  border-color: #4ade80 !important;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.65) !important;
+  background: rgba(20, 83, 45, 0.45) !important;
+}
+
+.belt-cell.belt-equip-slot.equip-drop-invalid {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 10px rgba(248, 113, 113, 0.5) !important;
+}
+
+.belt-item-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.belt-item-art .item-icon-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.belt-item-art .item-icon-png,
+.belt-item-art .item-art-svg {
+  width: 92%;
+  height: 92%;
+  max-width: 44px;
+  max-height: 44px;
+  object-fit: contain;
+  display: block;
+}
+
+.belt-qty-tag {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(8, 6, 14, 0.88);
+  border: 1px solid rgba(254, 240, 138, 0.38);
+  color: #fef08a !important;
+  font-size: 0.52rem !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+  pointer-events: none;
+}

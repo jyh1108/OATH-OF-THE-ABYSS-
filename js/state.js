@@ -47,6 +47,39 @@ function normalizeUserKey(userId) {
   return `${ACCOUNT_KEY_PREFIX}${clean || "guest"}`;
 }
 
+export function createEmptyBeltMap() {
+  return {
+    belt_potion: null,
+    belt_oil: null
+  };
+}
+
+export function normalizeBeltSlotEntry(raw, data) {
+  if (!raw) return null;
+  const id = typeof raw === "string" ? raw : raw.id;
+  if (!id) return null;
+  const def = data && data.treasureMap ? data.treasureMap[id] : null;
+  const maxStack = (def && def.maxStack) || 3;
+  const qty = Math.max(1, Math.min(maxStack, Number(raw.qty) || 1));
+  return { id, qty };
+}
+
+export function getBeltSlotInstance(profile, slotKey, data) {
+  if (!profile || !profile.belt) return null;
+  const raw = profile.belt[slotKey];
+  if (!raw || !raw.id) return null;
+  const def = data && data.treasureMap ? data.treasureMap[raw.id] : null;
+  if (!def) return null;
+  const maxStack = def.maxStack || 3;
+  const qty = Math.max(1, Math.min(maxStack, Number(raw.qty) || 1));
+  return {
+    kind: "treasure",
+    ...def,
+    qty,
+    maxStack
+  };
+}
+
 export function createEmptyEquippedMap() {
   return {
     weapon: null,
@@ -174,6 +207,7 @@ export function createCharacterFromClass(classId, rawName, data, gender = "male"
       mat_abyss_shard: 0,
       ...(cls.startingMaterials || {})
     },
+    belt: createEmptyBeltMap(),
     supplies: {
       loot_potion: 0,
       loot_torch_oil: 0
@@ -259,6 +293,10 @@ function hydrateCharacter(rawChar, data) {
     selectedSkills: Array.isArray(rawChar.selectedSkills) ? rawChar.selectedSkills : base.selectedSkills,
     selectedPerks: [],
     materials: { ...base.materials, ...(rawChar.materials || {}) },
+    belt: {
+      belt_potion: normalizeBeltSlotEntry(rawChar.belt && rawChar.belt.belt_potion, data),
+      belt_oil: normalizeBeltSlotEntry(rawChar.belt && rawChar.belt.belt_oil, data)
+    },
     supplies: { ...base.supplies, ...(rawChar.supplies || {}) },
     hideout: { ...DEFAULT_HIDEOUT_STATE, ...(rawChar.hideout || {}) },
     questStats: { ...base.questStats, ...(rawChar.questStats || {}) },
@@ -293,6 +331,19 @@ function hydrateCharacter(rawChar, data) {
   if (!merged.equipped.weapon && !merged.equipped.weapon2 && base.equipped.weapon) {
     merged.equipped.weapon = base.equipped.weapon;
     merged.activeWeaponSet = 1;
+  }
+  // v1.09 구버전 출정 보급함(supplies) 수량을 벨트 3번 슬롯으로 자동 이관
+  if (merged.supplies) {
+    if ((merged.supplies.loot_potion || 0) > 0 && !merged.belt.belt_potion) {
+      const moveQ = Math.min(3, merged.supplies.loot_potion);
+      merged.belt.belt_potion = { id: "loot_potion", qty: moveQ };
+      merged.supplies.loot_potion = Math.max(0, merged.supplies.loot_potion - moveQ);
+    }
+    if ((merged.supplies.loot_torch_oil || 0) > 0 && !merged.belt.belt_oil) {
+      const moveQ = Math.min(3, merged.supplies.loot_torch_oil);
+      merged.belt.belt_oil = { id: "loot_torch_oil", qty: moveQ };
+      merged.supplies.loot_torch_oil = Math.max(0, merged.supplies.loot_torch_oil - moveQ);
+    }
   }
   merged._v054StarterFixed = true;
   merged.selectedSignatureCard = resolveCharacterSignatureCardId(merged, data);

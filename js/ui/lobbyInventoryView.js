@@ -10,6 +10,7 @@ import {
   syncLobbyBagFromGrid,
   autoSortLobbyBag,
   getEquippedSlotInstance,
+  getBeltSlotInstance,
   MAX_STASH_TABS
 } from "../state.js";
 import {
@@ -29,6 +30,8 @@ import {
   getSlotSetNum,
   canEquipItemToSlot,
   canClassEquipItem,
+  isBeltSlotKey,
+  getConsumableBeltSlot,
   getInstanceGearScore,
   getScaledItemValue,
   rollEquipmentInstance,
@@ -123,6 +126,25 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
     if (!lobbyInvSelection) return "";
 
     if (lobbyInvSelection.zone === "equip") {
+      if (isBeltSlotKey(lobbyInvSelection.slotKey)) {
+        const bItem = getBeltSlotInstance(profile, lobbyInvSelection.slotKey, data);
+        if (!bItem) return "";
+        const rarInfo = getRarityInfo(bItem.rarity);
+        return `
+          <div class="inv-float-popover">
+            <div class="insp-top-line">
+              <strong class="rarity-${rarInfo.id}">${bItem.icon || "🧪"} ${bItem.name}</strong>
+              <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
+              <span class="badge">벨트 3 · ${bItem.qty}/${bItem.maxStack || 3}</span>
+              <div style="margin-left:auto;display:flex;gap:5px;">
+                <button class="btn-inv-tool" data-lobby-action="unequip">📦 ${isBagView ? "가방" : "창고"} 해제</button>
+                <button class="btn-inv-tool" data-lobby-action="close-insp">✕</button>
+              </div>
+            </div>
+            <p class="muted" style="margin-top:3px;font-size:0.7rem;">${bItem.desc}</p>
+          </div>
+        `;
+      }
       const eq = getEquippedSlotInstance(profile, lobbyInvSelection.slotKey, data);
       if (!eq) return "";
       const rarInfo = getRarityInfo(eq.rarity);
@@ -175,6 +197,8 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
                    <button class="btn-primary btn-inv-tool" data-lobby-action="equip-s2">2번 장착</button>`
                 : isEq
                 ? `<button class="btn-primary btn-inv-tool" data-lobby-action="equip">⚔️ 장착</button>`
+                : getConsumableBeltSlot(item)
+                ? `<button class="btn-primary btn-inv-tool" data-lobby-action="equip-belt">${getConsumableBeltSlot(item) === "belt_oil" ? "🔥 벨트 장착" : "🧪 벨트 장착"}</button>`
                 : ""
             }
             <button class="btn-inv-tool" data-lobby-action="transfer-zone">${otherZoneLabel}</button>
@@ -335,11 +359,66 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
     return returnInstToGrid(fallback, inst);
   };
 
+  const equipBeltFromGridUid = (fromZone, uid, preferredSlotKey = null) => {
+    const srcGrid = fromZone === "bag" ? bagGrid : stashGrid;
+    const idx = srcGrid.items.findIndex((i) => i.uid === uid);
+    if (idx === -1) return;
+    const item = srcGrid.items[idx];
+    const beltKey = getConsumableBeltSlot(item);
+    if (!beltKey) return;
+    if (preferredSlotKey && preferredSlotKey !== beltKey) {
+      soundFx.playClassSelect("locked");
+      return;
+    }
+    if (!profile.belt) profile.belt = { belt_potion: null, belt_oil: null };
+    const cur = getBeltSlotInstance(profile, beltKey, data);
+    const maxS = item.maxStack || 3;
+    const srcQty = Math.max(1, item.qty || 1);
+
+    if (cur && cur.id === item.id) {
+      const room = Math.max(0, maxS - cur.qty);
+      if (room <= 0) {
+        soundFx.playClassSelect("locked");
+        return;
+      }
+      const moved = Math.min(room, srcQty);
+      profile.belt[beltKey] = { id: cur.id, qty: cur.qty + moved };
+      if (srcQty - moved <= 0) {
+        srcGrid.items.splice(idx, 1);
+      } else {
+        item.qty = srcQty - moved;
+      }
+    } else {
+      srcGrid.items.splice(idx, 1);
+      if (cur) {
+        const prevPlaced = addItemToGrid(srcGrid, { ...cur }) || addItemToGrid(fromZone === "bag" ? stashGrid : bagGrid, { ...cur });
+        if (!prevPlaced) {
+          srcGrid.items.splice(idx, 0, item);
+          soundFx.playClassSelect("locked");
+          return;
+        }
+      }
+      const equipQty = Math.min(maxS, srcQty);
+      profile.belt[beltKey] = { id: item.id, qty: equipQty };
+      if (srcQty > equipQty) {
+        addItemToGrid(srcGrid, { ...item, qty: srcQty - equipQty });
+      }
+    }
+    lobbyInvSelection = { zone: "equip", slotKey: beltKey };
+    soundFx.playLoot();
+    syncAll();
+    onProfileChange();
+  };
+
   const equipFromGridUid = (fromZone, uid, preferredSlotKey = null) => {
     const srcGrid = fromZone === "bag" ? bagGrid : stashGrid;
     const idx = srcGrid.items.findIndex((i) => i.uid === uid);
     if (idx === -1) return;
     const item = srcGrid.items[idx];
+    if (isBeltSlotKey(preferredSlotKey) || getConsumableBeltSlot(item)) {
+      equipBeltFromGridUid(fromZone, uid, preferredSlotKey);
+      return;
+    }
     if (item.kind !== "equipment") return;
     const def = data.itemMap[item.id];
     if (!def) return;
@@ -455,6 +534,34 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
   };
 
   const unequipSlotToZone = (slotKey, toZone = currentZone, targetSpot = null) => {
+    if (isBeltSlotKey(slotKey)) {
+      const bItem = getBeltSlotInstance(profile, slotKey, data);
+      if (!bItem) return;
+      const dstGrid = toZone === "bag" ? bagGrid : stashGrid;
+      if (targetSpot) {
+        dstGrid.items.push({
+          ...bItem,
+          uid: Date.now() + Math.floor(Math.random() * 10000),
+          x: targetSpot.x,
+          y: targetSpot.y,
+          w: targetSpot.w,
+          h: targetSpot.h,
+          rotated: Boolean(targetSpot.autoRotated)
+        });
+      } else {
+        const added = addItemToGrid(dstGrid, { ...bItem });
+        if (!added) {
+          soundFx.playClassSelect("locked");
+          return;
+        }
+      }
+      profile.belt[slotKey] = null;
+      lobbyInvSelection = null;
+      soundFx.playClick();
+      syncAll();
+      onProfileChange();
+      return;
+    }
     const eq = getEquippedSlotInstance(profile, slotKey, data);
     if (!eq) return;
     const dstGrid = toZone === "bag" ? bagGrid : stashGrid;
@@ -627,7 +734,7 @@ export function renderLobbyInventory({ root, profile, data, animateEnter = false
         const it = g.items.find((i) => i.uid === lobbyInvSelection.uid);
         if (!it) return;
 
-        if (act === "equip") {
+        if (act === "equip" || act === "equip-belt") {
           equipFromGridUid(z, it.uid);
         } else if (act === "equip-s1") {
           equipFromGridUid(z, it.uid, it.slot === "offhand" ? "offhand" : "weapon");

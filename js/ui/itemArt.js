@@ -136,7 +136,15 @@ function escapeIconAttr(val) {
  */
 const NON_EQUIP_PNG_ICONS = new Set([
   "loot_potion",
+  "loot_potion_uncommon",
+  "loot_potion_rare",
+  "loot_potion_epic",
+  "loot_potion_legendary",
   "loot_torch_oil",
+  "loot_torch_oil_uncommon",
+  "loot_torch_oil_rare",
+  "loot_torch_oil_epic",
+  "loot_torch_oil_legendary",
   "loot_ruby",
   "loot_ring",
   "loot_chalice",
@@ -285,7 +293,7 @@ function renderFallbackItemSvg(item) {
 
   // 1) 소모품 · 재료 · 보물
   if (item.kind !== "equipment") {
-    if (id === "loot_potion") {
+    if (id === "loot_potion" || id.startsWith("loot_potion_")) {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
         <defs>
           <radialGradient id="${g1}" cx="40%" cy="38%" r="60%">
@@ -301,7 +309,7 @@ function renderFallbackItemSvg(item) {
         <path d="M23 38 Q22 45 25 49" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round"/>
       </svg>`;
     }
-    if (id === "loot_torch_oil") {
+    if (id === "loot_torch_oil" || id.startsWith("loot_torch_oil_")) {
       return `<svg class="item-art-svg" viewBox="0 0 64 64" aria-hidden="true">
         <defs>
           <linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1">

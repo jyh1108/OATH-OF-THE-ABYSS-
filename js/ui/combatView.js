@@ -822,7 +822,7 @@ export function renderCombat({
                         return `
                           <button
                             type="button"
-                            class="cb-potion-btn ${pCheck.ok ? "ready" : "is-unavailable"}"
+                            class="cb-potion-btn rarity-pot-${p.rarity || "common"} ${p.fromBelt ? "is-belt-pot" : ""} ${pCheck.ok ? "ready" : "is-unavailable"}"
                             data-potion-id="${p.id}"
                             title="${escapeAttr(p.name)}: ${escapeAttr(p.desc)}"
                           >
