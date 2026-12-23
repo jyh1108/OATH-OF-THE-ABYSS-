@@ -185,7 +185,7 @@ export function rollMaterialDrop(data, floor = 1, isElite = false, mode = "norma
   };
 }
 
-export function rollLootDrop(data, isElite = false, classId = null, mode = "normal") {
+export function rollLootDrop(data, isElite = false, classId = null, mode = "normal", floor = 1) {
   const isHR = mode === "highroller";
   const equipChance = isElite ? 1.0 : isHR ? 0.56 : 0.42;
 
@@ -464,7 +464,7 @@ export function rollCombatLootBundle({ data, enemyDefs = [], floor = 1, classId 
   const mainRolls = Math.min(4, packSize + (hasBoss ? 1 : 0));
   for (let i = 0; i < mainRolls; i++) {
     const isHighRoll = hasElite && i === 0;
-    rawItems.push(rollLootDrop(data, isHighRoll, classId, mode));
+    rawItems.push(rollLootDrop(data, isHighRoll, classId, mode, floor));
   }
   rawItems.push(rollMaterialDrop(data, floor, hasElite, mode));
   if (packSize >= 3 || hasElite) {
@@ -475,12 +475,12 @@ export function rollCombatLootBundle({ data, enemyDefs = [], floor = 1, classId 
 
 export function rollTreasureChestLootBundle({ data, floor = 1, classId = null, mode = "normal" }) {
   const rawItems = [
-    rollLootDrop(data, true, classId, mode),
-    rollLootDrop(data, false, classId, mode),
+    rollLootDrop(data, true, classId, mode, floor),
+    rollLootDrop(data, false, classId, mode, floor),
     rollMaterialDrop(data, floor, floor >= 2, mode)
   ];
   if (mode === "highroller" || Math.random() < 0.45) {
-    rawItems.push(rollLootDrop(data, false, classId, mode));
+    rawItems.push(rollLootDrop(data, false, classId, mode, floor));
   }
   return rawItems.map(wrapLootEntry).filter(Boolean);
 }

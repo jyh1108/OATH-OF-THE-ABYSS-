@@ -197,18 +197,6 @@ function renderOverheadStatusShapes(unit, isPlayer, compact = false) {
         desc: `적의 공격 ${unit.stealth}회를 완전히 회피합니다. 은신 연계 카드의 추가 피해가 발동합니다.`
       });
     }
-    if (unit.runeCharge > 0) {
-      entries.push({
-        key: "runeCharge",
-        kind: "buff",
-        shape: "diamond",
-        fill: "#075985",
-        stroke: "#7dd3fc",
-        val: `${unit.runeCharge}`,
-        name: `룬 충전 (${unit.runeCharge})`,
-        desc: `현재 룬 ${unit.runeCharge}스택 보유 중. 룬 소모 및 [과충전] 카드에 소비해 주문을 증폭하거나 고코스트 비용을 할인합니다.`
-      });
-    }
     if ((unit.aetherCounter || 0) > 0) {
       entries.push({
         key: "aetherCounter",
@@ -1112,27 +1100,53 @@ export function renderCombat({
             <span class="pile-count-lbl">덱 ${combat.deck.drawPile.length}</span>
           </div>
 
-          <div class="energy-orb-wrap ${combat.energy === 0 ? "empty" : ""}" title="현재 행동력 ${combat.energy}/${combat.maxEnergy}">
-            <svg class="energy-flame-svg" viewBox="0 0 110 110" aria-hidden="true">
-              <defs>
-                <radialGradient id="ef_glow" cx="50%" cy="56%" r="50%">
-                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.88" />
-                  <stop offset="55%" stop-color="#0284c7" stop-opacity="0.48" />
-                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="ef_flame" x1="0" y1="1" x2="0" y2="0">
-                  <stop offset="0%" stop-color="#0369a1" />
-                  <stop offset="55%" stop-color="#38bdf8" />
-                  <stop offset="100%" stop-color="#e0f2fe" />
-                </linearGradient>
-              </defs>
-              <circle cx="55" cy="58" r="50" fill="url(#ef_glow)" />
-              <!-- 조각된 푸른 영혼 불꽃 실루엣 -->
-              <path d="M22 66 Q12 44 28 32 Q24 44 34 38 Q40 16 55 4 Q66 20 64 34 Q78 24 84 40 Q96 46 88 68 Q82 92 55 96 Q28 92 22 66 Z" fill="url(#ef_flame)" opacity="0.85" />
-              <path d="M32 66 Q26 48 40 38 Q48 22 55 14 Q62 28 72 38 Q84 48 78 68 Q72 86 55 88 Q38 86 32 66 Z" fill="#bae6fd" opacity="0.55" />
-            </svg>
-            <div class="energy-orb ${combat.energy === 0 ? "empty" : ""}">
-              <strong class="energy-orb-val">${combat.energy}/${combat.maxEnergy}</strong>
+          <div class="energy-orb-col">
+            ${
+              run.classId === "abyss_runecaster" || (player.runeCharge || 0) > 0
+                ? `<button
+                    type="button"
+                    class="cb-rune-dock-box buff-shape-btn kind-buff key-runeCharge ${(player.runeCharge || 0) > 0 ? "has-runes" : "is-empty"} ${(player.runeCharge || 0) >= 8 ? "is-high-runes" : ""}"
+                    data-buff-owner="${escapeAttr(player.name || "마법사")}"
+                    data-buff-kind="buff"
+                    data-buff-name="${escapeAttr(`룬 충전 (${player.runeCharge || 0})`)}"
+                    data-buff-desc="${escapeAttr(`현재 룬 ${player.runeCharge || 0}스택 보유 중. 룬 소모 및 [과충전] 카드에 소비해 주문을 증폭하거나 고코스트 비용을 할인합니다.`)}"
+                    data-buff-shape="diamond"
+                    data-buff-fill="#075985"
+                    data-buff-stroke="#7dd3fc"
+                    title="마법사 룬 충전 (${player.runeCharge || 0}) — 클릭하여 설명 보기"
+                  >
+                    <svg class="cb-rune-gem-svg" viewBox="0 0 28 28" aria-hidden="true">
+                      <polygon points="14,2 25,14 14,26 3,14" fill="#075985" stroke="#7dd3fc" stroke-width="2" />
+                      <polygon points="14,6 20,14 14,22 8,14" fill="#38bdf8" opacity="0.58" />
+                      <circle cx="14" cy="14" r="2.8" fill="#e0f2fe" />
+                    </svg>
+                    <span class="cb-rune-dock-lbl">룬</span>
+                    <strong class="cb-rune-dock-val">${player.runeCharge || 0}</strong>
+                  </button>`
+                : ""
+            }
+            <div class="energy-orb-wrap ${combat.energy === 0 ? "empty" : ""}" title="현재 행동력 ${combat.energy}/${combat.maxEnergy}">
+              <svg class="energy-flame-svg" viewBox="0 0 110 110" aria-hidden="true">
+                <defs>
+                  <radialGradient id="ef_glow" cx="50%" cy="56%" r="50%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.88" />
+                    <stop offset="55%" stop-color="#0284c7" stop-opacity="0.48" />
+                    <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="ef_flame" x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0%" stop-color="#0369a1" />
+                    <stop offset="55%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#e0f2fe" />
+                  </linearGradient>
+                </defs>
+                <circle cx="55" cy="58" r="50" fill="url(#ef_glow)" />
+                <!-- 조각된 푸른 영혼 불꽃 실루엣 -->
+                <path d="M22 66 Q12 44 28 32 Q24 44 34 38 Q40 16 55 4 Q66 20 64 34 Q78 24 84 40 Q96 46 88 68 Q82 92 55 96 Q28 92 22 66 Z" fill="url(#ef_flame)" opacity="0.85" />
+                <path d="M32 66 Q26 48 40 38 Q48 22 55 14 Q62 28 72 38 Q84 48 78 68 Q72 86 55 88 Q38 86 32 66 Z" fill="#bae6fd" opacity="0.55" />
+              </svg>
+              <div class="energy-orb ${combat.energy === 0 ? "empty" : ""}">
+                <strong class="energy-orb-val">${combat.energy}/${combat.maxEnergy}</strong>
+              </div>
             </div>
           </div>
           </div>

@@ -223,7 +223,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.11";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.12";
       }
     }
   }
@@ -2161,7 +2161,15 @@ function handleCombatUpdate() {
         return;
       }
       victoryTransitionCombat = null;
-      finalizeCombatVictory(wonCombat);
+      try {
+        finalizeCombatVictory(wonCombat);
+      } catch (err) {
+        console.error("[v1.12] finalizeCombatVictory error:", err);
+        app.combat = null;
+        app.combatContext = null;
+        app.screen = "dungeon";
+        render();
+      }
     }, delayMs);
     return;
   }
