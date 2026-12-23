@@ -83,8 +83,10 @@ import { showModal } from "./ui/modalView.js";
 import { showPatchNotesModal } from "./ui/patchNotesModal.js";
 import {
   showCardRewardModal,
-  showDeckViewerModal
+  showDeckViewerModal,
+  renderMerchantCardSlotHtml
 } from "./ui/cardRewardModal.js";
+import { fitCardsInContainer } from "./ui/cardTextFit.js";
 
 const app = {
   data: null,
@@ -221,7 +223,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.09";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.10";
       }
     }
   }
@@ -1359,6 +1361,30 @@ function handleInvAction(action) {
     }
   } else if (action === "drop") {
     removeItemFromGrid(fromGrid, item.uid);
+    const { uid: _u, x: _x, y: _y, rotated: _rot, ...cleanDrop } = item;
+    const droppedLootEntry = wrapLootEntry({ ...cleanDrop, revealed: true });
+    const targetCell =
+      (app.lootSession && app.lootSession.cell) ||
+      app.activeRoom ||
+      (app.run && app.run.map && app.run.map.grid && app.run.map.playerPos
+        ? app.run.map.grid[app.run.map.playerPos.r][app.run.map.playerPos.c]
+        : null);
+    if (targetCell && droppedLootEntry) {
+      if (!targetCell.lootContainer) {
+        targetCell.lootContainer = {
+          title: "🎁 내려둔 전리품",
+          subtitle: "버린 아이템은 이 방의 전리품칸에 보관되어 언제든 다시 주울 수 있습니다",
+          items: []
+        };
+      }
+      if (!Array.isArray(targetCell.lootContainer.items)) {
+        targetCell.lootContainer.items = [];
+      }
+      targetCell.lootContainer.items.push(droppedLootEntry);
+      if (!app.lootSession) {
+        pushRunLog(app.run, `🎁 [${item.name}]을(를) 현재 방 전리품칸으로 옮겼습니다.`);
+      }
+    }
     app.run.selectedInv = null;
     soundFx.playClick();
   }
@@ -1505,43 +1531,21 @@ function openDungeonMerchant(cell) {
   const removeCost = 30;
   const canRemove = !cell.cardRemoved && app.run.deckIds.length > 4 && totalGold >= removeCost;
 
+  const accent = (cls && cls.themeColor) || "#e3963e";
   const cardsHtml = cell.merchantOffers
-    .map((offer, idx) => {
-      const c = offer.card;
-      const rLabel = (RARITY_META[c.rarity] && RARITY_META[c.rarity].label) || "일반";
-      const canBuy = !offer.sold && totalGold >= offer.price;
-      return `
-        <div class="merchant-card-row ${offer.sold ? "sold" : ""}">
-          <div class="loot-row-info">
-            <div>
-              ${c.icon} <strong>${c.name}</strong>
-              <span class="draft-rarity-pill rarity-${c.rarity}" style="margin-left:4px;">${rLabel}</span>
-              <span class="badge">코스트 ${c.cost}</span>
-            </div>
-            <p class="muted" style="font-size:0.74rem;margin-top:3px;">${c.desc}</p>
-          </div>
-          <button
-            class="btn-primary"
-            style="flex-shrink:0;padding:6px 10px;font-size:0.76rem;"
-            data-buy-mcard="${idx}"
-            ${canBuy ? "" : "disabled"}
-          >
-            ${offer.sold ? "✔ 구매 완료" : `${offer.price}G 구매`}
-          </button>
-        </div>
-      `;
-    })
+    .map((offer, idx) => renderMerchantCardSlotHtml(offer, idx, accent, totalGold))
     .join("");
 
   showModal({
     title: `⚖️ 심연의 떠돌이 상인 (${cls.icon} ${cls.name} 전용 상품)`,
+    boxClass: "merchant-modal-box",
     bodyHtml: `
-      <p>
+      <p class="merchant-gold-banner">
         사용 가능 골드: <strong style="color:var(--accent-torch);">${totalGold}G</strong>
         <span class="muted">(탐험 ${app.run.goldEarned}G + 은신처 ${app.profile.gold}G)</span>
       </p>
-      <div class="merchant-card-list">${cardsHtml}</div>
-      ${!potFits ? '<p class="muted" style="color:#ff8585;margin-top:6px;font-size:0.76rem;">⚠️ 가방이 가득 차 물약은 구매할 수 없습니다.</p>' : ""}
+      <div class="merchant-card-stage" style="--draft-accent:${accent};">${cardsHtml}</div>
+      ${!potFits ? '<p class="muted" style="color:#ff8585;margin-top:6px;font-size:0.76rem;text-align:center;">⚠️ 가방이 가득 차 물약은 구매할 수 없습니다.</p>' : ""}
     `,
     actions: [
       {
@@ -1609,6 +1613,8 @@ function openDungeonMerchant(cell) {
       { label: "상점 떠나기", onClick: render }
     ],
     onMount: (bodyEl) => {
+      fitCardsInContainer(bodyEl);
+      requestAnimationFrame(() => fitCardsInContainer(bodyEl));
       bodyEl.querySelectorAll("[data-buy-mcard]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const offer = cell.merchantOffers[Number(btn.dataset.buyMcard)];

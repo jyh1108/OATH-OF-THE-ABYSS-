@@ -138,7 +138,7 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
           ${canRotate ? `<button data-inv-action="rotate">🔄 회전</button>` : ""}
           ${sel.zone === "bag" && selectedItem.safeAllowed ? `<button class="btn-portal" data-inv-action="to-safe">🔒 보관함</button>` : ""}
           ${sel.zone === "safe" ? `<button data-inv-action="to-bag">🎒 가방</button>` : ""}
-          <button class="btn-danger" data-inv-action="drop">버리기</button>
+          <button class="btn-danger" data-inv-action="drop" title="삭제되지 않고 현재 방 전리품칸에 보관됩니다">🎁 전리품으로 버리기</button>
         </div>
       `
           : ""

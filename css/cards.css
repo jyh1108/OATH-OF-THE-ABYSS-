@@ -5748,3 +5748,32 @@
 .cb-potion-btn.rarity-pot-rare      { border-color: #38bdf8 !important; box-shadow: 0 0 12px rgba(56, 189, 248, 0.40); }
 .cb-potion-btn.rarity-pot-epic      { border-color: #c084fc !important; box-shadow: 0 0 14px rgba(192, 132, 252, 0.48); }
 .cb-potion-btn.rarity-pot-legendary { border-color: #fb923c !important; box-shadow: 0 0 16px rgba(250, 204, 21, 0.55); }
+
+/* =========================================================
+   v1.10 카드 조준 정확 피해 프리뷰 배너 & 치명(처치) 강조
+   ========================================================= */
+.cb-drag-hint.kind-lethal {
+  background: linear-gradient(135deg, rgba(185, 28, 28, 0.97), rgba(107, 15, 26, 0.97));
+  border: 1.8px solid #fef08a;
+  color: #fef9c3;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.88), 0 0 18px rgba(250, 204, 21, 0.62);
+}
+
+.zoom-dmg-preview {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(127, 29, 29, 0.82);
+  border: 1px solid rgba(252, 165, 165, 0.62);
+  color: #fee2e2;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.zoom-dmg-preview.is-lethal {
+  background: linear-gradient(135deg, rgba(153, 27, 27, 0.92), rgba(120, 53, 15, 0.92));
+  border-color: #fde047;
+  color: #fef08a;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.42);
+}

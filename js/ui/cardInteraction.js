@@ -97,6 +97,17 @@ function renderZoomCardHtml(card, check, combat = null) {
         }
       </div>
 
+      ${(() => {
+        if (!check.ok || !combat || typeof combat.estimateCardDamagePreview !== "function") return "";
+        const est = combat.estimateCardDamagePreview(card, null);
+        if (!est || !est.primary) return "";
+        const p = est.primary;
+        const multiTag = p.hits > 1 ? ` (${p.hitDamages[0]}×${p.hits}타)` : "";
+        const blkTag = p.totalBlocked > 0 ? ` · 🛡️막힘 ${p.totalBlocked}` : "";
+        const killTag = p.lethal ? " · 💀처치!" : ` (${p.curHp}→${p.afterHp})`;
+        return `<div class="zoom-dmg-preview ${p.lethal ? "is-lethal" : ""}">💥 예상 피해: <strong>-${p.totalHpLoss}</strong>${multiTag}${blkTag}${killTag}</div>`;
+      })()}
+
       <div class="zoom-status-foot ${check.ok ? "ok" : "warn"}">
         ${check.ok ? targetKindText : `⚠️ ${check.reason}`}
       </div>
@@ -401,14 +412,38 @@ export function bindCombatCardInteractions({
           lastLockedOk = targetCheck.ok;
         }
         const te = combat.getEnemyByUid(enemyHit.uid);
-        const hpTag = te ? ` (${te.name} ${te.hp}/${te.maxHp})` : "";
-        showHint(
-          targetCheck.ok ? `⚔️ [${card.name}]${hpTag}` : `⚠️ ${targetCheck.reason}`,
-          targetCheck.ok ? "ready" : "warn",
-          enemyHit.cx,
-          enemyHit.cy - 22,
-          vpRect
-        );
+        let hintMsg = "";
+        let hintKind = targetCheck.ok ? "ready" : "warn";
+        if (!targetCheck.ok) {
+          hintMsg = `⚠️ ${targetCheck.reason}`;
+        } else {
+          const est = typeof combat.estimateCardDamagePreview === "function"
+            ? combat.estimateCardDamagePreview(card, enemyHit.uid)
+            : null;
+          const p = est && est.primary;
+          if (p) {
+            const hitDetail = p.hits > 1
+              ? (p.hitDamages.every((d) => d === p.hitDamages[0])
+                  ? `${p.hitDamages[0]}×${p.hits}`
+                  : p.hitDamages.join("+"))
+              : "";
+            const hitParen = hitDetail ? ` (${hitDetail}타)` : "";
+            const blkStr = p.totalBlocked > 0 ? ` · 🛡️막힘 ${p.totalBlocked}` : "";
+            const ocStr = p.overchargeTriggered ? " ⚡과충전" : "";
+            if (p.lethal) {
+              hintKind = "lethal";
+              hintMsg = `💀 [${card.name}]${ocStr} → -${p.totalHpLoss} 처치!${hitParen}${blkStr} (${p.curHp}→0)`;
+            } else if (p.totalHpLoss === 0 && p.totalBlocked > 0) {
+              hintMsg = `⚔️ [${card.name}]${ocStr} → 🛡️방어 막힘 ${p.totalBlocked} (체력 -0)`;
+            } else {
+              hintMsg = `⚔️ [${card.name}]${ocStr} → -${p.totalHpLoss} 피해${hitParen}${blkStr} (${p.curHp}→${p.afterHp})`;
+            }
+          } else {
+            const hpTag = te ? ` (${te.name} ${te.hp}/${te.maxHp})` : "";
+            hintMsg = `⚔️ [${card.name}]${hpTag}`;
+          }
+        }
+        showHint(hintMsg, hintKind, enemyHit.cx, enemyHit.cy - 22, vpRect);
       } else {
         if (reticleEl && lastReticleState !== "") {
           reticleEl.classList.add("hidden");
@@ -457,13 +492,29 @@ export function bindCombatCardInteractions({
       }
 
       if (isAboveDeck) {
-        showHint(
-          check.ok ? `✨ 놓아서 [${card.name}] 발동!` : `⚠️ ${check.reason}`,
-          check.ok ? "ready" : "warn",
-          clientX,
-          clientY - 20,
-          vpRect
-        );
+        let aoeMsg = check.ok ? `✨ 놓아서 [${card.name}] 발동!` : `⚠️ ${check.reason}`;
+        let aoeKind = check.ok ? "ready" : "warn";
+        if (check.ok && typeof combat.estimateCardDamagePreview === "function") {
+          const est = combat.estimateCardDamagePreview(card, null);
+          if (est && est.targets && est.targets.length > 0) {
+            const killCnt = est.targets.filter((t) => t.lethal).length;
+            if (est.targets.length === 1) {
+              const p = est.targets[0];
+              const blkStr = p.totalBlocked > 0 ? ` · 🛡️막힘 ${p.totalBlocked}` : "";
+              if (p.lethal) {
+                aoeKind = "lethal";
+                aoeMsg = `💀 [${card.name}] → -${p.totalHpLoss} 처치!${blkStr} (${p.curHp}→0)`;
+              } else {
+                aoeMsg = `💥 [${card.name}] → -${p.totalHpLoss} 피해${blkStr} (${p.curHp}→${p.afterHp})`;
+              }
+            } else {
+              const dmgs = est.targets.map((t) => (t.lethal ? `💀-${t.totalHpLoss}` : `-${t.totalHpLoss}`)).join(" / ");
+              if (killCnt > 0) aoeKind = "lethal";
+              aoeMsg = `💥 [${card.name}] (적 ${est.targets.length}명) → ${dmgs}`;
+            }
+          }
+        }
+        showHint(aoeMsg, aoeKind, clientX, clientY - 20, vpRect);
       } else {
         showHint(
           check.ok ? "⬆️ 전장 위로 드래그하여 사용" : `⚠️ ${check.reason}`,
@@ -665,6 +716,35 @@ export function bindCombatCardInteractions({
   });
 
   const bindEnemyTargetClick = (el, targetUid) => {
+    el.addEventListener("mouseenter", () => {
+      if (drag || selectedUid === null) return;
+      const card = combat.deck.hand.find((c) => c.uid === selectedUid);
+      if (!card || !isTargetedCard(card)) return;
+      const tCheck = combat.canPlayCard(card, targetUid);
+      const vpRect = viewport.getBoundingClientRect();
+      const fig = el.querySelector(".unit-figure-wrap") || el;
+      const fr = fig.getBoundingClientRect();
+      const cx = fr.left + fr.width * 0.5;
+      const cy = fr.top + fr.height * 0.48;
+      if (!tCheck.ok) {
+        showHint(`⚠️ ${tCheck.reason}`, "warn", cx, cy - 22, vpRect);
+        return;
+      }
+      const est = typeof combat.estimateCardDamagePreview === "function"
+        ? combat.estimateCardDamagePreview(card, targetUid)
+        : null;
+      const p = est && est.primary;
+      if (p) {
+        const blkStr = p.totalBlocked > 0 ? ` · 🛡️막힘 ${p.totalBlocked}` : "";
+        const msg = p.lethal
+          ? `💀 [${card.name}] → -${p.totalHpLoss} 처치!${blkStr} (${p.curHp}→0)`
+          : `⚔️ [${card.name}] → -${p.totalHpLoss} 피해${blkStr} (${p.curHp}→${p.afterHp})`;
+        showHint(msg, p.lethal ? "lethal" : "ready", cx, cy - 22, vpRect);
+      }
+    });
+    el.addEventListener("mouseleave", () => {
+      if (!drag && selectedUid !== null) showHint("");
+    });
     el.addEventListener("click", (e) => {
       if (e.target && e.target.closest && e.target.closest(".buff-shape-btn")) return;
       e.stopPropagation();

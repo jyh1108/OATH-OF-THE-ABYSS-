@@ -1,8 +1,8 @@
-export function showModal({ title, bodyHtml, actions, onMount }) {
+export function showModal({ title, bodyHtml, actions, onMount, boxClass = "" }) {
   const root = document.getElementById("modal-root");
   root.classList.remove("hidden");
   root.innerHTML = `
-    <div class="modal-box">
+    <div class="modal-box ${boxClass}">
       <h2 style="color: var(--accent-torch); margin-bottom: 10px;">${title}</h2>
       <div id="modal-body">${bodyHtml}</div>
       <div class="modal-actions" id="modal-actions"></div>

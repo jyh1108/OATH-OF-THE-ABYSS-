@@ -1500,6 +1500,496 @@ export class CombatSession {
     return { wallHit, extraDamage: extra };
   }
 
+  /**
+   * 카드 조준 시 실제 전투 공식과 동일한 비파괴(non-mutating) 예상 피해 시뮬레이터 (v1.10)
+   * - 완력/영력 · 힘 · 광폭 · 강타 · 은신 · 표식 · 무기 공명 · 과충전/룬 소모 · 방어 관통 · 적 갑주/항마 · 적 방어도 · 다단 연타 · 폭발 추가피해 모두 반영
+   */
+  estimateCardDamagePreview(card, targetUid = null) {
+    if (!card) return null;
+    const hasAnyDmg = Boolean(
+      card.damage ||
+      card.burnDetonateMult ||
+      card.burnDetonateAllMult ||
+      card.detonatePoisonAll ||
+      card.missingHpPctDamage
+    );
+    if (!hasAnyDmg) return null;
+
+    let target = this.getTargetEnemy(targetUid);
+    if ((card.minRange || card.maxRange) && !targetUid && target && !this.isEnemyInCardRange(card, target)) {
+      const inRange = this.getLivingEnemies().find((e) => this.isEnemyInCardRange(card, e));
+      if (inRange) target = inRange;
+    }
+
+    // 이동 / 배후 침투 시뮬레이션 (실제 상태 불변)
+    let simPlayerPos = this.player.pos;
+    let simIsBackstab = false;
+    let simMovedBefore = Boolean(this.movedThisTurn);
+    let simPlayerHp = this.player.hp;
+    let simPlayerBlock = this.player.block;
+    let simPlayerStrength = this.player.strength || 0;
+    let simPlayerRage = this.player.rage || 0;
+    let simSmiteTurns = this.player.smiteBuffTurns || 0;
+    let simSmiteBonus = this.player.smiteBuffBonus || 0;
+    let simRunes = this.player.runeCharge || 0;
+    let simSustainCount = this.sustainActionsThisCombat || 0;
+
+    const wr = this.weaponResonances || {};
+    if (card.hpCost) {
+      const effCostHp = wr.bloodAxe ? Math.max(1, card.hpCost - 1) : card.hpCost;
+      simPlayerHp = Math.max(1, simPlayerHp - effCostHp);
+      if (wr.bloodAxe) simPlayerRage = Math.min(this.player.maxRage || 8, simPlayerRage + 1);
+      if ((this.perkBonuses.selfHarmBlockBonus || 0) > 0) simPlayerBlock += this.perkBonuses.selfHarmBlockBonus;
+      if ((this.player.permSelfHarmBlock || 0) > 0) simPlayerBlock += this.player.permSelfHarmBlock;
+    }
+    if (card.moveSelf && target) {
+      const dir = target.pos >= simPlayerPos ? 1 : -1;
+      const step = card.moveSelf > 0 ? dir : -dir;
+      for (let i = 0; i < Math.abs(card.moveSelf); i++) {
+        const next = simPlayerPos + step;
+        if (next < 0 || next > this.maxTile) break;
+        if (this.enemies.some((e) => e.isAlive() && e.pos === next)) break;
+        simPlayerPos = next;
+      }
+      if (simPlayerPos !== this.player.pos) simMovedBefore = true;
+    }
+    if (card.flipBehind && target) {
+      const dir = target.pos >= simPlayerPos ? 1 : -1;
+      const behind = target.pos + dir;
+      if (behind >= 0 && behind <= this.maxTile && !this.enemies.some((e) => e.isAlive() && e.pos === behind)) {
+        simPlayerPos = behind;
+        simIsBackstab = true;
+        simMovedBefore = true;
+      }
+    }
+    if (card.block) {
+      simPlayerBlock += this.getCardEffectiveBlock(card);
+      simSustainCount += 1;
+    }
+    if (card.strength) simPlayerStrength += card.strength;
+    if (card.rageGain) simPlayerRage = Math.min(this.player.maxRage || 8, simPlayerRage + card.rageGain);
+    if (card.smiteTurns && card.smiteDamage) {
+      simSmiteTurns += card.smiteTurns + (wr.maceShield ? 1 : 0);
+      simSmiteBonus = Math.max(simSmiteBonus, card.smiteDamage);
+    }
+    if (card.runeGain && !card.overchargeRunes) {
+      simRunes += card.runeGain + (wr.arcaneStaff ? 1 : 0);
+    }
+
+    const simDist = (en) => Math.abs(simPlayerPos - en.pos);
+    const isAoeCard = Boolean(card.aoeAll || card.aoeRange);
+    const affectedEnemies = card.aoeAll
+      ? this.getLivingEnemies()
+      : card.aoeRange
+      ? this.getLivingEnemies().filter((e) => {
+          const r = this.getCardEffectiveRange(card);
+          const d = simDist(e);
+          return (!r.minRange || d >= r.minRange) && (!r.maxRange || d <= r.maxRange);
+        })
+      : target && target.isAlive()
+      ? [target]
+      : [];
+
+    if (affectedEnemies.length === 0) return null;
+
+    // 타격 수 및 과충전/룬/핵심퍽 시뮬레이션
+    let hits = Math.max(1, card.hits || 1);
+    const prevLowCostCount = this.lowCostPlayedThisTurn || 0;
+    const prevRangedAttacksTurn = this.rangedAttacksThisTurn || 0;
+    if (card.bonusHitsPerLowCost && prevLowCostCount > 0) {
+      hits += Math.min(card.maxBonusHits || 2, prevLowCostCount * card.bonusHitsPerLowCost);
+    }
+    if (card.bonusHitsIfMovedTurn && simMovedBefore) {
+      hits += card.bonusHitsIfMovedTurn;
+    }
+    if ((card.cost || 0) <= 1 && (this.player.extraLowCostHits || 0) > 0) {
+      hits += this.player.extraLowCostHits;
+    }
+    if (card.bonusHitsIfSmite && simSmiteTurns > 0) {
+      hits += card.bonusHitsIfSmite;
+    }
+    if (card.bonusHitsPerRangedTurn && prevRangedAttacksTurn > 0) {
+      hits += Math.min(card.maxBonusRangedHits || 2, prevRangedAttacksTurn * card.bonusHitsPerRangedTurn);
+    }
+    if (((card.maxRange || 0) >= 2 || card.aoeAll) && (this.player.nextRangedExtraHits || 0) > 0) {
+      hits += this.player.nextRangedExtraHits;
+    }
+
+    let extraRuneDmg = 0;
+    let overchargePerHitBonus = 0;
+    let overchargeIgnoreBlock = false;
+    let overchargeTriggered = false;
+    const runeMult = (wr.arcaneStaff ? 1.25 : 1.0) + ((this.perkBonuses.runeSpendDmgPct || 0) / 100);
+    const infiniteWellPierce = Boolean(
+      this.hasPerk("ks_mage_30_infinite_well") &&
+      (card.damageKind === "magic" || card.type === "skill") &&
+      simRunes >= 8
+    );
+
+    const effOcCost = this.getCardEffectiveOverchargeCost(card);
+    if (card.overchargeRunes && simRunes >= effOcCost) {
+      simRunes = Math.max(0, simRunes - effOcCost);
+      overchargeTriggered = true;
+      if (card.overchargeExtraHits) hits += card.overchargeExtraHits;
+      if (card.overchargeDamage) overchargePerHitBonus += Math.round(card.overchargeDamage * runeMult);
+      if (card.overchargeFlatBonus) extraRuneDmg += Math.round(card.overchargeFlatBonus * runeMult);
+      if (card.overchargeIgnoreBlock) overchargeIgnoreBlock = true;
+    }
+    if (card.consumeRunes && simRunes > 0) {
+      extraRuneDmg += Math.round(simRunes * card.consumeRunes * runeMult);
+      simRunes = 0;
+    }
+    if ((overchargeTriggered || (card.consumeRunes && extraRuneDmg > 0)) && (this.player.nextRuneAttackBonus || 0) > 0) {
+      extraRuneDmg += this.player.nextRuneAttackBonus;
+    }
+
+    const steelJudgeActive = Boolean(
+      this.hasPerk("ks_iron_30_steel_judge") && !this.steelJudgeUsedTurn && simPlayerBlock >= 15
+    );
+    if (steelJudgeActive) extraRuneDmg += 6;
+    const shadowSniperActive = Boolean(
+      this.hasPerk("ks_rogue_30_shadow_sniper") && !this.shadowSniperUsedTurn && ((card.maxRange || 0) >= 2 || Boolean(card.aoeAll))
+    );
+    const piercingEyeActive = Boolean(
+      this.hasPerk("ks_hunter_30_piercing_eye") &&
+      !this.piercingEyeUsedTurn &&
+      !isAoeCard &&
+      affectedEnemies.length === 1 &&
+      simDist(affectedEnemies[0]) >= 3
+    );
+    const rageUnleashedActive = Boolean(
+      this.hasPerk("ks_blood_30_rage_unleashed") && !this.rageUnleashedUsedTurn && simPlayerRage >= 6
+    );
+    if (rageUnleashedActive) extraRuneDmg += 5;
+    const wrathAvatarActive = Boolean(
+      this.hasPerk("ks_inq_30_wrath_avatar") && !this.wrathAvatarUsedTurn && simSmiteTurns > 0
+    );
+
+    const isMagicDmg = card.damageKind === "magic" || card.type === "skill";
+    const armorPenFrac = !isMagicDmg ? Math.min(0.6, (wr.armorPenPct || 0) / 100) : 0;
+
+    let simStealth = this.player.stealth || 0;
+    let simDoubleNext = Boolean(this.player.doubleNextAttack);
+    let simBonusNext = (this.player.bonusNextAttack || 0) + (card.hpCost && (this.player.permSelfHarmNextAtk || 0) > 0 ? this.player.permSelfHarmNextAtk : 0);
+    let simNextPct = this.player.nextAttackPctBonus || 0;
+    let simRelentlessUsed = Boolean(this.relentlessMarkUsedTurn);
+    let simPvpTurnDmg = this.pvpTurnDmgDealt || 0;
+
+    const results = [];
+
+    for (const en of affectedEnemies) {
+      if (!en.isAlive()) continue;
+      const dist = simDist(en);
+      let simHp = en.hp;
+      let simBlock = en.block || 0;
+      let simMark = (en.mark || 0) + (card.mark || 0);
+      let simWeak = (en.weak || 0) + (card.weak || 0) + (card.weakIfDistAtLeast && dist >= card.weakIfDistAtLeast ? 1 : 0);
+      let simPoison = en.poison || 0;
+      let simBurn = en.burn || 0;
+      let simBleed = en.bleed || 0;
+      const wasAlreadyPoisoned = simPoison > 0;
+
+      if (card.shatterEnemyBlock && simBlock > 0) simBlock = 0;
+      const isRangedCard = (card.maxRange || 0) >= 2 || Boolean(card.aoeAll) || dist >= 2;
+      const usedSiegeLoadHere = Boolean(isRangedCard && (this.player.siegeLoad || 0) > 0);
+      if (usedSiegeLoadHere && card.bonusIfSiegeLoadedShatter && simBlock > 0) simBlock = 0;
+
+      const baseResist = isMagicDmg ? en.wardRating : en.armorRating;
+      const effResist = isMagicDmg ? baseResist : Math.round(baseResist * (1 - armorPenFrac));
+      const execIgnore = Boolean(card.executeIgnoreBlockPct && simHp / Math.max(1, en.maxHp) <= card.executeIgnoreBlockPct);
+      const torchIgnoreBlock = Boolean(card.ignoreBlockIfTorchAtLeast && this.run.torch >= card.ignoreBlockIfTorchAtLeast);
+      const rageIgnoreBlock = Boolean(card.ignoreBlockIfRageAtLeast && simPlayerRage >= card.ignoreBlockIfRageAtLeast);
+      const effIgnoreBlock = Boolean(
+        card.ignoreBlock ||
+        torchIgnoreBlock ||
+        rageIgnoreBlock ||
+        usedSiegeLoadHere ||
+        execIgnore ||
+        overchargeIgnoreBlock ||
+        steelJudgeActive ||
+        shadowSniperActive ||
+        wrathAvatarActive ||
+        piercingEyeActive ||
+        rageUnleashedActive ||
+        infiniteWellPierce
+      );
+      const blockPenPct = effIgnoreBlock
+        ? 1
+        : !isMagicDmg && (wr.blunt || (wr.rapierCrossbow && wasAlreadyPoisoned) || (wr.heavyCrossbow && isRangedCard))
+        ? 0.5
+        : 0;
+
+      let totalMitDmg = 0;
+      let totalHpLoss = 0;
+      let totalBlocked = 0;
+      let lastReducedPct = 0;
+      const hitDamages = [];
+
+      const applySimHit = (rawFinalDmg, ignoreBlk, penPct) => {
+        if (rawFinalDmg <= 0) return { hpLoss: 0, blocked: 0 };
+        if (ignoreBlk) {
+          const loss = Math.min(simHp, rawFinalDmg);
+          simHp = Math.max(0, simHp - rawFinalDmg);
+          return { hpLoss: rawFinalDmg, actualLoss: loss, blocked: 0 };
+        }
+        let blocked = 0;
+        if (penPct > 0 && simBlock > 0) {
+          const blockable = Math.max(0, rawFinalDmg - Math.round(rawFinalDmg * penPct));
+          blocked = Math.min(simBlock, blockable);
+        } else {
+          blocked = Math.min(simBlock, rawFinalDmg);
+        }
+        simBlock = Math.max(0, simBlock - blocked);
+        const hpLoss = Math.max(0, rawFinalDmg - blocked);
+        simHp = Math.max(0, simHp - hpLoss);
+        return { hpLoss, blocked };
+      };
+
+      if (card.damage) {
+        for (let h = 0; h < hits && simHp > 0; h++) {
+          let dmg = card.damage || 0;
+          const wasStealth = simStealth > 0;
+          const wasMarked = simMark > 0;
+
+          if (simPlayerStrength > 0) dmg += simPlayerStrength * (card.strengthMult || 1);
+          if (simSmiteTurns > 0 && simSmiteBonus > 0) {
+            dmg += simSmiteBonus + (this.perkBonuses.smiteExtraDamage || 0);
+          }
+          if (simPlayerRage > 0) dmg += simPlayerRage * (card.rageMult || 1);
+          if (h === 0 && card.missingHpPctBonus) {
+            const missingPct = Math.max(0, 1 - simPlayerHp / Math.max(1, this.player.maxHp));
+            const steps = Math.floor(missingPct * 10);
+            const addM = Math.min(card.maxMissingHpBonus || 10, steps * card.missingHpPctBonus);
+            if (addM > 0) dmg += addM;
+          }
+          if (h === 0 && card.missingHpHalfBonus) {
+            const missingHp = Math.max(0, this.player.maxHp - simPlayerHp);
+            if (missingHp > 0) dmg += Math.round(missingHp * 0.5);
+          }
+          if (h === 0 && card.blockDamage && simPlayerBlock > 0) dmg += simPlayerBlock;
+          if (h === 0 && card.blockDamageMult && simPlayerBlock > 0) dmg += Math.round(simPlayerBlock * card.blockDamageMult);
+          if (h === 0 && card.thornsDamageMult && (this.player.thorns || 0) > 0) dmg += Math.round(this.player.thorns * card.thornsDamageMult);
+          if (h === 0 && card.bonusDamageIfWeak && simWeak > 0) dmg += card.bonusDamageIfWeak;
+          if (h === 0 && card.type === "attack" && (card.cost || 0) >= 2 && (this.player.heavyWindupBonus || 0) > 0) {
+            dmg += this.player.heavyWindupBonus;
+          }
+          if (wr.halberd && card.weaponTag === "halberd") dmg += 2;
+          if (wr.sword && card.weaponTag === "sword") {
+            if (card.swordPerHitBonus) dmg += card.swordPerHitBonus;
+            else if (h === 0) dmg += 2;
+          }
+          if (h === 0 && card.bonusDamageIfAdjacent && dist <= 1) dmg += card.bonusDamageIfAdjacent;
+          if (h === 0 && card.bonusDamageIfDistAtLeast && dist >= card.bonusDamageIfDistAtLeast) {
+            dmg += card.bonusDamageIfDistAmount || 4;
+          }
+          if (h === 0 && card.bleedDamageBonusMax && simBleed > 0) {
+            dmg += Math.min(card.bleedDamageBonusMax, simBleed);
+          }
+          if ((this.run.trainingAttackBonus || 0) > 0 && card.type === "attack") dmg += this.run.trainingAttackBonus;
+          if (this.hasInscription("insc_heavy_momentum") && card.type === "attack" && (card.cost || 0) >= 2) dmg += 3;
+          if (h === 0 && card.burnDamageBonus && simBurn > 0) dmg += simBurn;
+          if (h === 0 && card.bonusDamageIfTorchAtLeast && this.run.torch >= card.bonusDamageIfTorchAtLeast) {
+            dmg += card.bonusDamageIfTorchAmount || 3;
+          }
+          if (h === 0 && card.bonusDamagePerSustainAction && simSustainCount > 0) {
+            dmg += Math.min(card.maxSustainActionBonus || 10, simSustainCount * card.bonusDamagePerSustainAction);
+          }
+          if (h === 0 && extraRuneDmg > 0) dmg += extraRuneDmg;
+          if (overchargePerHitBonus > 0) dmg += overchargePerHitBonus;
+          if (simBonusNext > 0) {
+            dmg += simBonusNext;
+            simBonusNext = 0;
+          }
+          if (this.hideout.bonusAttackDamage > 0) dmg += this.hideout.bonusAttackDamage;
+          if (isMagicDmg) {
+            if ((this.equipStats.skillBonus || 0) > 0) dmg += this.equipStats.skillBonus;
+            if ((this.perkBonuses.magicDamageBonus || 0) > 0) dmg += this.perkBonuses.magicDamageBonus;
+          } else {
+            if ((this.equipStats.attackBonus || 0) > 0) dmg += this.equipStats.attackBonus;
+          }
+          if (wasStealth && card.stealthBonus) dmg += card.stealthBonus;
+          if (!wasStealth && simIsBackstab && card.backstabBonus) dmg += card.backstabBonus;
+          if (wasMarked && card.markBonus) dmg += card.markBonus;
+          if (wr.dualDaggers && card.type === "attack" && (card.cost || 0) <= 1) dmg += 1;
+          if (wr.rapierDagger && card.type === "attack" && dist >= 1 && dist <= 2) dmg += 1;
+          if (h === 0 && card.bonusDamagePerCardPlayedTurn) {
+            const priorCards = Math.max(0, this.cardsPlayedThisTurn || 0);
+            dmg += Math.min(card.maxCardPlayedBonus || 8, priorCards * card.bonusDamagePerCardPlayedTurn);
+          }
+          if (h === 0 && card.bonusDamageIfMovedTurn && this.movedThisTurn) dmg += card.bonusDamageIfMovedTurn;
+          if (wr.daggerCrossbow && (dist >= 2 || (card.maxRange || 0) >= 2)) dmg += 2;
+          if (wr.maceShield && card.type === "attack" && dist === 1) dmg += 3;
+          if (wr.daggerOrb && card.type === "attack" && dist >= 1 && dist <= 2) dmg += 2;
+          if (this.hasPerk("ks_mage_10_spellblade_tempo") && card.type === "attack" && dist >= 1 && dist <= 2) dmg += 2;
+          if (this.hasPerk("ks_mage_10_staff_flow") && isMagicDmg && dist >= 3) dmg += 3;
+          if (card.monsterBonus && this.isDungeonMonster(en)) dmg += card.monsterBonus;
+          const isRangedAtk = card.type === "attack" && (dist >= 2 || (card.maxRange || 0) >= 2 || Boolean(card.aoeAll));
+          const isSingleTargetCard = !card.aoeAll && !card.aoeRange;
+          if (isRangedAtk && (this.player.permRangedBonus || 0) > 0) dmg += this.player.permRangedBonus;
+          if (wr.bow && card.type === "attack" && (card.hits || 1) >= 2) dmg += 1;
+          if (h === 0 && wr.heavyCrossbow && isRangedAtk && isSingleTargetCard) dmg += 3;
+          if (h === 0 && wr.heavyCrossbow && wasMarked) dmg += 3;
+          if (isRangedAtk && (this.perkBonuses.rangedBonusDamage || 0) > 0) dmg += this.perkBonuses.rangedBonusDamage;
+          if (wasMarked && (this.perkBonuses.markBonusDamage || 0) > 0) dmg += this.perkBonuses.markBonusDamage;
+          if (h === 0 && isRangedAtk && (this.player.siegeLoad || 0) > 0) {
+            dmg += (wr.heavyCrossbow ? 10 : 8) + (this.perkBonuses.siegeLoadBonusDamage || 0);
+          }
+          if ((this.perkBonuses.heavyAttackBonus || 0) > 0 && card.type === "attack" && (card.cost || 0) >= 2) {
+            dmg += this.perkBonuses.heavyAttackBonus;
+          }
+          if (!this.player.isShield && (this.hasPerk("ks_iron_20_unshielded_frenzy") || this.hasPerk("ks_blood_10_berserk_rush"))) dmg += 2;
+          if (this.hasPerk("ks_iron_10_polearm") && dist >= 2) dmg += 3;
+          if (this.hasPerk("ks_rogue_10_backstab") && (simIsBackstab || wasStealth)) dmg += 4;
+          if ((this.perkBonuses.ambushBonusDamage || 0) > 0 && (simIsBackstab || wasStealth)) dmg += this.perkBonuses.ambushBonusDamage;
+          if ((this.perkBonuses.poisonBonusDamage || 0) > 0 && simPoison > 0) dmg += this.perkBonuses.poisonBonusDamage;
+          if ((this.perkBonuses.burnBonusDamage || 0) > 0 && simBurn > 0) dmg += this.perkBonuses.burnBonusDamage;
+          if (this.hasPerk("ks_rogue_10_dark_eyes") && this.run.torch <= 30) dmg += 3;
+          if (this.hasPerk("ks_hunter_10_deadeye") && dist >= 3) dmg += 4;
+          if (this.hasPerk("ks_blood_10_blood_tithe") && simPlayerHp / Math.max(1, this.player.maxHp) <= 0.6) dmg += 4;
+          if (wr.bloodAxe && card.type === "attack" && simPlayerHp / Math.max(1, this.player.maxHp) <= 0.6) dmg += 3;
+          if (card.bleedTargetBonus && simBleed > 0) dmg += card.bleedTargetBonus;
+          if ((this.perkBonuses.bleedBonusDamage || 0) > 0 && simBleed > 0) dmg += this.perkBonuses.bleedBonusDamage;
+          if (this.hasInscription("insc_blood_edge")) dmg += 2;
+
+          if (wasStealth) {
+            dmg = Math.round(dmg * 1.5);
+            simStealth = Math.max(0, simStealth - 1);
+          }
+          if (wasMarked) {
+            dmg = Math.round(dmg * 1.5);
+            if (!card.preserveMarkOnHit) {
+              if (this.hasPerk("ks_hunter_30_relentless_mark") && !simRelentlessUsed) {
+                simRelentlessUsed = true;
+              } else {
+                simMark = Math.max(0, simMark - 1);
+              }
+            }
+          }
+          if (wr.heavy2h && card.type === "attack" && (card.cost || 0) >= 2) dmg = Math.round(dmg * 1.25);
+          if (card.smiteMult && simSmiteTurns > 0) dmg = Math.round(dmg * card.smiteMult);
+          if (wr.holyStaff && isMagicDmg && this.isDungeonMonster(en)) dmg = Math.round(dmg * 1.35);
+          if (simDoubleNext) {
+            dmg *= 2;
+            simDoubleNext = false;
+          }
+          if (h === 0 && simNextPct > 0) {
+            dmg += Math.max(4, Math.round(dmg * simNextPct));
+            simNextPct = 0;
+          }
+          if ((this.player.weak || 0) > 0) dmg = Math.max(1, Math.round(dmg * 0.75));
+          if (this.isPvp) {
+            dmg = Math.max(1, Math.round(dmg * 0.6));
+            const cap = Math.round(en.maxHp * 0.45);
+            if (simPvpTurnDmg + dmg > cap) {
+              const normalPart = Math.max(0, cap - simPvpTurnDmg);
+              const excessPart = dmg - normalPart;
+              dmg = Math.max(1, normalPart + Math.round(excessPart * 0.4));
+            }
+          }
+
+          const mit = applyDamageReduction(dmg, effResist);
+          lastReducedPct = mit.reducedPct || 0;
+          const res = applySimHit(mit.finalDamage, effIgnoreBlock, blockPenPct);
+          if (this.isPvp) simPvpTurnDmg += res.hpLoss;
+          totalMitDmg += mit.finalDamage;
+          totalHpLoss += res.hpLoss;
+          totalBlocked += res.blocked;
+          hitDamages.push(mit.finalDamage);
+
+          // 매 타격 독·화상·출혈 부여 반영 (후속 폭발 시뮬레이션 정확도 향상)
+          const addP = (card.poison || 0) + (this.player.poisonCoat || 0) + (this.player.permPoisonCoat || 0) + (wr.rapierCrossbow ? 1 : 0);
+          if (addP > 0 && simHp > 0) simPoison += addP;
+          if (card.burn && simHp > 0) simBurn += card.burn + (this.hasPerk("ks_inq_10_sanctified_ash") ? 1 : 0);
+          if (h === 0 && card.bleed && simHp > 0) simBleed += card.bleed + (wr.bloodScythe ? 1 : 0);
+        }
+
+        // 공격 후 추가 방어 무시 피해 (출혈 폭발 · 신성 추가 · 성전사의 일격 · 독소 파열)
+        if (card.bleedBurstMax && simHp > 0 && simBleed > 0) {
+          let bDmg = Math.min(card.bleedBurstMax, simBleed);
+          if (this.isPvp) bDmg = Math.max(1, Math.round(bDmg * 0.6));
+          const r = applySimHit(bDmg, true, 1);
+          totalMitDmg += bDmg;
+          totalHpLoss += r.hpLoss;
+        }
+        if (card.holyBonusDamage && simHp > 0) {
+          let hEx = card.holyBonusDamage + (wr.maceShield ? 3 : 0);
+          if (this.isPvp) hEx = Math.max(1, Math.round(hEx * 0.6));
+          const r = applySimHit(hEx, true, 1);
+          totalMitDmg += hEx;
+          totalHpLoss += r.hpLoss;
+        }
+        if (this.hasPerk("ks_inq_10_crusader_blow") && simSmiteTurns > 0 && dist === 1 && simHp > 0) {
+          const cbEx = this.isPvp ? 2 : 3;
+          const r = applySimHit(cbEx, true, 1);
+          totalMitDmg += cbEx;
+          totalHpLoss += r.hpLoss;
+        }
+        if (card.detonatePoison && simHp > 0 && simPoison > 0) {
+          let pB = Math.round(simPoison * card.detonatePoison);
+          if (this.isPvp) pB = Math.max(1, Math.round(pB * 0.6));
+          const r = applySimHit(pB, true, 1);
+          totalMitDmg += pB;
+          totalHpLoss += r.hpLoss;
+        }
+      } else {
+        if (card.poison) simPoison += card.poison + (wr.rapierCrossbow ? 1 : 0);
+        if (card.burn) simBurn += card.burn + (this.hasPerk("ks_inq_10_sanctified_ash") ? 1 : 0);
+      }
+
+      if (card.doublePoisonAll || card.doublePoison) simPoison *= 2;
+      if (card.detonatePoisonAll && simHp > 0 && simPoison > 0) {
+        let pB = simPoison;
+        if (this.isPvp) pB = Math.max(1, Math.round(pB * 0.6));
+        const r = applySimHit(pB, true, 1);
+        totalMitDmg += pB;
+        totalHpLoss += r.hpLoss;
+      }
+      if (card.doubleBurn) simBurn *= 2;
+      if ((card.burnDetonateMult || card.burnDetonateAllMult) && simHp > 0 && simBurn > 0) {
+        const mult = card.burnDetonateMult || card.burnDetonateAllMult;
+        let bB = Math.max(1, Math.round(simBurn * mult));
+        if (this.isPvp) bB = Math.max(1, Math.round(bB * 0.6));
+        const r = applySimHit(bB, true, 1);
+        totalMitDmg += bB;
+        totalHpLoss += r.hpLoss;
+      }
+      if (card.missingHpPctDamage && simHp > 0) {
+        const missing = Math.max(0, this.player.maxHp - simPlayerHp);
+        let rawB = Math.min(card.maxDamage || 14, Math.max(card.minDamage || 5, Math.round(missing * card.missingHpPctDamage)));
+        if (this.isPvp) rawB = Math.max(1, Math.round(rawB * 0.6));
+        const r = applySimHit(rawB, true, 1);
+        totalMitDmg += rawB;
+        totalHpLoss += r.hpLoss;
+      }
+
+      results.push({
+        uid: en.uid,
+        name: en.name,
+        curHp: en.hp,
+        maxHp: en.maxHp,
+        curBlock: en.block || 0,
+        hits: hitDamages.length || 1,
+        hitDamages,
+        totalDmg: totalMitDmg,
+        totalHpLoss,
+        totalBlocked,
+        afterHp: simHp,
+        lethal: simHp <= 0,
+        ignoreBlock: effIgnoreBlock,
+        reducedPct: lastReducedPct,
+        isMagic: isMagicDmg,
+        overchargeTriggered
+      });
+    }
+
+    if (results.length === 0) return null;
+    return {
+      isAoe: isAoeCard,
+      primary: results[0],
+      targets: results
+    };
+  }
+
   calcPlayerDamage(card, targetEnemy, isBackstab = false, hitIdx = 0, extraRuneDmg = 0, perHitBonus = 0) {
     let dmg = card.damage || 0;
     const wasStealth = this.player.stealth > 0;

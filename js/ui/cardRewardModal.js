@@ -15,6 +15,60 @@ const TYPE_LABEL = {
   curse: "방해"
 };
 
+export function renderMerchantCardSlotHtml(offer, idx, accentColor, totalGold) {
+  const card = offer.card;
+  const rarity = card.rarity || "common";
+  const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "일반";
+  const rangeText = card.minRange ? `${card.minRange}~${card.maxRange}칸` : "전체";
+  const typeLabel = TYPE_LABEL[card.type] || "카드";
+  const isSold = Boolean(offer.sold);
+  const canAfford = !isSold && totalGold >= offer.price;
+  const btnText = isSold
+    ? "✔ 구매 완료"
+    : canAfford
+    ? `💰 ${offer.price}G 구매`
+    : `🔒 ${offer.price}G`;
+
+  return `
+    <div class="merchant-card-slot ${isSold ? "is-sold" : ""} ${!canAfford && !isSold ? "is-unaffordable" : ""}">
+      <button
+        type="button"
+        class="draft-card gothic-reward-card merchant-shop-card type-${card.type} rarity-${rarity} ${isSold ? "sold" : ""}"
+        style="--draft-accent:${accentColor};"
+        data-buy-mcard="${idx}"
+        ${canAfford ? "" : "disabled"}
+        title="${card.name} — ${offer.price}G"
+      >
+        <span class="reward-tier-shimmer" aria-hidden="true"></span>
+        <span class="reward-gem-cost">${card.cost}</span>
+        <span class="reward-top-gem">${renderCardRarityGemSvg(rarity)}</span>
+
+        <div class="reward-art-frame">
+          ${renderCardArtSvg(card)}
+        </div>
+
+        <div class="reward-name-ribbon">${card.name}</div>
+
+        <div class="reward-body-parchment">
+          <div class="reward-meta-line">${typeLabel} · <span class="reward-rarity-word rarity-${rarity}">${rLabel}</span> · ${rangeText}${card.exhaust ? " · 소멸" : ""}</div>
+          <p class="reward-desc-text">${card.desc}</p>
+        </div>
+
+        ${isSold ? `<div class="merchant-sold-stamp">SOLD</div>` : ""}
+      </button>
+
+      <button
+        type="button"
+        class="merchant-price-btn ${isSold ? "is-sold" : canAfford ? "is-buyable" : "is-locked"}"
+        data-buy-mcard="${idx}"
+        ${canAfford ? "" : "disabled"}
+      >
+        ${btnText}
+      </button>
+    </div>
+  `;
+}
+
 function renderDraftCardHtml(card, idx, accentColor, extraAttr = "") {
   const rarity = card.rarity || "common";
   const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "일반";

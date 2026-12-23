@@ -230,7 +230,7 @@ function renderLootFloatingInspectorHtml({ run, data, lootItems }) {
           ${canRotate ? `<button type="button" data-loot-inv-action="rotate">🔄 회전</button>` : ""}
           ${sel.zone === "bag" && item.safeAllowed ? `<button type="button" class="btn-portal" data-loot-inv-action="to-safe">🔒 보관함</button>` : ""}
           ${sel.zone === "safe" ? `<button type="button" data-loot-inv-action="to-bag">🎒 가방</button>` : ""}
-          <button type="button" class="btn-danger" data-loot-inv-action="drop">버리기</button>
+          <button type="button" class="btn-danger" data-loot-inv-action="drop" title="삭제하지 않고 왼쪽 전리품칸으로 이동">🎁 전리품칸으로</button>
         </div>
       </div>
     `;
@@ -345,6 +345,7 @@ export function renderLootScreen({
                   <div class="loot-card-head">
                     <strong class="rarity-${rarInfo.id}">${escapeHtml(it.name)}</strong>
                     <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
+                    ${(it.qty || 1) > 1 ? `<span class="badge" style="color:#fef08a;">×${it.qty}</span>` : ""}
                     ${it.kind === "equipment" && !canClassEquipItem(data.itemMap[it.id] || it, run.classId) ? `<span class="badge equip-class-locked" style="font-size:0.58rem;padding:1px 4px;">🚫 타직업</span>` : ""}
                   </div>
                   ${buildCompactItemStats(it, data)}

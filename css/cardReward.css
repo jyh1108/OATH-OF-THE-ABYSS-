@@ -801,3 +801,159 @@
   border-color: #fef08a !important;
   box-shadow: 0 22px 42px rgba(0, 0, 0, 0.95), 0 0 38px rgba(250, 204, 21, 0.95), 0 0 54px rgba(249, 115, 22, 0.7);
 }
+
+/* =========================================================
+   v1.10 던전 떠돌이 상인 — 실제 고딕 수집 카드 3장 진열 & 하단 골드 구매 버튼
+   ========================================================= */
+.modal-box.merchant-modal-box {
+  width: min(760px, 95vw) !important;
+  max-width: 95vw !important;
+  padding: clamp(10px, 1.8vh, 18px) clamp(12px, 2vw, 20px) !important;
+}
+
+.modal-box.merchant-modal-box h2 {
+  text-align: center;
+  font-size: clamp(0.92rem, 1.6vw, 1.16rem);
+  margin-bottom: 4px !important;
+}
+
+.merchant-gold-banner {
+  text-align: center;
+  font-size: clamp(0.72rem, 1.15vw, 0.84rem);
+  margin: 0;
+}
+
+.merchant-card-stage {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(12px, 2.4vw, 26px);
+  margin: clamp(10px, 1.8vh, 16px) 0 clamp(8px, 1.4vh, 14px);
+  padding: 6px 4px 2px;
+  width: 100%;
+  flex-wrap: nowrap;
+}
+
+.merchant-card-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+
+.merchant-shop-card {
+  height: clamp(210px, 42dvh, 268px);
+}
+
+.merchant-card-slot.is-sold .merchant-shop-card {
+  opacity: 0.45;
+  filter: grayscale(0.65);
+  cursor: default;
+  transform: none !important;
+}
+
+.merchant-card-slot.is-unaffordable .merchant-shop-card {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.merchant-card-slot.is-unaffordable .merchant-shop-card:hover {
+  transform: none;
+}
+
+.merchant-sold-stamp {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #fef08a;
+  background: rgba(8, 6, 14, 0.52);
+  border-radius: 10px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  z-index: 8;
+  pointer-events: none;
+}
+
+.merchant-price-btn {
+  width: 100%;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: clamp(0.7rem, 1.1vw, 0.8rem);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-align: center;
+  border: 1.5px solid #d4af62;
+  background: linear-gradient(180deg, #b88b3a 0%, #7d581c 100%);
+  color: #fffbeb;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.merchant-price-btn.is-buyable:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  border-color: #fef08a;
+}
+
+.merchant-price-btn.is-sold {
+  background: rgba(24, 34, 28, 0.88);
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #86efac;
+  cursor: default;
+}
+
+.merchant-price-btn.is-locked {
+  background: rgba(34, 24, 30, 0.85);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+  cursor: not-allowed;
+}
+
+.modal-box.merchant-modal-box .modal-actions {
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.modal-box.merchant-modal-box .modal-actions button {
+  padding: 6px 10px;
+  font-size: 0.74rem;
+}
+
+@media (max-height: 520px) {
+  .modal-box.merchant-modal-box {
+    padding: 7px 12px !important;
+    max-height: 95dvh;
+    overflow-y: auto;
+  }
+  .merchant-card-stage {
+    gap: clamp(10px, 2.2vw, 20px);
+    margin: 6px 0 6px;
+    padding: 4px 2px 0;
+  }
+  .merchant-card-slot {
+    gap: 4px;
+  }
+  .merchant-shop-card {
+    height: clamp(162px, 47dvh, 206px);
+    padding: 5px;
+    border-width: 2.2px;
+  }
+  .merchant-price-btn {
+    padding: 3px 6px;
+    font-size: 0.64rem;
+  }
+  .modal-box.merchant-modal-box .modal-actions {
+    margin-top: 5px;
+  }
+  .modal-box.merchant-modal-box .modal-actions button {
+    padding: 4px 8px;
+    font-size: 0.66rem;
+  }
+}
