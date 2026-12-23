@@ -50,14 +50,16 @@
       "facing": "left",
       "heightPct": 81,
       "offsetY": 0,
-      "alt": "해골 검사"
+      "alt": "해골 검사",
+      "attackSrc": "./assets/enemies/skeleton_swordsman_attack.png"
     },
     "crypt_archer": {
       "src": "./assets/enemies/crypt_archer.png",
       "facing": "left",
       "heightPct": 81,
       "offsetY": 0,
-      "alt": "묘지 해골 궁수"
+      "alt": "묘지 해골 궁수",
+      "attackSrc": "./assets/enemies/crypt_archer_attack.png"
     },
     "ghoul_stalker": {
       "src": "./assets/enemies/ghoul_stalker.png",
@@ -71,7 +73,8 @@
       "facing": "left",
       "heightPct": 88,
       "offsetY": 0,
-      "alt": "납골당 파수꾼"
+      "alt": "납골당 파수꾼",
+      "attackSrc": "./assets/enemies/bone_warden_attack.png"
     },
     "rival_rogue": {
       "src": "./assets/enemies/rival_rogue.png",
@@ -92,35 +95,40 @@
       "facing": "left",
       "heightPct": 58,
       "offsetY": 0,
-      "alt": "역병 지하쥐"
+      "alt": "역병 지하쥐",
+      "attackSrc": "./assets/enemies/crypt_rat_attack.png"
     },
     "skeleton_shieldbearer": {
       "src": "./assets/enemies/skeleton_shieldbearer.png",
       "facing": "left",
       "heightPct": 81,
       "offsetY": 0,
-      "alt": "해골 방패병"
+      "alt": "해골 방패병",
+      "attackSrc": "./assets/enemies/skeleton_shieldbearer_attack.png"
     },
     "crypt_acolyte": {
       "src": "./assets/enemies/crypt_acolyte.png",
       "facing": "left",
       "heightPct": 82,
       "offsetY": 0,
-      "alt": "폐허의 이단 사제"
+      "alt": "폐허의 이단 사제",
+      "attackSrc": "./assets/enemies/crypt_acolyte_attack.png"
     },
     "crypt_bat": {
       "src": "./assets/enemies/crypt_bat.png",
       "facing": "left",
       "heightPct": 72,
       "offsetY": -22,
-      "alt": "동굴 흡혈박쥐"
+      "alt": "동굴 흡혈박쥐",
+      "attackSrc": "./assets/enemies/crypt_bat_attack.png"
     },
     "fallen_paladin": {
       "src": "./assets/enemies/fallen_paladin.png",
       "facing": "left",
       "heightPct": 88,
       "offsetY": 0,
-      "alt": "타락한 예배당 기사"
+      "alt": "타락한 예배당 기사",
+      "attackSrc": "./assets/enemies/fallen_paladin_attack.png"
     },
     "zombie_king": {
       "src": "./assets/enemies/zombie_king.png",
