@@ -223,7 +223,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.10";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.11";
       }
     }
   }
@@ -283,12 +283,14 @@ function renderTopStatus() {
         app.auth = null;
         app.account = null;
         app.profile = null;
+        clearPendingVictoryTransition();
         app.screen = "login";
         render();
       });
     }
   } else if (mode === "run") {
     topStatusEl.querySelector("#btn-top-map").addEventListener("click", () => {
+      if (victoryTransitionCombat) return;
       soundFx.playClick();
       app.inventoryOpen = false;
       app.mapOpen = !app.mapOpen;
@@ -298,6 +300,7 @@ function renderTopStatus() {
     const deckBtn = topStatusEl.querySelector("#btn-top-deck");
     if (deckBtn) {
       deckBtn.addEventListener("click", () => {
+        if (victoryTransitionCombat) return;
         soundFx.playClick();
         app.mapOpen = false;
         renderMap();
@@ -305,6 +308,7 @@ function renderTopStatus() {
       });
     }
     topStatusEl.querySelector("#btn-top-inventory").addEventListener("click", () => {
+      if (victoryTransitionCombat) return;
       app.mapOpen = false;
       app.inventoryOpen = !app.inventoryOpen;
       renderMap();
@@ -1951,8 +1955,30 @@ function retreatToPreviousRoom() {
 }
 
 let combatStartSeq = 0;
+let victoryTransitionTimer = null;
+let victoryTransitionCombat = null;
+
+function clearPendingVictoryTransition() {
+  if (victoryTransitionTimer !== null) {
+    clearTimeout(victoryTransitionTimer);
+    victoryTransitionTimer = null;
+  }
+  victoryTransitionCombat = null;
+}
+
+function getVictoryOutroDelayMs(combat) {
+  const hasBoss = Boolean(combat && Array.isArray(combat.enemies) && combat.enemies.some((e) => e && e.isBoss));
+  const lastFx = combat && combat.lastFx;
+  const isEnemyTurnKill = Boolean(lastFx && lastFx.actor === "enemy");
+  // 공격 모션 + VFX 타격(~480ms) + 적 쓰러짐 애니메이션(760~960ms) + 쓰러진 뒤 ~2초(2000ms) 여유 후 보상 출력
+  const killDelayMs = isEnemyTurnKill ? 220 : hasBoss ? 500 : 450;
+  const collapseMs = hasBoss ? 960 : 760;
+  const postCollapseWaitMs = 2000;
+  return killDelayMs + collapseMs + postCollapseWaitMs;
+}
 
 function startCombat(enemyDefsOrDef, context = null) {
+  clearPendingVictoryTransition();
   const mySeq = ++combatStartSeq;
   const enemyDefs = Array.isArray(enemyDefsOrDef) ? enemyDefsOrDef : [enemyDefsOrDef];
   app.inventoryOpen = false;
@@ -1970,6 +1996,119 @@ function startCombat(enemyDefsOrDef, context = null) {
     app.screen = "combat";
     render();
   });
+}
+
+function finalizeCombatVictory(wonCombat) {
+  if (!wonCombat || !app.run) return;
+  const enemyDefs = (wonCombat.enemyDefs && wonCombat.enemyDefs.length)
+    ? wonCombat.enemyDefs
+    : [wonCombat.enemyDef];
+  const primaryDef = wonCombat.enemyDef || enemyDefs[0];
+  const hasElite = enemyDefs.some((d) => d && d.isElite);
+  const hasBoss = enemyDefs.some((d) => d && d.isBoss);
+  const totalKills = enemyDefs.length;
+  const eliteKills = enemyDefs.filter((d) => d && d.isElite).length;
+  const totalRewardGold = enemyDefs.reduce((s, d) => s + ((d && d.rewardGold) || 20), 0);
+
+  recordQuestEvent(app.profile, "kill", totalKills);
+  if (eliteKills > 0) recordQuestEvent(app.profile, "eliteKill", eliteKills);
+  const combatXp = calcCombatVictoryXp(enemyDefs, app.run.floor, app.run.mode);
+  const xpRes = grantCharacterXp(app.profile, combatXp, app.data);
+  saveProfile(app.profile);
+  const xpLogTag = xpRes.leveledUp
+    ? ` · ✨ +${xpRes.gainedXp} XP (🎉 Lv.${xpRes.afterLevel} 달성!)`
+    : xpRes.gainedXp > 0
+    ? ` · ✨ +${xpRes.gainedXp} XP`
+    : "";
+
+  const roomCell = (app.combatContext && app.combatContext.cell) || app.activeRoom;
+  const wasTreasureGuard = Boolean(app.combatContext && app.combatContext.isTreasureGuard);
+  if (roomCell) {
+    roomCell.cleared = true;
+    if (wasTreasureGuard) roomCell.chestGuarded = false;
+  }
+
+  app.run.goldEarned += totalRewardGold;
+  const defeatLabel =
+    enemyDefs.length > 1
+      ? `${primaryDef.name} 외 ${enemyDefs.length - 1}마리`
+      : primaryDef.name;
+
+  pushRunLog(
+    app.run,
+    `${defeatLabel} 처치! +${totalRewardGold}G${xpLogTag}.${wasTreasureGuard ? " 이제 보물상자를 열 수 있습니다!" : ""}`
+  );
+
+  // 처치 전리품을 방에 영구 저장 (안 먹고 돌아가도 방에 [🎁 전리품]으로 유지)
+  const combatLootItems = rollCombatLootBundle({
+    data: app.data,
+    enemyDefs,
+    floor: app.run.floor,
+    classId: app.run.classId,
+    mode: app.run.mode
+  });
+  if (roomCell) {
+    const prevItems = (roomCell.lootContainer && Array.isArray(roomCell.lootContainer.items))
+      ? roomCell.lootContainer.items
+      : [];
+    roomCell.lootContainer = {
+      title: `🏆 전투 전리품 (${defeatLabel})`,
+      subtitle: `처치 보상 +${totalRewardGold}G · 등급이 높을수록 수색 시간이 길어집니다`,
+      items: [...prevItems, ...combatLootItems]
+    };
+  }
+
+  app.combat = null;
+  app.combatContext = null;
+  app.screen = "dungeon";
+  render();
+
+  const cls = app.data.classMap[app.run.classId] || app.data.classes[0];
+  const choices = rollClassCardChoices({
+    classId: app.run.classId,
+    data: app.data,
+    count: 3,
+    floor: app.run.floor,
+    isElite: hasElite,
+    isBoss: hasBoss
+  });
+
+  const openPostCombatLoot = (cardSummaryHtml) => {
+    const chestNotice = wasTreasureGuard
+      ? `<p style="margin-top:4px;color:#fde68a;">🧰 보물상자 수호 몬스터를 처치했습니다! 전리품 확인 후 <strong>[🧰 보물상자 열기]</strong> 버튼으로 상자를 열 수 있습니다.</p>`
+      : "";
+    if (roomCell && roomCell.lootContainer) {
+      openLootScreenForCell(roomCell, {
+        extraHtml: `<p>획득 골드: <strong>+${totalRewardGold}G</strong>${cardSummaryHtml}</p>${chestNotice}`
+      });
+    } else {
+      render();
+    }
+  };
+
+  if (choices.length > 0) {
+    showCardRewardModal({
+      classDef: cls,
+      choices,
+      enemyName: defeatLabel,
+      isElite: hasElite,
+      isBoss: hasBoss,
+      skipGold: 10,
+      onPick: (card) => {
+        app.run.deckIds.push(card.id);
+        app.run.draftedCardIds.push(card.id);
+        renderTopStatus();
+        openPostCombatLoot(` · 🃏 <strong>${card.icon} ${card.name}</strong> 덱 합류!`);
+      },
+      onSkip: (bonusG) => {
+        app.run.goldEarned += bonusG;
+        renderTopStatus();
+        openPostCombatLoot(` · 카드 건너뛰기 (+${bonusG}G)`);
+      }
+    });
+  } else {
+    openPostCombatLoot("");
+  }
 }
 
 function handleCombatUpdate() {
@@ -2004,115 +2143,26 @@ function handleCombatUpdate() {
   }
 
   if (app.combat.status === "victory") {
-    const enemyDefs = (app.combat.enemyDefs && app.combat.enemyDefs.length)
-      ? app.combat.enemyDefs
-      : [app.combat.enemyDef];
-    const primaryDef = app.combat.enemyDef || enemyDefs[0];
-    const hasElite = enemyDefs.some((d) => d && d.isElite);
-    const hasBoss = enemyDefs.some((d) => d && d.isBoss);
-    const totalKills = enemyDefs.length;
-    const eliteKills = enemyDefs.filter((d) => d && d.isElite).length;
-    const totalRewardGold = enemyDefs.reduce((s, d) => s + ((d && d.rewardGold) || 20), 0);
+    const wonCombat = app.combat;
+    if (victoryTransitionCombat === wonCombat) return;
+    victoryTransitionCombat = wonCombat;
+    app.inventoryOpen = false;
+    app.mapOpen = false;
 
-    recordQuestEvent(app.profile, "kill", totalKills);
-    if (eliteKills > 0) recordQuestEvent(app.profile, "eliteKill", eliteKills);
-    const combatXp = calcCombatVictoryXp(enemyDefs, app.run.floor, app.run.mode);
-    const xpRes = grantCharacterXp(app.profile, combatXp, app.data);
-    saveProfile(app.profile);
-    const xpLogTag = xpRes.leveledUp
-      ? ` · ✨ +${xpRes.gainedXp} XP (🎉 Lv.${xpRes.afterLevel} 달성!)`
-      : xpRes.gainedXp > 0
-      ? ` · ✨ +${xpRes.gainedXp} XP`
-      : "";
-
-    const roomCell = (app.combatContext && app.combatContext.cell) || app.activeRoom;
-    const wasTreasureGuard = Boolean(app.combatContext && app.combatContext.isTreasureGuard);
-    if (roomCell) {
-      roomCell.cleared = true;
-      if (wasTreasureGuard) roomCell.chestGuarded = false;
-    }
-
-    app.run.goldEarned += totalRewardGold;
-    const defeatLabel =
-      enemyDefs.length > 1
-        ? `${primaryDef.name} 외 ${enemyDefs.length - 1}마리`
-        : primaryDef.name;
-
-    pushRunLog(
-      app.run,
-      `${defeatLabel} 처치! +${totalRewardGold}G${xpLogTag}.${wasTreasureGuard ? " 이제 보물상자를 열 수 있습니다!" : ""}`
-    );
-
-    // 처치 전리품을 방에 영구 저장 (안 먹고 돌아가도 방에 [🎁 전리품]으로 유지)
-    const combatLootItems = rollCombatLootBundle({
-      data: app.data,
-      enemyDefs,
-      floor: app.run.floor,
-      classId: app.run.classId,
-      mode: app.run.mode
-    });
-    if (roomCell) {
-      const prevItems = (roomCell.lootContainer && Array.isArray(roomCell.lootContainer.items))
-        ? roomCell.lootContainer.items
-        : [];
-      roomCell.lootContainer = {
-        title: `🏆 전투 전리품 (${defeatLabel})`,
-        subtitle: `처치 보상 +${totalRewardGold}G · 등급이 높을수록 수색 시간이 길어집니다`,
-        items: [...prevItems, ...combatLootItems]
-      };
-    }
-
-    app.combat = null;
-    app.combatContext = null;
-    app.screen = "dungeon";
+    // 1) 마지막 공격 모션 · VFX · 적 쓰러짐 연출을 전투 화면에서 그대로 재생
     render();
 
-    const cls = app.data.classMap[app.run.classId] || app.data.classes[0];
-    const choices = rollClassCardChoices({
-      classId: app.run.classId,
-      data: app.data,
-      count: 3,
-      floor: app.run.floor,
-      isElite: hasElite,
-      isBoss: hasBoss
-    });
-
-    const openPostCombatLoot = (cardSummaryHtml) => {
-      const chestNotice = wasTreasureGuard
-        ? `<p style="margin-top:4px;color:#fde68a;">🧰 보물상자 수호 몬스터를 처치했습니다! 전리품 확인 후 <strong>[🧰 보물상자 열기]</strong> 버튼으로 상자를 열 수 있습니다.</p>`
-        : "";
-      if (roomCell && roomCell.lootContainer) {
-        openLootScreenForCell(roomCell, {
-          extraHtml: `<p>획득 골드: <strong>+${totalRewardGold}G</strong>${cardSummaryHtml}</p>${chestNotice}`
-        });
-      } else {
-        render();
+    // 2) 모션/이펙트 + 적 쓰러짐 완료 후 약 2초 뒤 보상 모달 & 전리품 출력
+    const delayMs = getVictoryOutroDelayMs(wonCombat);
+    victoryTransitionTimer = setTimeout(() => {
+      victoryTransitionTimer = null;
+      if (app.combat !== wonCombat || app.screen !== "combat") {
+        victoryTransitionCombat = null;
+        return;
       }
-    };
-
-    if (choices.length > 0) {
-      showCardRewardModal({
-        classDef: cls,
-        choices,
-        enemyName: defeatLabel,
-        isElite: hasElite,
-        isBoss: hasBoss,
-        skipGold: 10,
-        onPick: (card) => {
-          app.run.deckIds.push(card.id);
-          app.run.draftedCardIds.push(card.id);
-          renderTopStatus();
-          openPostCombatLoot(` · 🃏 <strong>${card.icon} ${card.name}</strong> 덱 합류!`);
-        },
-        onSkip: (bonusG) => {
-          app.run.goldEarned += bonusG;
-          renderTopStatus();
-          openPostCombatLoot(` · 카드 건너뛰기 (+${bonusG}G)`);
-        }
-      });
-    } else {
-      openPostCombatLoot("");
-    }
+      victoryTransitionCombat = null;
+      finalizeCombatVictory(wonCombat);
+    }, delayMs);
     return;
   }
 

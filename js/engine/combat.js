@@ -4082,15 +4082,23 @@ export class CombatSession {
       this.holyActionsThisCombat += 1;
     }
     const enemyFx = {};
+    const skillKills = [];
     if (target && enemyHpDelta > 0) {
       enemyFx[target.uid] = { hit: true, popup: `-${enemyHpDelta}` };
+    }
+    if (target && !target.isAlive()) {
+      skillKills.push({ uid: target.uid, tile: target.pos, isBoss: Boolean(target.isBoss) });
     }
 
     this.recordFx({
       actor: "player",
+      tempo: "heavy",
+      vfxKind: enemyHpDelta > 0 ? "arcane" : playerHealDelta > 0 ? "heal" : playerBlkGain > 0 ? "block" : "buff",
+      playerMotion: enemyHpDelta > 0 ? "melee_heavy" : "cast",
       playerLunge: enemyHpDelta > 0,
       enemyHit: enemyHpDelta > 0,
       enemyPopup: enemyHpDelta > 0 ? `-${enemyHpDelta}` : "",
+      fxKills: skillKills,
       enemyFx,
       playerPopup: playerHealDelta > 0 ? `+${playerHealDelta}` : playerBlkGain > 0 ? `🛡️+${playerBlkGain}` : "",
       playerPopupKind: playerHealDelta > 0 ? "heal" : "block"

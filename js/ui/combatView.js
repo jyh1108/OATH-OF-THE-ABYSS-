@@ -21,6 +21,7 @@ let prevHandUids = new Set();
 let lastPlayedFxSeq = 0;
 let logDrawerOpen = false;
 let tileInspectedUidMap = new Map();
+let victoryDyingUids = new Set();
 
 export function detachCombatListeners() {
   clearCombatFxTimers(true);
@@ -720,13 +721,15 @@ export function renderCombat({
     lastPlayedFxSeq = 0;
     logDrawerOpen = false;
     tileInspectedUidMap.clear();
+    victoryDyingUids = new Set();
     clearCombatFxTimers(true);
   }
 
   const { player, run, data } = combat;
   const livingEnemies = combat.getLivingEnemies();
+  const isVictoryOutro = combat.status === "victory";
+  const isCombatLocked = combat.status !== "ongoing";
   const primaryTarget = combat.getTargetEnemy();
-  const isMultiEnemy = livingEnemies.length > 1;
   const floorDef = data.floors[run.floor - 1] || data.floors[0];
   const roomPos = run.map && run.map.playerPos ? run.map.playerPos : { r: 0, c: 0 };
   const roomCell =
@@ -750,7 +753,29 @@ export function renderCombat({
     lastPlayedFxSeq = fx.seq;
   }
 
-  const playerFacesLeft = primaryTarget ? player.pos > primaryTarget.pos : false;
+  // 방금 처치된 적(fx.fxKills)도 타격 이펙트와 쓰러지는 모션을 볼 수 있도록 무대에 잠시 유지 (v1.11)
+  const freshKillUids = new Set(
+    (fx && Array.isArray(fx.fxKills) ? fx.fxKills : [])
+      .map((k) => k && k.uid)
+      .filter(Boolean)
+  );
+  if (isVictoryOutro) {
+    freshKillUids.forEach((uid) => victoryDyingUids.add(uid));
+    if (victoryDyingUids.size === 0 && combat.lastFx && Array.isArray(combat.lastFx.fxKills)) {
+      combat.lastFx.fxKills.forEach((k) => { if (k && k.uid) victoryDyingUids.add(k.uid); });
+    }
+    if (victoryDyingUids.size === 0 && combat.enemies && combat.enemies.length > 0) {
+      combat.enemies.forEach((en) => victoryDyingUids.add(en.uid));
+    }
+  }
+  const activeDyingUids = isVictoryOutro ? victoryDyingUids : freshKillUids;
+  const stageEnemies = (combat.enemies || []).filter((e) => e.isAlive() || activeDyingUids.has(e.uid));
+  const isMultiEnemy = stageEnemies.length > 1;
+  const hasBossInCombat = (combat.enemies || []).some((e) => e && e.isBoss);
+  const faceRefEnemy = livingEnemies.length > 0
+    ? primaryTarget
+    : stageEnemies[0] || primaryTarget;
+  const playerFacesLeft = faceRefEnemy ? player.pos > faceRefEnemy.pos : false;
   const pHpPct = Math.max(0, Math.min(100, Math.round((player.hp / Math.max(1, player.maxHp)) * 100)));
 
   const fleeChance = combat.getFleeChance();
@@ -773,7 +798,7 @@ export function renderCombat({
       : `전투 개시! 카드를 꾹 눌러 확대 · 위로 드래그하여 사용`);
 
   root.innerHTML = `
-    <div class="combat-viewport fullbleed-combat ${isCombatIntro ? "is-combat-intro" : ""} ${darkWarn ? "dark-mode" : ""} ${livingEnemies.length >= 3 ? "multi-pack-3" : isMultiEnemy ? "multi-pack-2" : ""}">
+    <div class="combat-viewport fullbleed-combat ${isCombatIntro ? "is-combat-intro" : ""} ${isVictoryOutro ? "is-combat-victory-outro" : ""} ${darkWarn ? "dark-mode" : ""} ${stageEnemies.length >= 3 ? "multi-pack-3" : isMultiEnemy ? "multi-pack-2" : ""}">
       <!-- 풀블리드 다크 판타지 지하 아레나 배경 (하단 카드 손패 뒤까지 100% 확장) -->
       ${renderCombatArenaBg(run.floor, run.torch, data, currentRoomInfo)}
 
@@ -845,6 +870,14 @@ export function renderCombat({
             ? `<div class="cb-intro-banner" aria-hidden="true"><span>⚔️ ${encounterHeadline}</span></div>`
             : ""
         }
+        ${
+          isVictoryOutro
+            ? `<div id="cb-victory-banner" class="cb-victory-banner ${hasBossInCombat ? "is-boss-victory" : ""} hidden" aria-live="polite">
+                <strong>${hasBossInCombat ? "👑 보스 토벌!" : "🏆 전투 승리!"}</strong>
+                <span>전리품을 확인하는 중...</span>
+              </div>`
+            : ""
+        }
 
         <div class="cb-log-drawer ${logDrawerOpen ? "" : "hidden"}" id="cb-log-drawer">
           <div class="cb-log-drawer-head">
@@ -860,7 +893,7 @@ export function renderCombat({
           ${[0, 1, 2, 3, 4, 5]
             .map((tileIdx) => {
               const isPlayer = player.pos === tileIdx;
-              const enemiesAtTile = livingEnemies.filter((e) => e.pos === tileIdx);
+              const enemiesAtTile = stageEnemies.filter((e) => e.pos === tileIdx);
               const isStackedTile = enemiesAtTile.length >= 2;
               const isWall = tileIdx === 0 || tileIdx === 5;
 
@@ -907,29 +940,31 @@ export function renderCombat({
                 `;
               } else if (enemiesAtTile.length === 1) {
                 const e = enemiesAtTile[0];
+                const isDying = !e.isAlive();
                 const eIntent = combat.getEnemyIntent(e);
                 const eFacesRight = e.pos < player.pos;
-                const eHpPct = Math.max(0, Math.min(100, Math.round((e.hp / Math.max(1, e.maxHp)) * 100)));
+                const eHpPct = isDying ? 0 : Math.max(0, Math.min(100, Math.round((e.hp / Math.max(1, e.maxHp)) * 100)));
                 const eFx = (fx && fx.enemyFx && fx.enemyFx[e.uid]) || null;
                 const lungeCls = "";
                 const hasRichHits = Boolean(fx && fx.actor === "player" && Array.isArray(fx.fxHits) && fx.fxHits.length > 0);
                 const hitCls = eFx && eFx.hit ? (fx && fx.tempo === "fast" ? "fx-hit-fast" : "fx-hit-heavy") : "";
-                const isSelectedTarget = primaryTarget && primaryTarget.uid === e.uid;
+                const isSelectedTarget = !isDying && primaryTarget && primaryTarget.uid === e.uid;
+                const dyingCls = isDying ? `is-enemy-dying-target ${e.isBoss ? "is-boss-dying-target" : ""}` : "";
 
                 unitHtml = `
                   <div
-                    style="--enemy-enter-delay:${(0.22 + livingEnemies.indexOf(e) * 0.08).toFixed(2)}s;" class="stage-unit enemy-unit ${lungeCls} ${hitCls} ${isSelectedTarget && isMultiEnemy ? "is-target-selected" : ""}"
+                    style="--enemy-enter-delay:${(0.22 + Math.max(0, stageEnemies.indexOf(e)) * 0.08).toFixed(2)}s;" class="stage-unit enemy-unit ${lungeCls} ${hitCls} ${dyingCls} ${isSelectedTarget && isMultiEnemy ? "is-target-selected" : ""}"
                     data-enemy-uid="${e.uid}"
                     data-enemy-tile="${tileIdx}"
-                    title="${isMultiEnemy ? "클릭하여 주 표적 지정" : e.name}"
+                    title="${isDying ? `${e.name} 쓰러짐` : isMultiEnemy ? "클릭하여 주 표적 지정" : e.name}"
                   >
-                    ${renderOverheadStatusShapes(e, false, false)}
+                    ${isDying ? "" : renderOverheadStatusShapes(e, false, false)}
                     ${
                       isSelectedTarget && isMultiEnemy
                         ? `<span class="enemy-target-tag">🎯 표적</span>`
                         : ""
                     }
-                    ${renderIntentOverhead(eIntent, e, intentVisible)}
+                    ${isDying ? "" : renderIntentOverhead(eIntent, e, intentVisible)}
                     ${
                       eFx && eFx.popup && !hasRichHits
                         ? `<div class="float-popup kind-dmg">${eFx.popup}</div>`
@@ -961,30 +996,32 @@ export function renderCombat({
 
                 const spritesHtml = enemiesAtTile
                   .map((e, sIdx) => {
+                    const isDying = !e.isAlive();
                     const eIntent = combat.getEnemyIntent(e);
                     const eFacesRight = e.pos < player.pos;
                     const eFx = (fx && fx.enemyFx && fx.enemyFx[e.uid]) || null;
                     const lungeCls = "";
                     const hasRichHits = Boolean(fx && fx.actor === "player" && Array.isArray(fx.fxHits) && fx.fxHits.length > 0);
                     const hitCls = eFx && eFx.hit ? (fx && fx.tempo === "fast" ? "fx-hit-fast" : "fx-hit-heavy") : "";
-                    const isSelectedTarget = primaryTarget && primaryTarget.uid === e.uid;
+                    const isSelectedTarget = !isDying && primaryTarget && primaryTarget.uid === e.uid;
                     const isActiveView = activeEnemy && activeEnemy.uid === e.uid;
+                    const dyingCls = isDying ? `is-enemy-dying-target ${e.isBoss ? "is-boss-dying-target" : ""}` : "";
 
                     return `
                       <div class="cluster-slot-anchor cluster-pos-${sIdx} ${isActiveView ? "is-front-target" : ""}">
                         <div
-                          style="--enemy-enter-delay:${(0.22 + livingEnemies.indexOf(e) * 0.08).toFixed(2)}s;" class="stage-unit enemy-unit in-cluster ${lungeCls} ${hitCls} ${isSelectedTarget ? "is-target-selected" : ""}"
+                          style="--enemy-enter-delay:${(0.22 + Math.max(0, stageEnemies.indexOf(e)) * 0.08).toFixed(2)}s;" class="stage-unit enemy-unit in-cluster ${lungeCls} ${hitCls} ${dyingCls} ${isSelectedTarget ? "is-target-selected" : ""}"
                           data-enemy-uid="${e.uid}"
                           data-enemy-tile="${tileIdx}"
-                          title="${e.name} (${e.hp}/${e.maxHp}) — 클릭하여 체력 확인 및 표적 지정"
+                          title="${isDying ? `${e.name} 쓰러짐` : `${e.name} (${e.hp}/${e.maxHp}) — 클릭하여 체력 확인 및 표적 지정`}"
                         >
-                          ${renderOverheadStatusShapes(e, false, true)}
+                          ${isDying ? "" : renderOverheadStatusShapes(e, false, true)}
                           ${
                             isSelectedTarget
                               ? `<span class="enemy-target-tag compact-tag">🎯</span>`
                               : ""
                           }
-                          ${renderIntentOverhead(eIntent, e, intentVisible, sIdx)}
+                          ${isDying ? "" : renderIntentOverhead(eIntent, e, intentVisible, sIdx)}
                           ${
                             eFx && eFx.popup && !hasRichHits
                               ? `<div class="float-popup kind-dmg">${eFx.popup}</div>`
@@ -1240,14 +1277,16 @@ export function renderCombat({
   mountModularCanvases(root);
   bindHeroLayerLoaders(root);
 
-  bindCombatCardInteractions({
-    root,
-    combat,
-    onPlayCard,
-    onSelectTarget,
-    applyCardPreview,
-    clearHighlights
-  });
+  if (!isCombatLocked) {
+    bindCombatCardInteractions({
+      root,
+      combat,
+      onPlayCard,
+      onSelectTarget,
+      applyCardPreview,
+      clearHighlights
+    });
+  }
 
   // 스킬 / 도망 / 포션 상세 확인 팝오버 & 사용 불가 사유 토스트
   const confirmPop = root.querySelector("#cb-action-confirm");
@@ -1428,6 +1467,7 @@ export function renderCombat({
   });
 
   root.querySelector("#btn-end-turn").addEventListener("click", () => {
+    if (isCombatLocked) return;
     soundFx.playClick();
     onEndTurn();
   });

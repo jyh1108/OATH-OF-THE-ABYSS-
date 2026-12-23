@@ -293,6 +293,53 @@ function triggerEnemyAttackPose(rootEl, enemyUid, { isSpecial = false, isRanged 
   }, durationMs);
 }
 
+/**
+ * 처치된 적 쓰러짐 모션(.fx-enemy-dying / .fx-boss-dying) + 소멸 VFX + 승리 배너 연동 (v1.11)
+ */
+function scheduleEnemyDeathSequence({ root, layerEl, kills, combat, delayMs }) {
+  if (!Array.isArray(kills) || kills.length === 0) return;
+  const hasBossKill = kills.some((k) => k && k.isBoss);
+  const collapseMs = hasBossKill ? 960 : 760;
+
+  scheduleFx(() => {
+    playImpactSfx("kill", "heavy", true);
+    const vpEl = root && root.querySelector(".combat-viewport");
+    if (vpEl) triggerViewportShake(vpEl, hasBossKill ? 3 : 2);
+
+    kills.forEach((k) => {
+      if (!k) return;
+      const unitEl = k.uid && root ? root.querySelector(`[data-enemy-uid="${CSS.escape(k.uid)}"]`) : null;
+      if (unitEl) {
+        unitEl.classList.remove("fx-hit-fast", "fx-hit-heavy", "fx-hit-shake");
+        void unitEl.offsetWidth;
+        unitEl.classList.add(k.isBoss ? "fx-boss-dying" : "fx-enemy-dying");
+      }
+      const pt = getTileCenter(layerEl, root, k.tile, k.uid);
+      if (pt) {
+        spawnVfxNode(
+          layerEl,
+          `<svg class="vfx-svg vfx-anim-kill" viewBox="0 0 150 150"><circle cx="75" cy="75" r="48" fill="#9f1239" fill-opacity="0.38" stroke="#fda4af" stroke-width="5"/><polygon points="75,16 88,60 134,75 88,90 75,134 62,90 16,75 62,60" fill="#fef08a" opacity="0.86"/></svg>`,
+          pt.x,
+          pt.y,
+          520,
+          "is-heavy"
+        );
+      }
+    });
+  }, delayMs);
+
+  // 전투 승리 시 적이 완전히 쓰러진 직후 승리 배너 표시 (이후 약 2초 뒤 보상 모달 진입)
+  if (combat && combat.status === "victory") {
+    scheduleFx(() => {
+      const banner = root && root.querySelector("#cb-victory-banner");
+      if (banner) {
+        banner.classList.remove("hidden");
+        banner.classList.add("is-visible");
+      }
+    }, delayMs + collapseMs);
+  }
+}
+
 export function clearCombatFxTimers(clearCanvas = false) {
   fxTimers.forEach((id) => clearTimeout(id));
   fxTimers = [];
@@ -923,10 +970,8 @@ export function playCombatFxSequence({ root, fx, combat }) {
         }
 
         if (kills.length > 0) {
-          const killDelay = Math.min(440, Math.round((handle.durationMs || 600) * 0.55));
-          scheduleFx(() => {
-            playImpactSfx("kill", "heavy", true);
-          }, killDelay);
+          const killDelay = Math.min(540, Math.max(320, Math.round((handle.durationMs || 620) * 0.62)));
+          scheduleEnemyDeathSequence({ root, layerEl, kills, combat, delayMs: killDelay });
         }
         return;
       }
@@ -1072,24 +1117,10 @@ export function playCombatFxSequence({ root, fx, combat }) {
       }, wallDelay);
     }
 
-    // 적 처치 소멸 이펙트!
+    // 적 처치 쓰러짐 & 소멸 이펙트!
     if (kills.length > 0) {
-      const killDelay = Math.min(420, hits.length * staggerMs + 95);
-      scheduleFx(() => {
-        playImpactSfx("kill", "heavy", true);
-        kills.forEach((k) => {
-          const pt = getTileCenter(layerEl, root, k.tile);
-          if (!pt) return;
-          spawnVfxNode(
-            layerEl,
-            `<svg class="vfx-svg vfx-anim-kill" viewBox="0 0 150 150"><circle cx="75" cy="75" r="48" fill="#9f1239" fill-opacity="0.34" stroke="#fda4af" stroke-width="5"/><polygon points="75,18 88,60 132,75 88,90 75,132 62,90 18,75 62,60" fill="#fef08a" opacity="0.82"/></svg>`,
-            pt.x,
-            pt.y,
-            460,
-            "is-heavy"
-          );
-        });
-      }, killDelay);
+      const killDelay = Math.min(480, Math.max(280, hits.length * staggerMs + 140));
+      scheduleEnemyDeathSequence({ root, layerEl, kills, combat, delayMs: killDelay });
     }
     return;
   }
@@ -1179,23 +1210,9 @@ export function playCombatFxSequence({ root, fx, combat }) {
       }, idx * 140);
     });
 
-    // 적 반격/DOT 처치 연출
+    // 적 반격/DOT 처치 쓰러짐 연출
     if (Array.isArray(fx.fxKills) && fx.fxKills.length > 0) {
-      scheduleFx(() => {
-        playImpactSfx("kill", "heavy", true);
-        fx.fxKills.forEach((k) => {
-          const pt = getTileCenter(layerEl, root, k.tile);
-          if (pt) {
-            spawnVfxNode(
-              layerEl,
-              `<svg class="vfx-svg vfx-anim-kill" viewBox="0 0 150 150"><circle cx="75" cy="75" r="48" fill="#9f1239" fill-opacity="0.34" stroke="#fda4af" stroke-width="5"/></svg>`,
-              pt.x,
-              pt.y,
-              440
-            );
-          }
-        });
-      }, 120);
+      scheduleEnemyDeathSequence({ root, layerEl, kills: fx.fxKills, combat, delayMs: 220 });
     }
   }
 }
