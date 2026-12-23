@@ -11,6 +11,7 @@ import {
 } from "../engine/hideout.js";
 import { getClassPerkTree, getAvailablePerkPoints, getSpentPerkPoints, getTotalPerkPointsForLevel, getActiveKeystoneIds } from "../engine/perkTree.js";
 import { soundFx } from "../soundFx.js";
+import { renderCardArtSvg } from "./combatArt.js";
 import { DUNGEON_MODES, checkDungeonEntry, calcProfileEquipmentStats } from "../engine/equipmentStats.js";
 
 function renderPvePanel({ profile, data, lobbyState }) {
@@ -313,13 +314,18 @@ function renderSkillsPanel({ profile, data }) {
       (arr || []).forEach((k) => { ksMap[k.id] = k; });
     });
     const ksObjs = activeKsIds.map((id) => ksMap[id]).filter(Boolean);
+    const spentPct = total > 0 ? Math.min(100, Math.round((spent / total) * 100)) : 0;
     perkPreviewHtml = `
-      <div class="preview-sub-label" style="margin-top:4px;">퍽 트리 투자 (${spent}/${total}pt)</div>
-      <div class="preview-sub-label" style="margin-top:4px;">핵심 퍽 (${ksObjs.length}/3)</div>
+      <div class="lrp-perk-bar-row">
+        <span class="preview-sub-label">🌳 퍽 트리 투자</span>
+        <strong style="font-size:0.72rem;color:${avail > 0 ? "#fde047" : "#cbd5e1"};">${spent} / ${total}pt</strong>
+      </div>
+      <div class="lrp-perk-track"><div class="lrp-perk-fill" style="width:${spentPct}%;"></div></div>
+      <div class="preview-sub-label" style="margin-top:5px;">👑 핵심 퍽 (${ksObjs.length}/3)</div>
       <div class="preview-chip-grid">
         ${
           ksObjs.length > 0
-            ? ksObjs.map((k) => `<span class="badge">${k.icon} ${k.name}</span>`).join("")
+            ? ksObjs.map((k) => `<span class="badge lrp-ks-chip">${k.icon} ${k.name}</span>`).join("")
             : `<span class="muted" style="font-size:0.68rem;">Lv.10 · 20 · 30 도달 시 선택</span>`
         }
       </div>
@@ -333,10 +339,21 @@ function renderSkillsPanel({ profile, data }) {
         ${badgeHtml}
       </div>
       <div class="preview-info-list">
-        <div class="preview-sub-label">장착 고유 카드 (1/1 · 선천성·보존)</div>
-        <div class="preview-chip-grid">
-          ${sigCard ? `<span class="badge" style="color:#fef08a;border-color:rgba(250,204,21,0.55);">✦ ${sigCard.icon} ${sigCard.name} (${sigCard.cost}코)</span>` : `<span class="muted">미선택</span>`}
-        </div>
+        ${
+          sigCard
+            ? `<div class="lrp-sig-preview">
+                <div class="lrp-sig-thumb">
+                  ${renderCardArtSvg(sigCard)}
+                  <span class="lrp-sig-cost">${sigCard.cost}</span>
+                </div>
+                <div class="lrp-sig-meta">
+                  <span class="lrp-sig-kicker">✦ 장착 고유 카드</span>
+                  <strong>${sigCard.name}</strong>
+                  <span class="muted" style="font-size:0.64rem;">선천성 · 보존 · 소멸</span>
+                </div>
+              </div>`
+            : `<span class="muted">고유 카드 미선택</span>`
+        }
         ${perkPreviewHtml}
       </div>
       <button id="btn-enter-selected" data-action-mode="skills" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">

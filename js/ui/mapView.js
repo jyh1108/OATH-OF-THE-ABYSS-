@@ -33,6 +33,14 @@ export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
         const isCurrent = playerPos.r === cell.r && playerPos.c === cell.c;
 
         if (!cell.visited && !isCurrent) {
+          if (cell.type === "merchant") {
+            return `
+              <div class="fmap-cell is-merchant is-merchant-unvisited" title="⚖️ 심연의 떠돌이 상인 위치 (미탐험)">
+                <span class="fmap-icon">⚖️</span>
+                <span class="fmap-label">상인</span>
+              </div>
+            `;
+          }
           return `
             <div class="fmap-cell fog-unknown" aria-label="미탐험 안개 구역">
               <span class="fmap-fog-mark">?</span>
@@ -51,6 +59,7 @@ export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
         if (isCurrent) classes.push("current");
         if (cell.type === "portal") classes.push("is-portal");
         if (cell.type === "stairs") classes.push("is-stairs");
+        if (cell.type === "merchant") classes.push("is-merchant");
         if (cell.type === "start") classes.push("is-start");
         if (lootLeft || chestReady) classes.push("has-loot");
         if (unclearedDanger) classes.push("has-danger");
@@ -68,6 +77,8 @@ export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
           ? "🎁"
           : unclearedDanger
           ? "⚠️"
+          : cell.type === "merchant"
+          ? "⚖️"
           : cell.cleared && cell.type !== "portal" && cell.type !== "stairs" && cell.type !== "start"
           ? "✓"
           : meta.icon;
@@ -112,6 +123,7 @@ export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
           <strong>🗺️ ${floorDef.name} (${cols}×${rows})</strong>
           <span class="badge">탐험 ${visitedCount}/${totalCells}</span>
           <span class="badge" style="color:#7dd3fc;">${portalBadgeText}</span>
+          <span class="badge" style="color:#fbbf24;">⚖️ 상인 위치 표시</span>
           <span class="badge" style="color:#fde047;">🎁 ${unclaimedRooms}</span>
           <span class="badge" style="color:${run.torch <= 30 ? "#ff8585" : "var(--accent-torch)"};">🔥 ${run.torch}%</span>
         </div>
@@ -136,6 +148,7 @@ export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
         <span>🎁 전리품</span>
         <span>🧰 상자</span>
         <span>⚠️ 몬스터</span>
+        <span>⚖️ 상인</span>
         <span>🌀 탈출</span>
         <span>🩸 하강</span>
       </div>

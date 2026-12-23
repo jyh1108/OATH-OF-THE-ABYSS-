@@ -223,7 +223,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.13";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.14";
       }
     }
   }
@@ -1740,6 +1740,15 @@ function triggerRoomEvent(cell) {
     return;
   }
 
+  if (cell.type === "merchant") {
+    if (!cell.cleared) {
+      cell.cleared = true;
+      pushRunLog(app.run, "⚖️ 심연의 떠돌이 상인을 만났습니다.");
+    }
+    openDungeonMerchant(cell);
+    return;
+  }
+
   if (cell.cleared) {
     if (hasReadyTreasureChest(cell)) {
       pushRunLog(app.run, "수호 몬스터가 쓰러진 보물상자가 있습니다. [🧰 보물상자 열기]를 눌러 열어보세요!");
@@ -1809,13 +1818,6 @@ function triggerRoomEvent(cell) {
       bodyHtml: "<p>어둠 속 함정을 밟았습니다! (체력 -8)</p>",
       actions: [{ label: "상처를 감싸고 이동", className: "btn-danger", onClick: render }]
     });
-    return;
-  }
-
-  if (cell.type === "merchant") {
-    cell.cleared = true;
-    pushRunLog(app.run, "심연의 떠돌이 상인을 만났습니다.");
-    openDungeonMerchant(cell);
     return;
   }
 

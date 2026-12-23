@@ -33,6 +33,9 @@ function renderDungeonMiniMapHtml(mapState) {
       row.map((cell) => {
         const isCurrent = playerPos.r === cell.r && playerPos.c === cell.c;
         if (!cell.visited && !isCurrent) {
+          if (cell.type === "merchant") {
+            return `<span class="mm-cell mm-merchant mm-merchant-unvisited" title="떠돌이 상인 위치">⚖️</span>`;
+          }
           return `<span class="mm-cell mm-fog"></span>`;
         }
         const cls = ["mm-cell", "mm-visited"];
@@ -42,6 +45,9 @@ function renderDungeonMiniMapHtml(mapState) {
         } else if (cell.type === "portal") {
           cls.push("mm-portal");
           mark = "🌀";
+        } else if (cell.type === "merchant") {
+          cls.push("mm-merchant");
+          mark = "⚖️";
         } else if (cell.type === "stairs") {
           cls.push("mm-stairs");
         } else if (hasReadyTreasureChest(cell) || hasUnclaimedLoot(cell)) {
@@ -54,6 +60,9 @@ function renderDungeonMiniMapHtml(mapState) {
         }
         if (isCurrent && cell.type === "portal") {
           cls.push("mm-portal");
+        }
+        if (isCurrent && cell.type === "merchant") {
+          cls.push("mm-merchant");
         }
         return `<span class="${cls.join(" ")}">${mark}</span>`;
       })
@@ -157,13 +166,23 @@ export function renderDungeon({
     specialButtons.push(
       `<button id="btn-room-special" class="btn-danger btn-shine dng-special-btn">🩸 붉은 계단으로 ${run.floor + 1}층 하강</button>`
     );
+  } else if (curCell.type === "merchant") {
+    specialButtons.push(
+      `<button id="btn-room-special" class="btn-primary btn-shine dng-special-btn dng-merchant-btn">⚖️ 떠돌이 상인 거래</button>`
+    );
   }
   const specialActionBtn = specialButtons.join("");
 
+  const isMerchantHere = curCell.type === "merchant";
   const sceneInteractHtml =
-    hasChestHere || hasLootHere
+    hasChestHere || hasLootHere || isMerchantHere
       ? `
         <div class="dng-scene-interact-bar">
+          ${
+            isMerchantHere
+              ? `<button id="btn-open-merchant-scene" class="dng-scene-loot-pill is-merchant btn-shine">⚖️ 떠돌이 상인</button>`
+              : ""
+          }
           ${
             hasChestHere
               ? `<button id="btn-open-chest-scene" class="dng-scene-loot-pill is-chest btn-shine">🧰 보물상자 열기</button>`
@@ -361,13 +380,15 @@ export function renderDungeon({
     });
   });
 
-  const specialBtn = root.querySelector("#btn-room-special");
-  if (specialBtn && onUseCurrentRoom) {
-    specialBtn.addEventListener("click", () => {
-      soundFx.playClick();
-      onUseCurrentRoom();
-    });
-  }
+  ["#btn-room-special", "#btn-open-merchant-scene"].forEach((sel) => {
+    const btn = root.querySelector(sel);
+    if (btn && onUseCurrentRoom) {
+      btn.addEventListener("click", () => {
+        soundFx.playClick();
+        onUseCurrentRoom();
+      });
+    }
+  });
 
   ["#btn-open-loot-scene", "#btn-open-loot-console"].forEach((sel) => {
     const el = root.querySelector(sel);
