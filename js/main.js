@@ -223,7 +223,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.15";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.16";
       }
     }
   }

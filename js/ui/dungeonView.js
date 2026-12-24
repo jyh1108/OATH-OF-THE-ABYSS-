@@ -7,14 +7,118 @@ import { soundFx } from "../soundFx.js";
 
 let activeDungeonKeyHandler = null;
 let lastRenderedPosKey = null;
+let lastMoveDir = "north";
+let pendingMoveTimer = null;
 
 export function detachDungeonListeners() {
   if (activeDungeonKeyHandler) {
     window.removeEventListener("keydown", activeDungeonKeyHandler);
     activeDungeonKeyHandler = null;
   }
+  if (pendingMoveTimer !== null) {
+    clearTimeout(pendingMoveTimer);
+    pendingMoveTimer = null;
+  }
 }
 
+function buildChevronSvg(dirKey) {
+  if (dirKey === "north") {
+    return `<svg class="pm-chevron-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15 L12 7 L19 15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 18.5 L12 14.5 L15.5 18.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/></svg>`;
+  }
+  if (dirKey === "south") {
+    return `<svg class="pm-chevron-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9 L12 17 L19 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 5.5 L12 9.5 L15.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/></svg>`;
+  }
+  if (dirKey === "west") {
+    return `<svg class="pm-chevron-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L7 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 8.5 L14.5 12 L18.5 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/></svg>`;
+  }
+  return `<svg class="pm-chevron-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L17 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 8.5 L9.5 12 L5.5 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/></svg>`;
+}
+
+const DIR_KEYCAP = {
+  north: "W",
+  west: "A",
+  east: "D",
+  south: "S"
+};
+
+/**
+ * 인접 통로 상태 & 감각 단서(기운 감지) 판별 (v1.16)
+ * - 방문 완료 방: 전리품 · 상자 · 상인 · 포털 · 계단 · 생존 적 즉시 식별
+ * - 미탐험 방: 횃불 > 30%일 때 상인/보스/정예/보물/제단/모닥불/포털/계단의 은은한 기운 감지
+ */
+function resolvePassageVisual(dir, mapState, floorNum, darkWarn) {
+  const targetCell =
+    mapState && mapState.grid && mapState.grid[dir.r] && mapState.grid[dir.r][dir.c]
+      ? mapState.grid[dir.r][dir.c]
+      : null;
+
+  if (!targetCell) {
+    return { tone: "unknown", icon: "?", badge: "미탐험", sub: dir.flavor || "어둠 속 통로" };
+  }
+
+  const meta = ROOM_META[targetCell.type] || ROOM_META.empty;
+
+  if (dir.visited) {
+    const chestReady = hasReadyTreasureChest(targetCell);
+    const lootLeft = hasUnclaimedLoot(targetCell);
+    const unclearedDanger =
+      !targetCell.cleared &&
+      (targetCell.type === "combat" || targetCell.type === "elite" || targetCell.type === "boss" || targetCell.chestGuarded);
+
+    if (targetCell.type === "portal") {
+      return { tone: "portal", icon: "🌀", badge: "탈출 포털", sub: "은신처로 귀환" };
+    }
+    if (targetCell.type === "stairs") {
+      return { tone: "stairs", icon: "🩸", badge: `${floorNum + 1}층 계단`, sub: "깊은 층으로 하강" };
+    }
+    if (targetCell.type === "merchant") {
+      return { tone: "merchant", icon: "⚖️", badge: "떠돌이 상인", sub: "카드 · 물약 거래" };
+    }
+    if (chestReady) {
+      return { tone: "loot", icon: "🧰", badge: "보물상자", sub: "미개봉 상자 대기" };
+    }
+    if (lootLeft) {
+      const cnt = targetCell.lootContainer.items.length;
+      return { tone: "loot", icon: "🎁", badge: `전리품 ${cnt}개`, sub: "남겨둔 전리품 회수" };
+    }
+    if (unclearedDanger) {
+      return { tone: "danger", icon: "⚠️", badge: "적 생존", sub: "교전 중인 구역" };
+    }
+    return { tone: "visited", icon: "✓", badge: meta.label, sub: "탐험 완료" };
+  }
+
+  // 미탐험 방: 횃불 30% 이하 암흑 경고 시 기운 감지 은폐
+  if (darkWarn) {
+    return { tone: "dark", icon: "👁️", badge: "칠흑 ???", sub: "어둠에 가려짐" };
+  }
+
+  if (targetCell.type === "merchant") {
+    return { tone: "merchant", icon: "⚖️", badge: "희미한 등불", sub: "상인의 기척" };
+  }
+  if (targetCell.type === "boss") {
+    return { tone: "boss", icon: "👑", badge: "압도적 살기", sub: "군주의 기운" };
+  }
+  if (targetCell.type === "elite") {
+    return { tone: "danger", icon: "💀", badge: "짙은 살기", sub: "강적의 기척" };
+  }
+  if (targetCell.type === "treasure") {
+    return { tone: "loot", icon: "✨", badge: "고대의 기운", sub: "은밀한 반짝임" };
+  }
+  if (targetCell.type === "altar") {
+    return { tone: "mystic", icon: "🔮", badge: "신비한 기운", sub: "제단의 속삭임" };
+  }
+  if (targetCell.type === "campfire") {
+    return { tone: "warm", icon: "🔥", badge: "따뜻한 온기", sub: "잔불의 냄새" };
+  }
+  if (targetCell.type === "portal") {
+    return { tone: "portal", icon: "🌀", badge: "차원의 균열", sub: "푸른 빛줄기" };
+  }
+  if (targetCell.type === "stairs") {
+    return { tone: "stairs", icon: "🩸", badge: "심연의 냉기", sub: "아래로 향한 계단" };
+  }
+
+  return { tone: "unknown", icon: "?", badge: "미탐험", sub: "어둠 속 통로" };
+}
 
 function renderDungeonMiniMapHtml(mapState) {
   const { grid, playerPos } = mapState;
@@ -111,7 +215,8 @@ export function renderDungeon({
   const curCell = run.map.grid[pr][pc];
   const curMeta = ROOM_META[curCell.type] || ROOM_META.empty;
   const dirs = getDirectionChoices(run.map);
-  const openCount = dirs.filter((d) => !d.blocked).length;
+  const openDirs = dirs.filter((d) => !d.blocked);
+  const openCount = openDirs.length;
 
   const posKey = `${run.floor}:${pr},${pc}`;
   const didStepMove = lastRenderedPosKey !== null && lastRenderedPosKey !== posKey;
@@ -146,6 +251,7 @@ export function renderDungeon({
   const hasLootHere = hasUnclaimedLoot(curCell);
   const lootLeftCount = hasLootHere ? curCell.lootContainer.items.length : 0;
   const hasChestHere = hasReadyTreasureChest(curCell);
+  const isMerchantHere = curCell.type === "merchant";
 
   const specialButtons = [];
   if (hasChestHere) {
@@ -173,11 +279,10 @@ export function renderDungeon({
   }
   const specialActionBtn = specialButtons.join("");
 
-  const isMerchantHere = curCell.type === "merchant";
   const sceneInteractHtml =
     hasChestHere || hasLootHere || isMerchantHere
       ? `
-        <div class="dng-scene-interact-bar">
+        <div class="dng-scene-interact-bar has-immersive-nav">
           ${
             isMerchantHere
               ? `<button id="btn-open-merchant-scene" class="dng-scene-loot-pill is-merchant btn-shine">⚖️ 떠돌이 상인</button>`
@@ -197,49 +302,48 @@ export function renderDungeon({
       `
       : "";
 
-  const renderDirButton = (d) => {
-    if (!d) return "";
-    if (d.blocked) {
-      return `
-        <button class="dir-choice-btn blocked" disabled>
-          <div class="dir-choice-head">
-            <span class="dir-arrow">⬛</span>
-            <strong>${d.label}</strong>
-            <span class="badge dir-badge-blocked">막힘</span>
-          </div>
-          <span class="dir-choice-sub">${d.flavor}</span>
-        </button>
-      `;
-    }
-
-    const badgeHtml = d.visited
-      ? `<span class="badge dir-badge-visited">다녀온 길</span>`
-      : `<span class="badge dir-badge-unknown">??? 미탐험</span>`;
-
+  const renderPassageMarker = (d) => {
+    if (!d || d.blocked) return "";
+    const vis = resolvePassageVisual(d, run.map, run.floor, darkWarn);
+    const keycap = DIR_KEYCAP[d.key] || "";
+    const shortDirLabel = d.key === "south" ? "남쪽 후퇴" : d.label;
     return `
       <button
-        class="dir-choice-btn ${d.visited ? "visited" : "unknown"}"
+        type="button"
+        class="dng-passage-marker pos-${d.key} tone-${vis.tone} ${d.visited ? "is-visited" : "is-unvisited"}"
+        data-move-dir="${d.key}"
         data-move-r="${d.r}"
         data-move-c="${d.c}"
+        title="${shortDirLabel} (${keycap}) — ${vis.badge}: ${vis.sub}"
       >
-        <div class="dir-choice-head">
-          <span class="dir-arrow">${d.arrow}</span>
-          <strong>${d.label}</strong>
-          ${badgeHtml}
-        </div>
-        <span class="dir-choice-sub">
-          ${d.visited ? `${d.rememberedIcon} ${d.flavor}` : d.flavor}
+        <span class="pm-sigil-ring" aria-hidden="true">
+          ${buildChevronSvg(d.key)}
+        </span>
+        <span class="pm-content">
+          <span class="pm-top-row">
+            <strong class="pm-dir-name">${shortDirLabel}</strong>
+            <kbd class="pm-keycap">${keycap}</kbd>
+          </span>
+          <span class="pm-status-pill">
+            <span class="pm-status-ico">${vis.icon}</span>
+            <span class="pm-status-txt">${vis.badge}</span>
+          </span>
         </span>
       </button>
     `;
   };
 
+  const enterDirCls = didStepMove ? `corridor-step corridor-enter enter-${lastMoveDir}` : "";
+
   root.innerHTML = `
     <div class="dungeon-stage-shell floor-theme-${run.floor} ${animateEnter ? "fx-enter" : ""}">
-      <!-- 좌측 메인: 시네마틱 1인칭 던전 뷰포트 + 하단 전술 방향 선택 바 -->
-      <section class="dng-viewport-col">
-        <div class="dng-scene-frame ${didStepMove ? "corridor-step" : ""} ${darkWarn ? "torch-critical" : ""}">
+      <!-- 좌측 메인: 풀스크린 시네마틱 1인칭 던전 뷰포트 (배경 아치 직접 클릭 이동 · v1.16) -->
+      <section class="dng-viewport-col is-immersive-nav">
+        <div id="dng-scene-frame" class="dng-scene-frame is-fullscreen-scene ${enterDirCls} ${darkWarn ? "torch-critical" : ""}">
           ${renderDungeonSceneSvg({ floor: run.floor, cell: curCell, torchPct: run.torch, dirs })}
+
+          <!-- 방향 전환 시 부드러운 어둠 장막 연출 레이어 -->
+          <div class="dng-step-veil" aria-hidden="true"></div>
 
           <!-- 씬 상단 HUD 오버레이 (좌: 위치 / 우: 실시간 미니맵) -->
           <div class="dng-hud-top">
@@ -247,17 +351,22 @@ export function renderDungeon({
               <span class="dng-floor-tag">${run.floor}F</span>
               <div class="dng-loc-text">
                 <strong>${floorDef.name}</strong>
-                <span>${curMeta.icon} ${curMeta.label} · 열린 통로 ${openCount}곳</span>
+                <span>${curMeta.icon} ${curMeta.label} · 열린 통로 ${openCount}곳 · 통로 클릭 / WASD</span>
               </div>
             </div>
 
             ${renderDungeonMiniMapHtml(run.map)}
           </div>
 
+          <!-- 1인칭 배경 아치 위 고딕 룬 통로 이정표 (열린 통로만 배치) -->
+          <div class="dng-passage-overlay" aria-label="던전 통로 선택">
+            ${openDirs.map(renderPassageMarker).join("")}
+          </div>
+
           ${sceneInteractHtml}
 
-          <!-- 씬 하단 캐릭터 상태 & 횃불 HUD (좌하 영웅 ↔ 우하 횃불 대칭 배치) -->
-          <div class="dng-hud-bottom">
+          <!-- 씬 하단 캐릭터 상태 & 횃불 HUD (좌하 영웅 ↔ 우하 횃불 대칭 배치 · 중앙은 남쪽 후퇴 공간 확보) -->
+          <div class="dng-hud-bottom is-immersive-bottom">
             <div class="dng-hero-badge">
               <div class="dng-hero-portrait" style="border-color:${cls.themeColor || "var(--accent-torch)"};">
                 ${renderModularPortraitHtml({ classId: cls.id, gender: (profile && profile.gender) || "male", locked: false, alt: run.characterName || cls.name, fallbackHtml: renderClassPortraitSvg(cls) })}
@@ -275,12 +384,7 @@ export function renderDungeon({
               </div>
             </div>
 
-            <div class="dng-room-caption">
-              <div class="dng-caption-title">${curMeta.icon} ${curMeta.label}</div>
-              <p class="dng-caption-desc">${curMeta.desc}</p>
-            </div>
-
-            <div class="dng-torch-hud dng-torch-bottom ${darkWarn ? "danger" : ""}" title="횃불 30% 이하 시 적 행동 예고 은폐">
+            <div class="dng-torch-hud dng-torch-bottom ${darkWarn ? "danger" : ""}" title="횃불 30% 이하 시 적 행동 예고 및 통로 기운 감지 은폐">
               <div class="dng-torch-head">
                 <span>🔥 횃불 · ${torchStateLabel}</span>
                 <strong>${run.torch}%</strong>
@@ -289,17 +393,6 @@ export function renderDungeon({
                 <div class="dng-mini-bar-fill torch" style="width:${run.torch}%;"></div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- 하단 4방향 이동 선택지 독 -->
-        <div class="dng-nav-panel">
-          <div class="dir-section-title">
-            <strong>🧭 이동할 통로 선택</strong>
-            <span class="muted hide-narrow" style="font-size:0.7rem;">WASD / 방향키 이동 · M 지도</span>
-          </div>
-          <div class="dir-choice-grid">
-            ${dirs.map(renderDirButton).join("")}
           </div>
         </div>
       </section>
@@ -373,10 +466,48 @@ export function renderDungeon({
     </div>
   `;
 
+  const sceneFrameEl = root.querySelector("#dng-scene-frame");
+  let isStepTransitioning = false;
+
+  const triggerDirectionalMove = (dirKey, targetR, targetC, clickedEl = null) => {
+    if (isStepTransitioning) return;
+    isStepTransitioning = true;
+    lastMoveDir = dirKey || "north";
+    soundFx.playFootstep();
+
+    if (clickedEl) {
+      clickedEl.classList.add("is-chosen");
+    }
+    if (sceneFrameEl) {
+      delete sceneFrameEl.dataset.hoverDir;
+      sceneFrameEl.classList.remove(
+        "corridor-step", "corridor-enter",
+        "enter-north", "enter-south", "enter-west", "enter-east"
+      );
+      void sceneFrameEl.offsetWidth;
+      sceneFrameEl.classList.add("is-leaving", `leave-${lastMoveDir}`);
+    }
+
+    pendingMoveTimer = setTimeout(() => {
+      pendingMoveTimer = null;
+      onMoveRoom(targetR, targetC);
+    }, 185);
+  };
+
   root.querySelectorAll("[data-move-r]").forEach((btn) => {
+    const dirKey = btn.dataset.moveDir || "north";
+    btn.addEventListener("mouseenter", () => {
+      if (!isStepTransitioning && sceneFrameEl) {
+        sceneFrameEl.dataset.hoverDir = dirKey;
+      }
+    });
+    btn.addEventListener("mouseleave", () => {
+      if (sceneFrameEl && sceneFrameEl.dataset.hoverDir === dirKey) {
+        delete sceneFrameEl.dataset.hoverDir;
+      }
+    });
     btn.addEventListener("click", () => {
-      soundFx.playFootstep();
-      onMoveRoom(Number(btn.dataset.moveR), Number(btn.dataset.moveC));
+      triggerDirectionalMove(dirKey, Number(btn.dataset.moveR), Number(btn.dataset.moveC), btn);
     });
   });
 
@@ -384,6 +515,7 @@ export function renderDungeon({
     const btn = root.querySelector(sel);
     if (btn && onUseCurrentRoom) {
       btn.addEventListener("click", () => {
+        if (isStepTransitioning) return;
         soundFx.playClick();
         onUseCurrentRoom();
       });
@@ -394,6 +526,7 @@ export function renderDungeon({
     const el = root.querySelector(sel);
     if (el && onOpenRoomLoot) {
       el.addEventListener("click", () => {
+        if (isStepTransitioning) return;
         soundFx.playClick();
         onOpenRoomLoot(curCell);
       });
@@ -404,6 +537,7 @@ export function renderDungeon({
     const el = root.querySelector(sel);
     if (el && onOpenTreasureChest) {
       el.addEventListener("click", () => {
+        if (isStepTransitioning) return;
         soundFx.playChestOpen();
         onOpenTreasureChest(curCell);
       });
@@ -413,23 +547,27 @@ export function renderDungeon({
   const sceneMinimapBtn = root.querySelector("#btn-scene-minimap");
   if (sceneMinimapBtn && onOpenMap) {
     sceneMinimapBtn.addEventListener("click", () => {
+      if (isStepTransitioning) return;
       soundFx.playClick();
       onOpenMap();
     });
   }
 
   root.querySelector("#btn-open-map-panel").addEventListener("click", () => {
+    if (isStepTransitioning) return;
     soundFx.playClick();
     onOpenMap();
   });
 
   root.querySelector("#btn-open-inv-panel").addEventListener("click", () => {
+    if (isStepTransitioning) return;
     soundFx.playClick();
     onOpenInventory();
   });
 
   if (onOpenDeck) {
     root.querySelector("#btn-open-deck-panel").addEventListener("click", () => {
+      if (isStepTransitioning) return;
       soundFx.playClick();
       onOpenDeck();
     });
@@ -439,6 +577,7 @@ export function renderDungeon({
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
     if (e.key === "m" || e.key === "M") {
       e.preventDefault();
+      if (isStepTransitioning) return;
       soundFx.playClick();
       onOpenMap();
       return;
@@ -464,8 +603,8 @@ export function renderDungeon({
     const found = dirs.find((d) => d.key === dirKey && !d.blocked);
     if (found) {
       e.preventDefault();
-      soundFx.playFootstep();
-      onMoveRoom(found.r, found.c);
+      const markerEl = root.querySelector(`.dng-passage-marker[data-move-dir="${dirKey}"]`);
+      triggerDirectionalMove(dirKey, found.r, found.c, markerEl);
     }
   };
   window.addEventListener("keydown", activeDungeonKeyHandler);

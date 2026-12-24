@@ -1,8 +1,8 @@
-# OATH OF THE ABYSS (v1.15)
+# OATH OF THE ABYSS (v1.16)
 
 다크 판타지 익스트랙션 로그라이크 덱빌딩 웹 프로토타입입니다.
 전체 버전별 변경 이력은 **`PATCH_NOTES.md`** 및 인게임 상단 바의 **`📜 패치노트`** 버튼에서 확인할 수 있습니다.
 
-## v1.15 주요 업데이트
-- **은신처 창고 2·3번 탭 해금 (`js/state.js`, `js/ui/lobbyInventoryView.js`, `js/ui/lobbyMerchantsView.js`, `js/ui/gridDragController.js`, `css/inventory.css`):** 창고 2번(1,500G)과 3번(3,500G)을 해금해 최대 450칸(150칸×3)까지 확장하고, 탭 간 드래그 이동 및 자동정리를 지원합니다.
-- **빈 창고 탭 자동 분산 보관 (`js/engine/dungeon.js`, `js/main.js`, `js/ui/lobbyHideoutView.js`, `js/ui/lobbyRightPanel.js`):** 탈출·구매·제작 아이템이 창고 1이 가득 차면 해금된 창고 2·3번 탭으로 자동 분산 저장됩니다.
+## v1.16 주요 업데이트
+- **풀스크린 1인칭 통로 직접 클릭 (`js/ui/dungeonView.js`, `css/map.css`):** 하단 2×2 통로 박스를 제거하고 1인칭 던전 씬을 풀스크린으로 확장해, 배경 아치 위 고딕 룬 이정표 클릭 이동과 인접 방 기운 감지·방문 상태 표시를 구현했습니다.
+- **방향별 카메라 진입 연출 (`js/ui/dungeonView.js`, `css/map.css`):** 통로 호버 시선 이동과 북·서·동·남 방향별 출발/도착 카메라 줌·패닝 전환 모션을 추가했습니다.

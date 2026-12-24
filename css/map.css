@@ -1230,3 +1230,434 @@ flex-shrink: 0;
   background: linear-gradient(180deg, #b47823 0%, #784811 100%);
   color: #fffbeb;
 }
+
+/* =========================================================
+   v1.16 풀스크린 1인칭 배경 통로 직접 클릭 · 고딕 룬 이정표 · 방향별 카메라 진입 연출
+   ========================================================= */
+.dng-viewport-col.is-immersive-nav {
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+}
+
+.dng-scene-frame.is-fullscreen-scene .dng-scene-photo-wrap,
+.dng-scene-frame.is-fullscreen-scene .corridor-svg {
+  transition: transform 0.28s cubic-bezier(0.22, 0.9, 0.3, 1), filter 0.24s ease;
+  will-change: transform;
+}
+
+/* 통로에 커서를 올리면 카메라가 해당 아치 쪽으로 살짝 시선 이동 */
+.dng-scene-frame[data-hover-dir="north"] .dng-scene-photo-wrap,
+.dng-scene-frame[data-hover-dir="north"] .corridor-svg {
+  transform: scale(1.038) translate3d(0, 1.2%, 0);
+}
+.dng-scene-frame[data-hover-dir="west"] .dng-scene-photo-wrap,
+.dng-scene-frame[data-hover-dir="west"] .corridor-svg {
+  transform: scale(1.035) translate3d(1.8%, 0, 0);
+}
+.dng-scene-frame[data-hover-dir="east"] .dng-scene-photo-wrap,
+.dng-scene-frame[data-hover-dir="east"] .corridor-svg {
+  transform: scale(1.035) translate3d(-1.8%, 0, 0);
+}
+.dng-scene-frame[data-hover-dir="south"] .dng-scene-photo-wrap,
+.dng-scene-frame[data-hover-dir="south"] .corridor-svg {
+  transform: scale(0.985) translate3d(0, -1%, 0);
+}
+
+/* 방향별 출발 진입 모션 (선택한 아치 안으로 깊게 걸어 들어감) */
+.dng-scene-frame.is-leaving .dng-passage-overlay {
+  pointer-events: none;
+}
+.dng-scene-frame.is-leaving .dng-passage-marker:not(.is-chosen) {
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.dng-scene-frame.is-leaving.leave-north .dng-scene-photo-wrap,
+.dng-scene-frame.is-leaving.leave-north .corridor-svg {
+  animation: corridorLeaveNorth 0.20s cubic-bezier(0.32, 0.02, 0.78, 0.96) forwards;
+}
+.dng-scene-frame.is-leaving.leave-west .dng-scene-photo-wrap,
+.dng-scene-frame.is-leaving.leave-west .corridor-svg {
+  animation: corridorLeaveWest 0.20s cubic-bezier(0.32, 0.02, 0.78, 0.96) forwards;
+}
+.dng-scene-frame.is-leaving.leave-east .dng-scene-photo-wrap,
+.dng-scene-frame.is-leaving.leave-east .corridor-svg {
+  animation: corridorLeaveEast 0.20s cubic-bezier(0.32, 0.02, 0.78, 0.96) forwards;
+}
+.dng-scene-frame.is-leaving.leave-south .dng-scene-photo-wrap,
+.dng-scene-frame.is-leaving.leave-south .corridor-svg {
+  animation: corridorLeaveSouth 0.20s cubic-bezier(0.32, 0.02, 0.78, 0.96) forwards;
+}
+
+@keyframes corridorLeaveNorth {
+  0%   { transform: scale(1.02) translate3d(0, 0, 0); filter: brightness(1); }
+  100% { transform: scale(1.19) translate3d(0, 3.5%, 0); filter: brightness(0.45); }
+}
+@keyframes corridorLeaveWest {
+  0%   { transform: scale(1.02) translate3d(0, 0, 0); filter: brightness(1); }
+  100% { transform: scale(1.16) translate3d(7.5%, 1%, 0); filter: brightness(0.45); }
+}
+@keyframes corridorLeaveEast {
+  0%   { transform: scale(1.02) translate3d(0, 0, 0); filter: brightness(1); }
+  100% { transform: scale(1.16) translate3d(-7.5%, 1%, 0); filter: brightness(0.45); }
+}
+@keyframes corridorLeaveSouth {
+  0%   { transform: scale(1) translate3d(0, 0, 0); filter: brightness(1); }
+  100% { transform: scale(0.93) translate3d(0, -3.5%, 0); filter: brightness(0.45); }
+}
+
+/* 방향별 도착 진입 모션 (새 방에 발을 들이며 선명하게 포커스 인) */
+.dng-scene-frame.corridor-enter.enter-north .dng-scene-photo-wrap,
+.dng-scene-frame.corridor-enter.enter-north .corridor-svg {
+  animation: corridorEnterNorth 0.36s cubic-bezier(0.18, 0.9, 0.28, 1) both;
+}
+.dng-scene-frame.corridor-enter.enter-west .dng-scene-photo-wrap,
+.dng-scene-frame.corridor-enter.enter-west .corridor-svg {
+  animation: corridorEnterWest 0.36s cubic-bezier(0.18, 0.9, 0.28, 1) both;
+}
+.dng-scene-frame.corridor-enter.enter-east .dng-scene-photo-wrap,
+.dng-scene-frame.corridor-enter.enter-east .corridor-svg {
+  animation: corridorEnterEast 0.36s cubic-bezier(0.18, 0.9, 0.28, 1) both;
+}
+.dng-scene-frame.corridor-enter.enter-south .dng-scene-photo-wrap,
+.dng-scene-frame.corridor-enter.enter-south .corridor-svg {
+  animation: corridorEnterSouth 0.36s cubic-bezier(0.18, 0.9, 0.28, 1) both;
+}
+
+@keyframes corridorEnterNorth {
+  0%   { transform: scale(1.12) translate3d(0, -2.2%, 0); filter: brightness(0.58); }
+  100% { transform: scale(1) translate3d(0, 0, 0); filter: brightness(1); }
+}
+@keyframes corridorEnterWest {
+  0%   { transform: scale(1.10) translate3d(-4.5%, 0, 0); filter: brightness(0.58); }
+  100% { transform: scale(1) translate3d(0, 0, 0); filter: brightness(1); }
+}
+@keyframes corridorEnterEast {
+  0%   { transform: scale(1.10) translate3d(4.5%, 0, 0); filter: brightness(0.58); }
+  100% { transform: scale(1) translate3d(0, 0, 0); filter: brightness(1); }
+}
+@keyframes corridorEnterSouth {
+  0%   { transform: scale(1.07) translate3d(0, 2.2%, 0); filter: brightness(0.58); }
+  100% { transform: scale(1) translate3d(0, 0, 0); filter: brightness(1); }
+}
+
+/* 발걸음 전환 어둠 장막 */
+.dng-step-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(4, 3, 8, 0.48) 0%, rgba(4, 3, 8, 0.92) 82%);
+}
+
+.dng-scene-frame.is-leaving .dng-step-veil {
+  animation: stepVeilIn 0.19s ease-in forwards;
+}
+
+.dng-scene-frame.corridor-enter .dng-step-veil {
+  animation: stepVeilOut 0.34s ease-out both;
+}
+
+@keyframes stepVeilIn {
+  0%   { opacity: 0; }
+  100% { opacity: 0.92; }
+}
+@keyframes stepVeilOut {
+  0%   { opacity: 0.78; }
+  100% { opacity: 0; }
+}
+
+/* 1인칭 배경 위 고딕 룬 통로 이정표 레이어 */
+.dng-passage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.dng-passage-marker {
+  position: absolute;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px 7px 8px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(20, 15, 32, 0.88) 0%, rgba(10, 8, 18, 0.92) 100%);
+  border: 1.6px solid rgba(212, 175, 98, 0.62);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(254, 240, 138, 0.22);
+  color: #fff6e6;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  text-align: left;
+}
+
+.dng-passage-marker.pos-north {
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 15px 7px;
+  text-align: center;
+}
+.dng-passage-marker.pos-north:hover {
+  transform: translate(-50%, calc(-50% - 4px)) scale(1.05);
+}
+.dng-passage-marker.pos-north.is-chosen {
+  transform: translate(-50%, calc(-50% - 8px)) scale(1.1);
+}
+
+.dng-passage-marker.pos-west {
+  left: clamp(12px, 2.2vw, 26px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.dng-passage-marker.pos-west:hover {
+  transform: translate3d(-4px, -50%, 0) scale(1.05);
+}
+.dng-passage-marker.pos-west.is-chosen {
+  transform: translate3d(-10px, -50%, 0) scale(1.08);
+}
+
+.dng-passage-marker.pos-east {
+  right: clamp(12px, 2.2vw, 26px);
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: row-reverse;
+  padding: 7px 8px 7px 13px;
+  text-align: right;
+}
+.dng-passage-marker.pos-east:hover {
+  transform: translate3d(4px, -50%, 0) scale(1.05);
+}
+.dng-passage-marker.pos-east.is-chosen {
+  transform: translate3d(10px, -50%, 0) scale(1.08);
+}
+
+.dng-passage-marker.pos-south {
+  left: 50%;
+  bottom: clamp(10px, 2vh, 18px);
+  transform: translateX(-50%);
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+}
+.dng-passage-marker.pos-south:hover {
+  transform: translate(-50%, 2px) scale(1.04);
+}
+.dng-passage-marker.pos-south.is-chosen {
+  transform: translate(-50%, 5px) scale(1.07);
+}
+
+.dng-passage-marker:hover {
+  border-color: #fde047;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85), 0 0 18px rgba(250, 204, 21, 0.42), inset 0 1px 0 rgba(254, 240, 138, 0.42);
+}
+
+.pm-sigil-ring {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 38% 32%, rgba(227, 150, 62, 0.34), rgba(14, 11, 24, 0.94) 82%);
+  border: 1.5px solid rgba(250, 204, 21, 0.68);
+  color: #fde68a;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 8px rgba(250, 204, 21, 0.25);
+}
+
+.pm-chevron-svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.pm-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pos-north .pm-content {
+  align-items: center;
+}
+
+.pos-east .pm-top-row,
+.pos-east .pm-status-pill {
+  justify-content: flex-end;
+}
+
+.pm-top-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pm-dir-name {
+  font-size: clamp(0.74rem, 1.15vw, 0.86rem);
+  font-weight: 900;
+  color: #fff7e6;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+}
+
+.pm-keycap {
+  font-family: inherit;
+  font-size: 0.58rem;
+  font-weight: 900;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(10, 8, 18, 0.92);
+  border: 1px solid rgba(212, 175, 98, 0.55);
+  color: #fde68a;
+}
+
+.pm-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: clamp(0.62rem, 0.95vw, 0.7rem);
+  font-weight: 800;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.pm-status-ico {
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+/* 통로 상태/기운별 색상 오라 */
+.dng-passage-marker.tone-unknown {
+  border-color: rgba(212, 175, 98, 0.65);
+}
+.dng-passage-marker.tone-unknown .pm-status-txt { color: #fde68a; }
+
+.dng-passage-marker.tone-visited {
+  border-color: rgba(148, 163, 184, 0.45);
+  background: linear-gradient(155deg, rgba(16, 18, 28, 0.84) 0%, rgba(10, 11, 18, 0.9) 100%);
+}
+.dng-passage-marker.tone-visited .pm-sigil-ring {
+  border-color: rgba(148, 163, 184, 0.55);
+  color: #cbd5e1;
+  background: radial-gradient(circle, rgba(100, 116, 139, 0.25), rgba(12, 14, 22, 0.94));
+}
+.dng-passage-marker.tone-visited .pm-status-txt { color: #94a3b8; }
+
+.dng-passage-marker.tone-merchant {
+  border-color: #f59e0b;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.8), 0 0 16px rgba(245, 158, 11, 0.42);
+}
+.dng-passage-marker.tone-merchant .pm-status-txt { color: #fde047; }
+
+.dng-passage-marker.tone-loot {
+  border-color: #eab308;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.8), 0 0 15px rgba(234, 179, 8, 0.38);
+}
+.dng-passage-marker.tone-loot .pm-status-txt { color: #fef08a; }
+
+.dng-passage-marker.tone-portal {
+  border-color: #38bdf8;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.8), 0 0 16px rgba(56, 189, 248, 0.46);
+}
+.dng-passage-marker.tone-portal .pm-sigil-ring {
+  border-color: #7dd3fc;
+  color: #bae6fd;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.35), rgba(8, 24, 42, 0.94));
+}
+.dng-passage-marker.tone-portal .pm-status-txt { color: #7dd3fc; }
+
+.dng-passage-marker.tone-danger,
+.dng-passage-marker.tone-boss,
+.dng-passage-marker.tone-stairs {
+  border-color: #ef4444;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.82), 0 0 16px rgba(220, 38, 38, 0.46);
+}
+.dng-passage-marker.tone-danger .pm-sigil-ring,
+.dng-passage-marker.tone-boss .pm-sigil-ring,
+.dng-passage-marker.tone-stairs .pm-sigil-ring {
+  border-color: #fca5a5;
+  color: #fecaca;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.38), rgba(34, 8, 14, 0.94));
+}
+.dng-passage-marker.tone-danger .pm-status-txt,
+.dng-passage-marker.tone-boss .pm-status-txt,
+.dng-passage-marker.tone-stairs .pm-status-txt { color: #fca5a5; }
+
+.dng-passage-marker.tone-mystic {
+  border-color: #c084fc;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.8), 0 0 16px rgba(192, 132, 252, 0.42);
+}
+.dng-passage-marker.tone-mystic .pm-sigil-ring {
+  border-color: #d8b4fe;
+  color: #f3e8ff;
+}
+.dng-passage-marker.tone-mystic .pm-status-txt { color: #e9d5ff; }
+
+.dng-passage-marker.tone-warm {
+  border-color: #fb923c;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.8), 0 0 15px rgba(251, 146, 60, 0.4);
+}
+.dng-passage-marker.tone-warm .pm-status-txt { color: #fed7aa; }
+
+.dng-passage-marker.tone-dark {
+  border-color: rgba(185, 28, 28, 0.72);
+  background: rgba(12, 6, 12, 0.92);
+}
+.dng-passage-marker.tone-dark .pm-status-txt { color: #fca5a5; }
+
+/* 씬 상호작용 바(상인·상자·전리품)가 남쪽 후퇴 버튼 위에 깔끔히 뜨도록 위치 보정 */
+.dng-scene-interact-bar.has-immersive-nav {
+  bottom: clamp(68px, 15vh, 96px);
+  z-index: 6;
+}
+
+/* 하단 HUD 중앙 여백을 열어 남쪽 후퇴 버튼과 겹침 완전 차단 */
+.dng-hud-bottom.is-immersive-bottom {
+  background: linear-gradient(0deg, rgba(6, 5, 10, 0.86) 0%, rgba(6, 5, 10, 0.34) 60%, transparent 100%);
+}
+
+@media (max-height: 520px) {
+  .dng-passage-marker {
+    padding: 5px 9px 5px 6px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+  .dng-passage-marker.pos-north {
+    top: 41%;
+    padding: 5px 11px;
+    gap: 2px;
+  }
+  .dng-passage-marker.pos-east {
+    padding: 5px 6px 5px 9px;
+  }
+  .dng-passage-marker.pos-south {
+    bottom: 7px;
+    padding: 4px 10px 4px 6px;
+  }
+  .pm-sigil-ring {
+    width: 24px;
+    height: 24px;
+  }
+  .pm-chevron-svg {
+    width: 14px;
+    height: 14px;
+  }
+  .pm-dir-name {
+    font-size: 0.68rem;
+  }
+  .pm-keycap {
+    display: none;
+  }
+  .pm-status-pill {
+    font-size: 0.58rem;
+  }
+  .dng-scene-interact-bar.has-immersive-nav {
+    bottom: 52px;
+  }
+}
