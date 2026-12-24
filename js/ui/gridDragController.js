@@ -240,7 +240,7 @@ export function bindTetrisInventoryDrag({
         if (sourceType === "grid" && fromZone === tab.toZone) continue;
         clearGridPreview();
         setHighlight(tab.el, "equip-drop-valid");
-        const zLabel = tab.toZone === "bag" ? "🎒 가방" : "📦 창고";
+        const zLabel = tab.toZone === "bag" ? "🎒 가방" : tab.toZone === "stash2" ? "📦 창고 2" : tab.toZone === "stash3" ? "📦 창고 3" : "📦 창고 1";
         return { type: "tab", valid: true, toZone: tab.toZone, label: zLabel };
       }
     }

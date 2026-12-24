@@ -1,6 +1,6 @@
 import { soundFx } from "../soundFx.js";
 import { renderItemArtSvg } from "./itemArt.js";
-import { saveProfile, buildLobbyStashGrid } from "../state.js";
+import { saveProfile, getAllStashEntries, pushItemToFirstAvailableStash, getStashTabUnlockCost, unlockStashTab, MAX_STASH_TABS } from "../state.js";
 import { getRarityInfo } from "../engine/rarity.js";
 import { rollEquipmentInstance, getSlotIcon, getSlotLabel, getBaseFixedStats, formatStatEntries, canClassEquipItem, formatAllowedClasses } from "../engine/equipmentStats.js";
 import { getQuestProgress, claimQuestReward } from "../engine/quests.js";
@@ -20,7 +20,7 @@ export function renderLobbyMerchants({
   const npc = data.merchants.find((m) => m.id === activeNpcId) || data.merchants[0];
   const curClass = data.classMap[profile.classId] || data.classes[0];
   const ownedIds = new Set(
-    (profile.stash || []).map((e) => (typeof e === "string" ? e : e.id))
+    getAllStashEntries(profile).map((e) => (typeof e === "string" ? e : e.id))
   );
 
   let rightContentHtml = "";
@@ -164,9 +164,40 @@ export function renderLobbyMerchants({
     const buyableSupplies = (data.treasures || []).filter(
       (t) => t.type === "consumable" && t.rarity !== "legendary"
     );
+    const unlockedTabs = Math.max(1, Math.min(MAX_STASH_TABS, Number(profile.stashUnlockedTabs) || 1));
+    const stashUpgradeCardsHtml = [2, 3]
+      .map((tabNum) => {
+        const isUnlocked = tabNum <= unlockedTabs;
+        const isNext = tabNum === unlockedTabs + 1;
+        const cost = getStashTabUnlockCost(tabNum);
+        const canBuy = isNext && profile.gold >= cost;
+        return `
+          <button
+            type="button"
+            class="stash-item-card stash-upgrade-card ${isUnlocked ? "is-unlocked" : canBuy ? "rarity-box-legendary" : "rarity-box-rare"}"
+            data-unlock-stash-tab="${tabNum}"
+            ${canBuy ? "" : "disabled"}
+          >
+            <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+              <span class="badge">📦 창고 확장</span>
+              <span class="badge" style="color:#4ade80;">+150칸</span>
+              ${isUnlocked ? `<span class="badge" style="color:#fde047;">✔ 해금 완료</span>` : !isNext ? `<span class="badge">🔒 창고 ${tabNum - 1} 필요</span>` : ""}
+            </div>
+            <strong style="color:${isUnlocked ? "#86efac" : "#fef08a"};">📦 은신처 창고 ${tabNum}번 탭 확장권</strong>
+            <span class="muted" style="font-size:0.68rem;">10×15 (150칸) 추가 보관 탭 영구 개방 · 총 ${tabNum * 150}칸</span>
+            <span style="color:${isUnlocked ? "#86efac" : "var(--accent-torch)"};font-size:0.78rem;font-weight:700;">
+              ${isUnlocked ? "✔ 영구 개방됨" : isNext ? `🔓 ${cost.toLocaleString()}G 해금` : `🔒 창고 ${tabNum - 1} 먼저 해금`}
+            </span>
+          </button>
+        `;
+      })
+      .join("");
     rightContentHtml = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        <p class="muted">보유 골드: <strong style="color:var(--accent-torch);">${profile.gold}G</strong> · 구매한 물약·횃불 기름은 창고에 보관되며 <strong>벨트 3번 칸</strong>에 장착할 수 있습니다 (전설은 던전 드롭 전용)</p>
+        <p class="muted">보유 골드: <strong style="color:var(--accent-torch);">${profile.gold.toLocaleString()}G</strong> · 은신처 창고 2·3번 탭 확장 및 등급별 물약·횃불 기름 구매</p>
+      </div>
+      <div class="stash-grid" style="margin-bottom:10px;">
+        ${stashUpgradeCardsHtml}
       </div>
       <div class="stash-grid">
         ${buyableSupplies
@@ -281,8 +312,7 @@ export function renderLobbyMerchants({
       const item = data.itemMap[btn.dataset.buyItem];
       if (!item || profile.gold < item.value) return;
       profile.gold -= item.value;
-      profile.stash.push(rollEquipmentInstance(item));
-      buildLobbyStashGrid(profile, data);
+      pushItemToFirstAvailableStash(profile, rollEquipmentInstance(item), data);
       soundFx.playCoin();
       saveProfile(profile);
       onProfileChange();
@@ -294,16 +324,26 @@ export function renderLobbyMerchants({
       const item = data.treasureMap && data.treasureMap[btn.dataset.buySupply];
       if (!item || profile.gold < item.value) return;
       profile.gold -= item.value;
-      profile.stash.push({
+      pushItemToFirstAvailableStash(profile, {
         kind: "treasure",
         id: item.id,
         rarity: item.rarity || "common",
         qty: 1
-      });
-      buildLobbyStashGrid(profile, data);
+      }, data);
       soundFx.playCoin();
       saveProfile(profile);
       onProfileChange();
+    });
+  });
+
+  root.querySelectorAll("[data-unlock-stash-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tabNum = Number(btn.dataset.unlockStashTab);
+      const res = unlockStashTab(profile, tabNum);
+      if (res.ok) {
+        soundFx.playConfirmOath();
+        onProfileChange();
+      }
     });
   });
 }

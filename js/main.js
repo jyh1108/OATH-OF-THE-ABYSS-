@@ -223,7 +223,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.14";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.15";
       }
     }
   }
@@ -1681,7 +1681,7 @@ function triggerRoomEvent(cell) {
           className: "btn-portal",
           onClick: () => {
             const draftedCnt = (app.run.draftedCardIds || []).length;
-            const res = settleExtraction(app.profile, app.run);
+            const res = settleExtraction(app.profile, app.run, app.data);
             const extXp = calcExtractionBonusXp(app.run.floor, app.run.mode);
             const extXpRes = grantCharacterXp(app.profile, extXp, app.data);
             recordQuestEvent(app.profile, "extract", 1);

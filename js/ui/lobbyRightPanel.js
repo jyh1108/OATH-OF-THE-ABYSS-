@@ -2,7 +2,9 @@ import {
   buildEquipmentDeckIds,
   calcBaseMaxHp,
   resetCharacterProfile,
-  resolveCharacterSignatureCardId
+  resolveCharacterSignatureCardId,
+  getAllStashItemCount,
+  MAX_STASH_TABS
 } from "../state.js";
 import { countClaimableQuests, getQuestProgress } from "../engine/quests.js";
 import {
@@ -396,7 +398,7 @@ function renderInventoryPanel({ profile, data }) {
         </div>
         <div class="preview-info-row">
           <span>🧍 장착 / 📦 창고</span>
-          <strong style="font-size:0.78rem;">${eqStats.equippedCount}/10 · ${profile.stash.length}점</strong>
+          <strong style="font-size:0.78rem;">${eqStats.equippedCount}/13 · ${getAllStashItemCount(profile)}점 (${Math.max(1, profile.stashUnlockedTabs || 1)}/${MAX_STASH_TABS}탭)</strong>
         </div>
       </div>
       <button id="btn-enter-selected" data-action-mode="inventory" class="btn-primary btn-shine btn-deploy-pulse btn-deploy-main">

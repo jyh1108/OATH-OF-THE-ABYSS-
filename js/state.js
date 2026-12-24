@@ -8,6 +8,8 @@ import {
   createGrid,
   canPlaceAt,
   findAutoPlacement,
+  addItemToGrid,
+  canAddItemToGrid,
   autoSortGrid
 } from "./engine/gridInventory.js";
 import {
@@ -31,6 +33,14 @@ export const STASH_COLS = 10;
 export const STASH_ROWS = 15; // 150칸 = 가방(50칸)의 정확히 3배
 export const BASE_MAX_WEIGHT = 20;
 export const MAX_STASH_TABS = 3;
+export const STASH_TAB_UNLOCK_COSTS = {
+  2: 1500,
+  3: 3500
+};
+
+export function getStashTabUnlockCost(tabNum) {
+  return STASH_TAB_UNLOCK_COSTS[Number(tabNum)] || 0;
+}
 
 let currentAccountKey = `${ACCOUNT_KEY_PREFIX}guest`;
 let cachedAccount = null;
@@ -197,6 +207,8 @@ export function createCharacterFromClass(classId, rawName, data, gender = "male"
     gold: cls.startingGold ?? 90,
     stash: stashInstances,
     stashLayout: [],
+    extraStashes: { "2": [], "3": [] },
+    extraStashLayouts: { "2": [], "3": [] },
     stashUnlockedTabs: 1,
     lobbyBag: [],
     materials: {
@@ -278,6 +290,28 @@ function hydrateCharacter(rawChar, data) {
     })
     .filter(Boolean);
 
+  const normStashArray = (arr) =>
+    (Array.isArray(arr) ? arr : [])
+      .map((entry) => {
+        if (!entry) return null;
+        if (typeof entry === "object" && entry.kind && entry.kind !== "equipment") {
+          return entry;
+        }
+        return normalizeEquipInstance(entry, data);
+      })
+      .filter(Boolean);
+
+  const rawExtraStashes = (rawChar.extraStashes && typeof rawChar.extraStashes === "object") ? rawChar.extraStashes : {};
+  const rawExtraLayouts = (rawChar.extraStashLayouts && typeof rawChar.extraStashLayouts === "object") ? rawChar.extraStashLayouts : {};
+  const extraStashes = {
+    "2": normStashArray(rawExtraStashes["2"]),
+    "3": normStashArray(rawExtraStashes["3"])
+  };
+  const extraStashLayouts = {
+    "2": Array.isArray(rawExtraLayouts["2"]) ? rawExtraLayouts["2"] : [],
+    "3": Array.isArray(rawExtraLayouts["3"]) ? rawExtraLayouts["3"] : []
+  };
+
   const merged = {
     ...base,
     ...rawChar,
@@ -286,7 +320,9 @@ function hydrateCharacter(rawChar, data) {
     gender: resolvedGender,
     stash,
     stashLayout: Array.isArray(rawChar.stashLayout) ? rawChar.stashLayout : [],
-    stashUnlockedTabs: Math.max(1, Number(rawChar.stashUnlockedTabs) || 1),
+    extraStashes,
+    extraStashLayouts,
+    stashUnlockedTabs: Math.max(1, Math.min(MAX_STASH_TABS, Number(rawChar.stashUnlockedTabs) || 1)),
     lobbyBag: Array.isArray(rawChar.lobbyBag) ? rawChar.lobbyBag : [],
     activeWeaponSet: rawChar.activeWeaponSet === 2 ? 2 : 1,
     equipped,
@@ -421,16 +457,97 @@ function serializeGridItem(it) {
   };
 }
 
-/**
- * 은신처 창고 1 (10×15 = 150칸, 가방 10×5의 3배) 테트리스 그리드 동기화
- */
-export function buildLobbyStashGrid(profile, data) {
-  const grid = createGrid(STASH_COLS, STASH_ROWS);
-  const savedLayout = Array.isArray(profile.stashLayout) ? [...profile.stashLayout] : [];
-  const usedLayoutIndices = new Set();
-  let uidCounter = 1001;
+function ensureExtraStashFields(profile) {
+  if (!profile) return;
+  if (!profile.extraStashes || typeof profile.extraStashes !== "object") {
+    profile.extraStashes = { "2": [], "3": [] };
+  }
+  if (!Array.isArray(profile.extraStashes["2"])) profile.extraStashes["2"] = [];
+  if (!Array.isArray(profile.extraStashes["3"])) profile.extraStashes["3"] = [];
+  if (!profile.extraStashLayouts || typeof profile.extraStashLayouts !== "object") {
+    profile.extraStashLayouts = { "2": [], "3": [] };
+  }
+  if (!Array.isArray(profile.extraStashLayouts["2"])) profile.extraStashLayouts["2"] = [];
+  if (!Array.isArray(profile.extraStashLayouts["3"])) profile.extraStashLayouts["3"] = [];
+  profile.stashUnlockedTabs = Math.max(1, Math.min(MAX_STASH_TABS, Number(profile.stashUnlockedTabs) || 1));
+}
 
-  (profile.stash || []).forEach((rawEntry) => {
+function getRawStashItems(profile, tabNum = 1) {
+  ensureExtraStashFields(profile);
+  const t = Number(tabNum) || 1;
+  if (t <= 1) return Array.isArray(profile.stash) ? profile.stash : [];
+  return profile.extraStashes[String(t)] || [];
+}
+
+function getRawStashLayout(profile, tabNum = 1) {
+  ensureExtraStashFields(profile);
+  const t = Number(tabNum) || 1;
+  if (t <= 1) return Array.isArray(profile.stashLayout) ? profile.stashLayout : [];
+  return profile.extraStashLayouts[String(t)] || [];
+}
+
+export function getAllStashItemCount(profile) {
+  if (!profile) return 0;
+  ensureExtraStashFields(profile);
+  const unlocked = profile.stashUnlockedTabs || 1;
+  let total = (profile.stash || []).length;
+  for (let t = 2; t <= unlocked; t++) {
+    total += (profile.extraStashes[String(t)] || []).length;
+  }
+  return total;
+}
+
+export function getAllStashEntries(profile) {
+  if (!profile) return [];
+  ensureExtraStashFields(profile);
+  const unlocked = profile.stashUnlockedTabs || 1;
+  const all = [...(profile.stash || [])];
+  for (let t = 2; t <= unlocked; t++) {
+    all.push(...(profile.extraStashes[String(t)] || []));
+  }
+  return all;
+}
+
+/**
+ * 은신처 창고 2·3번 탭 골드 해금 (순차 해금: 2번 1,500G -> 3번 3,500G)
+ */
+export function unlockStashTab(profile, targetTabNum) {
+  if (!profile) return { ok: false, reason: "프로필이 없습니다." };
+  ensureExtraStashFields(profile);
+  const tabNum = Number(targetTabNum);
+  if (tabNum < 2 || tabNum > MAX_STASH_TABS) {
+    return { ok: false, reason: "유효하지 않은 창고 탭입니다." };
+  }
+  const curUnlocked = profile.stashUnlockedTabs || 1;
+  if (tabNum <= curUnlocked) {
+    return { ok: false, reason: `창고 ${tabNum}은(는) 이미 해금되어 있습니다.` };
+  }
+  if (tabNum > curUnlocked + 1) {
+    return { ok: false, reason: `먼저 창고 ${curUnlocked + 1}을(를) 해금해야 합니다.` };
+  }
+  const cost = getStashTabUnlockCost(tabNum);
+  if ((profile.gold || 0) < cost) {
+    return { ok: false, reason: `골드가 부족합니다. (필요: ${cost.toLocaleString()}G)` };
+  }
+  profile.gold -= cost;
+  profile.stashUnlockedTabs = tabNum;
+  profile.extraStashes[String(tabNum)] = profile.extraStashes[String(tabNum)] || [];
+  profile.extraStashLayouts[String(tabNum)] = profile.extraStashLayouts[String(tabNum)] || [];
+  saveProfile(profile);
+  return { ok: true, tabNum, cost };
+}
+
+/**
+ * 은신처 창고 N번 탭 (10×15 = 150칸, 가방 10×5의 3배) 테트리스 그리드 동기화
+ */
+export function buildLobbyStashGrid(profile, data, tabNum = 1) {
+  const t = Math.max(1, Math.min(MAX_STASH_TABS, Number(tabNum) || 1));
+  const grid = createGrid(STASH_COLS, STASH_ROWS);
+  const savedLayout = [...getRawStashLayout(profile, t)];
+  const usedLayoutIndices = new Set();
+  let uidCounter = t * 1000 + 1;
+
+  getRawStashItems(profile, t).forEach((rawEntry) => {
     const baseItem = resolveStoredItemDef(rawEntry, data);
     if (!baseItem) return;
 
@@ -471,27 +588,21 @@ export function buildLobbyStashGrid(profile, data) {
         rotated: dims.rotated
       });
     } else {
-      const spot = findAutoPlacement(grid, baseItem.w, baseItem.h);
-      if (spot) {
-        grid.items.push({
-          ...baseItem,
-          uid: uidCounter++,
-          x: spot.x,
-          y: spot.y,
-          w: spot.w,
-          h: spot.h,
-          rotated: spot.rotated
-        });
+      const added = addItemToGrid(grid, { ...baseItem });
+      if (added) {
+        added.uid = uidCounter++;
       }
     }
   });
 
-  syncLobbyStashFromGrid(profile, grid);
+  syncLobbyStashFromGrid(profile, grid, t);
   return grid;
 }
 
-export function syncLobbyStashFromGrid(profile, grid) {
-  profile.stash = grid.items.map((it) => ({
+export function syncLobbyStashFromGrid(profile, grid, tabNum = 1) {
+  ensureExtraStashFields(profile);
+  const t = Math.max(1, Math.min(MAX_STASH_TABS, Number(tabNum) || 1));
+  const serializedItems = grid.items.map((it) => ({
     kind: it.kind || "equipment",
     instId: it.instId,
     id: it.id,
@@ -499,15 +610,56 @@ export function syncLobbyStashFromGrid(profile, grid) {
     affixes: Array.isArray(it.affixes) ? it.affixes : [],
     qty: Math.max(1, it.qty || 1)
   }));
-  profile.stashLayout = grid.items.map(serializeGridItem);
+  const serializedLayout = grid.items.map(serializeGridItem);
+  if (t === 1) {
+    profile.stash = serializedItems;
+    profile.stashLayout = serializedLayout;
+  } else {
+    profile.extraStashes[String(t)] = serializedItems;
+    profile.extraStashLayouts[String(t)] = serializedLayout;
+  }
 }
 
-export function autoSortLobbyStash(profile, data) {
-  const grid = buildLobbyStashGrid(profile, data);
+export function autoSortLobbyStash(profile, data, tabNum = 1) {
+  const t = Math.max(1, Math.min(MAX_STASH_TABS, Number(tabNum) || 1));
+  const grid = buildLobbyStashGrid(profile, data, t);
   autoSortGrid(grid);
-  syncLobbyStashFromGrid(profile, grid);
+  syncLobbyStashFromGrid(profile, grid, t);
   saveProfile(profile);
   return grid;
+}
+
+/**
+ * 해금된 창고 1 -> 2 -> 3 순서로 빈 공간(또는 동일 소모품 중첩 가능 칸)을 찾아 안전 보관 (v1.15)
+ */
+export function pushItemToFirstAvailableStash(profile, rawEntry, data = null) {
+  if (!profile || !rawEntry) return 1;
+  ensureExtraStashFields(profile);
+  const unlocked = profile.stashUnlockedTabs || 1;
+  if (!data) {
+    profile.stash.push(rawEntry);
+    return 1;
+  }
+  const baseItem = resolveStoredItemDef(rawEntry, data);
+  if (!baseItem) {
+    profile.stash.push(rawEntry);
+    return 1;
+  }
+  for (let t = 1; t <= unlocked; t++) {
+    const grid = buildLobbyStashGrid(profile, data, t);
+    if (canAddItemToGrid(grid, baseItem)) {
+      addItemToGrid(grid, { ...baseItem });
+      syncLobbyStashFromGrid(profile, grid, t);
+      return t;
+    }
+  }
+  // 모든 탭이 가득 찬 경우 마지막 해금 탭에 보존
+  if (unlocked === 1) {
+    profile.stash.push(rawEntry);
+  } else {
+    profile.extraStashes[String(unlocked)].push(rawEntry);
+  }
+  return unlocked;
 }
 
 /**

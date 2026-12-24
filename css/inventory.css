@@ -2017,3 +2017,48 @@ border: 1.5px solid var(--accent-torch);
   line-height: 1.25 !important;
   pointer-events: none;
 }
+
+/* =========================================================
+   v1.15 은신처 창고 2·3번 탭 골드 해금 스타일
+   ========================================================= */
+.stash-tab-strip {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.stash-tab-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.stash-tab-btn.locked {
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+}
+
+.stash-tab-btn.locked:hover {
+  opacity: 0.92;
+  border-color: rgba(251, 191, 36, 0.7);
+  background: rgba(44, 30, 18, 0.9);
+  color: #fef3c7;
+}
+
+.stash-tab-btn.locked.can-unlock {
+  opacity: 0.92;
+  border-color: rgba(250, 204, 21, 0.72);
+  background: linear-gradient(135deg, rgba(66, 42, 16, 0.85), rgba(24, 18, 34, 0.95));
+  color: #fde68a;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.28);
+}
+
+.stash-lock-cost {
+  font-size: 0.6rem;
+  font-weight: 900;
+  color: #fde047;
+  margin-left: 2px;
+}
+
+.stash-upgrade-card.is-unlocked {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(16, 36, 28, 0.72);
+  opacity: 0.82;
+}

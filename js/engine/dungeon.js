@@ -1,4 +1,4 @@
-import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile, buildLobbyBagGrid, resolveCharacterSignatureCardId, BAG_COLS, BAG_ROWS, BASE_MAX_WEIGHT } from "../state.js";
+import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile, buildLobbyBagGrid, pushItemToFirstAvailableStash, resolveCharacterSignatureCardId, BAG_COLS, BAG_ROWS, BASE_MAX_WEIGHT } from "../state.js";
 import { createGrid, addItemToGrid, canPlaceAt, getGridStats } from "./gridInventory.js";
 import { generateFloorMap } from "./mapGenerator.js";
 import { ensureHideoutFields, getHideoutBonuses } from "./hideout.js";
@@ -299,7 +299,7 @@ export function rollLootDrop(data, isElite = false, classId = null, mode = "norm
   };
 }
 
-export function settleExtraction(profile, run) {
+export function settleExtraction(profile, run, data = null) {
   ensureHideoutFields(profile);
   const perkGoldBonus = (run.perks.includes("ks_hunter_20_bounty_hunt") ? 0.2 : 0) + (((run.perkBonuses && run.perkBonuses.goldBonusPct) || 0) / 100);
   const hideoutGoldBonus = (run.hideoutBonuses && run.hideoutBonuses.goldBonusRate) || 0;
@@ -316,24 +316,24 @@ export function settleExtraction(profile, run) {
     const qty = Math.max(1, item.qty || 1);
     if (item.kind === "equipment") {
       if (!item.freeBasic) {
-        profile.stash.push({
+        pushItemToFirstAvailableStash(profile, {
           instId: item.instId || `ext_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
           id: item.id,
           rarity: item.rarity || "common",
           affixes: Array.isArray(item.affixes) ? item.affixes : []
-        });
+        }, data);
       }
       extractedEquip.push(item.name);
     } else if (item.kind === "material") {
       profile.materials[item.id] = (profile.materials[item.id] || 0) + qty;
       extractedMatCounts[item.name] = (extractedMatCounts[item.name] || 0) + qty;
     } else if (item.type === "consumable") {
-      profile.stash.push({
+      pushItemToFirstAvailableStash(profile, {
         kind: "treasure",
         id: item.id,
         rarity: item.rarity || "common",
         qty
-      });
+      }, data);
       extractedEquip.push(`${item.name} ×${qty}`);
     } else {
       totalGold += Math.round((item.value || 0) * qty * goldBonusRate);
@@ -360,12 +360,12 @@ export function settleDeath(profile, run, data) {
       profile.materials[item.id] = (profile.materials[item.id] || 0) + qty;
       savedMatCounts[item.name] = (savedMatCounts[item.name] || 0) + qty;
     } else if (item.type === "consumable") {
-      profile.stash.push({
+      pushItemToFirstAvailableStash(profile, {
         kind: "treasure",
         id: item.id,
         rarity: item.rarity || "common",
         qty
-      });
+      }, data);
     } else {
       savedGold += (item.value || 0) * qty;
     }

@@ -1,5 +1,5 @@
 import { soundFx } from "../soundFx.js";
-import { saveProfile } from "../state.js";
+import { saveProfile, pushItemToFirstAvailableStash } from "../state.js";
 import {
   ensureHideoutFields,
   getTotalHideoutLevel,
@@ -280,7 +280,7 @@ export function renderLobbyHideout({
             profile.belt[bKey] = { id: rec.resultId, qty: curB.qty + 1 };
             profile.supplies[rec.resultId] = Math.max(0, profile.supplies[rec.resultId] - 1);
           } else {
-            profile.stash.push({ kind: "treasure", id: rec.resultId, rarity: "common", qty: 1 });
+            pushItemToFirstAvailableStash(profile, { kind: "treasure", id: rec.resultId, rarity: "common", qty: 1 }, data);
             profile.supplies[rec.resultId] = Math.max(0, profile.supplies[rec.resultId] - 1);
           }
           saveProfile(profile);
