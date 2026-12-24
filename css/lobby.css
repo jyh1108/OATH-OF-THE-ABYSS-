@@ -2200,9 +2200,9 @@ box-shadow: var(--shadow-deep), inset 0 0 40px rgba(0, 0, 0, 0.6);
 }
 
 /* =========================================================
-   v1.17 하이드아웃 1화면(노스크롤) 한눈에 컴팩트 대시보드 (.ho2-*)
+   v1.18 타르코프(EFT) 스타일 하이드아웃 건설/증축 상세 UI & 재료 PNG 아이콘 (.ho3-*)
    ========================================================= */
-.ho2-shell {
+.ho3-shell {
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -2211,73 +2211,103 @@ box-shadow: var(--shadow-deep), inset 0 0 40px rgba(0, 0, 0, 0.6);
   gap: clamp(5px, 0.9vh, 8px);
   padding: clamp(6px, 1vh, 10px);
   border-radius: 13px;
-  border: 1px solid rgba(148, 114, 60, 0.45);
-  background: linear-gradient(180deg, rgba(16, 13, 25, 0.96) 0%, rgba(9, 8, 15, 0.98) 100%);
+  border: 1px solid rgba(148, 114, 60, 0.48);
+  background: linear-gradient(180deg, rgba(16, 13, 25, 0.97) 0%, rgba(9, 8, 15, 0.99) 100%);
   overflow: hidden;
 }
 
-.ho2-topbar {
+/* 공용 PNG 아이콘 래퍼 */
+.ho3-png-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.ho3-png-wrap.is-xs { width: 15px; height: 15px; }
+.ho3-png-wrap.is-sm { width: 20px; height: 20px; }
+.ho3-png-wrap.is-lg { width: 46px; height: 46px; }
+.ho3-png-wrap.is-xl { width: 58px; height: 58px; }
+
+.ho3-png-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+.ho3-png-fb {
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+/* 상단 바 */
+.ho3-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
-  padding: 5px 8px;
+  padding: 5px 9px;
   border-radius: 9px;
-  background: rgba(24, 19, 36, 0.92);
-  border: 1px solid rgba(212, 175, 98, 0.32);
+  background: rgba(24, 19, 36, 0.94);
+  border: 1px solid rgba(212, 175, 98, 0.34);
 }
 
-.ho2-title-group {
+.ho3-title-group {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
 
-.ho2-title-group h2 {
+.ho3-title-group h2 {
   margin: 0;
   font-size: clamp(0.84rem, 1.45vw, 1.02rem);
   color: #fef3c7;
   white-space: nowrap;
 }
 
-.ho2-total-badge,
-.ho2-gold-badge {
-  padding: 2px 7px;
+.ho3-total-badge,
+.ho3-gold-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
   border-radius: 999px;
   font-size: clamp(0.64rem, 0.95vw, 0.74rem);
   font-weight: 800;
   white-space: nowrap;
 }
 
-.ho2-total-badge {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.35);
+.ho3-total-badge {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.34);
   color: #cbd5e1;
 }
 
-.ho2-gold-badge {
-  background: rgba(58, 38, 14, 0.85);
-  border: 1px solid rgba(250, 204, 21, 0.55);
+.ho3-gold-badge {
+  background: rgba(58, 38, 14, 0.9);
+  border: 1px solid rgba(250, 204, 21, 0.58);
   color: #fde047;
 }
 
-.ho2-tabs {
+.ho3-tabs {
   display: flex;
   align-items: center;
   gap: 5px;
 }
 
-.ho2-tab {
+.ho3-tab {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 7px;
   font-size: clamp(0.68rem, 1.05vw, 0.78rem);
   font-weight: 800;
-  background: rgba(14, 12, 24, 0.88);
+  background: rgba(14, 12, 24, 0.9);
   border: 1px solid rgba(148, 163, 184, 0.28);
   color: #cbd5e1;
   cursor: pointer;
@@ -2285,18 +2315,18 @@ box-shadow: var(--shadow-deep), inset 0 0 40px rgba(0, 0, 0, 0.6);
   transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 
-.ho2-tab:hover {
+.ho3-tab:hover {
   border-color: rgba(251, 191, 36, 0.55);
   color: #fffbeb;
 }
 
-.ho2-tab.active {
+.ho3-tab.active {
   background: linear-gradient(180deg, rgba(146, 84, 24, 0.92), rgba(76, 42, 16, 0.95));
   border-color: #fbbf24;
   color: #fef08a;
 }
 
-.ho2-dot {
+.ho3-dot {
   font-style: normal;
   padding: 0 5px;
   border-radius: 999px;
@@ -2305,14 +2335,19 @@ box-shadow: var(--shadow-deep), inset 0 0 40px rgba(0, 0, 0, 0.6);
   background: #22c55e;
   color: #052e16;
 }
+.ho3-dot.is-craft {
+  background: #38bdf8;
+  color: #082f49;
+}
 
-.ho2-back-btn {
+.ho3-back-btn {
   padding: 4px 10px !important;
   font-size: clamp(0.68rem, 1vw, 0.76rem) !important;
   white-space: nowrap;
 }
 
-.ho2-info-strip {
+/* 보유 재료 PNG & 영구 효과 요약 바 */
+.ho3-info-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2320,491 +2355,1023 @@ box-shadow: var(--shadow-deep), inset 0 0 40px rgba(0, 0, 0, 0.6);
   flex-shrink: 0;
   padding: 4px 8px;
   border-radius: 8px;
-  background: rgba(14, 12, 22, 0.9);
+  background: rgba(14, 12, 22, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
 
-.ho2-mat-pills {
+.ho3-mat-pills {
   display: flex;
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
 }
 
-.ho2-mat-chip {
+.ho3-mat-chip {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: rgba(22, 19, 34, 0.92);
+  gap: 4px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 7px;
+  background: rgba(22, 19, 34, 0.94);
   border: 1px solid rgba(148, 163, 184, 0.25);
   color: #94a3b8;
-  font-size: clamp(0.64rem, 0.95vw, 0.72rem);
+  font-size: clamp(0.64rem, 0.95vw, 0.73rem);
   font-weight: 800;
   cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+.ho3-mat-chip.has {
+  border-color: rgba(212, 175, 98, 0.5);
+  color: #fef3c7;
+}
+.ho3-mat-chip:hover {
+  border-color: #fde047;
+  transform: translateY(-1px);
 }
 
-.ho2-mat-chip.has {
-  border-color: rgba(212, 175, 98, 0.48);
-  color: #f8fafc;
-}
-
-.ho2-mat-chip:hover {
-  border-color: #fbbf24;
-}
-
-.ho2-buff-inline {
+.ho3-buff-inline {
   display: flex;
   align-items: center;
   gap: 4px;
   overflow-x: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
   min-width: 0;
 }
-.ho2-buff-inline::-webkit-scrollbar {
-  display: none;
-}
 
-.ho2-buff-lbl {
+.ho3-buff-lbl {
   font-size: 0.72rem;
   flex-shrink: 0;
 }
 
-.ho2-buff-mini {
+.ho3-buff-mini {
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(22, 34, 52, 0.85);
+  background: rgba(22, 34, 52, 0.88);
   border: 1px solid rgba(125, 211, 252, 0.3);
   color: #e0f2fe;
-  font-size: clamp(0.6rem, 0.88vw, 0.68rem);
+  font-size: clamp(0.58rem, 0.86vw, 0.67rem);
   font-weight: 800;
   white-space: nowrap;
 }
 
-.ho2-main-stage {
+/* 메인 스테이지 */
+.ho3-main-stage {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  gap: 6px;
 }
 
-/* 6개 시설 3열 × 2행 1화면 완벽 피팅 보드 */
-.ho2-fac-grid {
+/* =========================================================
+   Tab 1: 타르코프(EFT) 스타일 2단 Master-Detail (시설 목록 + 건설 상세)
+   ========================================================= */
+.ho3-master-detail {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(5px, 0.9vh, 9px);
+  grid-template-columns: clamp(205px, 29vw, 290px) minmax(0, 1fr);
+  gap: 9px;
+  overflow: hidden;
 }
 
-.ho2-fac-card {
+.ho3-fac-list {
   min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(4px, 0.7vh, 7px);
-  padding: clamp(6px, 1vh, 10px) clamp(8px, 1.1vw, 11px);
+  gap: 6px;
+  padding-right: 3px;
+  scrollbar-width: thin;
+}
+
+.ho3-fac-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
   border-radius: 10px;
-  background: linear-gradient(165deg, rgba(25, 21, 38, 0.94) 0%, rgba(14, 12, 22, 0.97) 100%);
-  border: 1.4px solid rgba(148, 163, 184, 0.24);
-  overflow: hidden;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.ho2-fac-card.is-ready {
-  border-color: #fbbf24;
-  box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.14), 0 0 12px rgba(245, 158, 11, 0.24);
-}
-
-.ho2-fac-card.is-maxed {
-  border-color: rgba(74, 222, 128, 0.55);
-  background: linear-gradient(165deg, rgba(16, 36, 30, 0.92) 0%, rgba(11, 17, 22, 0.97) 100%);
-}
-
-.ho2-fac-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  text-align: left;
+  background: linear-gradient(160deg, rgba(24, 20, 38, 0.92), rgba(13, 11, 22, 0.96));
+  border: 1.4px solid rgba(148, 163, 184, 0.22);
+  color: var(--text-main);
+  cursor: pointer;
   flex-shrink: 0;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
-.ho2-fac-id {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
+.ho3-fac-item:hover {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: linear-gradient(160deg, rgba(36, 28, 52, 0.94), rgba(18, 14, 28, 0.98));
 }
 
-.ho2-fac-ico {
-  width: clamp(24px, 4vh, 32px);
-  height: clamp(24px, 4vh, 32px);
-  border-radius: 7px;
+.ho3-fac-item.is-selected {
+  border-color: #fde047;
+  background: linear-gradient(160deg, rgba(64, 42, 18, 0.92), rgba(24, 18, 34, 0.98));
+  box-shadow: inset 3px 0 0 #fde047, 0 4px 16px rgba(245, 158, 11, 0.22);
+}
+
+.ho3-fac-item.is-ready:not(.is-selected) {
+  border-color: rgba(74, 222, 128, 0.52);
+}
+
+.ho3-fac-item.is-maxed:not(.is-selected) {
+  border-color: rgba(74, 222, 128, 0.34);
+}
+
+.ho3-fac-item-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(0.9rem, 1.8vh, 1.18rem);
-  background: rgba(12, 10, 20, 0.88);
+  font-size: 1.25rem;
+  background: rgba(10, 8, 18, 0.9);
   border: 1px solid rgba(212, 175, 98, 0.42);
   flex-shrink: 0;
 }
 
-.ho2-fac-names {
+.ho3-fac-item-mid {
+  flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  gap: 2px;
 }
 
-.ho2-fac-names strong {
-  font-size: clamp(0.74rem, 1.15vw, 0.88rem);
+.ho3-fac-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.ho3-fac-item-top strong {
+  font-size: 0.8rem;
   color: #fff6e6;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.ho2-fac-role {
-  font-size: clamp(0.56rem, 0.85vw, 0.65rem);
+.ho3-lv-txt {
+  font-size: 0.66rem;
+  font-weight: 900;
+  color: #fde68a;
+  flex-shrink: 0;
+}
+.ho3-lv-txt.max { color: #4ade80; }
+
+.ho3-fac-item-role {
+  display: block;
+  font-size: 0.62rem;
   color: #94a3b8;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.ho2-lv-wrap {
+.ho3-fac-item-bot {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
 }
 
-.ho2-pips {
+.ho3-mini-pips {
   display: flex;
   gap: 3px;
 }
-
-.ho2-pip {
-  width: 12px;
+.ho3-mini-pips i {
+  display: block;
+  width: 14px;
   height: 4px;
   border-radius: 999px;
   background: rgba(148, 163, 184, 0.24);
 }
-
-.ho2-pip.filled {
+.ho3-mini-pips i.filled {
   background: linear-gradient(90deg, #f59e0b, #fde047);
-  box-shadow: 0 0 6px rgba(250, 204, 21, 0.6);
+}
+.ho3-mini-pips i.filled.max {
+  background: linear-gradient(90deg, #22c55e, #86efac);
 }
 
-.ho2-lv-num {
-  font-size: clamp(0.6rem, 0.9vw, 0.68rem);
+.ho3-status {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.58rem;
   font-weight: 900;
+  white-space: nowrap;
+}
+.ho3-status.ready {
+  background: rgba(20, 83, 45, 0.9);
+  border: 1px solid rgba(74, 222, 128, 0.68);
+  color: #bbf7d0;
+}
+.ho3-status.need {
+  background: rgba(34, 26, 44, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
+}
+.ho3-status.max {
+  background: rgba(16, 56, 42, 0.85);
+  border: 1px solid rgba(74, 222, 128, 0.5);
+  color: #86efac;
+}
+
+/* 우측 상세 건설/증축 패널 (자연스러운 세로 스크롤 허용!) */
+.ho3-detail-pane {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 13px 16px;
+  border-radius: 11px;
+  background: linear-gradient(170deg, rgba(22, 18, 36, 0.95) 0%, rgba(11, 9, 20, 0.98) 100%);
+  border: 1.4px solid rgba(212, 175, 98, 0.36);
+  scrollbar-width: thin;
+}
+
+.ho3-detail-hero {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ho3-detail-ico-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.85rem;
+  background: radial-gradient(circle at 35% 30%, rgba(74, 48, 22, 0.92), rgba(14, 11, 24, 0.96));
+  border: 1.8px solid rgba(212, 175, 98, 0.65);
+  box-shadow: inset 0 0 12px rgba(250, 204, 21, 0.16);
+  flex-shrink: 0;
+}
+
+.ho3-detail-title-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ho3-detail-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.ho3-detail-title-row h3 {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  color: #fef3c7;
+}
+
+.ho3-detail-lv {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  background: rgba(66, 42, 16, 0.9);
+  border: 1px solid #fbbf24;
+  color: #fde047;
+}
+.ho3-detail-lv.max {
+  background: rgba(16, 62, 42, 0.9);
+  border-color: #4ade80;
+  color: #86efac;
+}
+
+.ho3-detail-role {
+  font-size: 0.7rem;
+  color: #93c5fd;
+  font-weight: 700;
+}
+
+.ho3-detail-desc {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  line-height: 1.38;
+}
+
+.ho3-detail-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(10, 8, 18, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+  margin-top: 2px;
+}
+.ho3-detail-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+}
+
+/* 상승치 비교 하이라이트 */
+.ho3-delta-strip {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(20, 46, 38, 0.72), rgba(14, 24, 34, 0.88));
+  border: 1px solid rgba(74, 222, 128, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ho3-delta-title {
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: #86efac;
+}
+
+.ho3-delta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ho3-delta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: rgba(10, 18, 26, 0.88);
+  border: 1px solid rgba(74, 222, 128, 0.34);
+  font-size: 0.72rem;
+}
+
+.ho3-delta-lbl { color: #cbd5e1; font-weight: 700; }
+.ho3-delta-val { color: #94a3b8; font-weight: 800; }
+.ho3-delta-val strong { color: #fef08a; }
+.ho3-delta-val em { font-style: normal; color: #4ade80; font-weight: 900; }
+
+/* 공용 블록 */
+.ho3-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ho3-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ho3-block-head h4 {
+  margin: 0;
+  font-size: 0.78rem;
   color: #fde68a;
 }
 
-.ho2-lv-num.max {
-  color: #4ade80;
-}
-
-.ho2-eff-box {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  padding: 4px 6px;
-  border-radius: 7px;
-  background: rgba(9, 8, 16, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.ho2-eff-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  font-size: clamp(0.62rem, 0.95vw, 0.72rem);
-  line-height: 1.25;
-}
-
-.ho2-eff-row.cur { color: #cbd5e1; }
-.ho2-eff-row.next { color: #fef3c7; }
-.ho2-eff-row.max { color: #86efac; }
-
-.ho2-tag {
-  flex-shrink: 0;
-  padding: 1px 5px;
-  border-radius: 4px;
-  font-size: 0.56rem;
-  font-weight: 900;
-  background: rgba(30, 27, 46, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  color: #cbd5e1;
-}
-
-.ho2-tag.next {
-  background: rgba(68, 42, 14, 0.92);
-  border-color: rgba(251, 191, 36, 0.65);
-  color: #fde047;
-}
-
-.ho2-tag.max {
-  background: rgba(20, 62, 42, 0.92);
-  border-color: rgba(74, 222, 128, 0.65);
-  color: #86efac;
-}
-
-.ho2-eff-txt {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ho2-fac-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.ho2-cost-line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-}
-
-.ho2-cost {
-  padding: 1px 5px;
-  border-radius: 5px;
-  font-size: clamp(0.58rem, 0.88vw, 0.66rem);
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.ho2-cost.ok {
-  background: rgba(16, 54, 38, 0.82);
-  border: 1px solid rgba(74, 222, 128, 0.45);
-  color: #bbf7d0;
-}
-
-.ho2-cost.lack {
-  background: rgba(58, 18, 24, 0.82);
-  border: 1px solid rgba(248, 113, 113, 0.42);
-  color: #fecaca;
-}
-
-.ho2-act-btn {
-  width: 100%;
-  padding: clamp(4px, 0.7vh, 6px) 8px;
-  border-radius: 7px;
-  font-size: clamp(0.66rem, 0.98vw, 0.74rem);
-  font-weight: 900;
-  background: rgba(34, 28, 46, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.25);
+.ho3-block-sub {
+  font-size: 0.68rem;
   color: #94a3b8;
-  cursor: not-allowed;
+  font-weight: 700;
 }
 
-.ho2-act-btn.is-ready {
-  background: linear-gradient(180deg, #c27824 0%, #7c4412 100%);
-  border-color: #fde047;
-  color: #fffbeb;
-  cursor: pointer;
-  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
-}
-
-.ho2-act-btn.is-ready:hover {
-  filter: brightness(1.1);
-}
-
-.ho2-act-btn.is-max {
-  background: rgba(18, 44, 34, 0.82);
-  border-color: rgba(74, 222, 128, 0.4);
-  color: #86efac;
-}
-
-/* 제작대 / 재료 창고 내부 스크롤 스테이지 */
-.ho2-scroll-stage {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: 2px;
-}
-
-.ho2-craft-grid {
+/* 3단계 강화 로드맵 */
+.ho3-road-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
 }
 
-.ho2-craft-card {
+.ho3-road-step {
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(12, 10, 20, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.22);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 5px;
-  padding: 8px 9px;
-  border-radius: 9px;
-  background: rgba(20, 17, 32, 0.94);
-  border: 1.2px solid rgba(148, 163, 184, 0.24);
+  gap: 3px;
 }
 
-.ho2-craft-card.is-ready {
+.ho3-road-step.is-done {
+  border-color: rgba(74, 222, 128, 0.5);
+  background: rgba(14, 34, 28, 0.72);
+}
+
+.ho3-road-step.is-next {
   border-color: #fbbf24;
+  background: rgba(54, 36, 16, 0.78);
+  box-shadow: inset 0 0 12px rgba(250, 204, 21, 0.14);
 }
 
-.ho2-craft-card.is-locked {
-  opacity: 0.62;
+.ho3-road-step.is-locked {
+  opacity: 0.64;
 }
 
-.ho2-craft-top {
+.ho3-road-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  font-size: 0.76rem;
-  color: #fff6e6;
 }
 
-.ho2-req-pill {
-  padding: 1px 5px;
-  border-radius: 4px;
+.ho3-road-lv {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #fef3c7;
+}
+
+.ho3-road-state {
   font-size: 0.6rem;
   font-weight: 800;
-  background: rgba(12, 10, 20, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #cbd5e1;
-  white-space: nowrap;
 }
+.ho3-road-step.is-done .ho3-road-state { color: #4ade80; }
+.ho3-road-step.is-next .ho3-road-state { color: #fde047; }
 
-.ho2-craft-desc {
+.ho3-road-eff {
   margin: 0;
-  font-size: 0.65rem;
-  color: #94a3b8;
-  line-height: 1.3;
+  font-size: 0.68rem;
+  line-height: 1.32;
+  color: #e2e8f0;
+  word-break: keep-all;
 }
 
-.ho2-craft-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.ho2-mat-sell-grid {
+/* 타르코프식 필요 재료 PNG 타일 그리드 */
+.ho3-req-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 7px;
 }
 
-.ho2-mat-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 9px 10px;
-  border-radius: 10px;
-  background: rgba(18, 15, 28, 0.94);
-  border: 1.4px solid rgba(148, 163, 184, 0.26);
-}
-
-.ho2-mat-card-top {
+.ho3-req-tile {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(14, 12, 24, 0.94);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  position: relative;
 }
 
-.ho2-mat-big-ico {
-  font-size: 1.35rem;
+.ho3-req-tile.is-ok {
+  border-color: rgba(74, 222, 128, 0.58);
+  background: linear-gradient(155deg, rgba(16, 40, 32, 0.85), rgba(11, 16, 24, 0.95));
+}
+
+.ho3-req-tile.is-lack {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: linear-gradient(155deg, rgba(44, 18, 26, 0.72), rgba(12, 10, 20, 0.95));
+}
+
+.ho3-req-art {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(38, 32, 58, 0.88), rgba(10, 8, 16, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.12);
   flex-shrink: 0;
 }
 
-.ho2-mat-card-meta {
+.ho3-req-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ho3-req-name {
+  font-size: 0.72rem;
+  color: #fff6e6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ho3-req-nums {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.ho3-req-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(8, 7, 14, 0.9);
+  overflow: hidden;
+  margin-top: 1px;
+}
+
+.ho3-req-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ef4444, #f97316);
+}
+.ho3-req-tile.is-ok .ho3-req-bar i {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.ho3-req-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 0.56rem;
+  font-weight: 900;
+}
+.ho3-req-badge.ok {
+  background: rgba(20, 83, 45, 0.92);
+  color: #86efac;
+}
+.ho3-req-badge.lack {
+  background: rgba(127, 29, 29, 0.9);
+  color: #fecaca;
+}
+
+/* 해금 제작 레시피 미리보기 */
+.ho3-unlock-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ho3-unlock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 5px;
+  border-radius: 8px;
+  background: rgba(20, 18, 36, 0.92);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fef3c7;
+}
+
+.ho3-unlock-art {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ho3-unlock-art .item-icon-png,
+.ho3-unlock-art .item-art-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 하단 건설/증축 실행 바 */
+.ho3-action-dock {
+  margin-top: auto;
+  padding-top: 6px;
+  flex-shrink: 0;
+}
+
+.ho3-build-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: clamp(0.8rem, 1.3vw, 0.92rem);
+  font-weight: 900;
+  background: rgba(34, 28, 46, 0.88);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.ho3-build-btn.is-ready {
+  background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+  border-color: #fef08a;
+  color: #fffbeb;
+  cursor: pointer;
+  box-shadow: 0 5px 18px rgba(245, 158, 11, 0.42);
+}
+
+.ho3-build-btn.is-ready:hover {
+  filter: brightness(1.1);
+}
+
+.ho3-build-btn.is-max {
+  background: rgba(16, 48, 36, 0.86);
+  border-color: rgba(74, 222, 128, 0.5);
+  color: #86efac;
+}
+
+/* =========================================================
+   Tab 2: 제작대 & Tab 3: 재료 창고 (부드러운 세로 스크롤 · 하단 여백 확보)
+   ========================================================= */
+.ho3-sub-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.ho3-filter-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.ho3-filter-btn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: rgba(18, 15, 30, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  color: #cbd5e1;
+  cursor: pointer;
+}
+.ho3-filter-btn.active {
+  background: rgba(120, 66, 18, 0.9);
+  border-color: #fbbf24;
+  color: #fef08a;
+}
+
+.ho3-sub-tip {
+  font-size: 0.66rem;
+}
+
+.ho3-scroll-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 4px 18px 0;
+  scrollbar-width: thin;
+}
+
+.ho3-empty-box {
+  padding: 32px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.ho3-craft-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 8px;
+}
+
+.ho3-craft-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: linear-gradient(165deg, rgba(22, 18, 36, 0.95), rgba(12, 10, 20, 0.98));
+  border: 1.4px solid rgba(148, 163, 184, 0.25);
+}
+
+.ho3-craft-card.is-ready {
+  border-color: #fbbf24;
+  box-shadow: inset 0 0 12px rgba(250, 204, 21, 0.1);
+}
+
+.ho3-craft-card.is-locked {
+  opacity: 0.64;
+}
+
+.ho3-craft-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ho3-craft-art {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 8, 16, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+.ho3-craft-art .item-icon-png,
+.ho3-craft-art .item-art-svg {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+}
+
+.ho3-craft-title-col {
   min-width: 0;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  font-size: 0.66rem;
+  gap: 3px;
 }
 
-.ho2-mat-card-meta strong {
-  font-size: 0.78rem;
-}
-
-.ho2-mat-big-qty {
-  font-size: 1rem;
-  font-weight: 900;
-  color: #fde047;
-}
-
-.ho2-mat-card-desc {
-  margin: 0;
-  font-size: 0.66rem;
-  color: #94a3b8;
-  line-height: 1.32;
-}
-
-.ho2-mat-sell-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.ho3-craft-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 5px;
 }
+.ho3-craft-name-row strong {
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-.ho2-sell-btn {
-  padding: 5px 6px;
-  border-radius: 6px;
-  font-size: 0.66rem;
+.ho3-req-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.6rem;
   font-weight: 800;
-  background: rgba(46, 32, 16, 0.88);
-  border: 1px solid rgba(251, 191, 36, 0.52);
-  color: #fde68a;
+  background: rgba(10, 8, 18, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.ho3-craft-desc {
+  font-size: 0.66rem;
+  color: #94a3b8;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ho3-craft-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ho3-cost-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ho3-cost-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px 2px 4px;
+  border-radius: 6px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ho3-cost-pill.ok {
+  background: rgba(16, 54, 38, 0.84);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #bbf7d0;
+}
+.ho3-cost-pill.lack {
+  background: rgba(58, 18, 24, 0.84);
+  border: 1px solid rgba(248, 113, 113, 0.44);
+  color: #fecaca;
+}
+
+.ho3-craft-btn {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  background: rgba(34, 28, 46, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+.ho3-craft-btn.is-ready {
+  background: linear-gradient(180deg, #c27824 0%, #7c4412 100%);
+  border-color: #fde047;
+  color: #fffbeb;
   cursor: pointer;
 }
 
-.ho2-sell-btn:disabled {
-  opacity: 0.42;
+/* 재료 창고 카드 그리드 */
+.ho3-mat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 9px;
+}
+
+.ho3-mat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  background: linear-gradient(165deg, rgba(22, 18, 36, 0.96), rgba(11, 9, 18, 0.98));
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+}
+
+.ho3-mat-card-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ho3-mat-big-art {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(36, 30, 56, 0.9), rgba(10, 8, 16, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+
+.ho3-mat-card-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ho3-mat-title-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.ho3-mat-title-line strong {
+  font-size: 0.84rem;
+}
+
+.ho3-mat-subline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.66rem;
+  color: #cbd5e1;
+}
+
+.ho3-mat-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #fde047;
+  font-weight: 800;
+}
+
+.ho3-mat-big-qty {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #64748b;
+  flex-shrink: 0;
+}
+.ho3-mat-big-qty.has {
+  color: #fde047;
+}
+
+.ho3-mat-card-desc {
+  margin: 0;
+  font-size: 0.68rem;
+  color: #94a3b8;
+  line-height: 1.38;
+}
+
+.ho3-mat-usage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ho3-mat-usage span {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  background: rgba(16, 24, 38, 0.88);
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  color: #cbd5e1;
+}
+
+.ho3-mat-sell-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ho3-sell-btn {
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: rgba(54, 36, 16, 0.9);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+  cursor: pointer;
+}
+.ho3-sell-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+  border-color: #fef08a;
+}
+.ho3-sell-btn:disabled {
+  opacity: 0.4;
   cursor: not-allowed;
   border-color: rgba(148, 163, 184, 0.25);
   color: #94a3b8;
   background: rgba(20, 18, 30, 0.75);
 }
 
+/* 등급별 미묘한 테두리 틴트 */
+.rarity-tile-common   { border-color: rgba(203, 213, 225, 0.32); }
+.rarity-tile-uncommon { border-color: rgba(74, 222, 128, 0.48); }
+.rarity-tile-rare     { border-color: rgba(56, 189, 248, 0.54); }
+.rarity-tile-epic     { border-color: rgba(192, 132, 252, 0.58); }
+.rarity-tile-legendary { border-color: rgba(251, 146, 60, 0.68); }
+
+/* 모바일 가로 화면(높이 520px 이하) 정밀 대응 */
 @media (max-height: 520px) {
-  .ho2-shell {
+  .ho3-shell {
     gap: 4px;
     padding: 4px 6px;
   }
-  .ho2-topbar {
+  .ho3-topbar {
     padding: 3px 6px;
   }
-  .ho2-info-strip {
+  .ho3-tab {
+    padding: 3px 8px;
+    font-size: 0.64rem;
+  }
+  .ho3-info-strip {
     padding: 2px 6px;
   }
-  .ho2-fac-grid {
-    gap: 4px;
+  .ho3-master-detail {
+    grid-template-columns: clamp(178px, 31vw, 232px) minmax(0, 1fr);
+    gap: 6px;
   }
-  .ho2-fac-card {
-    padding: 4px 6px;
-    gap: 3px;
+  .ho3-fac-item {
+    padding: 5px 7px;
+    gap: 6px;
   }
-  .ho2-fac-role {
+  .ho3-fac-item-ico {
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
+  }
+  .ho3-fac-item-role {
     display: none;
   }
-  .ho2-eff-box {
-    padding: 3px 5px;
-    gap: 2px;
+  .ho3-detail-pane {
+    padding: 8px 10px 14px;
+    gap: 7px;
   }
-  .ho2-act-btn {
-    padding: 3px 6px;
-    font-size: 0.62rem;
+  .ho3-detail-ico-box {
+    width: 40px;
+    height: 40px;
+    font-size: 1.45rem;
   }
-  .ho2-cost {
-    font-size: 0.54rem;
-    padding: 1px 4px;
+  .ho3-req-grid {
+    grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+    gap: 5px;
+  }
+  .ho3-req-art {
+    width: 40px;
+    height: 40px;
+  }
+  .ho3-png-wrap.is-lg { width: 36px; height: 36px; }
+  .ho3-png-wrap.is-xl { width: 48px; height: 48px; }
+  .ho3-mat-big-art {
+    width: 52px;
+    height: 52px;
+  }
+  .ho3-build-btn {
+    padding: 7px 10px;
+    font-size: 0.78rem;
   }
 }
