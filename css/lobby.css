@@ -2198,3 +2198,613 @@ box-shadow: var(--shadow-deep), inset 0 0 40px rgba(0, 0, 0, 0.6);
     font-size: 0.64rem;
   }
 }
+
+/* =========================================================
+   v1.17 하이드아웃 1화면(노스크롤) 한눈에 컴팩트 대시보드 (.ho2-*)
+   ========================================================= */
+.ho2-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 0.9vh, 8px);
+  padding: clamp(6px, 1vh, 10px);
+  border-radius: 13px;
+  border: 1px solid rgba(148, 114, 60, 0.45);
+  background: linear-gradient(180deg, rgba(16, 13, 25, 0.96) 0%, rgba(9, 8, 15, 0.98) 100%);
+  overflow: hidden;
+}
+
+.ho2-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: rgba(24, 19, 36, 0.92);
+  border: 1px solid rgba(212, 175, 98, 0.32);
+}
+
+.ho2-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ho2-title-group h2 {
+  margin: 0;
+  font-size: clamp(0.84rem, 1.45vw, 1.02rem);
+  color: #fef3c7;
+  white-space: nowrap;
+}
+
+.ho2-total-badge,
+.ho2-gold-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: clamp(0.64rem, 0.95vw, 0.74rem);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ho2-total-badge {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+}
+
+.ho2-gold-badge {
+  background: rgba(58, 38, 14, 0.85);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fde047;
+}
+
+.ho2-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ho2-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: clamp(0.68rem, 1.05vw, 0.78rem);
+  font-weight: 800;
+  background: rgba(14, 12, 24, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.ho2-tab:hover {
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fffbeb;
+}
+
+.ho2-tab.active {
+  background: linear-gradient(180deg, rgba(146, 84, 24, 0.92), rgba(76, 42, 16, 0.95));
+  border-color: #fbbf24;
+  color: #fef08a;
+}
+
+.ho2-dot {
+  font-style: normal;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 900;
+  background: #22c55e;
+  color: #052e16;
+}
+
+.ho2-back-btn {
+  padding: 4px 10px !important;
+  font-size: clamp(0.68rem, 1vw, 0.76rem) !important;
+  white-space: nowrap;
+}
+
+.ho2-info-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(14, 12, 22, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ho2-mat-pills {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ho2-mat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(22, 19, 34, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+  font-size: clamp(0.64rem, 0.95vw, 0.72rem);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ho2-mat-chip.has {
+  border-color: rgba(212, 175, 98, 0.48);
+  color: #f8fafc;
+}
+
+.ho2-mat-chip:hover {
+  border-color: #fbbf24;
+}
+
+.ho2-buff-inline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.ho2-buff-inline::-webkit-scrollbar {
+  display: none;
+}
+
+.ho2-buff-lbl {
+  font-size: 0.72rem;
+  flex-shrink: 0;
+}
+
+.ho2-buff-mini {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(22, 34, 52, 0.85);
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  color: #e0f2fe;
+  font-size: clamp(0.6rem, 0.88vw, 0.68rem);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ho2-main-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 6개 시설 3열 × 2행 1화면 완벽 피팅 보드 */
+.ho2-fac-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(5px, 0.9vh, 9px);
+}
+
+.ho2-fac-card {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(4px, 0.7vh, 7px);
+  padding: clamp(6px, 1vh, 10px) clamp(8px, 1.1vw, 11px);
+  border-radius: 10px;
+  background: linear-gradient(165deg, rgba(25, 21, 38, 0.94) 0%, rgba(14, 12, 22, 0.97) 100%);
+  border: 1.4px solid rgba(148, 163, 184, 0.24);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ho2-fac-card.is-ready {
+  border-color: #fbbf24;
+  box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.14), 0 0 12px rgba(245, 158, 11, 0.24);
+}
+
+.ho2-fac-card.is-maxed {
+  border-color: rgba(74, 222, 128, 0.55);
+  background: linear-gradient(165deg, rgba(16, 36, 30, 0.92) 0%, rgba(11, 17, 22, 0.97) 100%);
+}
+
+.ho2-fac-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ho2-fac-id {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ho2-fac-ico {
+  width: clamp(24px, 4vh, 32px);
+  height: clamp(24px, 4vh, 32px);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(0.9rem, 1.8vh, 1.18rem);
+  background: rgba(12, 10, 20, 0.88);
+  border: 1px solid rgba(212, 175, 98, 0.42);
+  flex-shrink: 0;
+}
+
+.ho2-fac-names {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.ho2-fac-names strong {
+  font-size: clamp(0.74rem, 1.15vw, 0.88rem);
+  color: #fff6e6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ho2-fac-role {
+  font-size: clamp(0.56rem, 0.85vw, 0.65rem);
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ho2-lv-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ho2-pips {
+  display: flex;
+  gap: 3px;
+}
+
+.ho2-pip {
+  width: 12px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.24);
+}
+
+.ho2-pip.filled {
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.6);
+}
+
+.ho2-lv-num {
+  font-size: clamp(0.6rem, 0.9vw, 0.68rem);
+  font-weight: 900;
+  color: #fde68a;
+}
+
+.ho2-lv-num.max {
+  color: #4ade80;
+}
+
+.ho2-eff-box {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  background: rgba(9, 8, 16, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ho2-eff-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: clamp(0.62rem, 0.95vw, 0.72rem);
+  line-height: 1.25;
+}
+
+.ho2-eff-row.cur { color: #cbd5e1; }
+.ho2-eff-row.next { color: #fef3c7; }
+.ho2-eff-row.max { color: #86efac; }
+
+.ho2-tag {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.56rem;
+  font-weight: 900;
+  background: rgba(30, 27, 46, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+}
+
+.ho2-tag.next {
+  background: rgba(68, 42, 14, 0.92);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fde047;
+}
+
+.ho2-tag.max {
+  background: rgba(20, 62, 42, 0.92);
+  border-color: rgba(74, 222, 128, 0.65);
+  color: #86efac;
+}
+
+.ho2-eff-txt {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ho2-fac-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ho2-cost-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.ho2-cost {
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: clamp(0.58rem, 0.88vw, 0.66rem);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ho2-cost.ok {
+  background: rgba(16, 54, 38, 0.82);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #bbf7d0;
+}
+
+.ho2-cost.lack {
+  background: rgba(58, 18, 24, 0.82);
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  color: #fecaca;
+}
+
+.ho2-act-btn {
+  width: 100%;
+  padding: clamp(4px, 0.7vh, 6px) 8px;
+  border-radius: 7px;
+  font-size: clamp(0.66rem, 0.98vw, 0.74rem);
+  font-weight: 900;
+  background: rgba(34, 28, 46, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.ho2-act-btn.is-ready {
+  background: linear-gradient(180deg, #c27824 0%, #7c4412 100%);
+  border-color: #fde047;
+  color: #fffbeb;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+}
+
+.ho2-act-btn.is-ready:hover {
+  filter: brightness(1.1);
+}
+
+.ho2-act-btn.is-max {
+  background: rgba(18, 44, 34, 0.82);
+  border-color: rgba(74, 222, 128, 0.4);
+  color: #86efac;
+}
+
+/* 제작대 / 재료 창고 내부 스크롤 스테이지 */
+.ho2-scroll-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ho2-craft-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.ho2-craft-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 8px 9px;
+  border-radius: 9px;
+  background: rgba(20, 17, 32, 0.94);
+  border: 1.2px solid rgba(148, 163, 184, 0.24);
+}
+
+.ho2-craft-card.is-ready {
+  border-color: #fbbf24;
+}
+
+.ho2-craft-card.is-locked {
+  opacity: 0.62;
+}
+
+.ho2-craft-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.76rem;
+  color: #fff6e6;
+}
+
+.ho2-req-pill {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  background: rgba(12, 10, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.ho2-craft-desc {
+  margin: 0;
+  font-size: 0.65rem;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
+.ho2-craft-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ho2-mat-sell-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ho2-mat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(18, 15, 28, 0.94);
+  border: 1.4px solid rgba(148, 163, 184, 0.26);
+}
+
+.ho2-mat-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ho2-mat-big-ico {
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.ho2-mat-card-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.66rem;
+}
+
+.ho2-mat-card-meta strong {
+  font-size: 0.78rem;
+}
+
+.ho2-mat-big-qty {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #fde047;
+}
+
+.ho2-mat-card-desc {
+  margin: 0;
+  font-size: 0.66rem;
+  color: #94a3b8;
+  line-height: 1.32;
+}
+
+.ho2-mat-sell-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ho2-sell-btn {
+  padding: 5px 6px;
+  border-radius: 6px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  background: rgba(46, 32, 16, 0.88);
+  border: 1px solid rgba(251, 191, 36, 0.52);
+  color: #fde68a;
+  cursor: pointer;
+}
+
+.ho2-sell-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+  background: rgba(20, 18, 30, 0.75);
+}
+
+@media (max-height: 520px) {
+  .ho2-shell {
+    gap: 4px;
+    padding: 4px 6px;
+  }
+  .ho2-topbar {
+    padding: 3px 6px;
+  }
+  .ho2-info-strip {
+    padding: 2px 6px;
+  }
+  .ho2-fac-grid {
+    gap: 4px;
+  }
+  .ho2-fac-card {
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .ho2-fac-role {
+    display: none;
+  }
+  .ho2-eff-box {
+    padding: 3px 5px;
+    gap: 2px;
+  }
+  .ho2-act-btn {
+    padding: 3px 6px;
+    font-size: 0.62rem;
+  }
+  .ho2-cost {
+    font-size: 0.54rem;
+    padding: 1px 4px;
+  }
+}

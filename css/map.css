@@ -1661,3 +1661,152 @@ flex-shrink: 0;
     bottom: 52px;
   }
 }
+
+/* =========================================================
+   v1.17 1인칭 통로 이정표 초슬림 · 반투명 리파인 (배경 아치 시야 극대화)
+   ========================================================= */
+.dng-passage-marker.is-slim {
+  padding: 3px 9px 3px 4px;
+  gap: 5px;
+  border-radius: 999px;
+  background: rgba(10, 8, 18, 0.52);
+  border: 1.2px solid rgba(212, 175, 98, 0.56);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.dng-passage-marker.is-slim:hover {
+  background: rgba(18, 14, 30, 0.88);
+  border-color: #fde047;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.78), 0 0 14px rgba(250, 204, 21, 0.45);
+}
+
+.dng-passage-marker.is-slim.pos-north {
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  flex-direction: row;
+  padding: 3px 10px 3px 4px;
+  gap: 5px;
+  text-align: left;
+}
+.dng-passage-marker.is-slim.pos-north:hover {
+  transform: translate(-50%, calc(-50% - 3px)) scale(1.06);
+}
+.dng-passage-marker.is-slim.pos-north.is-chosen {
+  transform: translate(-50%, calc(-50% - 8px)) scale(1.1);
+}
+
+.dng-passage-marker.is-slim.pos-west {
+  left: clamp(8px, 1.4vw, 16px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.dng-passage-marker.is-slim.pos-west:hover {
+  transform: translate3d(-3px, -50%, 0) scale(1.06);
+}
+
+.dng-passage-marker.is-slim.pos-east {
+  right: clamp(8px, 1.4vw, 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: row-reverse;
+  padding: 3px 4px 3px 9px;
+}
+.dng-passage-marker.is-slim.pos-east:hover {
+  transform: translate3d(3px, -50%, 0) scale(1.06);
+}
+
+.dng-passage-marker.is-slim.pos-south {
+  left: 50%;
+  bottom: clamp(8px, 1.4vh, 14px);
+  transform: translateX(-50%);
+  padding: 3px 10px 3px 4px;
+}
+.dng-passage-marker.is-slim.pos-south:hover {
+  transform: translate(-50%, 2px) scale(1.06);
+}
+
+.dng-passage-marker.is-slim .pm-sigil-ring {
+  width: 22px;
+  height: 22px;
+  border-width: 1.2px;
+  background: rgba(20, 15, 32, 0.72);
+}
+
+.dng-passage-marker.is-slim .pm-chevron-svg {
+  width: 13px;
+  height: 13px;
+}
+
+.pm-inline-txt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.dng-passage-marker.is-slim .pm-dir-name {
+  font-size: clamp(0.66rem, 1vw, 0.74rem);
+  font-weight: 900;
+  color: #fff6e6;
+}
+
+.pm-status-chip {
+  font-size: clamp(0.58rem, 0.88vw, 0.66rem);
+  font-weight: 800;
+  color: #fde68a;
+  opacity: 0.94;
+}
+
+.dng-passage-marker.is-slim.tone-visited {
+  background: rgba(12, 14, 22, 0.44);
+  border-color: rgba(148, 163, 184, 0.36);
+}
+.dng-passage-marker.is-slim.tone-visited .pm-status-chip { color: #cbd5e1; }
+.dng-passage-marker.is-slim.tone-merchant .pm-status-chip { color: #fde047; }
+.dng-passage-marker.is-slim.tone-loot .pm-status-chip { color: #fef08a; }
+.dng-passage-marker.is-slim.tone-portal .pm-status-chip { color: #7dd3fc; }
+.dng-passage-marker.is-slim.tone-danger .pm-status-chip,
+.dng-passage-marker.is-slim.tone-boss .pm-status-chip,
+.dng-passage-marker.is-slim.tone-stairs .pm-status-chip { color: #fca5a5; }
+.dng-passage-marker.is-slim.tone-mystic .pm-status-chip { color: #e9d5ff; }
+.dng-passage-marker.is-slim.tone-warm .pm-status-chip { color: #fed7aa; }
+
+.dng-scene-interact-bar.has-immersive-nav {
+  bottom: clamp(46px, 10vh, 66px);
+}
+
+@media (max-height: 520px) {
+  .dng-passage-marker.is-slim {
+    padding: 2px 7px 2px 3px;
+    gap: 4px;
+  }
+  .dng-passage-marker.is-slim.pos-north {
+    top: 50%;
+    padding: 2px 8px 2px 3px;
+  }
+  .dng-passage-marker.is-slim.pos-east {
+    padding: 2px 3px 2px 7px;
+  }
+  .dng-passage-marker.is-slim.pos-south {
+    bottom: 6px;
+  }
+  .dng-passage-marker.is-slim .pm-sigil-ring {
+    width: 19px;
+    height: 19px;
+  }
+  .dng-passage-marker.is-slim .pm-chevron-svg {
+    width: 11px;
+    height: 11px;
+  }
+  .dng-passage-marker.is-slim .pm-dir-name {
+    font-size: 0.62rem;
+  }
+  .pm-status-chip {
+    font-size: 0.55rem;
+  }
+  .dng-scene-interact-bar.has-immersive-nav {
+    bottom: 38px;
+  }
+}

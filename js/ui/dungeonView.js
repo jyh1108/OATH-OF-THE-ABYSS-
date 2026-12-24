@@ -302,32 +302,35 @@ export function renderDungeon({
       `
       : "";
 
+  const SHORT_DIR_LABEL = {
+    north: "북",
+    west: "서",
+    east: "동",
+    south: "후퇴"
+  };
+
   const renderPassageMarker = (d) => {
     if (!d || d.blocked) return "";
     const vis = resolvePassageVisual(d, run.map, run.floor, darkWarn);
     const keycap = DIR_KEYCAP[d.key] || "";
-    const shortDirLabel = d.key === "south" ? "남쪽 후퇴" : d.label;
+    const shortDir = SHORT_DIR_LABEL[d.key] || d.label;
+    const isPlainUnknown = !d.visited && vis.tone === "unknown";
+    const compactTag = isPlainUnknown ? "?" : `${vis.icon} ${vis.badge}`;
     return `
       <button
         type="button"
-        class="dng-passage-marker pos-${d.key} tone-${vis.tone} ${d.visited ? "is-visited" : "is-unvisited"}"
+        class="dng-passage-marker is-slim pos-${d.key} tone-${vis.tone} ${d.visited ? "is-visited" : "is-unvisited"}"
         data-move-dir="${d.key}"
         data-move-r="${d.r}"
         data-move-c="${d.c}"
-        title="${shortDirLabel} (${keycap}) — ${vis.badge}: ${vis.sub}"
+        title="${d.label} (${keycap}) — ${vis.badge}: ${vis.sub}"
       >
         <span class="pm-sigil-ring" aria-hidden="true">
           ${buildChevronSvg(d.key)}
         </span>
-        <span class="pm-content">
-          <span class="pm-top-row">
-            <strong class="pm-dir-name">${shortDirLabel}</strong>
-            <kbd class="pm-keycap">${keycap}</kbd>
-          </span>
-          <span class="pm-status-pill">
-            <span class="pm-status-ico">${vis.icon}</span>
-            <span class="pm-status-txt">${vis.badge}</span>
-          </span>
+        <span class="pm-inline-txt">
+          <strong class="pm-dir-name">${shortDir}</strong>
+          <span class="pm-status-chip">${compactTag}</span>
         </span>
       </button>
     `;

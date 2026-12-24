@@ -81,10 +81,10 @@
       "levels": [
         {
           "level": 1,
-          "gold": 45,
+          "gold": 450,
           "materials": {
-            "mat_ash_timber": 2,
-            "mat_ember_core": 1
+            "mat_ash_timber": 10,
+            "mat_ember_core": 4
           },
           "effectText": "최대 체력 +4 · 모닥불 체력 회복 +5",
           "effects": {
@@ -94,10 +94,11 @@
         },
         {
           "level": 2,
-          "gold": 95,
+          "gold": 1800,
           "materials": {
-            "mat_ash_timber": 3,
-            "mat_ember_core": 2
+            "mat_ash_timber": 24,
+            "mat_ember_core": 12,
+            "mat_abyss_shard": 4
           },
           "effectText": "최대 체력 +8 · 모닥불 체력 회복 +10",
           "effects": {
@@ -107,11 +108,11 @@
         },
         {
           "level": 3,
-          "gold": 170,
+          "gold": 5200,
           "materials": {
-            "mat_ash_timber": 4,
-            "mat_ember_core": 3,
-            "mat_abyss_shard": 2
+            "mat_ash_timber": 45,
+            "mat_ember_core": 26,
+            "mat_abyss_shard": 14
           },
           "effectText": "최대 체력 +12 · 모닥불 +15 · 전투 승리 시 횃불 +5%",
           "effects": {
@@ -131,10 +132,10 @@
       "levels": [
         {
           "level": 1,
-          "gold": 55,
+          "gold": 550,
           "materials": {
-            "mat_scrap_iron": 3,
-            "mat_ash_timber": 1
+            "mat_scrap_iron": 12,
+            "mat_ash_timber": 6
           },
           "effectText": "모든 공격 카드 피해 +1 · 고급 장비 제작 해금",
           "effects": {
@@ -143,10 +144,12 @@
         },
         {
           "level": 2,
-          "gold": 115,
+          "gold": 2200,
           "materials": {
-            "mat_scrap_iron": 5,
-            "mat_ember_core": 2
+            "mat_scrap_iron": 28,
+            "mat_ash_timber": 14,
+            "mat_ember_core": 10,
+            "mat_abyss_shard": 5
           },
           "effectText": "모든 공격 카드 피해 +2 · 희귀 장비 제작 해금",
           "effects": {
@@ -155,11 +158,11 @@
         },
         {
           "level": 3,
-          "gold": 195,
+          "gold": 6500,
           "materials": {
-            "mat_scrap_iron": 6,
-            "mat_ember_core": 2,
-            "mat_abyss_shard": 2
+            "mat_scrap_iron": 55,
+            "mat_ember_core": 24,
+            "mat_abyss_shard": 18
           },
           "effectText": "모든 공격 카드 피해 +3 · 전투 시작 방어도 +3",
           "effects": {
@@ -178,10 +181,10 @@
       "levels": [
         {
           "level": 1,
-          "gold": 50,
+          "gold": 500,
           "materials": {
-            "mat_crypt_herb": 2,
-            "mat_ash_timber": 1
+            "mat_crypt_herb": 10,
+            "mat_ash_timber": 6
           },
           "effectText": "출정 시 응급 치유 물약 1개 무료 지참 · 보급품 제작 해금",
           "effects": {
@@ -190,10 +193,11 @@
         },
         {
           "level": 2,
-          "gold": 105,
+          "gold": 1950,
           "materials": {
-            "mat_crypt_herb": 4,
-            "mat_ember_core": 1
+            "mat_crypt_herb": 24,
+            "mat_ember_core": 10,
+            "mat_abyss_shard": 4
           },
           "effectText": "출정 시 물약 1개 + 횃불 기름 1개 무료 지참",
           "effects": {
@@ -203,11 +207,11 @@
         },
         {
           "level": 3,
-          "gold": 180,
+          "gold": 5600,
           "materials": {
-            "mat_crypt_herb": 5,
-            "mat_ember_core": 2,
-            "mat_abyss_shard": 1
+            "mat_crypt_herb": 48,
+            "mat_ember_core": 22,
+            "mat_abyss_shard": 14
           },
           "effectText": "출정 물약+기름 무료 지참 · 소모품 회복 효율 +30%",
           "effects": {
@@ -227,10 +231,10 @@
       "levels": [
         {
           "level": 1,
-          "gold": 45,
+          "gold": 450,
           "materials": {
-            "mat_scrap_iron": 2,
-            "mat_ash_timber": 2
+            "mat_scrap_iron": 10,
+            "mat_ash_timber": 10
           },
           "effectText": "가방 허용 무게 +2 · 탈출 보물 정산 골드 +10%",
           "effects": {
@@ -240,10 +244,11 @@
         },
         {
           "level": 2,
-          "gold": 100,
+          "gold": 1850,
           "materials": {
-            "mat_scrap_iron": 4,
-            "mat_ash_timber": 3
+            "mat_scrap_iron": 24,
+            "mat_ash_timber": 24,
+            "mat_abyss_shard": 4
           },
           "effectText": "가방 허용 무게 +4 · 탈출 보물 정산 골드 +20%",
           "effects": {
@@ -253,11 +258,11 @@
         },
         {
           "level": 3,
-          "gold": 175,
+          "gold": 5400,
           "materials": {
-            "mat_scrap_iron": 5,
-            "mat_ash_timber": 4,
-            "mat_abyss_shard": 1
+            "mat_scrap_iron": 48,
+            "mat_ash_timber": 48,
+            "mat_abyss_shard": 14
           },
           "effectText": "가방 허용 무게 +6 · 탈출 보물 정산 골드 +30%",
           "effects": {
@@ -276,10 +281,10 @@
       "levels": [
         {
           "level": 1,
-          "gold": 60,
+          "gold": 650,
           "materials": {
-            "mat_ember_core": 2,
-            "mat_crypt_herb": 2
+            "mat_ember_core": 8,
+            "mat_crypt_herb": 10
           },
           "effectText": "전투 1턴 시작 드로우 +1 (6장으로 시작)",
           "effects": {
@@ -288,10 +293,11 @@
         },
         {
           "level": 2,
-          "gold": 130,
+          "gold": 2600,
           "materials": {
-            "mat_ember_core": 3,
-            "mat_abyss_shard": 1
+            "mat_ember_core": 18,
+            "mat_crypt_herb": 20,
+            "mat_abyss_shard": 8
           },
           "effectText": "전투 1턴 드로우 +1 · 각인 제단 이용 시 체력 +6 회복",
           "effects": {
@@ -301,10 +307,11 @@
         },
         {
           "level": 3,
-          "gold": 220,
+          "gold": 7500,
           "materials": {
-            "mat_ember_core": 4,
-            "mat_abyss_shard": 3
+            "mat_ember_core": 34,
+            "mat_crypt_herb": 36,
+            "mat_abyss_shard": 24
           },
           "effectText": "전투 1턴 드로우 +1 · 제단 체력 +6 · 1턴 행동력 +1",
           "effects": {
@@ -323,10 +330,10 @@
       "levels": [
         {
           "level": 1,
-          "gold": 50,
+          "gold": 600,
           "materials": {
-            "mat_scrap_iron": 2,
-            "mat_ash_timber": 1
+            "mat_scrap_iron": 12,
+            "mat_ash_timber": 8
           },
           "effectText": "안전 보관함 2×1 확장 (2칸)",
           "effects": {
@@ -336,11 +343,12 @@
         },
         {
           "level": 2,
-          "gold": 120,
+          "gold": 2400,
           "materials": {
-            "mat_scrap_iron": 4,
-            "mat_ash_timber": 2,
-            "mat_ember_core": 1
+            "mat_scrap_iron": 26,
+            "mat_ash_timber": 18,
+            "mat_ember_core": 10,
+            "mat_abyss_shard": 6
           },
           "effectText": "안전 보관함 2×2 확장 (4칸)",
           "effects": {
@@ -350,11 +358,11 @@
         },
         {
           "level": 3,
-          "gold": 240,
+          "gold": 7200,
           "materials": {
-            "mat_scrap_iron": 5,
-            "mat_ember_core": 2,
-            "mat_abyss_shard": 2
+            "mat_scrap_iron": 50,
+            "mat_ember_core": 24,
+            "mat_abyss_shard": 20
           },
           "effectText": "안전 보관함 3×2 확장 (6칸)",
           "effects": {
@@ -362,7 +370,8 @@
             "safeRows": 2
           }
         }
-      ]
+      ],
+      "role": "사망 시 전리품 안전 보관함 확장"
     }
   ],
   "recipes": [
@@ -374,9 +383,9 @@
       "resultId": "loot_potion",
       "reqFacility": "alchemy",
       "reqLevel": 1,
-      "gold": 10,
+      "gold": 35,
       "materials": {
-        "mat_crypt_herb": 2
+        "mat_crypt_herb": 3
       },
       "desc": "출정 보급함에 저장되어 다음 던전 입장 시 가방에 자동 지참됩니다."
     },
@@ -388,9 +397,9 @@
       "resultId": "loot_torch_oil",
       "reqFacility": "alchemy",
       "reqLevel": 1,
-      "gold": 10,
+      "gold": 35,
       "materials": {
-        "mat_crypt_herb": 1,
+        "mat_crypt_herb": 2,
         "mat_ember_core": 1
       },
       "desc": "출정 보급함에 저장되어 다음 던전 입장 시 가방에 자동 지참됩니다."
@@ -403,10 +412,10 @@
       "resultId": "wpn_greataxe_iron",
       "reqFacility": "forge",
       "reqLevel": 1,
-      "gold": 20,
+      "gold": 90,
       "materials": {
-        "mat_scrap_iron": 3,
-        "mat_ash_timber": 1
+        "mat_scrap_iron": 6,
+        "mat_ash_timber": 3
       },
       "desc": "일반 무기 [배틀액스]를 제작해 캐릭터 창고에 보관합니다."
     },
@@ -418,10 +427,10 @@
       "resultId": "off_dagger_twin",
       "reqFacility": "forge",
       "reqLevel": 1,
-      "gold": 20,
+      "gold": 90,
       "materials": {
-        "mat_scrap_iron": 2,
-        "mat_crypt_herb": 1
+        "mat_scrap_iron": 5,
+        "mat_crypt_herb": 3
       },
       "desc": "일반 보조무기 [단검]을 제작해 창고에 보관합니다."
     },
@@ -433,11 +442,11 @@
       "resultId": "wpn_nightfang_blade",
       "reqFacility": "forge",
       "reqLevel": 2,
-      "gold": 40,
+      "gold": 280,
       "materials": {
-        "mat_scrap_iron": 3,
-        "mat_crypt_herb": 3,
-        "mat_abyss_shard": 1
+        "mat_scrap_iron": 8,
+        "mat_crypt_herb": 6,
+        "mat_abyss_shard": 3
       },
       "desc": "희귀 무기 [론델 단검]을 제작해 창고에 보관합니다."
     },
@@ -449,11 +458,11 @@
       "resultId": "wpn_halberd_steel",
       "reqFacility": "forge",
       "reqLevel": 2,
-      "gold": 45,
+      "gold": 310,
       "materials": {
-        "mat_scrap_iron": 4,
-        "mat_ash_timber": 2,
-        "mat_abyss_shard": 1
+        "mat_scrap_iron": 10,
+        "mat_ash_timber": 6,
+        "mat_abyss_shard": 3
       },
       "desc": "희귀 장병기 [할버드]를 제작해 창고에 보관합니다."
     },
@@ -465,11 +474,11 @@
       "resultId": "arm_plate_knight",
       "reqFacility": "forge",
       "reqLevel": 2,
-      "gold": 50,
+      "gold": 340,
       "materials": {
-        "mat_scrap_iron": 5,
-        "mat_ember_core": 2,
-        "mat_abyss_shard": 1
+        "mat_scrap_iron": 12,
+        "mat_ember_core": 5,
+        "mat_abyss_shard": 3
       },
       "desc": "희귀 방어구 [판금갑옷]을 제작해 창고에 보관합니다."
     },
@@ -481,11 +490,11 @@
       "resultId": "off_sanctum_aegis",
       "reqFacility": "forge",
       "reqLevel": 2,
-      "gold": 45,
+      "gold": 310,
       "materials": {
-        "mat_scrap_iron": 4,
-        "mat_ember_core": 2,
-        "mat_abyss_shard": 1
+        "mat_scrap_iron": 10,
+        "mat_ember_core": 5,
+        "mat_abyss_shard": 3
       },
       "desc": "희귀 방패 [가벼운 방패]를 제작해 창고에 보관합니다."
     },
@@ -497,11 +506,11 @@
       "resultId": "wpn_astral_scepter",
       "reqFacility": "forge",
       "reqLevel": 2,
-      "gold": 45,
+      "gold": 310,
       "materials": {
-        "mat_ash_timber": 3,
-        "mat_ember_core": 2,
-        "mat_abyss_shard": 2
+        "mat_ash_timber": 8,
+        "mat_ember_core": 6,
+        "mat_abyss_shard": 4
       },
       "desc": "희귀 무기 [지팡이]를 제작해 창고에 보관합니다."
     },
@@ -513,11 +522,11 @@
       "resultId": "wpn_obsidian_longbow",
       "reqFacility": "forge",
       "reqLevel": 2,
-      "gold": 45,
+      "gold": 310,
       "materials": {
-        "mat_ash_timber": 4,
-        "mat_scrap_iron": 2,
-        "mat_abyss_shard": 1
+        "mat_ash_timber": 10,
+        "mat_scrap_iron": 6,
+        "mat_abyss_shard": 3
       },
       "desc": "희귀 활 [장궁]을 제작해 창고에 보관합니다."
     },
@@ -529,11 +538,11 @@
       "resultId": "wpn_axe_battle_f_rare",
       "reqFacility": "forge",
       "reqLevel": 2,
-      "gold": 50,
+      "gold": 340,
       "materials": {
-        "mat_scrap_iron": 4,
-        "mat_crypt_herb": 3,
-        "mat_abyss_shard": 2
+        "mat_scrap_iron": 10,
+        "mat_crypt_herb": 6,
+        "mat_abyss_shard": 4
       },
       "desc": "희귀 도끼 [배틀액스]를 제작해 창고에 보관합니다."
     },
@@ -545,11 +554,11 @@
       "resultId": "wpn_sovereign_greatsword",
       "reqFacility": "forge",
       "reqLevel": 3,
-      "gold": 110,
+      "gold": 1250,
       "materials": {
-        "mat_scrap_iron": 6,
-        "mat_ember_core": 3,
-        "mat_abyss_shard": 3
+        "mat_scrap_iron": 18,
+        "mat_ember_core": 10,
+        "mat_abyss_shard": 10
       },
       "desc": "전설 무기 [장검]을 제작해 창고에 보관합니다."
     },
@@ -561,11 +570,11 @@
       "resultId": "arm_dragonscale_aegis",
       "reqFacility": "forge",
       "reqLevel": 3,
-      "gold": 120,
+      "gold": 1350,
       "materials": {
-        "mat_scrap_iron": 6,
-        "mat_ash_timber": 4,
-        "mat_abyss_shard": 3
+        "mat_scrap_iron": 20,
+        "mat_ash_timber": 14,
+        "mat_abyss_shard": 10
       },
       "desc": "전설 방어구 [판금갑옷]을 제작해 창고에 보관합니다."
     }
