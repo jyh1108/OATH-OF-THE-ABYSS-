@@ -13,7 +13,11 @@
       "classId": "iron_mercenary",
       "rarity": "starter",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 10,
+        "desc": "사거리 1칸. 적에게 10 피해를 줍니다."
+      }
     },
     {
       "id": "pommel_bash",
@@ -29,7 +33,12 @@
       "classId": "iron_mercenary",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "copyToDiscard": 1,
+        "desc": "사거리 1칸. 7 피해 + 카드 1장 드로우 + 버린 카드 더미에 복사본 1장 추가."
+      }
     },
     {
       "id": "lunging_thrust",
@@ -45,7 +54,11 @@
       "classId": "iron_mercenary",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1~2칸. 앞으로 1칸 전진 후 8 피해."
+      }
     },
     {
       "id": "heavy_cleave",
@@ -63,7 +76,12 @@
       "rewardable": true,
       "damageKind": "physical",
       "wallBonusDamage": 2,
-      "wallWeak": 1
+      "wallWeak": 1,
+      "upgradedValues": {
+        "damage": 19,
+        "wallBonusDamage": 4,
+        "desc": "사거리 1칸. 19 피해 + 1칸 밀쳐냄 (벽 충돌 시 +9 피해 + 약화 1턴)."
+      }
     },
     {
       "id": "halberd_sweep",
@@ -80,7 +98,11 @@
       "rewardable": true,
       "damageKind": "physical",
       "aoeRange": true,
-      "weaponTag": "halberd"
+      "weaponTag": "halberd",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1~2칸 내 모든 적에게 8 피해. (할버드: 1~3칸 · +2 피해)"
+      }
     },
     {
       "id": "halberd_hook",
@@ -97,7 +119,11 @@
       "rarity": "rare",
       "rewardable": true,
       "damageKind": "physical",
-      "weaponTag": "halberd"
+      "weaponTag": "halberd",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 2~3칸. 8 피해 + 적을 1칸 끌어당깁니다. (할버드: +2 피해)"
+      }
     },
     {
       "id": "quick_dagger",
@@ -112,7 +138,12 @@
       "classId": "shadow_raider",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 6,
+        "copyToDiscard": 1,
+        "desc": "0코스트. 사거리 1칸. 6 피해 + 버린 카드 더미에 복사본 1장 추가. (쌍수단검 시 7 피해)"
+      }
     },
     {
       "id": "venom_stab",
@@ -128,7 +159,12 @@
       "classId": "shadow_raider",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "poison": 4,
+        "desc": "사거리 1칸. 7 피해 + 적에게 중독 4 부여 (방어 무시 지속피해)."
+      }
     },
     {
       "id": "shadow_ambush",
@@ -144,7 +180,12 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 10,
+        "stealthBonus": 8,
+        "desc": "사거리 1~2칸. 10 피해. 은신 상태라면 +8 추가 피해."
+      }
     },
     {
       "id": "flank_step",
@@ -160,7 +201,11 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1~2칸. 적의 등 뒤 칸으로 넘어가며 8 피해 (배후 판정)."
+      }
     },
     {
       "id": "throwing_knife",
@@ -176,7 +221,12 @@
       "classId": "shadow_raider",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "poison": 3,
+        "desc": "사거리 2~3칸. 원거리 7 피해 + 중독 3 부여."
+      }
     },
     {
       "id": "iron_guard",
@@ -188,7 +238,11 @@
       "icon": "🛡️",
       "classId": "iron_mercenary",
       "rarity": "starter",
-      "rewardable": false
+      "rewardable": false,
+      "upgradedValues": {
+        "block": 9,
+        "desc": "방어도 9을 얻습니다."
+      }
     },
     {
       "id": "shield_slam",
@@ -205,7 +259,12 @@
       "classId": "iron_mercenary",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "block": 7,
+        "desc": "사거리 1칸. 방어도 7, 7 피해 + 1칸 밀쳐냄."
+      }
     },
     {
       "id": "brace_stance",
@@ -218,7 +277,11 @@
       "icon": "🏰",
       "classId": "iron_mercenary",
       "rarity": "rare",
-      "rewardable": true
+      "rewardable": true,
+      "upgradedValues": {
+        "block": 21,
+        "desc": "방어도 21를 얻고 카드 1장을 뽑습니다."
+      }
     },
     {
       "id": "evasive_roll",
@@ -231,7 +294,11 @@
       "icon": "🌀",
       "classId": "shadow_raider",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "upgradedValues": {
+        "block": 8,
+        "desc": "뒤로 1칸 후퇴하며 방어도 8을 얻습니다."
+      }
     },
     {
       "id": "feint_parry",
@@ -244,7 +311,11 @@
       "icon": "✨",
       "classId": "shadow_raider",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "upgradedValues": {
+        "block": 9,
+        "desc": "방어도 9을 얻고 카드 1장을 뽑습니다."
+      }
     },
     {
       "id": "step_forward",
@@ -256,7 +327,11 @@
       "icon": "➡️",
       "classId": "neutral",
       "rarity": "starter",
-      "rewardable": false
+      "rewardable": false,
+      "upgradedValues": {
+        "block": 4,
+        "desc": "0코스트. 적 방향으로 1칸 이동 + 방어도 4 획득."
+      }
     },
     {
       "id": "step_back",
@@ -268,7 +343,11 @@
       "icon": "⬅️",
       "classId": "neutral",
       "rarity": "starter",
-      "rewardable": false
+      "rewardable": false,
+      "upgradedValues": {
+        "block": 4,
+        "desc": "0코스트. 뒤로 1칸 물러남 + 방어도 4 획득."
+      }
     },
     {
       "id": "war_cry",
@@ -283,7 +362,12 @@
       "rarity": "rare",
       "rewardable": true,
       "damageKind": "magic",
-      "exhaust": true
+      "exhaust": true,
+      "upgradedValues": {
+        "energy": 2,
+        "draw": 2,
+        "desc": "0코스트 · 소멸. 행동력 +2, 카드 2장 드로우."
+      }
     },
     {
       "id": "throwing_axe",
@@ -298,7 +382,11 @@
       "classId": "iron_mercenary",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 10,
+        "desc": "사거리 2~3칸. 원거리에서 10 피해를 줍니다."
+      }
     },
     {
       "id": "heavy_burden",
@@ -326,7 +414,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "starter",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 10,
+        "burn": 3,
+        "desc": "사거리 1칸. 10 피해 + 화상 3 부여. (둔기·방패: 근접 신성 +3 피해)"
+      }
     },
     {
       "id": "cinder_wave",
@@ -344,7 +437,12 @@
       "rarity": "common",
       "rewardable": true,
       "damageKind": "magic",
-      "aoeRange": true
+      "aoeRange": true,
+      "upgradedValues": {
+        "damage": 7,
+        "burn": 3,
+        "desc": "사거리 1~2칸 모든 적에게 7 마법 피해 + 화상 3 + 횃불 +4%."
+      }
     },
     {
       "id": "sanctified_ward",
@@ -357,7 +455,12 @@
       "icon": "⚜️",
       "classId": "sanctum_inquisitor",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "upgradedValues": {
+        "block": 9,
+        "heal": 5,
+        "desc": "방어도 9 획득 + 체력 5 회복."
+      }
     },
     {
       "id": "censer_swing",
@@ -374,7 +477,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 8,
+        "block": 6,
+        "desc": "사거리 1~2칸. 8 마법 피해 + 방어도 6 + 화상 1 부여."
+      }
     },
     {
       "id": "radiant_verdict",
@@ -391,7 +499,11 @@
       "classId": "sanctum_inquisitor",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 15,
+        "desc": "사거리 1칸. 15 + 현재 방어도만큼 물리 피해 + 1칸 밀쳐냄."
+      }
     },
     {
       "id": "pilgrim_march",
@@ -404,7 +516,11 @@
       "icon": "🚶",
       "classId": "sanctum_inquisitor",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "upgradedValues": {
+        "block": 4,
+        "desc": "0코스트. 앞으로 1칸 전진 + 방어도 4 획득."
+      }
     },
     {
       "id": "arcane_bolt",
@@ -420,7 +536,12 @@
       "classId": "abyss_runecaster",
       "rarity": "starter",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 8,
+        "runeGain": 2,
+        "desc": "사거리 2~4칸. 원거리 8 마법 피해 + 룬 충전 +2."
+      }
     },
     {
       "id": "rune_channel",
@@ -436,7 +557,13 @@
       "rewardable": true,
       "damageKind": "magic",
       "block": 2,
-      "exhaust": true
+      "exhaust": true,
+      "upgradedValues": {
+        "runeGain": 3,
+        "block": 4,
+        "draw": 2,
+        "desc": "0코스트 · 소멸. 룬 충전 +3, 방어도 4, 카드 2장 드로우."
+      }
     },
     {
       "id": "void_lance",
@@ -452,7 +579,12 @@
       "classId": "abyss_runecaster",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 11,
+        "consumeRunes": 4,
+        "desc": "사거리 2~4칸. 11 마법 피해 + 모든 룬 소모(스택당 +4 피해)."
+      }
     },
     {
       "id": "force_pulse",
@@ -469,7 +601,11 @@
       "rarity": "common",
       "rewardable": true,
       "damageKind": "magic",
-      "aoeRange": true
+      "aoeRange": true,
+      "upgradedValues": {
+        "damage": 7,
+        "desc": "사거리 1~2칸 모든 적에게 7 마법 피해 + 2칸 밀쳐냄."
+      }
     },
     {
       "id": "mana_barrier",
@@ -482,7 +618,12 @@
       "icon": "🔷",
       "classId": "abyss_runecaster",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "upgradedValues": {
+        "block": 9,
+        "runeGain": 2,
+        "desc": "방어도 9 획득 + 룬 충전 +2."
+      }
     },
     {
       "id": "phase_retreat",
@@ -497,7 +638,12 @@
       "rewardable": true,
       "minRange": 1,
       "maxRange": 2,
-      "knockback": 1
+      "knockback": 1,
+      "upgradedValues": {
+        "runeGain": 2,
+        "knockback": 2,
+        "desc": "0코스트. 사거리 1~2칸. 적 2칸 밀쳐냄 + 룬 충전 +2."
+      }
     },
     {
       "id": "bolt_shot",
@@ -512,7 +658,11 @@
       "classId": "abyss_hunter",
       "rarity": "starter",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 10,
+        "desc": "사거리 2~4칸. 정밀한 10 원거리 피해. (양손석궁: 13 피해 · 방어 50% 관통)"
+      }
     },
     {
       "id": "trackers_mark",
@@ -526,7 +676,12 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "mark": 3,
+        "draw": 2,
+        "desc": "0코스트. 적에게 표식 3회 부여(받는 피해 1.5배) + 2장 드로우."
+      }
     },
     {
       "id": "snare_shot",
@@ -543,7 +698,11 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "desc": "사거리 1~3칸. 7 피해 + 뒤로 1칸 후퇴 + 적 1칸 밀쳐냄."
+      }
     },
     {
       "id": "piercing_snipe",
@@ -559,7 +718,12 @@
       "classId": "abyss_hunter",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 18,
+        "markBonus": 8,
+        "desc": "사거리 2~4칸. 18 피해. 표식 대상에게 +8 추가 피해."
+      }
     },
     {
       "id": "quick_reload",
@@ -575,7 +739,13 @@
       "rewardable": true,
       "damageKind": "magic",
       "bonusNextAttack": 2,
-      "exhaust": true
+      "exhaust": true,
+      "upgradedValues": {
+        "energy": 1,
+        "draw": 2,
+        "bonusNextAttack": 4,
+        "desc": "0코스트 · 소멸. 행동력 +1, 다음 공격 피해 +4, 카드 2장 드로우."
+      }
     },
     {
       "id": "ranger_roll",
@@ -589,7 +759,11 @@
       "icon": "🍃",
       "classId": "abyss_hunter",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "upgradedValues": {
+        "block": 8,
+        "desc": "뒤로 1칸 후퇴 + 방어도 8 + 카드 1장 드로우."
+      }
     },
     {
       "id": "blood_slash",
@@ -605,7 +779,11 @@
       "classId": "blood_oathbound",
       "rarity": "starter",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 15,
+        "desc": "체력 3 소모. 사거리 1~2칸. 강력한 15 피해."
+      }
     },
     {
       "id": "crimson_reap",
@@ -621,7 +799,11 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 9,
+        "desc": "사거리 1칸. 9 피해 + 입힌 피해의 60%만큼 체력 회복. (선혈 대낫: 1~2칸 · 80% 흡혈)"
+      }
     },
     {
       "id": "sanguine_offering",
@@ -637,7 +819,13 @@
       "rarity": "rare",
       "rewardable": true,
       "damageKind": "magic",
-      "exhaust": true
+      "exhaust": true,
+      "upgradedValues": {
+        "hpCost": 3,
+        "energy": 2,
+        "draw": 2,
+        "desc": "0코스트 · 소멸. 체력 3 소모 → 행동력 +2, 카드 2장 드로우."
+      }
     },
     {
       "id": "clot_armor",
@@ -650,7 +838,11 @@
       "icon": "🛡️",
       "classId": "blood_oathbound",
       "rarity": "common",
-      "rewardable": true
+      "rewardable": true,
+      "upgradedValues": {
+        "block": 14,
+        "desc": "체력 2 소모 → 두꺼운 방어도 14 획득."
+      }
     },
     {
       "id": "crimson_lunge",
@@ -667,7 +859,12 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 10,
+        "heal": 5,
+        "desc": "사거리 1~2칸. 1칸 전진 + 10 피해 + 체력 5 회복."
+      }
     },
     {
       "id": "abyss_execution",
@@ -684,7 +881,11 @@
       "classId": "blood_oathbound",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 22,
+        "desc": "체력 4 소모. 사거리 1~2칸. 22 피해 + 피해의 50% 흡혈."
+      }
     },
     {
       "id": "iron_rampart",
@@ -697,7 +898,12 @@
       "block": 6,
       "nextTurnBlock": 4,
       "desc": "방어도 6 획득 + 다음 턴 시작 시 방어도 4 추가.",
-      "icon": "🏰"
+      "icon": "🏰",
+      "upgradedValues": {
+        "block": 9,
+        "nextTurnBlock": 6,
+        "desc": "방어도 9 획득 + 다음 턴 시작 시 방어도 6 추가."
+      }
     },
     {
       "id": "battering_charge",
@@ -714,7 +920,11 @@
       "knockback": 1,
       "desc": "사거리 1~3칸. 앞으로 최대 2칸 돌진 후 6 피해 + 1칸 밀쳐냄.",
       "icon": "🐂",
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1~3칸. 앞으로 최대 2칸 돌진 후 8 피해 + 1칸 밀쳐냄."
+      }
     },
     {
       "id": "spiked_plate",
@@ -728,7 +938,13 @@
       "thorns": 4,
       "desc": "소멸. 방어도 10 획득 + 이번 전투 동안 피격 시 가시 반격 +4.",
       "icon": "🌵",
-      "exhaust": true
+      "exhaust": true,
+      "upgradedValues": {
+        "cost": 1,
+        "block": 13,
+        "thorns": 5,
+        "desc": "소멸. 방어도 13 획득 + 이번 전투 동안 피격 시 가시 반격 +5."
+      }
     },
     {
       "id": "battle_forged",
@@ -742,7 +958,12 @@
       "exhaust": true,
       "desc": "소멸. 이번 전투 동안 힘(모든 공격 피해) +3 획득.",
       "icon": "💪",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 0,
+        "strength": 4,
+        "desc": "0코스트 · 소멸. 이번 전투 동안 힘(모든 공격 피해) +4 획득."
+      }
     },
     {
       "id": "colossus_slam",
@@ -759,7 +980,11 @@
       "knockback": 2,
       "desc": "사거리 1칸. 12 + 현재 방어도만큼 추가 피해 + 2칸 강하게 밀쳐냄.",
       "icon": "🔨",
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 17,
+        "desc": "사거리 1칸. 17 + 현재 방어도만큼 추가 피해 + 2칸 강하게 밀쳐냄."
+      }
     },
     {
       "id": "fortress_oath",
@@ -774,7 +999,13 @@
       "nextTurnEnergy": 1,
       "exhaust": true,
       "desc": "소멸. 방어도 16 + 가시 +4 + 다음 턴 행동력 +1.",
-      "icon": "🛡️"
+      "icon": "🛡️",
+      "upgradedValues": {
+        "cost": 1,
+        "block": 20,
+        "thorns": 5,
+        "desc": "소멸. 방어도 20 + 가시 +5 + 다음 턴 행동력 +1."
+      }
     },
     {
       "id": "twin_fangs",
@@ -791,7 +1022,11 @@
       "poison": 1,
       "desc": "사거리 1칸. 3 피해 × 2회 연타 + 타격마다 중독 1 부여.",
       "icon": "🐍",
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 4,
+        "desc": "사거리 1칸. 4 피해 × 2회 연타 + 타격마다 중독 1 부여."
+      }
     },
     {
       "id": "caltrop_toss",
@@ -809,7 +1044,11 @@
       "desc": "사거리 1~3칸 모든 적에게 4 피해 + 약화 1턴 + 뒤로 1칸 후퇴.",
       "icon": "✴️",
       "damageKind": "physical",
-      "aoeRange": true
+      "aoeRange": true,
+      "upgradedValues": {
+        "damage": 6,
+        "desc": "사거리 1~3칸 모든 적에게 6 피해 + 약화 1턴 + 뒤로 1칸 후퇴."
+      }
     },
     {
       "id": "smoke_step",
@@ -824,7 +1063,11 @@
       "desc": "은신 1회 + 방어도 3 + 카드 1장 드로우.",
       "icon": "🌫️",
       "damageKind": "magic",
-      "block": 3
+      "block": 3,
+      "upgradedValues": {
+        "block": 4,
+        "desc": "은신 1회 + 방어도 4 + 카드 1장 드로우."
+      }
     },
     {
       "id": "plague_flask",
@@ -841,7 +1084,11 @@
       "desc": "사거리 1~3칸 모든 적에게 중독 4 + 약화 1턴 부여.",
       "icon": "🧪",
       "damageKind": "magic",
-      "aoeRange": true
+      "aoeRange": true,
+      "upgradedValues": {
+        "poison": 6,
+        "desc": "사거리 1~3칸 모든 적에게 중독 6 + 약화 1턴 부여."
+      }
     },
     {
       "id": "venom_catalyst",
@@ -856,7 +1103,12 @@
       "desc": "소멸. 대상에게 중독 2 부여 후 현재 중독 수치를 2배로 증폭!",
       "icon": "☠️",
       "damageKind": "magic",
-      "poison": 2
+      "poison": 2,
+      "upgradedValues": {
+        "cost": 0,
+        "poison": 3,
+        "desc": "0코스트 · 소멸. 대상에게 중독 3 부여 후 현재 중독 수치를 2배로 증폭!"
+      }
     },
     {
       "id": "phantom_execution",
@@ -874,7 +1126,12 @@
       "draw": 1,
       "desc": "사거리 1~2칸. 배후 침투 + 12 피해(은신 시 +8) + 1장 드로우.",
       "icon": "🌑",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 17,
+        "stealthBonus": 11,
+        "desc": "사거리 1~2칸. 배후 침투 + 17 피해(은신 시 +11) + 1장 드로우."
+      }
     },
     {
       "id": "ember_prayer",
@@ -890,7 +1147,13 @@
       "desc": "0코스트 · 소멸. 체력 5 회복 + 횃불 +8% + 다음 턴 방어도 4.",
       "icon": "🙏",
       "damageKind": "magic",
-      "exhaust": true
+      "exhaust": true,
+      "upgradedValues": {
+        "heal": 7,
+        "nextTurnBlock": 6,
+        "torchGain": 11,
+        "desc": "0코스트 · 소멸. 체력 7 회복 + 횃불 +11% + 다음 턴 방어도 6."
+      }
     },
     {
       "id": "zealot_brand",
@@ -907,7 +1170,12 @@
       "weak": 1,
       "desc": "사거리 1~2칸. 6 마법 피해 + 화상 3 + 적 약화 1턴.",
       "icon": "🔱",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 8,
+        "burn": 4,
+        "desc": "사거리 1~2칸. 8 마법 피해 + 화상 4 + 적 약화 1턴."
+      }
     },
     {
       "id": "ash_consecration",
@@ -921,7 +1189,12 @@
       "burn": 3,
       "desc": "방어도 7 획득 + 전장의 모든 적에게 화상 3 부여.",
       "icon": "🕯️",
-      "aoeAll": true
+      "aoeAll": true,
+      "upgradedValues": {
+        "block": 10,
+        "burn": 4,
+        "desc": "방어도 10 획득 + 전장의 모든 적에게 화상 4 부여."
+      }
     },
     {
       "id": "martyr_vow",
@@ -937,7 +1210,14 @@
       "exhaust": true,
       "desc": "소멸. 이번 전투 동안 힘 +2, 가시 +3 + 체력 6 회복.",
       "icon": "⚜️",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 1,
+        "strength": 3,
+        "thorns": 4,
+        "heal": 8,
+        "desc": "소멸. 이번 전투 동안 힘 +3, 가시 +4 + 체력 8 회복."
+      }
     },
     {
       "id": "solar_flare",
@@ -954,7 +1234,12 @@
       "torchGain": 10,
       "desc": "사거리 1~3칸. 9 마법 피해 + 대상 화상 2배 증폭 + 횃불 +10%.",
       "icon": "☀️",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 12,
+        "torchGain": 14,
+        "desc": "사거리 1~3칸. 12 마법 피해 + 대상 화상 2배 증폭 + 횃불 +14%."
+      }
     },
     {
       "id": "judgment_pillar",
@@ -971,7 +1256,12 @@
       "heal": 5,
       "desc": "사거리 1~2칸. 12 + 적 화상만큼 마법 피해 + 체력 5 회복.",
       "icon": "⚡",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 17,
+        "heal": 7,
+        "desc": "사거리 1~2칸. 17 + 적 화상만큼 마법 피해 + 체력 7 회복."
+      }
     },
     {
       "id": "rune_spark",
@@ -987,7 +1277,13 @@
       "runeGain": 2,
       "desc": "0코스트. 사거리 2~4칸. 3 마법 피해 + 룬 충전 +2.",
       "icon": "⚡",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 4,
+        "runeGain": 3,
+        "copyToDiscard": 1,
+        "desc": "0코스트. 사거리 2~4칸. 4 마법 피해 + 룬 충전 +3 + 버린 카드 더미에 복사본 1장 추가."
+      }
     },
     {
       "id": "aether_push",
@@ -1003,7 +1299,12 @@
       "knockback": 2,
       "runeGain": 1,
       "desc": "사거리 1~3칸. 방어도 6 + 적 2칸 밀쳐냄 + 룬 충전 +1.",
-      "icon": "🌀"
+      "icon": "🌀",
+      "upgradedValues": {
+        "block": 9,
+        "runeGain": 2,
+        "desc": "사거리 1~3칸. 방어도 9 + 적 2칸 밀쳐냄 + 룬 충전 +2."
+      }
     },
     {
       "id": "arcane_barrage",
@@ -1019,7 +1320,11 @@
       "hits": 3,
       "desc": "사거리 2~4칸. 4 마법 피해 × 3회 연타.",
       "icon": "✨",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 5,
+        "desc": "사거리 2~4칸. 5 마법 피해 × 3회 연타."
+      }
     },
     {
       "id": "leyline_focus",
@@ -1035,7 +1340,12 @@
       "exhaust": true,
       "desc": "소멸. 룬 충전 +4 + 다음 턴 행동력 +1 + 카드 1장 드로우.",
       "icon": "🔮",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 0,
+        "runeGain": 5,
+        "desc": "0코스트 · 소멸. 룬 충전 +5 + 다음 턴 행동력 +1 + 카드 1장 드로우."
+      }
     },
     {
       "id": "astral_nova",
@@ -1052,7 +1362,12 @@
       "knockback": 2,
       "desc": "사거리 2~4칸. 9 마법 피해 + 모든 룬 소모(스택당 +4 피해) + 2칸 밀쳐냄.",
       "icon": "🌟",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 12,
+        "consumeRunes": 5,
+        "desc": "사거리 2~4칸. 12 마법 피해 + 모든 룬 소모(스택당 +5 피해) + 2칸 밀쳐냄."
+      }
     },
     {
       "id": "singularity_orb",
@@ -1068,7 +1383,14 @@
       "exhaust": true,
       "desc": "소멸. 이번 전투 동안 힘 +2 + 룬 충전 +5 + 방어도 8.",
       "icon": "🌌",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 1,
+        "strength": 3,
+        "runeGain": 6,
+        "block": 10,
+        "desc": "소멸. 이번 전투 동안 힘 +3 + 룬 충전 +6 + 방어도 10."
+      }
     },
     {
       "id": "rapid_bolts",
@@ -1084,7 +1406,12 @@
       "hits": 2,
       "desc": "사거리 2~4칸. 4 피해 × 2회 연타. (활 공명 시 5 × 2)",
       "icon": "🏹",
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 5,
+        "copyToDiscard": 1,
+        "desc": "사거리 2~4칸. 5 피해 × 2회 연타 + 버린 카드 더미에 복사본 1장 추가. (활 공명 시 6 × 2)"
+      }
     },
     {
       "id": "concussive_trap",
@@ -1101,7 +1428,11 @@
       "knockback": 1,
       "desc": "사거리 1~3칸. 6 피해 + 적 약화 2턴 + 1칸 밀쳐냄.",
       "icon": "🪤",
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1~3칸. 8 피해 + 적 약화 2턴 + 1칸 밀쳐냄."
+      }
     },
     {
       "id": "eagle_focus",
@@ -1116,7 +1447,12 @@
       "draw": 1,
       "desc": "적에게 표식 2회 + 다음 턴 행동력 +1 + 카드 1장 드로우.",
       "icon": "🦅",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 0,
+        "mark": 3,
+        "desc": "0코스트. 적에게 표식 3회 + 다음 턴 행동력 +1 + 카드 1장 드로우."
+      }
     },
     {
       "id": "barbed_volley",
@@ -1134,7 +1470,12 @@
       "desc": "사거리 2~4칸 모든 적에게 5 피해 + 중독 2 + 뒤로 1칸 후퇴.",
       "icon": "🎯",
       "damageKind": "physical",
-      "aoeRange": true
+      "aoeRange": true,
+      "upgradedValues": {
+        "damage": 7,
+        "poison": 3,
+        "desc": "사거리 2~4칸 모든 적에게 7 피해 + 중독 3 + 뒤로 1칸 후퇴."
+      }
     },
     {
       "id": "killshot_arrow",
@@ -1151,7 +1492,12 @@
       "draw": 1,
       "desc": "사거리 2~4칸. 14 피해(표식 시 +8) + 카드 1장 드로우.",
       "icon": "💥",
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 19,
+        "markBonus": 11,
+        "desc": "사거리 2~4칸. 19 피해(표식 시 +11) + 카드 1장 드로우."
+      }
     },
     {
       "id": "stalker_instinct",
@@ -1167,7 +1513,13 @@
       "exhaust": true,
       "desc": "소멸. 이번 전투 힘 +2 + 적 표식 3회 + 은신 1회 획득.",
       "icon": "🐺",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 1,
+        "strength": 3,
+        "mark": 4,
+        "desc": "소멸. 이번 전투 힘 +3 + 적 표식 4회 + 은신 1회 획득."
+      }
     },
     {
       "id": "crimson_fang",
@@ -1184,7 +1536,12 @@
       "draw": 1,
       "desc": "0코스트. 체력 2 소모 → 사거리 1~2칸 5 피해 + 1장 드로우.",
       "icon": "🩸",
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "copyToDiscard": 1,
+        "desc": "0코스트. 체력 2 소모 → 사거리 1~2칸 7 피해 + 1장 드로우 + 버린 카드 더미에 복사본 1장 추가."
+      }
     },
     {
       "id": "blood_frenzy",
@@ -1201,7 +1558,11 @@
       "hits": 2,
       "desc": "체력 3 소모. 사거리 1칸. 5 피해 × 2회 연타.",
       "icon": "⚔️",
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "desc": "체력 3 소모. 사거리 1칸. 7 피해 × 2회 연타."
+      }
     },
     {
       "id": "hemorrhage_rite",
@@ -1217,7 +1578,13 @@
       "exhaust": true,
       "desc": "소멸. 체력 5 소모 → 이번 전투 힘 +3 + 방어도 8.",
       "icon": "🔥",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 1,
+        "strength": 4,
+        "block": 11,
+        "desc": "소멸. 체력 5 소모 → 이번 전투 힘 +4 + 방어도 11."
+      }
     },
     {
       "id": "vampiric_sweep",
@@ -1235,7 +1602,11 @@
       "desc": "사거리 1~2칸 모든 적에게 6 피해 + 피해의 60% 흡혈 + 약화 1턴.",
       "icon": "🦇",
       "damageKind": "magic",
-      "aoeRange": true
+      "aoeRange": true,
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1~2칸 모든 적에게 8 피해 + 피해의 60% 흡혈 + 약화 1턴."
+      }
     },
     {
       "id": "sanguine_storm",
@@ -1254,7 +1625,11 @@
       "desc": "체력 4 소모. 사거리 1~2칸 모든 적에게 6 피해 × 2회 + 피해의 40% 흡혈.",
       "icon": "🌪️",
       "damageKind": "magic",
-      "aoeRange": true
+      "aoeRange": true,
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "체력 4 소모. 사거리 1~2칸 모든 적에게 8 피해 × 2회 + 피해의 40% 흡혈."
+      }
     },
     {
       "id": "immortal_oath",
@@ -1270,7 +1645,13 @@
       "exhaust": true,
       "desc": "소멸. 체력 12 회복 + 방어도 12 + 다음 턴 행동력 +1.",
       "icon": "💎",
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 1,
+        "heal": 16,
+        "block": 16,
+        "desc": "소멸. 체력 16 회복 + 방어도 16 + 다음 턴 행동력 +1."
+      }
     },
     {
       "id": "armor_breaker",
@@ -1287,7 +1668,11 @@
       "classId": "iron_mercenary",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 10,
+        "desc": "사거리 1칸. 10 피해(적 방어도 무시) + 적 약화 1턴."
+      }
     },
     {
       "id": "steel_whirlwind",
@@ -1303,7 +1688,11 @@
       "classId": "iron_mercenary",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 10,
+        "desc": "사거리 1칸의 모든 적에게 10 피해. (할버드: 1~2칸 광역)"
+      }
     },
     {
       "id": "war_horn",
@@ -1318,7 +1707,12 @@
       "classId": "iron_mercenary",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "energy": 2,
+        "draw": 3,
+        "desc": "0코스트 · 소멸. 행동력 +2, 카드 3장 드로우. 고코스트 연계 시동기."
+      }
     },
     {
       "id": "wall_crush",
@@ -1336,7 +1730,12 @@
       "classId": "iron_mercenary",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 14,
+        "wallBonusDamage": 5,
+        "desc": "사거리 1~2칸. 14 피해 + 2칸 밀쳐냄. 벽 충돌 시 추가 +10 피해 + 약화 2턴."
+      }
     },
     {
       "id": "iron_bastion",
@@ -1352,7 +1751,12 @@
       "classId": "iron_mercenary",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 2,
+        "block": 16,
+        "desc": "소멸. 방어도 16 + 이번 전투 동안 방어도가 턴 종료 시 유지. (방패: 비용 -1)"
+      }
     },
     {
       "id": "earth_splitter",
@@ -1370,7 +1774,12 @@
       "classId": "iron_mercenary",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 22,
+        "blockPerHit": 6,
+        "desc": "사거리 1~3칸 모든 적에게 22 피해 + 1칸 밀쳐냄 + 적중 1명당 방어도 6."
+      }
     },
     {
       "id": "titan_verdict",
@@ -1388,7 +1797,12 @@
       "classId": "iron_mercenary",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 28,
+        "blockDamageMult": 1.8,
+        "desc": "사거리 1~2칸. 28 + 현재 방어도×1.8 피해 + 2칸 밀쳐냄. 이번 턴 방어 획득마다 비용 -1."
+      }
     },
     {
       "id": "steel_tempest",
@@ -1406,7 +1820,12 @@
       "classId": "iron_mercenary",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 4,
+        "damage": 11,
+        "desc": "소멸. 전장 모든 적에게 11 피해 × 4회 + 약화 2턴. 이번 전투 공격 2회마다 비용 -1."
+      }
     },
     {
       "id": "shadow_prep",
@@ -1422,7 +1841,13 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "energy": 2,
+        "stealthGain": 1,
+        "draw": 2,
+        "desc": "0코스트 · 소멸. 행동력 +2, 은신 1회, 카드 2장 드로우."
+      }
     },
     {
       "id": "crossbow_harass",
@@ -1439,7 +1864,11 @@
       "classId": "shadow_raider",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 2~4칸. 8 피해 + 적 1칸 밀쳐냄 + 다음 턴 행동력 +1."
+      }
     },
     {
       "id": "venom_thrust",
@@ -1456,7 +1885,12 @@
       "classId": "shadow_raider",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "poison": 4,
+        "desc": "사거리 1~2칸. 8 피해 + 중독 4. 대상이 이미 중독 상태면 1장 드로우."
+      }
     },
     {
       "id": "dagger_flurry",
@@ -1474,7 +1908,11 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 5,
+        "desc": "사거리 1칸. 5 피해 × 3회 연타. 이번 턴 0~1코 카드 1장당 +1타 (최대 +2타)."
+      }
     },
     {
       "id": "venom_volley",
@@ -1492,7 +1930,12 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "poison": 4,
+        "desc": "사거리 2~4칸 모든 적에게 7 피해 + 중독 4 + 뒤로 1칸 후퇴."
+      }
     },
     {
       "id": "toxin_burst",
@@ -1508,7 +1951,11 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1~3칸. 8 피해 + 대상의 현재 중독 수치만큼 즉시 방어 무시 추가 피해."
+      }
     },
     {
       "id": "night_shroud",
@@ -1524,7 +1971,12 @@
       "classId": "shadow_raider",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 2,
+        "stealthGain": 3,
+        "desc": "소멸. 은신 3회 + 이번 전투 동안 매 턴 드로우 +1 & 모든 공격에 중독 +1."
+      }
     },
     {
       "id": "shadow_barrage",
@@ -1544,7 +1996,11 @@
       "classId": "shadow_raider",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 9,
+        "desc": "사거리 2~4칸 모든 적에게 9 피해 × 2회 + 약화 2턴 + 1칸 밀쳐냄. (견제 조합: 비용 -1)"
+      }
     },
     {
       "id": "abyss_assassinate",
@@ -1565,7 +2021,13 @@
       "classId": "shadow_raider",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 27,
+        "stealthBonus": 12,
+        "backstabBonus": 12,
+        "desc": "사거리 1~2칸. 배후 침투 + 27 피해(은신/배후 +12) + 처치 시 은신 1 & 행동력 +2. 이번 턴 카드 사용마다 비용 -1."
+      }
     },
     {
       "id": "plague_eclipse",
@@ -1583,7 +2045,12 @@
       "classId": "shadow_raider",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 4,
+        "poison": 7,
+        "desc": "소멸. 전장 모든 적 중독 +7 → 중독 2배 증폭 → 즉시 중독만큼 방어 무시 폭발! 이번 전투 중독 부여 2회당 비용 -1."
+      }
     },
     {
       "id": "sacred_blessing",
@@ -1600,7 +2067,14 @@
       "classId": "sanctum_inquisitor",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "energy": 1,
+        "heal": 6,
+        "torchGain": 15,
+        "draw": 2,
+        "desc": "0코스트 · 소멸. 행동력 +1, 체력 6 회복, 횃불 +15%, 카드 2장 드로우."
+      }
     },
     {
       "id": "smite_empower",
@@ -1615,7 +2089,13 @@
       "classId": "sanctum_inquisitor",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "smiteTurns": 3,
+        "smiteDamage": 6,
+        "block": 6,
+        "desc": "3턴간 모든 공격 피해 +6 (강타) + 방어도 6. (둔기·방패: 4턴 지속)"
+      }
     },
     {
       "id": "holy_bolt",
@@ -1632,7 +2112,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 8,
+        "monsterBonus": 6,
+        "desc": "사거리 2~3칸. 8 마법 피해(몬스터 +6 추가) + 횃불 +5%. (지팡이: 2~4칸)"
+      }
     },
     {
       "id": "healing_prayer",
@@ -1647,7 +2132,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 6,
+        "heal": 12,
+        "desc": "체력 12 회복 + 방어도 6. 횃불 60% 이상이면 카드 1장 드로우. (지팡이: 힐 +3)"
+      }
     },
     {
       "id": "divine_grace",
@@ -1661,7 +2151,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 14,
+        "divineProtection": 3,
+        "desc": "방어도 14 + 신의 가호 3회(받는 공격 피해 50% 감소). (둔기·방패: 방어 +5)"
+      }
     },
     {
       "id": "retribution_flail",
@@ -1678,7 +2173,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 15,
+        "holyBonusDamage": 7,
+        "desc": "사거리 1칸. 15 물리 피해 + 방어 무시 신성 피해 7 + 1칸 밀쳐냄. (둔기·방패: 신성 +3)"
+      }
     },
     {
       "id": "purifying_light",
@@ -1697,7 +2197,14 @@
       "classId": "sanctum_inquisitor",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 10,
+        "heal": 6,
+        "burn": 3,
+        "monsterBonus": 6,
+        "desc": "사거리 1~3칸 모든 적 10 마법 피해(몬스터 +6) + 화상 3 + 체력 6 회복."
+      }
     },
     {
       "id": "sanctuary_cathedral",
@@ -1715,7 +2222,14 @@
       "classId": "sanctum_inquisitor",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 2,
+        "block": 14,
+        "permSanctuaryHeal": 4,
+        "permSanctuaryTorch": 6,
+        "desc": "소멸. 방어도 14 + 신의 가호 1회 + 매 턴 체력 4 회복 & 횃불 +6%. (지팡이: 비용 -1)"
+      }
     },
     {
       "id": "wrath_hammer",
@@ -1735,7 +2249,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 30,
+        "burn": 6,
+        "desc": "사거리 1~2칸. 30 물리 피해(강타 중 1.5배) + 화상 6 + 2칸 밀쳐냄. 방어/치유 2회당 비용 -1."
+      }
     },
     {
       "id": "grand_judgment",
@@ -1756,7 +2275,15 @@
       "classId": "sanctum_inquisitor",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 4,
+        "damage": 24,
+        "monsterBonus": 14,
+        "burn": 6,
+        "heal": 16,
+        "desc": "소멸. 전장 모든 적 24 마법 피해(몬스터 +14) + 화상 6 + 체력 16 + 횃불 +20%. 화상/치유/가호 2회당 비용 -1."
+      }
     },
     {
       "id": "wind_quiver",
@@ -1773,7 +2300,13 @@
       "classId": "abyss_hunter",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "energy": 1,
+        "bonusNextAttack": 6,
+        "draw": 2,
+        "desc": "0코스트 · 소멸. 행동력 +1, 다음 공격 피해 +6, 2장 드로우. (활: +1장 추가 드로우)"
+      }
     },
     {
       "id": "triple_shot",
@@ -1789,7 +2322,11 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 4,
+        "desc": "사거리 2~4칸. 4 피해 × 3회 연타. (활 공명 시 5 × 3)"
+      }
     },
     {
       "id": "steel_bear_trap",
@@ -1807,7 +2344,12 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "block": 6,
+        "desc": "사거리 1~3칸. 8 피해 + 방어도 6 + 적 1칸 밀쳐냄 + 약화 1턴."
+      }
     },
     {
       "id": "siege_load",
@@ -1821,7 +2363,12 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 0,
+        "block": 6,
+        "desc": "0코스트. 방어도 6 + 공성 장전 1회(다음 원거리 공격 피해 +8 & 방어 무시, 양손석궁: +10)."
+      }
     },
     {
       "id": "arrow_rain",
@@ -1839,7 +2386,12 @@
       "classId": "abyss_hunter",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "mark": 2,
+        "desc": "사거리 2~4칸 모든 적에게 7 피해 × 2회 + 표식 2회 부여. (활: 8 × 2)"
+      }
     },
     {
       "id": "shield_pierce_bolt",
@@ -1857,7 +2409,12 @@
       "classId": "abyss_hunter",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 18,
+        "wallBonusDamage": 3,
+        "desc": "사거리 2~4칸. 18 피해(적 방어도 무시) + 2칸 밀쳐냄 (벽 충돌 시 +8 피해)."
+      }
     },
     {
       "id": "gale_arrow_storm",
@@ -1876,7 +2433,11 @@
       "classId": "abyss_hunter",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 6,
+        "desc": "사거리 1~4칸 모든 적에게 6 피해 × 4회 + 뒤로 1칸 후퇴. (활: 비용 -1 · 7 × 4)"
+      }
     },
     {
       "id": "hawk_eye",
@@ -1893,7 +2454,13 @@
       "classId": "abyss_hunter",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 2,
+        "mark": 3,
+        "permRangedBonus": 3,
+        "desc": "소멸. 전장 모든 적 표식 3회 + 매 턴 무작위 적 표식 1회 & 원거리 공격 피해 +3."
+      }
     },
     {
       "id": "abyss_railbolt",
@@ -1913,7 +2480,12 @@
       "classId": "abyss_hunter",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 33,
+        "markBonus": 14,
+        "desc": "사거리 2~4칸. 33 피해(방어 무시 · 표식 +14) + 2칸 밀쳐냄. 표식/장전 2회당 비용 -1."
+      }
     },
     {
       "id": "starfall_barrage",
@@ -1933,7 +2505,13 @@
       "classId": "abyss_hunter",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 4,
+        "damage": 10,
+        "mark": 3,
+        "desc": "소멸. 전장 모든 적에게 10 피해 × 4회 + 표식 3회 + 약화 2턴. 원거리 공격 2회당 비용 -1."
+      }
     },
     {
       "id": "blood_thirst",
@@ -1950,7 +2528,14 @@
       "classId": "blood_oathbound",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "hpCost": 2,
+        "energy": 2,
+        "rageGain": 3,
+        "draw": 2,
+        "desc": "0코스트 · 소멸. 체력 2 소모 → 행동력 +2, 광폭 +3, 카드 2장 드로우."
+      }
     },
     {
       "id": "fury_axe",
@@ -1968,7 +2553,12 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 11,
+        "maxMissingHpBonus": 14,
+        "desc": "체력 2 소모. 사거리 1칸. 11 피해 + 잃은 체력 10%당 추가 +2 피해 (최대 +14)."
+      }
     },
     {
       "id": "blood_scythe_sweep",
@@ -1985,7 +2575,12 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "bleed": 5,
+        "desc": "사거리 1~2칸 모든 적에게 7 피해 + 출혈 5 부여. (선혈 대낫: 출혈 6)"
+      }
     },
     {
       "id": "blood_barrier",
@@ -2000,7 +2595,12 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 10,
+        "blockPerBleedingEnemy": 4,
+        "desc": "방어도 10 + 출혈 상태인 적 1명당 방어도 +4 & 체력 2 회복."
+      }
     },
     {
       "id": "blood_whirlwind",
@@ -2019,7 +2619,12 @@
       "classId": "blood_oathbound",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 15,
+        "bleed": 4,
+        "desc": "체력 3 소모. 사거리 1~2칸 모든 적에게 15 피해 + 출혈 4 + 1칸 밀쳐냄."
+      }
     },
     {
       "id": "life_drain",
@@ -2036,7 +2641,12 @@
       "classId": "blood_oathbound",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 14,
+        "bleedTargetBonus": 7,
+        "desc": "사거리 1~2칸. 14 피해 + 입힌 피해의 100% 흡혈 (출혈 대상에게 +7 추가 피해)."
+      }
     },
     {
       "id": "berserker_avatar",
@@ -2054,7 +2664,14 @@
       "classId": "blood_oathbound",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 2,
+        "rageGain": 4,
+        "permSelfHarmBlock": 6,
+        "permSelfHarmNextAtk": 4,
+        "desc": "소멸. 체력 5 소모. 광폭 +4 + 자해할 때마다 방어도 6 & 다음 공격 +4. (배틀액스: 비용 -1)"
+      }
     },
     {
       "id": "blood_chalice_power",
@@ -2071,7 +2688,13 @@
       "classId": "blood_oathbound",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 2,
+        "bleed": 6,
+        "permChaliceDrain": 4,
+        "desc": "소멸. 모든 적 출혈 6 + 매 턴 출혈 적 1명당 체력 4 흡수. (선혈 대낫: 비용 -1)"
+      }
     },
     {
       "id": "blood_guillotine",
@@ -2091,7 +2714,11 @@
       "classId": "blood_oathbound",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 30,
+        "desc": "체력 4 소모. 사거리 1~2칸. 30 + 잃은 체력 50% 피해(적 체력 40% 이하 시 방어 무시). 자해 2회당 비용 -1."
+      }
     },
     {
       "id": "blood_moon_cleave",
@@ -2112,7 +2739,13 @@
       "classId": "blood_oathbound",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 4,
+        "damage": 14,
+        "bleed": 7,
+        "desc": "소멸. 체력 6 소모. 전장 모든 적 14×3 피해 + 출혈 7 + 40% 흡혈. 자해/흡혈 3회당 비용 -1."
+      }
     },
     {
       "id": "mana_awaken",
@@ -2128,7 +2761,13 @@
       "classId": "abyss_runecaster",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "energy": 2,
+        "runeGain": 4,
+        "draw": 1,
+        "desc": "0코스트 · 소멸. 행동력 +2, 룬 충전 +4, 카드 1장 드로우. (지팡이: 룬 +5)"
+      }
     },
     {
       "id": "arcane_dagger_throw",
@@ -2147,7 +2786,12 @@
       "classId": "abyss_runecaster",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 8,
+        "runeGain": 2,
+        "desc": "사거리 1~2칸. 8 마법 피해 + 룬 +2. [과충전 룬 2: 2회 타격 + 1장 드로우]"
+      }
     },
     {
       "id": "orb_resonance",
@@ -2162,7 +2806,12 @@
       "classId": "abyss_runecaster",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 9,
+        "runeGain": 3,
+        "desc": "방어도 9 + 룬 충전 +3. 현재 룬 4 이상 보유 시 카드 1장 드로우."
+      }
     },
     {
       "id": "void_wave",
@@ -2182,7 +2831,12 @@
       "classId": "abyss_runecaster",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 7,
+        "overchargeDamage": 5,
+        "desc": "사거리 2~4칸 모든 적 7 마법 피해 + 룬 +1. [과충전 룬 2: +5 피해 & 1칸 밀쳐냄]"
+      }
     },
     {
       "id": "rune_surge_spears",
@@ -2201,7 +2855,11 @@
       "classId": "abyss_runecaster",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 5,
+        "desc": "사거리 1~3칸. 5 마법 피해 × 2회. [과충전 룬 3: 4연타 & 적 방어도 무시]"
+      }
     },
     {
       "id": "gravity_collapse",
@@ -2220,7 +2878,13 @@
       "classId": "abyss_runecaster",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 1,
+        "damage": 10,
+        "runeGain": 3,
+        "desc": "사거리 2~4칸 모든 적에게 10 마법 피해 + 약화 2턴 + 1칸 밀쳐냄 + 룬 +3."
+      }
     },
     {
       "id": "arcane_library",
@@ -2237,7 +2901,13 @@
       "classId": "abyss_runecaster",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 2,
+        "runeGain": 5,
+        "permRunePerTurn": 3,
+        "desc": "소멸. 룬 +5 + 매 턴 시작 시 룬 +3 & 카드 1장 추가 드로우. (지팡이: 비용 -1)"
+      }
     },
     {
       "id": "arcane_dagger_storm",
@@ -2258,7 +2928,13 @@
       "classId": "abyss_runecaster",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 7,
+        "block": 8,
+        "overchargeFlatBonus": 8,
+        "desc": "사거리 1~2칸 모든 적 7×3 마법 피해 + 방어 8. [과충전 룬 3: +8 추가] (단검·수정구: -1코)"
+      }
     },
     {
       "id": "astral_cannon",
@@ -2277,7 +2953,12 @@
       "classId": "abyss_runecaster",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 25,
+        "consumeRunes": 5,
+        "desc": "사거리 2~4칸. 25 마법 피해(방어 무시) + 모든 룬 소모(스택당 +5 피해). 룬 소모 3당 비용 -1."
+      }
     },
     {
       "id": "void_cataclysm",
@@ -2297,7 +2978,13 @@
       "classId": "abyss_runecaster",
       "rarity": "legendary",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 4,
+        "damage": 22,
+        "consumeRunes": 4,
+        "desc": "소멸. 전장 모든 적 22 마법 피해 + 모든 룬 소모(스택당 +4) + 2칸 밀쳐냄 + 약화 2턴. 룬 획득 4당 비용 -1."
+      }
     },
     {
       "id": "sig_iron_charge",
@@ -2316,7 +3003,11 @@
       "classId": "iron_mercenary",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 7,
+        "desc": "선천성 · 보존 · 소멸. 적 방향으로 1칸 전진 + 방어도 7 획득."
+      }
     },
     {
       "id": "sig_iron_breath",
@@ -2335,7 +3026,12 @@
       "classId": "iron_mercenary",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 6,
+        "heal": 9,
+        "desc": "선천성 · 보존 · 소멸. 체력 9 회복 + 방어도 6 획득."
+      }
     },
     {
       "id": "sig_iron_hone",
@@ -2353,7 +3049,11 @@
       "classId": "iron_mercenary",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "nextAttackPctBonus": 0.5,
+        "desc": "선천성 · 보존 · 소멸. 이번 턴 다음 공격 카드의 피해량 +50% 증폭 (최소 +4)."
+      }
     },
     {
       "id": "sig_iron_brace",
@@ -2372,7 +3072,12 @@
       "classId": "iron_mercenary",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 9,
+        "thorns": 3,
+        "desc": "선천성 · 보존 · 소멸. 방어도 9 + 가시 반격 3 획득."
+      }
     },
     {
       "id": "sig_iron_hook",
@@ -2394,7 +3099,12 @@
       "classId": "iron_mercenary",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 6,
+        "block": 4,
+        "desc": "선천성 · 보존 · 소멸. 사거리 1~3칸. 6 피해 + 적 1칸 끌어당김 + 방어도 4."
+      }
     },
     {
       "id": "sig_rogue_veil",
@@ -2413,7 +3123,12 @@
       "classId": "shadow_raider",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "torchCost": 3,
+        "stealthGain": 2,
+        "desc": "선천성 · 보존 · 소멸. 횃불 3% 소모 → 은신 2회 획득 (공격 회피 또는 다음 공격 1.5배)."
+      }
     },
     {
       "id": "sig_rogue_smoke",
@@ -2433,7 +3148,12 @@
       "classId": "shadow_raider",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 8,
+        "fleeChanceBonus": 30,
+        "desc": "선천성 · 보존 · 소멸. 뒤로 1칸 후퇴 + 방어도 8 + 이번 전투 도망 성공률 +30% (확정 도주 없음)."
+      }
     },
     {
       "id": "sig_rogue_poison",
@@ -2451,7 +3171,11 @@
       "classId": "shadow_raider",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "poisonCoat": 3,
+        "desc": "선천성 · 보존 · 소멸. 이번 턴 모든 공격 카드가 적에게 중독 +3 추가 부여."
+      }
     },
     {
       "id": "sig_rogue_step",
@@ -2472,7 +3196,12 @@
       "classId": "shadow_raider",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "draw": 2,
+        "block": 4,
+        "desc": "선천성 · 보존 · 소멸. 사거리 1~2칸. 적 등 뒤로 배후 침투 + 방어도 4 + 카드 2장 드로우."
+      }
     },
     {
       "id": "sig_rogue_feint",
@@ -2493,7 +3222,12 @@
       "classId": "shadow_raider",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 4,
+        "poison": 2,
+        "desc": "선천성 · 보존 · 소멸. 전장 모든 적에게 약화 1턴 + 중독 2 부여 + 방어도 4."
+      }
     },
     {
       "id": "sig_inq_sanctuary",
@@ -2512,7 +3246,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 10,
+        "heal": 6,
+        "desc": "선천성 · 보존 · 소멸. 방어도 10 + 체력 6 회복."
+      }
     },
     {
       "id": "sig_inq_cinder",
@@ -2532,7 +3271,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "burn": 3,
+        "torchGain": 8,
+        "desc": "선천성 · 보존 · 소멸. 전장 모든 적 화상 +3 부여 + 횃불 +8% 회복."
+      }
     },
     {
       "id": "sig_inq_purify",
@@ -2554,7 +3298,13 @@
       "classId": "sanctum_inquisitor",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 0,
+        "damage": 7,
+        "block": 6,
+        "desc": "선천성 · 보존 · 소멸. 0코스트. 사거리 1~4칸. 7 마법 피해 + 대상 화상 수치만큼 방어 무시 추가 피해 + 방어도 6."
+      }
     },
     {
       "id": "sig_inq_grace",
@@ -2573,7 +3323,12 @@
       "rarity": "signature",
       "rewardable": false,
       "damageKind": "magic",
-      "divineProtectionTurns": 1
+      "divineProtectionTurns": 1,
+      "upgradedValues": {
+        "block": 7,
+        "draw": 1,
+        "desc": "선천성 · 보존 · 소멸. 이번 턴 동안 받는 모든 적 공격 피해 50% 감소 + 방어도 7 + 카드 1장 드로우."
+      }
     },
     {
       "id": "sig_inq_smite",
@@ -2593,7 +3348,13 @@
       "classId": "sanctum_inquisitor",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "smiteTurns": 3,
+        "smiteDamage": 5,
+        "torchGain": 6,
+        "desc": "선천성 · 보존 · 소멸. 3턴간 모든 공격 피해 +5(강타) + 횃불 +6% 회복."
+      }
     },
     {
       "id": "sig_mage_surge",
@@ -2612,7 +3373,12 @@
       "classId": "abyss_runecaster",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "runeGain": 4,
+        "draw": 1,
+        "desc": "선천성 · 보존 · 소멸. 룬 충전 +4 + 카드 1장 드로우."
+      }
     },
     {
       "id": "sig_mage_blink",
@@ -2633,7 +3399,11 @@
       "classId": "abyss_runecaster",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 6,
+        "desc": "선천성 · 보존 · 소멸. 사거리 1~3칸. 적을 2칸 강하게 밀쳐냄 + 방어도 6 획득."
+      }
     },
     {
       "id": "sig_mage_detonate",
@@ -2656,7 +3426,14 @@
       "classId": "abyss_runecaster",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 0,
+        "damage": 7,
+        "consumeRunes": 4,
+        "refundRunes": 2,
+        "desc": "선천성 · 보존 · 소멸. 0코스트. 사거리 1~4칸. 7 마법 피해(방어 무시) + 모든 룬 소모(스택당 +4) + 룬 2 환급."
+      }
     },
     {
       "id": "sig_mage_ward",
@@ -2675,7 +3452,12 @@
       "classId": "abyss_runecaster",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 9,
+        "runeGain": 2,
+        "desc": "선천성 · 보존 · 소멸. 방어도 9 + 룬 충전 +2 획득."
+      }
     },
     {
       "id": "sig_mage_pulse",
@@ -2698,7 +3480,12 @@
       "classId": "abyss_runecaster",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 4,
+        "runeGain": 2,
+        "desc": "선천성 · 보존 · 소멸. 사거리 1~3칸 모든 적에게 4 마법 피해 + 1칸 밀쳐냄 + 룬 +2."
+      }
     },
     {
       "id": "sig_hunter_mark",
@@ -2718,7 +3505,12 @@
       "classId": "abyss_hunter",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "mark": 3,
+        "draw": 1,
+        "desc": "선천성 · 보존 · 소멸. 사거리 1~4칸. 대상에게 표식 3회 부여(받는 공격 피해 1.5배) + 카드 1장 드로우."
+      }
     },
     {
       "id": "sig_hunter_vault",
@@ -2740,7 +3532,11 @@
       "classId": "abyss_hunter",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 6,
+        "desc": "선천성 · 보존 · 소멸. 사거리 1~4칸. 뒤로 1칸 후퇴 + 6 피해 + 적 1칸 밀쳐냄."
+      }
     },
     {
       "id": "sig_hunter_prep",
@@ -2759,7 +3555,13 @@
       "classId": "abyss_hunter",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "energy": 1,
+        "bonusNextAttack": 5,
+        "draw": 1,
+        "desc": "선천성 · 보존 · 소멸. 행동력 +1 + 이번 턴 다음 공격 피해 +5 + 카드 1장 드로우."
+      }
     },
     {
       "id": "sig_hunter_load",
@@ -2778,7 +3580,12 @@
       "classId": "abyss_hunter",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 6,
+        "draw": 1,
+        "desc": "선천성 · 보존 · 소멸. 공성 장전 1회(다음 원거리 방어 무시 & 피해 증가) + 방어도 6 + 카드 1장 드로우."
+      }
     },
     {
       "id": "sig_hunter_flare",
@@ -2799,7 +3606,12 @@
       "classId": "abyss_hunter",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "mark": 2,
+        "torchGain": 7,
+        "desc": "선천성 · 보존 · 소멸. 전장 모든 적에게 표식 2회 + 약화 1턴 + 횃불 +7%."
+      }
     },
     {
       "id": "sig_blood_pact",
@@ -2820,7 +3632,14 @@
       "classId": "blood_oathbound",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "hpCost": 3,
+        "energy": 2,
+        "draw": 1,
+        "rageGain": 2,
+        "desc": "선천성 · 보존 · 소멸. 체력 3 소모 → 행동력 +2 + 카드 1장 드로우 + 광폭 +2."
+      }
     },
     {
       "id": "sig_blood_siphon",
@@ -2842,7 +3661,12 @@
       "classId": "blood_oathbound",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 7,
+        "heal": 7,
+        "desc": "선천성 · 보존 · 소멸. 사거리 1~4칸. 7 마법 피해 + 체력 7 회복 + 출혈 1 부여."
+      }
     },
     {
       "id": "sig_blood_burst",
@@ -2865,7 +3689,15 @@
       "classId": "blood_oathbound",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 0,
+        "missingHpPctDamage": 0.35,
+        "minDamage": 8,
+        "maxDamage": 20,
+        "block": 5,
+        "desc": "선천성 · 보존 · 소멸. 0코스트. 사거리 1~3칸. 잃은 체력의 35%(최소 8, 최대 20) 방어 무시 피해 + 방어도 5."
+      }
     },
     {
       "id": "sig_blood_harden",
@@ -2885,7 +3717,11 @@
       "classId": "blood_oathbound",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 11,
+        "desc": "선천성 · 보존 · 소멸. 체력 2 소모 → 방어도 11 + 광폭 +1 획득."
+      }
     },
     {
       "id": "sig_blood_reap",
@@ -2907,7 +3743,12 @@
       "classId": "blood_oathbound",
       "rarity": "signature",
       "rewardable": false,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 6,
+        "bleed": 3,
+        "desc": "선천성 · 보존 · 소멸. 사거리 1~3칸. 6 피해 + 적 1칸 끌어당김 + 출혈 3 부여."
+      }
     },
     {
       "id": "shield_counter_guard",
@@ -2921,7 +3762,13 @@
       "classId": "iron_mercenary",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 5,
+        "bonusBlockIfBlockCardPlayed": 6,
+        "copyToDiscard": 1,
+        "desc": "0코스트. 방어도 5 획득 + 버린 카드 더미에 복사본 1장 추가. 이번 턴 방어 카드를 이미 사용했다면 추가 방어도 6."
+      }
     },
     {
       "id": "thorn_ram",
@@ -2938,7 +3785,12 @@
       "classId": "iron_mercenary",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 6,
+        "block": 4,
+        "desc": "사거리 1칸. 6 피해 + 현재 가시 반격 수치×2 추가 피해 + 방어도 4."
+      }
     },
     {
       "id": "plated_advance",
@@ -2953,7 +3805,11 @@
       "classId": "iron_mercenary",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 8,
+        "desc": "앞으로 1칸 전진 + 방어도 8 획득. 현재 방어도가 12 이상이면 카드 1장 드로우."
+      }
     },
     {
       "id": "pike_skewer",
@@ -2972,7 +3828,11 @@
       "classId": "iron_mercenary",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 14,
+        "desc": "사거리 1~2칸 모든 적에게 14 피해(적 방어도 무시). (할버드: 사거리 1~3칸 · 적중당 방어 +3)"
+      }
     },
     {
       "id": "seismic_stomp",
@@ -2990,7 +3850,12 @@
       "rarity": "rare",
       "rewardable": true,
       "damageKind": "physical",
-      "blockPerHit": 2
+      "blockPerHit": 2,
+      "upgradedValues": {
+        "damage": 7,
+        "blockPerHit": 3,
+        "desc": "사거리 1~2칸 모든 적에게 7 피해 + 약화 1턴 + 적중 1명당 방어도 3."
+      }
     },
     {
       "id": "armor_shatter",
@@ -3007,7 +3872,12 @@
       "classId": "iron_mercenary",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 17,
+        "blockOnShatter": 8,
+        "desc": "사거리 1칸. 대상의 방어도를 즉시 전부 파괴한 뒤 17 피해. 방어도를 파괴했다면 방어도 8 획득."
+      }
     },
     {
       "id": "momentum_stride",
@@ -3022,7 +3892,11 @@
       "classId": "iron_mercenary",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "bonusNextAttack": 5,
+        "desc": "0코스트. 앞으로 1칸 전진 + 이번 턴 다음 공격 피해 +5. 이번 턴 첫 이동이면 카드 1장 드로우."
+      }
     },
     {
       "id": "heavy_windup",
@@ -3037,7 +3911,13 @@
       "classId": "iron_mercenary",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 0,
+        "block": 7,
+        "nextHeavyAttackBonus": 6,
+        "desc": "0코스트. 방어도 7 획득. 다음에 사용하는 2코스트 이상 공격 카드의 비용 -1 & 피해 +6."
+      }
     },
     {
       "id": "twin_heave",
@@ -3054,7 +3934,11 @@
       "classId": "iron_mercenary",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1칸. 8 피해 × 2회. 힘(공격력 증가) 보너스가 2배로 적용됩니다."
+      }
     },
     {
       "id": "greatsword_arc",
@@ -3074,7 +3958,11 @@
       "rarity": "legendary",
       "rewardable": true,
       "damageKind": "physical",
-      "weaponTag": "sword"
+      "weaponTag": "sword",
+      "upgradedValues": {
+        "damage": 19,
+        "desc": "사거리 1~2칸 모든 적에게 19 피해 + 약화 1턴. 이번 전투에서 이동 카드를 2회 쓸 때마다 비용 -1 (최소 1코). (검: +2 피해)"
+      }
     },
     {
       "id": "blade_parry",
@@ -3090,7 +3978,12 @@
       "classId": "iron_mercenary",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 9,
+        "bonusNextAttack": 5,
+        "desc": "방어도 9 획득 + 이번 턴 다음 공격 피해 +5. (검: 방어도 +2 추가)"
+      }
     },
     {
       "id": "quick_draw_slash",
@@ -3107,7 +4000,11 @@
       "classId": "iron_mercenary",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1~3칸. 적에게 붙을 때까지 최대 2칸 전진 후 8 피해. (검: +2 피해)"
+      }
     },
     {
       "id": "cross_slash",
@@ -3126,7 +4023,11 @@
       "classId": "iron_mercenary",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 5,
+        "desc": "사거리 1칸. 5 피해 × 2회. 이번 턴 이동(전진·돌진)했다면 1회 추가 타격(총 3타). (검: 타당 +1 피해)"
+      }
     },
     {
       "id": "falchion_cleave",
@@ -3144,7 +4045,12 @@
       "classId": "iron_mercenary",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 15,
+        "nextTurnBlockPerHit": 4,
+        "desc": "사거리 1칸 모든 적에게 15 피해 + 적중 1명당 다음 턴 방어도 +4. (검: +2 피해)"
+      }
     },
     {
       "id": "sword_aura_surge",
@@ -3162,7 +4068,11 @@
       "classId": "iron_mercenary",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 14,
+        "desc": "사거리 1~3칸. 앞으로 1칸 전진 + 14 피해 + 이번 전투 동안 힘 +1. (검: +2 피해)"
+      }
     },
     {
       "id": "polearm_snag",
@@ -3180,7 +4090,11 @@
       "classId": "iron_mercenary",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1~3칸. 8 피해 + 적을 1칸 끌어당김 + 약화 1턴. (할버드: +2 피해)"
+      }
     },
     {
       "id": "pursuit_thrust",
@@ -3198,7 +4112,13 @@
       "classId": "iron_mercenary",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "block": 4,
+        "bonusDamageIfAdjacent": 5,
+        "desc": "사거리 1~2칸. 앞으로 1칸 전진 후 8 피해 + 방어도 4. 적과 1칸 밀착 시 추가 피해 +5."
+      }
     },
     {
       "id": "hidden_shiv",
@@ -3214,7 +4134,12 @@
       "classId": "shadow_raider",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 5,
+        "copyToDiscard": 1,
+        "desc": "0코스트. 사거리 1칸. 5 피해 + 버린 카드 더미에 복사본 1장 추가. 이번 턴 카드를 2장 이상 이미 사용했다면 카드 1장 드로우."
+      }
     },
     {
       "id": "twin_cut",
@@ -3231,7 +4156,11 @@
       "classId": "shadow_raider",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 4,
+        "desc": "사거리 1칸. 4 피해 × 2회. 적 방어도에 막히지 않은 체력 피해가 들어가면 방어도 3 획득."
+      }
     },
     {
       "id": "shadow_dance",
@@ -3245,7 +4174,12 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 0,
+        "block": 5,
+        "desc": "0코스트. 방어도 5 획득 + 이번 턴 다음에 사용하는 0~1코스트 공격 카드의 타격 횟수 +1회."
+      }
     },
     {
       "id": "blade_tempo",
@@ -3263,7 +4197,12 @@
       "classId": "shadow_raider",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 10,
+        "maxCardPlayedBonus": 11,
+        "desc": "사거리 1~2칸. 10 피해 + 이번 턴 사용한 카드 1장당 추가 피해 +2(최대 +11) + 다음 턴 드로우 +1."
+      }
     },
     {
       "id": "torch_snuff",
@@ -3278,7 +4217,11 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "bonusNextAttack": 6,
+        "desc": "0코스트. 횃불 6% 소모 → 은신 1회 획득 + 이번 턴 다음 공격 피해 +6."
+      }
     },
     {
       "id": "pickpocket_slash",
@@ -3296,7 +4239,12 @@
       "classId": "shadow_raider",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "goldGain": 12,
+        "desc": "사거리 1칸. 7 피해 + 골드 +12G 약탈(전투당 최대 2회). 은신·배후 상태라면 방어도 4 추가."
+      }
     },
     {
       "id": "phantom_decoy",
@@ -3310,7 +4258,11 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 7,
+        "desc": "방어도 7 획득 + 그림자 분신 1회(다음 피격 시 공격한 적에게 중독 2 + 약화 1턴 반격)."
+      }
     },
     {
       "id": "eclipse_ambush",
@@ -3327,7 +4279,12 @@
       "classId": "shadow_raider",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 1,
+        "damage": 12,
+        "desc": "사거리 1~2칸. 적 등 뒤로 배후 침투 + 12 피해. 배후 침투 성공 시 은신 1회 획득."
+      }
     },
     {
       "id": "rapier_riposte",
@@ -3342,7 +4299,12 @@
       "classId": "shadow_raider",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 9,
+        "bonusNextAttack": 4,
+        "desc": "방어도 9 획득 + 이번 턴 다음 1~2칸 공격에 피해 +4 & 중독 +2 추가 부여."
+      }
     },
     {
       "id": "rapier_lunge",
@@ -3359,7 +4321,11 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1~2칸. 8 피해(적 방어도 무시). 대상이 이미 중독 상태라면 중독 +2 추가 부여."
+      }
     },
     {
       "id": "venom_contagion",
@@ -3375,7 +4341,12 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 0,
+        "poison": 3,
+        "desc": "0코스트. 사거리 1~3칸. 대상에게 중독 3 부여 후, 대상 중독의 절반(올림)을 다른 모든 적에게 전파."
+      }
     },
     {
       "id": "corrosive_serum",
@@ -3393,7 +4364,13 @@
       "classId": "shadow_raider",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 1,
+        "damage": 9,
+        "poison": 5,
+        "desc": "사거리 1~3칸. 적 방어도 전부 파괴 후 9 피해 + 중독 5. 대상이 약화 상태였다면 행동력 +1 환급."
+      }
     },
     {
       "id": "bolas_shot",
@@ -3410,7 +4387,11 @@
       "classId": "shadow_raider",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "desc": "사거리 2~4칸. 7 피해 + 약화 1턴 + 적 1칸 밀쳐냄."
+      }
     },
     {
       "id": "recoil_bolt",
@@ -3427,7 +4408,12 @@
       "classId": "shadow_raider",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "bonusDamageIfMovedTurn": 5,
+        "desc": "사거리 1~3칸. 8 피해 + 뒤로 1칸 후퇴. 이번 턴 이미 이동·후퇴했다면 피해 +5."
+      }
     },
     {
       "id": "wire_snare",
@@ -3443,7 +4429,12 @@
       "classId": "shadow_raider",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 7,
+        "poison": 3,
+        "desc": "방어도 7 획득 + 전장 모든 적 중독 3 + 사거리 2칸 이상 떨어진 적에게 약화 1턴."
+      }
     },
     {
       "id": "shadow_crossfire",
@@ -3461,7 +4452,11 @@
       "classId": "shadow_raider",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "desc": "사거리 2~4칸 모든 적에게 7 피해 × 2회. 이번 턴 이동 또는 후퇴를 했다면 비용 -1."
+      }
     },
     {
       "id": "holy_advance",
@@ -3477,7 +4472,13 @@
       "classId": "sanctum_inquisitor",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 4,
+        "bonusNextAttackIfSmite": 5,
+        "bonusBlockIfSmite": 5,
+        "desc": "0코스트. 앞으로 1칸 전진 + 방어도 4 획득. 강타 버프 중이라면 방어도 5 추가 & 다음 공격 피해 +5."
+      }
     },
     {
       "id": "smite_flurry",
@@ -3494,7 +4495,11 @@
       "classId": "sanctum_inquisitor",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 4,
+        "desc": "사거리 1칸. 4 피해 × 2회. 강타 버프 중이라면 1회 추가 타격(총 3타)."
+      }
     },
     {
       "id": "aegis_bash",
@@ -3511,7 +4516,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "block": 7,
+        "desc": "사거리 1칸. 방어도 7 획득 + 7 물리 피해. 강타 버프 중이라면 강타 지속 +1턴 연장."
+      }
     },
     {
       "id": "crusader_oath",
@@ -3529,7 +4539,13 @@
       "classId": "sanctum_inquisitor",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 14,
+        "holyBonusDamage": 6,
+        "bonusBlockIfSmite": 8,
+        "desc": "사거리 1~2칸. 앞으로 1칸 전진 + 14 물리 피해 + 방어 무시 신성 피해 6. 강타 버프 중이라면 방어도 8 획득. (둔기·방패: 신성 +3)"
+      }
     },
     {
       "id": "ember_spread",
@@ -3545,7 +4561,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "burn": 3,
+        "spreadBurnIfAlreadyBurning": 3,
+        "desc": "0코스트. 사거리 1~3칸. 대상에게 화상 3 부여. 대상이 이미 화상 상태였다면 다른 모든 적에게도 화상 3 부여."
+      }
     },
     {
       "id": "ash_mark",
@@ -3562,7 +4583,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 7,
+        "burn": 4,
+        "desc": "사거리 1~3칸. 7 마법 피해 + 화상 4 부여. 적중 후 대상 화상이 6 이상이면 카드 1장 드로우."
+      }
     },
     {
       "id": "purgatory_censer",
@@ -3580,7 +4606,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 6,
+        "burn": 3,
+        "desc": "사거리 1~2칸 모든 적에게 6 마법 피해 + 화상 3 부여 + 화상 걸린 적 1명당 방어도 3."
+      }
     },
     {
       "id": "sacred_immolation",
@@ -3598,7 +4629,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 6,
+        "torchGain": 8,
+        "desc": "사거리 1~3칸 모든 적에게 6 마법 피해 + 각 적의 현재 화상만큼 방어 무시 추가 피해 + 횃불 +8%."
+      }
     },
     {
       "id": "radiant_shard",
@@ -3616,7 +4652,14 @@
       "classId": "sanctum_inquisitor",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 5,
+        "torchGain": 6,
+        "bonusDamageIfTorchAmount": 5,
+        "copyToDiscard": 1,
+        "desc": "0코스트. 사거리 2~3칸. 5 마법 피해 + 횃불 +6% + 버린 카드 더미에 복사본 1장 추가. 횃불 70% 이상이면 피해 +5. (지팡이: 2~4칸)"
+      }
     },
     {
       "id": "luminous_prayer",
@@ -3631,7 +4674,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 7,
+        "torchGain": 17,
+        "desc": "횃불 +17% + 방어도 7 획득 + 다음 턴 행동력 +1."
+      }
     },
     {
       "id": "exorcism_beam",
@@ -3649,7 +4697,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 8,
+        "monsterBonus": 6,
+        "desc": "사거리 2~4칸. 8 마법 피해(몬스터 +6) + 약화 1턴. 횃불 75% 이상이면 적 방어도 완전 무시."
+      }
     },
     {
       "id": "solar_lance",
@@ -3669,7 +4722,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 11,
+        "monsterBonus": 6,
+        "desc": "사거리 1~3칸 모든 적에게 11 마법 피해(몬스터 +6) + 횃불 +8%. 횃불 80% 이상이면 비용 -1. (지팡이: 1~4칸)"
+      }
     },
     {
       "id": "mercy_ward",
@@ -3684,7 +4742,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 7,
+        "heal": 6,
+        "desc": "방어도 7 획득 + 체력 6 회복. 초과 치유된 수치만큼 방어도 추가 획득. (지팡이: 힐 +3)"
+      }
     },
     {
       "id": "martyr_crown",
@@ -3699,7 +4762,13 @@
       "classId": "sanctum_inquisitor",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 9,
+        "heal": 5,
+        "thorns": 3,
+        "desc": "방어도 9 획득 + 이번 전투 가시 +3 + 체력 5 회복. (지팡이: 힐 +3)"
+      }
     },
     {
       "id": "bell_of_grace",
@@ -3715,7 +4784,12 @@
       "classId": "sanctum_inquisitor",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 6,
+        "divineProtection": 2,
+        "desc": "방어도 6 + 신의 가호 2회(다음 피격 -50%). 신의 가호/은총이 이미 활성 중이면 1장 드로우 & 체력 4 회복. (둔기·방패: 방어 +3)"
+      }
     },
     {
       "id": "penance_retribution",
@@ -3733,7 +4807,13 @@
       "classId": "sanctum_inquisitor",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 11,
+        "block": 7,
+        "maxSustainActionBonus": 14,
+        "desc": "사거리 1~3칸. 11 마법 피해 + 이번 전투 치유·방어 사용 횟수만큼 추가 피해(최대 +14) + 방어도 7."
+      }
     },
     {
       "id": "wind_string_draw",
@@ -3747,7 +4827,12 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 4,
+        "draw": 1,
+        "desc": "0코스트. 뒤로 1칸 후퇴 + 방어도 4 + 카드 1장 드로우 + 이번 턴 다음 원거리 공격 카드의 타격 횟수 +1회."
+      }
     },
     {
       "id": "gale_snap_shot",
@@ -3764,7 +4849,11 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 4,
+        "desc": "사거리 2~4칸. 4 피해 × 2회. 이번 턴 이미 이동·후퇴했다면 1회 추가 타격(총 3타). (활: 타당 +1 피해)"
+      }
     },
     {
       "id": "acrobatic_volley",
@@ -3782,7 +4871,12 @@
       "classId": "abyss_hunter",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 6,
+        "block": 6,
+        "desc": "사거리 1~3칸 모든 적에게 6 피해 + 뒤로 1칸 후퇴 + 방어도 6."
+      }
     },
     {
       "id": "tempest_prelude",
@@ -3800,7 +4894,11 @@
       "classId": "abyss_hunter",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 4,
+        "desc": "사거리 2~4칸. 4 피해 × 3회. 이번 턴 사용한 원거리 공격 1회당 +1타 추가(최대 +2타). (활: 타당 +1 피해)"
+      }
     },
     {
       "id": "sniper_breath",
@@ -3815,7 +4913,12 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "bonusNextAttack": 6,
+        "blockIfAnyEnemyDistAmount": 6,
+        "desc": "0코스트. 이번 턴 다음 공격 피해 +6. 거리 3칸 이상 떨어진 적이 있으면 방어도 6 획득."
+      }
     },
     {
       "id": "heavy_bolt_load",
@@ -3830,7 +4933,12 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "cost": 0,
+        "block": 5,
+        "desc": "0코스트. 공성 장전 1회(다음 원거리 방어 무시 & 피해 증가) + 다음 턴 드로우 +1 + 방어도 5. (양손석궁: 장전 +10)"
+      }
     },
     {
       "id": "long_range_snipe",
@@ -3848,7 +4956,12 @@
       "classId": "abyss_hunter",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 11,
+        "bonusDamageIfDistAmount": 6,
+        "desc": "사거리 3~4칸. 11 피해. 거리 4칸 명중 시 피해 +6 & 적 1칸 밀쳐냄."
+      }
     },
     {
       "id": "siege_breaker_shot",
@@ -3866,7 +4979,11 @@
       "classId": "abyss_hunter",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 15,
+        "desc": "사거리 2~4칸. 15 피해. 공성 장전 상태라면 적 방어도 전부 파괴 + 방어도 6 획득 + 카드 1장 드로우."
+      }
     },
     {
       "id": "hawk_scout",
@@ -3883,7 +5000,12 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "mark": 2,
+        "torchGain": 6,
+        "desc": "0코스트. 사거리 1~4칸. 대상에게 표식 2회 부여 + 횃불 +6%. 대상이 이미 표식 상태였다면 카드 1장 드로우."
+      }
     },
     {
       "id": "mark_seeker_shot",
@@ -3900,7 +5022,11 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 2~4칸. 8 피해. 표식 적에게 명중 시 표식을 소모하지 않고 유지하며 방어도 3 획득."
+      }
     },
     {
       "id": "bounty_arrow",
@@ -3918,7 +5044,12 @@
       "classId": "abyss_hunter",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 10,
+        "bountyGoldOnMarkedKill": 18,
+        "desc": "사거리 2~4칸. 10 피해. 표식 상태의 적을 처치하면 골드 +18G(전투당 최대 2회) & 행동력 +1."
+      }
     },
     {
       "id": "predator_mark_barrage",
@@ -3936,7 +5067,11 @@
       "classId": "abyss_hunter",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 8,
+        "desc": "사거리 1~4칸 모든 적에게 8 피해 + 표식 2회 부여. 표식 걸린 적이 2명 이상이면 비용 -1."
+      }
     },
     {
       "id": "briar_snare_trap",
@@ -3953,7 +5088,11 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "poison": 4,
+        "desc": "사거리 1~3칸. 대상에게 중독 4 + 약화 1턴 + 적 1칸 밀쳐냄."
+      }
     },
     {
       "id": "counter_snare",
@@ -3967,7 +5106,11 @@
       "classId": "abyss_hunter",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 9,
+        "desc": "방어도 9 획득 + 사냥꾼의 덫 1회(다음 피격 시 공격한 적을 1칸 밀쳐내고 표식 1회 부여)."
+      }
     },
     {
       "id": "concussive_wall_bolt",
@@ -3985,7 +5128,12 @@
       "classId": "abyss_hunter",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "wallBonusDamage": 7,
+        "desc": "사거리 2~4칸. 7 피해 + 적 2칸 밀쳐냄. 벽 충돌 시 추가 피해 +7 & 카드 1장 드로우."
+      }
     },
     {
       "id": "hunting_ground_lock",
@@ -4002,7 +5150,12 @@
       "classId": "abyss_hunter",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "blockPerHit": 4,
+        "desc": "전장 모든 적에게 7 피해 + 1칸 밀쳐냄 + 약화 1턴 + 적중 1명당 방어도 4."
+      }
     },
     {
       "id": "frenzy_dash",
@@ -4018,7 +5171,11 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "bonusNextAttack": 5,
+        "desc": "0코스트. 체력 2 소모 → 앞으로 1칸 전진 + 광폭 +1 + 이번 턴 다음 공격 피해 +5. (배틀액스: 체력 -1 · 광폭 +1)"
+      }
     },
     {
       "id": "berserk_double_chop",
@@ -4037,7 +5194,12 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 5,
+        "blockIfRageAmount": 6,
+        "desc": "체력 2 소모. 사거리 1칸. 5 피해 × 2회. 광폭이 4 이상이면 방어도 6 획득."
+      }
     },
     {
       "id": "rage_vent",
@@ -4055,7 +5217,12 @@
       "classId": "blood_oathbound",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "blockPerRageMax": 8,
+        "desc": "사거리 1~2칸 모든 적에게 7 피해 + 약화 1턴 + 현재 광폭 수치만큼 방어도 획득(최대 8)."
+      }
     },
     {
       "id": "blood_rage_cleave",
@@ -4073,7 +5240,11 @@
       "classId": "blood_oathbound",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 14,
+        "desc": "체력 3 소모. 사거리 1~2칸. 14 피해(광폭 피해 보너스 2배). 광폭 6 이상이면 적 방어도 완전 무시."
+      }
     },
     {
       "id": "pain_surge",
@@ -4088,7 +5259,11 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 7,
+        "desc": "0코스트. 체력 2 소모 → 방어도 7 획득. 이번 턴 이미 자해했다면 카드 1장 드로우."
+      }
     },
     {
       "id": "blood_grit",
@@ -4105,7 +5280,12 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 10,
+        "bonusBlockIfHpPctAmount": 7,
+        "desc": "체력 2 소모 → 방어도 10 획득. 체력이 60% 이하라면 추가 방어도 7 & 광폭 +1."
+      }
     },
     {
       "id": "scar_retaliation",
@@ -4119,7 +5299,11 @@
       "classId": "blood_oathbound",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "block": 9,
+        "desc": "방어도 9 획득 + 피의 반격 1회(다음 피격 시 공격한 적에게 출혈 3 부여 & 광폭 +1)."
+      }
     },
     {
       "id": "crimson_desperation",
@@ -4138,7 +5322,13 @@
       "classId": "blood_oathbound",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 15,
+        "heal": 6,
+        "blockIfHpPctAmount": 8,
+        "desc": "사거리 1~2칸. 15 피해 + 체력 6 회복. 체력이 50% 이하라면 비용 -1 & 방어도 8 획득."
+      }
     },
     {
       "id": "blood_hook_lash",
@@ -4155,7 +5345,12 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "bleed": 3,
+        "desc": "사거리 1~3칸. 7 피해 + 적을 1칸 끌어당김 + 출혈 3 부여. (선혈 대낫: 출혈 +1)"
+      }
     },
     {
       "id": "artery_slice",
@@ -4172,7 +5367,12 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "bleed": 4,
+        "desc": "사거리 1칸. 7 피해 + 출혈 4 부여. 대상이 이미 출혈 상태라면 카드 1장 드로우. (선혈 대낫: 1~2칸 · 출혈 +1)"
+      }
     },
     {
       "id": "hemorrhage_burst",
@@ -4188,7 +5388,12 @@
       "classId": "blood_oathbound",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 6,
+        "bleedBurstMax": 11,
+        "desc": "사거리 1~2칸. 6 피해 + 대상의 현재 출혈만큼 방어 무시 추가 피해(최대 +11 · 출혈 유지)."
+      }
     },
     {
       "id": "crimson_reaper_dance",
@@ -4207,7 +5412,12 @@
       "classId": "blood_oathbound",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 5,
+        "bleed": 3,
+        "desc": "사거리 1~2칸 모든 적에게 5 피해 × 2회 + 출혈 3 부여. 이미 출혈 상태인 적 2명 이상 적중 시 행동력 +1. (선혈 대낫: 출혈 +1)"
+      }
     },
     {
       "id": "sanguine_sip",
@@ -4224,7 +5434,12 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 5,
+        "copyToDiscard": 1,
+        "desc": "0코스트. 사거리 1~2칸. 5 마법 피해 + 입힌 피해의 100% 흡혈(초과 치유 혈막 전환) + 버린 카드 더미에 복사본 1장 추가."
+      }
     },
     {
       "id": "blood_ward_reap",
@@ -4243,7 +5458,13 @@
       "classId": "blood_oathbound",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 7,
+        "block": 4,
+        "heal": 6,
+        "desc": "사거리 1칸. 7 피해 + 체력 6 회복(초과 치유 혈막 전환) + 방어도 4. (선혈 대낫: 1~2칸)"
+      }
     },
     {
       "id": "crimson_transfusion",
@@ -4260,7 +5481,12 @@
       "classId": "blood_oathbound",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "heal": 7,
+        "nextTurnBlock": 6,
+        "desc": "체력 7 회복(초과 치유 혈막 전환) + 다음 턴 드로우 +1 + 다음 턴 방어도 +6."
+      }
     },
     {
       "id": "vampiric_frenzy",
@@ -4278,7 +5504,12 @@
       "classId": "blood_oathbound",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "physical"
+      "damageKind": "physical",
+      "upgradedValues": {
+        "damage": 12,
+        "bleedDamageBonusMax": 11,
+        "desc": "사거리 1~2칸. 12 피해 + 피해의 80% 흡혈(초과 치유 혈막 전환). 출혈 적에게 출혈만큼 추가 피해(최대 +11)."
+      }
     },
     {
       "id": "rune_echo",
@@ -4293,7 +5524,12 @@
       "classId": "abyss_runecaster",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "runeGain": 3,
+        "bonusIfRuneSpentTurnBlock": 6,
+        "desc": "0코스트. 룬 충전 +3. 이번 턴 이미 룬을 소모했다면 방어도 6 & 카드 1장 드로우. (지팡이: 룬 +4)"
+      }
     },
     {
       "id": "starlight_bolt",
@@ -4312,7 +5548,12 @@
       "classId": "abyss_runecaster",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 7,
+        "overchargeFlatBonus": 6,
+        "desc": "사거리 2~4칸. 7 마법 피해 + 룬 +1. [과충전 룬 2: +6 피해 & 다음 턴 드로우 +1]"
+      }
     },
     {
       "id": "leyline_siphon",
@@ -4329,7 +5570,13 @@
       "classId": "abyss_runecaster",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 7,
+        "overchargeBlock": 8,
+        "runeGain": 3,
+        "desc": "방어도 7 + 룬 충전 +3. [과충전 룬 3: 방어도 +8 추가 & 행동력 +1 환급]"
+      }
     },
     {
       "id": "astral_lance",
@@ -4348,7 +5595,12 @@
       "classId": "abyss_runecaster",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 12,
+        "overchargeFlatBonus": 11,
+        "desc": "사거리 2~4칸. 12 마법 피해. [과충전 룬 3: +11 피해 · 적 방어 무시 · 룬 +1 환급]"
+      }
     },
     {
       "id": "spellblade_feint",
@@ -4363,7 +5615,13 @@
       "classId": "abyss_runecaster",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 4,
+        "bonusNextAttackIfCloseEnemy": 5,
+        "runeGain": 2,
+        "desc": "0코스트. 방어도 4 획득 + 룬 충전 +2. 1~2칸 내에 적이 있으면 다음 공격 피해 +5."
+      }
     },
     {
       "id": "arcane_slash",
@@ -4380,7 +5638,12 @@
       "classId": "abyss_runecaster",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 8,
+        "block": 4,
+        "desc": "사거리 1~2칸. 8 마법 피해 + 방어도 4. 이번 턴 0~1코스트 카드를 이미 사용했다면 룬 충전 +2."
+      }
     },
     {
       "id": "phase_step_blade",
@@ -4400,7 +5663,12 @@
       "classId": "abyss_runecaster",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 8,
+        "overchargeBlock": 6,
+        "desc": "사거리 1~3칸. 앞으로 1칸 전진 + 8 마법 피해 + 룬 +1. [과충전 룬 2: 2회 타격 & 방어도 6]"
+      }
     },
     {
       "id": "runeblade_flurry",
@@ -4418,7 +5686,12 @@
       "classId": "abyss_runecaster",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 5,
+        "blockIfRuneSpentTurn": 7,
+        "desc": "사거리 1~2칸. 5 마법 피해 × 3회. 이번 턴 룬을 소모했다면 비용 -1 & 방어도 7 획득."
+      }
     },
     {
       "id": "repulsion_spark",
@@ -4435,7 +5708,12 @@
       "classId": "abyss_runecaster",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 5,
+        "copyToDiscard": 1,
+        "desc": "0코스트. 사거리 1~3칸. 5 마법 피해 + 적 1칸 밀쳐냄 + 버린 카드 더미에 복사본 1장 추가. 벽 충돌 시 룬 충전 +2."
+      }
     },
     {
       "id": "gravity_well",
@@ -4454,7 +5732,12 @@
       "classId": "abyss_runecaster",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 6,
+        "blockIfMultiHit": 6,
+        "desc": "사거리 1~3칸 모든 적에게 6 마법 피해 + 약화 1턴 + 룬 +1. 2명 이상 적중 시 방어도 6."
+      }
     },
     {
       "id": "spatial_crush",
@@ -4472,7 +5755,12 @@
       "classId": "abyss_runecaster",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 8,
+        "wallBonusDamage": 7,
+        "desc": "사거리 1~3칸. 8 마법 피해 + 적 2칸 밀쳐냄. 벽 충돌 시 추가 피해 +7 & 카드 1장 드로우."
+      }
     },
     {
       "id": "event_horizon",
@@ -4493,7 +5781,12 @@
       "classId": "abyss_runecaster",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 11,
+        "overchargeWallBonus": 8,
+        "desc": "사거리 2~4칸 모든 적에게 11 마법 피해 + 1칸 밀쳐냄 + 약화 1턴. [과충전 룬 3: +1칸 밀쳐냄 & 벽 충돌 +8 피해]"
+      }
     },
     {
       "id": "aether_mirror",
@@ -4507,7 +5800,11 @@
       "classId": "abyss_runecaster",
       "rarity": "common",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 9,
+        "desc": "방어도 9 획득 + 에테르 반격 1회(다음 피격 시 공격한 적을 1칸 밀쳐내고 룬 충전 +2)."
+      }
     },
     {
       "id": "rune_aegis",
@@ -4522,7 +5819,12 @@
       "classId": "abyss_runecaster",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "block": 7,
+        "blockPerRuneMax": 8,
+        "desc": "방어도 7 + 보유 룬 1당 추가 방어도 +1(최대 +8). 보유 룬이 6 이상이면 다음 턴 행동력 +1."
+      }
     },
     {
       "id": "void_prism",
@@ -4536,7 +5838,13 @@
       "classId": "abyss_runecaster",
       "rarity": "rare",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "cost": 0,
+        "runeGain": 4,
+        "nextRuneAttackBonusGain": 7,
+        "desc": "0코스트. 룬 충전 +4 + 이번 턴 다음에 사용하는 룬 소모/과충전 공격의 추가 피해 +7. (지팡이: 룬 +5)"
+      }
     },
     {
       "id": "celestial_rift",
@@ -4554,7 +5862,13 @@
       "classId": "abyss_runecaster",
       "rarity": "epic",
       "rewardable": true,
-      "damageKind": "magic"
+      "damageKind": "magic",
+      "upgradedValues": {
+        "damage": 10,
+        "consumeRunes": 3,
+        "blockPer2RunesSpent": 4,
+        "desc": "사거리 2~4칸 모든 적에게 10 마법 피해 + 모든 룬 소모(스택당 +3 피해) + 소모한 룬 2당 방어도 4."
+      }
     }
   ]
 }

@@ -62,6 +62,9 @@ import {
   rollTreasureChestLootBundle,
   updateBurdenCards,
   autoRefillBeltSlotFromRun,
+  addCardToRunDeck,
+  removeCardFromRunDeck,
+  upgradeRunDeckCard,
   settleExtraction,
   settleDeath,
   pushRunLog
@@ -80,13 +83,15 @@ import { preloadCombatAssets, preloadCardArtIds, ensureCombatBackgroundReady } f
 import { ensureVfxInitialized } from "./ui/combatFx.js";
 import { preloadFloor1MoveBackgrounds } from "./ui/dungeonSceneArt.js";
 import { renderLootScreen, stopLootSearchLoop } from "./ui/lootView.js";
-import { showModal } from "./ui/modalView.js";
+import { showModal, closeModal } from "./ui/modalView.js";
 import { showPatchNotesModal } from "./ui/patchNotesModal.js";
 import {
   showCardRewardModal,
   showDeckViewerModal,
+  showCampfireUpgradeModal,
   renderMerchantCardSlotHtml
 } from "./ui/cardRewardModal.js";
+import { getUpgradableRunCardCount } from "./engine/deck.js";
 import { fitCardsInContainer } from "./ui/cardTextFit.js";
 
 const app = {
@@ -216,7 +221,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.19";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.20";
       }
     }
   }
@@ -283,7 +288,7 @@ function renderTopStatus() {
     }
   } else if (mode === "run") {
     topStatusEl.querySelector("#btn-top-map").addEventListener("click", () => {
-      if (victoryTransitionCombat) return;
+      if (victoryTransitionCombat || isLockedModalOpen()) return;
       soundFx.playClick();
       app.inventoryOpen = false;
       app.mapOpen = !app.mapOpen;
@@ -293,7 +298,7 @@ function renderTopStatus() {
     const deckBtn = topStatusEl.querySelector("#btn-top-deck");
     if (deckBtn) {
       deckBtn.addEventListener("click", () => {
-        if (victoryTransitionCombat) return;
+        if (victoryTransitionCombat || isLockedModalOpen()) return;
         soundFx.playClick();
         app.mapOpen = false;
         renderMap();
@@ -301,7 +306,7 @@ function renderTopStatus() {
       });
     }
     topStatusEl.querySelector("#btn-top-inventory").addEventListener("click", () => {
-      if (victoryTransitionCombat) return;
+      if (victoryTransitionCombat || isLockedModalOpen()) return;
       app.mapOpen = false;
       app.inventoryOpen = !app.inventoryOpen;
       renderMap();
@@ -322,6 +327,11 @@ function renderMap() {
       renderMap();
     }
   });
+}
+
+function isLockedModalOpen() {
+  const modalRoot = document.getElementById("modal-root");
+  return Boolean(modalRoot && !modalRoot.classList.contains("hidden") && modalRoot.dataset.lockedModal === "true");
 }
 
 function isAnyOverlayOpen() {
@@ -1603,7 +1613,7 @@ function openDungeonMerchant(cell) {
             removeCost,
             onRemoveIndex: (deckIdx) => {
               if (!spendRunGold(removeCost)) return;
-              app.run.deckIds.splice(deckIdx, 1);
+              removeCardFromRunDeck(app.run, deckIdx);
               cell.cardRemoved = true;
               renderTopStatus();
               openDungeonMerchant(cell);
@@ -1665,7 +1675,7 @@ function openDungeonMerchant(cell) {
           if (!offer || offer.sold) return;
           if (!spendRunGold(offer.price)) return;
           offer.sold = true;
-          app.run.deckIds.push(offer.card.id);
+          addCardToRunDeck(app.run, offer.card.id, false);
           app.run.draftedCardIds.push(offer.card.id);
           soundFx.playConfirmOath();
           renderTopStatus();
@@ -1705,6 +1715,110 @@ function handleMoveRoom(r, c) {
   app.activeRoom = cell;
   app.mapOpen = false;
   triggerRoomEvent(cell);
+}
+
+
+function openCampfireChoiceModal(cell) {
+  if (!app.run || !cell || cell.cleared) {
+    render();
+    return;
+  }
+  const baseHeal = Math.max(1, Math.round(app.run.maxHp * 0.3));
+  const bonusHeal = (app.run.hideoutBonuses && app.run.hideoutBonuses.campfireHealBonus) || 0;
+  const totalHeal = baseHeal + bonusHeal;
+  const afterHp = Math.min(app.run.maxHp, app.run.hp + totalHeal);
+  const actualHeal = Math.max(0, afterHp - app.run.hp);
+  const upgradableCount = getUpgradableRunCardCount(app.run, app.data);
+  const canUpgrade = upgradableCount > 0;
+
+  showModal({
+    title: "🔥 꺼져가는 모닥불",
+    boxClass: "campfire-modal-box",
+    dismissible: false,
+    bodyHtml: `
+      <p class="campfire-lead">
+        어둠 속 따뜻한 불꽃을 발견했습니다. 두 가지 행동 중 <strong>하나</strong>를 선택해 진행하세요.
+      </p>
+      <div class="campfire-choice-grid">
+        <button type="button" id="btn-campfire-rest" class="campfire-choice-card is-rest">
+          <div class="campfire-choice-ico">🔥</div>
+          <strong class="campfire-choice-title">휴식</strong>
+          <p class="campfire-choice-desc">
+            최대 체력의 <strong>30% (+${baseHeal} HP)</strong>${bonusHeal > 0 ? ` <span class="campfire-bonus">+ 화로 ${bonusHeal}</span>` : ""} 회복
+          </p>
+          <span class="campfire-choice-meta">
+            ❤️ ${app.run.hp}/${app.run.maxHp} → <strong>${afterHp}/${app.run.maxHp}</strong>${actualHeal > 0 ? ` (+${actualHeal})` : " (최대 체력)"}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-campfire-upgrade"
+          class="campfire-choice-card is-upgrade ${canUpgrade ? "" : "is-disabled"}"
+          ${canUpgrade ? "" : "disabled"}
+        >
+          <div class="campfire-choice-ico">⚒️</div>
+          <strong class="campfire-choice-title">강화</strong>
+          <p class="campfire-choice-desc">
+            ${
+              canUpgrade
+                ? `내 탐험 덱의 카드 <strong>1장</strong>을 선택해 강화 (<strong>+</strong>)`
+                : `강화할 수 있는 카드가 없습니다.`
+            }
+          </p>
+          <span class="campfire-choice-meta">
+            ${
+              canUpgrade
+                ? `✨ 강화 가능 카드 <strong>${upgradableCount}장</strong> · 이번 탐험 한정`
+                : `🔒 모든 강화 가능 카드가 이미 강화됨`
+            }
+          </span>
+        </button>
+      </div>
+    `,
+    actions: [],
+    onMount: (bodyEl) => {
+      const restBtn = bodyEl.querySelector("#btn-campfire-rest");
+      if (restBtn) {
+        restBtn.addEventListener("click", () => {
+          cell.cleared = true;
+          app.run.hp = Math.min(app.run.maxHp, app.run.hp + totalHeal);
+          pushRunLog(
+            app.run,
+            `🔥 모닥불에서 휴식해 체력 +${actualHeal} 회복했습니다. (${app.run.hp}/${app.run.maxHp})`
+          );
+          soundFx.playConfirmOath();
+          closeModal();
+          renderTopStatus();
+          render();
+        });
+      }
+
+      const upgBtn = bodyEl.querySelector("#btn-campfire-upgrade");
+      if (upgBtn && canUpgrade) {
+        upgBtn.addEventListener("click", () => {
+          soundFx.playClick();
+          showCampfireUpgradeModal({
+            run: app.run,
+            data: app.data,
+            onBackToCampfire: () => openCampfireChoiceModal(cell),
+            onConfirmUpgrade: (targetKey) => {
+              const upgradedCard = upgradeRunDeckCard(app.run, targetKey, app.data);
+              cell.cleared = true;
+              if (upgradedCard) {
+                pushRunLog(
+                  app.run,
+                  `⚒️ 모닥불에서 [${upgradedCard.name}] 카드를 강화했습니다! (이번 탐험 한정)`
+                );
+              }
+              renderTopStatus();
+              render();
+            }
+          });
+        });
+      }
+    }
+  });
 }
 
 function triggerRoomEvent(cell) {
@@ -1802,17 +1916,7 @@ function triggerRoomEvent(cell) {
   }
 
   if (cell.type === "campfire") {
-    cell.cleared = true;
-    const bonusHeal = (app.run.hideoutBonuses && app.run.hideoutBonuses.campfireHealBonus) || 0;
-    const totalHeal = 18 + bonusHeal;
-    app.run.hp = Math.min(app.run.maxHp, app.run.hp + totalHeal);
-    app.run.torch = Math.min(100, app.run.torch + 28);
-    pushRunLog(app.run, `모닥불에서 휴식해 체력 +${totalHeal}, 횃불 +28% 회복했습니다.`);
-    showModal({
-      title: "🔥 꺼져가는 모닥불",
-      bodyHtml: `<p>불빛 아래 숨을 돌렸습니다. (체력 +${totalHeal}${bonusHeal > 0 ? ` [화로 +${bonusHeal}]` : ""}, 횃불 +28%)</p>`,
-      actions: [{ label: "계속 탐색", className: "btn-primary", onClick: render }]
-    });
+    openCampfireChoiceModal(cell);
     return;
   }
 
@@ -2137,7 +2241,7 @@ function finalizeCombatVictory(wonCombat) {
       isBoss: hasBoss,
       skipGold: 10,
       onPick: (card) => {
-        app.run.deckIds.push(card.id);
+        addCardToRunDeck(app.run, card.id, false);
         app.run.draftedCardIds.push(card.id);
         renderTopStatus();
         openPostCombatLoot(` · 🃏 <strong>${card.icon} ${card.name}</strong> 덱 합류!`);
@@ -2256,6 +2360,10 @@ function handleCombatUpdate() {
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    if (isLockedModalOpen()) {
+      e.preventDefault();
+      return;
+    }
     const pnBox = document.querySelector(".pn-modal-box");
     if (pnBox) {
       const mRoot = document.getElementById("modal-root");

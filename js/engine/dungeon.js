@@ -1,5 +1,6 @@
 import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile, buildLobbyBagGrid, pushItemToFirstAvailableStash, resolveCharacterSignatureCardId, BAG_COLS, BAG_ROWS, BASE_MAX_WEIGHT } from "../state.js";
 import { createGrid, addItemToGrid, removeItemFromGrid, canPlaceAt, getGridStats } from "./gridInventory.js";
+import { createRunDeckEntry, ensureRunDeckCards, syncRunDeckIds, canUpgradeCardDef, resolveCardObject } from "./deck.js";
 import { generateFloorMap } from "./mapGenerator.js";
 import { ensureHideoutFields, getHideoutBonuses } from "./hideout.js";
 import { calcPerkTreeBonuses, getActiveKeystoneIds } from "./perkTree.js";
@@ -105,7 +106,9 @@ export function createDungeonRun(profile, data, mode = "normal") {
     selectedInv: null,
     maxWeight: BASE_MAX_WEIGHT + packBonus + (hideoutBonuses.bonusWeight || 0) + (equipStats.bonusWeight || 0),
     burdenCards: 0,
-    deckIds: buildEquipmentDeckIds(profile, data),
+    deckIds: [],
+    deckCards: buildEquipmentDeckIds(profile, data).map((id) => createRunDeckEntry(id, false)),
+    signatureCardUpgraded: false,
     draftedCardIds: [],
     skills: [...(profile.selectedSkills || [])],
     signatureCardId: resolveCharacterSignatureCardId(profile, data),
@@ -122,6 +125,7 @@ export function createDungeonRun(profile, data, mode = "normal") {
     map: generateFloorMap(1, data)
   };
 
+  syncRunDeckIds(run);
   updateBurdenCards(run);
   return run;
 }
@@ -587,4 +591,45 @@ export function autoRefillBeltSlotFromRun(run, beltSlotKey, data = null, preferr
     qty: movedQty,
     fromZone: picked.zone
   };
+}
+
+export function addCardToRunDeck(run, cardId, upgraded = false) {
+  if (!run || !cardId) return null;
+  const entries = ensureRunDeckCards(run);
+  const entry = createRunDeckEntry(cardId, upgraded);
+  entries.push(entry);
+  syncRunDeckIds(run);
+  return entry;
+}
+
+export function removeCardFromRunDeck(run, index) {
+  if (!run) return null;
+  const entries = ensureRunDeckCards(run);
+  if (index < 0 || index >= entries.length) return null;
+  const [removed] = entries.splice(index, 1);
+  syncRunDeckIds(run);
+  return removed;
+}
+
+/**
+ * 이번 던전 탐험(run) 덱의 카드 인스턴스 1장만 강화 (원본 profile / cardMap 절대 불변)
+ */
+export function upgradeRunDeckCard(run, target, data) {
+  if (!run || !data || !data.cardMap) return null;
+  if (target === "signature") {
+    if (!run.signatureCardId || run.signatureCardUpgraded) return null;
+    const def = data.cardMap[run.signatureCardId];
+    if (!canUpgradeCardDef(def)) return null;
+    run.signatureCardUpgraded = true;
+    return resolveCardObject(def, true);
+  }
+  const idx = Number(target);
+  const entries = ensureRunDeckCards(run);
+  if (!Number.isInteger(idx) || idx < 0 || idx >= entries.length) return null;
+  const entry = entries[idx];
+  if (!entry || entry.upgraded) return null;
+  const def = data.cardMap[entry.id];
+  if (!canUpgradeCardDef(def)) return null;
+  entry.upgraded = true;
+  return resolveCardObject(def, true);
 }

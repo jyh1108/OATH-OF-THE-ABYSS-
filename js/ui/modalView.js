@@ -1,6 +1,11 @@
-export function showModal({ title, bodyHtml, actions, onMount, boxClass = "" }) {
+export function showModal({ title, bodyHtml, actions = [], onMount, boxClass = "", dismissible = true }) {
   const root = document.getElementById("modal-root");
   root.classList.remove("hidden");
+  if (dismissible === false) {
+    root.dataset.lockedModal = "true";
+  } else {
+    delete root.dataset.lockedModal;
+  }
   root.innerHTML = `
     <div class="modal-box ${boxClass}">
       <h2 style="color: var(--accent-torch); margin-bottom: 10px;">${title}</h2>
@@ -30,6 +35,8 @@ export function showModal({ title, bodyHtml, actions, onMount, boxClass = "" }) 
 
 export function closeModal() {
   const root = document.getElementById("modal-root");
+  if (!root) return;
+  delete root.dataset.lockedModal;
   root.classList.add("hidden");
   root.innerHTML = "";
 }

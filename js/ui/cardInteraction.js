@@ -72,8 +72,8 @@ function renderZoomCardHtml(card, check, combat = null) {
   const hasRes = Boolean(effRange.boosted || resNotes.length > 0);
 
   return `
-    <div class="zoom-card-frame type-${card.type} rarity-${rarity} ${card.signature ? "is-signature" : ""} ${check.ok ? "" : "unplayable"}">
-      <span class="zoom-cost-medal ${isDiscounted ? "is-discounted" : ""}">${effCost}</span>
+    <div class="zoom-card-frame type-${card.type} rarity-${rarity} ${card.signature ? "is-signature" : ""} ${card.upgraded ? "is-upgraded" : ""} ${check.ok ? "" : "unplayable"}">
+      <span class="zoom-cost-medal ${isDiscounted || (card.upgraded && card.baseCost !== undefined && card.cost < card.baseCost) ? "is-discounted" : ""}">${effCost}</span>
       ${renderCardRarityGemSvg(rarity)}
 
       <div class="zoom-art-box">
@@ -84,7 +84,7 @@ function renderZoomCardHtml(card, check, combat = null) {
 
       <div class="zoom-desc-parchment">
         <span class="zoom-meta-sub">
-          ${card.signature ? `✦ 고유 · 보존 · 소멸 · ${rangeText}` : `${shortTypeLabel} · ${rLabel} · ${rangeText}${card.exhaust ? " · 소멸" : ""}`}${hasRes ? ` <em class="zoom-res-tag">(공명)</em>` : ""}
+          ${card.signature ? `✦ 고유 · 보존 · 소멸 · ${rangeText}` : `${shortTypeLabel} · ${rLabel} · ${rangeText}${card.exhaust ? " · 소멸" : ""}`}${card.upgraded ? ` <em class="zoom-upg-tag">✦강화</em>` : ""}${hasRes ? ` <em class="zoom-res-tag">(공명)</em>` : ""}
         </span>
         <p>${card.signature ? String(card.desc || "").replace(/^선천성\s*·\s*보존\s*·\s*소멸\.\s*/, "") : card.desc}</p>
         ${

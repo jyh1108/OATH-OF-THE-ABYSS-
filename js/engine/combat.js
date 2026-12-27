@@ -1,6 +1,6 @@
 import { Unit } from "./unit.js";
 import { applyDamageReduction } from "./equipmentStats.js";
-import { DeckManager } from "./deck.js";
+import { DeckManager, ensureRunDeckCards } from "./deck.js";
 import { autoRefillBeltSlotFromRun } from "./dungeon.js";
 
 /**
@@ -186,7 +186,11 @@ export class CombatSession {
     this.player.nextTurnEnergyDrain = 0;
 
     this.selectedTargetUid = this.enemies[0] ? this.enemies[0].uid : null;
-    this.deck = new DeckManager(run.deckIds, data.cardMap, run.burdenCards, run.signatureCardId || null);
+    const runEntries = ensureRunDeckCards(run);
+    const sigSpec = run.signatureCardId
+      ? { id: run.signatureCardId, upgraded: Boolean(run.signatureCardUpgraded) }
+      : null;
+    this.deck = new DeckManager(runEntries, data.cardMap, run.burdenCards, sigSpec);
     this.skillCooldowns = Object.fromEntries(run.skills.map((sid) => [sid, 0]));
 
     if (packCount > 1) {
@@ -3750,6 +3754,10 @@ export class CombatSession {
       playerPopupKind: playerHealDelta > 0 ? "heal" : "block"
     });
     this.deck.discardFromHand(uid, Boolean(card.exhaust));
+    if (card.copyToDiscard && card.copyToDiscard > 0) {
+      this.deck.addCopyToDiscard(card, card.copyToDiscard);
+      this.addLog(`✨ [${card.name}] 강화 효과! 버린 카드 더미에 복사본 ${card.copyToDiscard}장 추가`);
+    }
     this.getTargetEnemy();
     this.checkOutcome();
     return true;

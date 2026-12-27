@@ -1067,3 +1067,254 @@
     font-size: 0.64rem;
   }
 }
+
+/* =========================================================
+   v1.20 모닥불 2택 선택 화면 & 강화 카드 비교 미리보기
+   ========================================================= */
+.modal-box.campfire-modal-box {
+  max-width: min(620px, 94vw);
+  text-align: center;
+  border: 1.8px solid rgba(251, 146, 60, 0.78);
+  background: linear-gradient(175deg, rgba(32, 20, 24, 0.98) 0%, rgba(14, 11, 20, 0.99) 100%);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.9), 0 0 36px rgba(249, 115, 22, 0.22);
+}
+
+.modal-box.campfire-modal-box .modal-actions:empty {
+  display: none;
+}
+
+.campfire-lead {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  color: #e2d9c8;
+  line-height: 1.45;
+}
+
+.campfire-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.campfire-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 16px 14px;
+  border-radius: 12px;
+  background: linear-gradient(165deg, rgba(38, 26, 44, 0.94), rgba(16, 13, 24, 0.98));
+  border: 1.8px solid rgba(212, 175, 98, 0.55);
+  color: #fff6e6;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  text-align: center;
+}
+
+.campfire-choice-card.is-rest:hover {
+  transform: translateY(-3px);
+  border-color: #fb923c;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75), 0 0 20px rgba(249, 115, 22, 0.38);
+}
+
+.campfire-choice-card.is-upgrade:not(:disabled):hover {
+  transform: translateY(-3px);
+  border-color: #4ade80;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75), 0 0 20px rgba(74, 222, 128, 0.38);
+}
+
+.campfire-choice-card.is-disabled,
+.campfire-choice-card:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.55);
+  cursor: not-allowed;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+.campfire-choice-ico {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.65rem;
+  background: radial-gradient(circle, rgba(251, 146, 60, 0.28), rgba(14, 10, 20, 0.94) 82%);
+  border: 1.6px solid rgba(251, 146, 60, 0.65);
+}
+
+.campfire-choice-card.is-upgrade .campfire-choice-ico {
+  background: radial-gradient(circle, rgba(74, 222, 128, 0.24), rgba(14, 18, 24, 0.94) 82%);
+  border-color: rgba(74, 222, 128, 0.65);
+}
+
+.campfire-choice-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #fef3c7;
+}
+
+.campfire-choice-card.is-upgrade .campfire-choice-title {
+  color: #bbf7d0;
+}
+
+.campfire-choice-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #dcd4c8;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.campfire-bonus {
+  color: #fbbf24;
+  font-weight: 800;
+}
+
+.campfire-choice-meta {
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(10, 8, 18, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+}
+
+/* 덱 보기 / 강화 목록의 강화 카드(+) 스타일 */
+.gothic-mini-card.is-upgraded,
+.gothic-reward-card.is-upgraded {
+  border-color: #4ade80 !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.78), 0 0 16px rgba(74, 222, 128, 0.42), inset 0 0 0 1px rgba(134, 239, 172, 0.5) !important;
+}
+
+.gothic-mini-card.is-upgraded .reward-name-ribbon,
+.gothic-reward-card.is-upgraded .reward-name-ribbon {
+  color: #86efac !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(74, 222, 128, 0.65);
+}
+
+.reward-gem-cost.is-discounted {
+  background: radial-gradient(circle at 35% 30%, #86efac, #16a34a 62%, #052e16 100%) !important;
+  border-color: #bbf7d0 !important;
+  color: #f0fdf4 !important;
+}
+
+.gothic-mini-card.is-upgrade-pickable {
+  cursor: pointer;
+}
+.gothic-mini-card.is-upgrade-pickable:hover {
+  transform: translateY(-4px) scale(1.02);
+  border-color: #4ade80;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.82), 0 0 16px rgba(74, 222, 128, 0.42);
+}
+
+.gothic-mini-card.is-already-upgraded {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.deck-upgrade-cta {
+  margin-top: 3px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: rgba(20, 83, 45, 0.9);
+  border: 1px solid #4ade80;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #dcfce7;
+  text-align: center;
+}
+
+.deck-upgrade-cta.is-done {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(134, 239, 172, 0.48);
+  color: #86efac;
+}
+
+/* 강화 전 -> 후 비교 확정 화면 */
+.upgrade-confirm-box {
+  max-width: min(640px, 94vw);
+}
+
+.upg-name-hl {
+  color: #4ade80;
+}
+
+.upgrade-compare-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.4vw, 24px);
+  margin: 14px 0 16px;
+  flex-wrap: wrap;
+}
+
+.upgrade-compare-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.upgrade-col-tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  background: rgba(30, 26, 44, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+}
+
+.upgrade-col-tag.is-after {
+  background: rgba(20, 83, 45, 0.92);
+  border-color: #4ade80;
+  color: #bbf7d0;
+}
+
+.upgrade-compare-card {
+  width: clamp(148px, 22vw, 188px);
+  pointer-events: none;
+}
+
+.upgrade-compare-arrow {
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: #4ade80;
+  text-shadow: 0 0 12px rgba(74, 222, 128, 0.65);
+}
+
+.upgrade-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-height: 520px) {
+  .campfire-choice-card {
+    padding: 10px 10px;
+    gap: 4px;
+  }
+  .campfire-choice-ico {
+    width: 36px;
+    height: 36px;
+    font-size: 1.25rem;
+  }
+  .campfire-choice-title {
+    font-size: 0.9rem;
+  }
+  .campfire-choice-desc {
+    font-size: 0.68rem;
+  }
+  .upgrade-compare-stage {
+    margin: 8px 0 10px;
+  }
+  .upgrade-compare-card {
+    width: 138px;
+  }
+}

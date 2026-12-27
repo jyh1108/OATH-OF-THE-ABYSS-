@@ -6,6 +6,12 @@ import { RARITY_META } from "../engine/cardRewards.js";
 import { renderCardArtSvg, renderCardRarityGemSvg } from "./combatArt.js";
 import { soundFx } from "../soundFx.js";
 import { fitCardsInContainer } from "./cardTextFit.js";
+import {
+  ensureRunDeckCards,
+  canUpgradeCardDef,
+  resolveCardObject,
+  resolveRunDeckCard
+} from "../engine/deck.js";
 
 const TYPE_LABEL = {
   attack: "공격",
@@ -179,21 +185,27 @@ export function showDeckViewerModal({
   onClose
 }) {
   const root = document.getElementById("modal-root");
+  delete root.dataset.lockedModal;
   const classDef = data.classMap[run.classId] || data.classes[0];
   const accent = classDef.themeColor || "#e3963e";
   const isRemove = mode === "remove";
   const draftedCount = (run.draftedCardIds || []).length;
-  const sigCard = run.signatureCardId && data.cardMap ? data.cardMap[run.signatureCardId] : null;
+  const runEntries = ensureRunDeckCards(run);
+  const upgradedCount =
+    runEntries.filter((e) => e.upgraded).length + (run.signatureCardUpgraded ? 1 : 0);
+
+  const sigBase = run.signatureCardId && data.cardMap ? data.cardMap[run.signatureCardId] : null;
+  const sigCard = sigBase ? resolveCardObject(sigBase, Boolean(run.signatureCardUpgraded)) : null;
   const sigCardHtml =
     sigCard && !isRemove
       ? `
         <button
           type="button"
-          class="deck-mini-card gothic-mini-card type-${sigCard.type} rarity-signature is-signature"
+          class="deck-mini-card gothic-mini-card type-${sigCard.type} rarity-signature is-signature ${sigCard.upgraded ? "is-upgraded" : ""}"
           disabled
           title="${sigCard.name} — ${sigCard.desc}"
         >
-          <span class="reward-gem-cost mini">${sigCard.cost}</span>
+          <span class="reward-gem-cost mini ${sigCard.upgraded && sigCard.cost < sigCard.baseCost ? "is-discounted" : ""}">${sigCard.cost}</span>
           <span class="reward-top-gem mini">${renderCardRarityGemSvg("signature")}</span>
           <div class="deck-mini-art">
             ${renderCardArtSvg(sigCard)}
@@ -207,23 +219,23 @@ export function showDeckViewerModal({
       `
       : "";
 
-  const cardsHtml = sigCardHtml + run.deckIds
-    .map((cid, idx) => {
-      const c = data.cardMap[cid];
+  const cardsHtml = sigCardHtml + runEntries
+    .map((entry, idx) => {
+      const c = resolveRunDeckCard(entry, data.cardMap);
       if (!c) return "";
       const rarity = c.rarity || "common";
-      const rLabel = (RARITY_META[rarity] && RARITY_META[rarity].label) || "일반";
       const rangeText = c.minRange ? `${c.minRange}~${c.maxRange}칸` : "전체";
       const rangeIco = c.damageKind === "magic" ? "🔮" : c.damage ? "⚔️" : "";
+      const costReduced = c.upgraded && c.cost < c.baseCost;
       return `
         <button
           type="button"
-          class="deck-mini-card gothic-mini-card type-${c.type} rarity-${rarity} ${isRemove ? "removable" : ""}"
+          class="deck-mini-card gothic-mini-card type-${c.type} rarity-${rarity} ${c.upgraded ? "is-upgraded" : ""} ${isRemove ? "removable" : ""}"
           data-deck-idx="${idx}"
           ${isRemove ? "" : "disabled"}
           title="${c.name} — ${c.desc}"
         >
-          <span class="reward-gem-cost mini">${c.cost}</span>
+          <span class="reward-gem-cost mini ${costReduced ? "is-discounted" : ""}">${c.cost}</span>
           <span class="reward-top-gem mini">${renderCardRarityGemSvg(rarity)}</span>
           <div class="deck-mini-art">
             ${renderCardArtSvg(c)}
@@ -244,12 +256,12 @@ export function showDeckViewerModal({
     <div class="deck-modal-box fx-enter" style="--draft-accent:${accent};">
       <div class="draft-modal-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
-          <h2>${isRemove ? `✂️ 덱에서 카드 1장 제거 (${removeCost}G)` : `🃏 현재 탐험 덱 (${run.deckIds.length}장)`}</h2>
+          <h2>${isRemove ? `✂️ 덱에서 카드 1장 제거 (${removeCost}G)` : `🃏 현재 탐험 덱 (${runEntries.length}장${upgradedCount > 0 ? ` · ⚒️ 강화 ${upgradedCount}` : ""})`}</h2>
           <p class="muted" style="font-size:0.76rem;">
             ${
               isRemove
                 ? "불필요한 기본 카드를 제거해 덱 순환력을 높이세요. (이번 탐험 한정)"
-                : `${classDef.icon} ${classDef.name} · 직업 고정 기본 덱 + 이번 탐험 획득 전용 카드 ${draftedCount}장`
+                : `${classDef.icon} ${classDef.name} · 직업 고정 기본 덱 + 획득 전용 카드 ${draftedCount}장${upgradedCount > 0 ? ` · 강화 카드는 이번 탐험 종료 시 초기화` : ""}`
             }
           </p>
         </div>
@@ -285,4 +297,214 @@ export function showDeckViewerModal({
       });
     });
   }
+}
+
+function renderUpgradeCompareCardHtml(card, accentColor, isAfter = false) {
+  const rarity = card.signature ? "signature" : (card.rarity || "common");
+  const rLabel = card.signature
+    ? "고유"
+    : (RARITY_META[rarity] && RARITY_META[rarity].label) || "일반";
+  const rangeText = card.aoeAll
+    ? "전장 전체"
+    : card.minRange
+    ? `${card.minRange}~${card.maxRange}칸${card.aoeRange ? " 광역" : ""}`
+    : "전체";
+  const typeLabel = TYPE_LABEL[card.type] || "카드";
+  const costReduced = isAfter && card.baseCost !== undefined && card.cost < card.baseCost;
+  const cleanDesc = card.signature
+    ? String(card.desc || "").replace(/^선천성\s*·\s*보존\s*·\s*소멸\.\s*/, "")
+    : card.desc;
+
+  return `
+    <div class="draft-card gothic-reward-card upgrade-compare-card type-${card.type} rarity-${rarity} ${card.signature ? "is-signature" : ""} ${isAfter ? "is-upgraded" : ""}" style="--draft-accent:${accentColor};">
+      <span class="reward-tier-shimmer" aria-hidden="true"></span>
+      <span class="reward-gem-cost ${costReduced ? "is-discounted" : ""}">${card.cost}</span>
+      <span class="reward-top-gem">${renderCardRarityGemSvg(rarity)}</span>
+
+      <div class="reward-art-frame">
+        ${renderCardArtSvg(card)}
+      </div>
+
+      <div class="reward-name-ribbon">${card.name}</div>
+
+      <div class="reward-body-parchment">
+        <div class="reward-meta-line">${card.signature ? "✦ 고유 · 보존 · 소멸" : `${typeLabel} · <span class="reward-rarity-word rarity-${rarity}">${rLabel}</span> · ${rangeText}${card.exhaust ? " · 소멸" : ""}`}</div>
+        <p class="reward-desc-text">${cleanDesc}</p>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * 모닥불 카드 강화 선택 & 강화 전/후 비교 확정 모달 (v1.20)
+ * - 저주 카드 / 강화 수치(upgradedValues) 미정의 카드는 목록에서 제외
+ * - 이미 강화된(+) 카드는 비활성 상태로 표시
+ * - 닫기 불가(모닥불 선택 화면으로 돌아가기만 허용)
+ */
+export function showCampfireUpgradeModal({
+  run,
+  data,
+  onConfirmUpgrade,
+  onBackToCampfire
+}) {
+  const root = document.getElementById("modal-root");
+  const classDef = data.classMap[run.classId] || data.classes[0];
+  const accent = classDef.themeColor || "#e3963e";
+  const runEntries = ensureRunDeckCards(run);
+
+  const renderGridStep = () => {
+    root.classList.remove("hidden");
+    root.dataset.lockedModal = "true";
+
+    const items = [];
+    if (run.signatureCardId && data.cardMap[run.signatureCardId]) {
+      const sigDef = data.cardMap[run.signatureCardId];
+      if (canUpgradeCardDef(sigDef)) {
+        items.push({
+          targetKey: "signature",
+          def: sigDef,
+          upgraded: Boolean(run.signatureCardUpgraded)
+        });
+      }
+    }
+    runEntries.forEach((entry, idx) => {
+      const def = data.cardMap[entry.id];
+      if (!canUpgradeCardDef(def)) return; // 저주 및 강화 불가 카드 제외
+      items.push({
+        targetKey: String(idx),
+        def,
+        upgraded: Boolean(entry.upgraded)
+      });
+    });
+
+    const upgradableCount = items.filter((it) => !it.upgraded).length;
+
+    const cardsHtml = items
+      .map((it) => {
+        const c = resolveCardObject(it.def, it.upgraded);
+        const rarity = c.signature ? "signature" : (c.rarity || "common");
+        const rangeText = c.aoeAll ? "전장" : c.minRange ? `${c.minRange}~${c.maxRange}칸` : "전체";
+        const rangeIco = c.damageKind === "magic" ? "🔮" : c.damage ? "⚔️" : "";
+        const costReduced = c.upgraded && c.cost < c.baseCost;
+        const cleanDesc = c.signature
+          ? String(c.desc || "").replace(/^선천성\s*·\s*보존\s*·\s*소멸\.\s*/, "")
+          : c.desc;
+
+        return `
+          <button
+            type="button"
+            class="deck-mini-card gothic-mini-card type-${c.type} rarity-${rarity} ${c.signature ? "is-signature" : ""} ${c.upgraded ? "is-upgraded is-already-upgraded" : "is-upgrade-pickable"}"
+            data-upg-target="${it.targetKey}"
+            ${it.upgraded ? "disabled" : ""}
+            title="${it.upgraded ? `${c.name} — 이미 강화 완료` : `${c.name} 클릭하여 강화 미리보기`}"
+          >
+            <span class="reward-gem-cost mini ${costReduced ? "is-discounted" : ""}">${c.cost}</span>
+            <span class="reward-top-gem mini">${renderCardRarityGemSvg(rarity)}</span>
+            <div class="deck-mini-art">
+              ${renderCardArtSvg(c)}
+              <span class="reward-range-pill mini">${rangeIco}${rangeText}</span>
+            </div>
+            <div class="reward-name-ribbon mini">${c.name}</div>
+            <div class="reward-body-parchment mini">
+              ${c.signature ? `<div class="card-meta-mini"><span class="card-sig-tag">✦고유</span></div>` : ""}
+              <p class="deck-mini-desc">${cleanDesc}</p>
+            </div>
+            ${
+              it.upgraded
+                ? `<div class="deck-upgrade-cta is-done">✦ 강화 완료</div>`
+                : `<div class="deck-upgrade-cta">⚒️ 강화하기</div>`
+            }
+          </button>
+        `;
+      })
+      .join("");
+
+    root.innerHTML = `
+      <div class="deck-modal-box upgrade-modal-box fx-enter" style="--draft-accent:${accent};">
+        <div class="draft-modal-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2>⚒️ 모닥불 제련 — 강화할 카드 1장 선택</h2>
+            <p class="muted" style="font-size:0.76rem;">
+              강화 가능 <strong>${upgradableCount}장</strong> · 이번 던전 탐험 동안만 강화가 유지되며, 이미 강화된(+) 카드는 다시 강화할 수 없습니다.
+            </p>
+          </div>
+          <button type="button" id="btn-back-campfire" class="btn-inv-tool">← 모닥불로 돌아가기</button>
+        </div>
+
+        <div class="deck-viewer-grid">${cardsHtml}</div>
+      </div>
+    `;
+
+    fitCardsInContainer(root);
+    requestAnimationFrame(() => fitCardsInContainer(root));
+
+    root.querySelector("#btn-back-campfire").addEventListener("click", () => {
+      soundFx.playClick();
+      if (onBackToCampfire) onBackToCampfire();
+    });
+
+    root.querySelectorAll("[data-upg-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        const targetKey = btn.dataset.upgTarget;
+        const picked = items.find((it) => it.targetKey === targetKey && !it.upgraded);
+        if (!picked) return;
+        soundFx.playClick();
+        renderConfirmStep(picked);
+      });
+    });
+  };
+
+  const renderConfirmStep = (picked) => {
+    const beforeCard = resolveCardObject(picked.def, false);
+    const afterCard = resolveCardObject(picked.def, true);
+    root.classList.remove("hidden");
+    root.dataset.lockedModal = "true";
+
+    root.innerHTML = `
+      <div class="deck-modal-box upgrade-confirm-box fx-enter" style="--draft-accent:${accent};">
+        <div class="draft-modal-head" style="text-align:center;">
+          <h2>⚒️ [${beforeCard.name}] → <span class="upg-name-hl">${afterCard.name}</span> 강화 확인</h2>
+          <p class="muted" style="font-size:0.76rem;">
+            이번 던전 탐험 동안 선택한 이 1장의 카드가 강화 상태로 유지됩니다. (모닥불 1회 사용 완료)
+          </p>
+        </div>
+
+        <div class="upgrade-compare-stage">
+          <div class="upgrade-compare-col">
+            <span class="upgrade-col-tag">강화 전</span>
+            ${renderUpgradeCompareCardHtml(beforeCard, accent, false)}
+          </div>
+          <div class="upgrade-compare-arrow" aria-hidden="true">➔</div>
+          <div class="upgrade-compare-col">
+            <span class="upgrade-col-tag is-after">✦ 강화 후</span>
+            ${renderUpgradeCompareCardHtml(afterCard, accent, true)}
+          </div>
+        </div>
+
+        <div class="upgrade-confirm-actions">
+          <button type="button" id="btn-upg-reselect" class="btn-inv-tool">← 다른 카드 고르기</button>
+          <button type="button" id="btn-upg-confirm" class="btn-primary btn-shine">⚒️ ${afterCard.name} 강화 확정</button>
+        </div>
+      </div>
+    `;
+
+    fitCardsInContainer(root);
+    requestAnimationFrame(() => fitCardsInContainer(root));
+
+    root.querySelector("#btn-upg-reselect").addEventListener("click", () => {
+      soundFx.playClick();
+      renderGridStep();
+    });
+
+    root.querySelector("#btn-upg-confirm").addEventListener("click", () => {
+      soundFx.playForge();
+      delete root.dataset.lockedModal;
+      root.classList.add("hidden");
+      root.innerHTML = "";
+      if (onConfirmUpgrade) onConfirmUpgrade(picked.targetKey);
+    });
+  };
+
+  renderGridStep();
 }

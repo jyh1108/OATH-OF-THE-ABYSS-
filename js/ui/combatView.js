@@ -1180,13 +1180,13 @@ export function renderCombat({
               return `
                 <button
                   type="button"
-                  class="gothic-card type-${card.type} rarity-${rarity} ${card.signature ? "is-signature" : ""} ${isFresh ? "card-fresh" : ""} ${check.ok ? "" : "card-unplayable"} ${card.overchargeRunes && combat.player.runeCharge >= (combat.getCardEffectiveOverchargeCost ? combat.getCardEffectiveOverchargeCost(card) : card.overchargeRunes) ? "is-overcharge-ready" : ""}"
+                  class="gothic-card type-${card.type} rarity-${rarity} ${card.signature ? "is-signature" : ""} ${card.upgraded ? "is-upgraded" : ""} ${isFresh ? "card-fresh" : ""} ${check.ok ? "" : "card-unplayable"} ${card.overchargeRunes && combat.player.runeCharge >= (combat.getCardEffectiveOverchargeCost ? combat.getCardEffectiveOverchargeCost(card) : card.overchargeRunes) ? "is-overcharge-ready" : ""}"
                   style="--fan-rot:${rot}deg; --fan-arc-norm:${arcNorm.toFixed(3)}; z-index:${baseZ};"
                   data-card-uid="${card.uid}"
                   data-base-z="${baseZ}"
                   aria-disabled="${check.ok ? "false" : "true"}"
                 >
-                  <span class="card-gem-cost ${isDiscounted ? "is-discounted" : ""}">${effCost}</span>
+                  <span class="card-gem-cost ${isDiscounted || (card.upgraded && card.baseCost !== undefined && card.cost < card.baseCost) ? "is-discounted" : ""}">${effCost}</span>
                   ${renderCardRarityGemSvg(rarity)}
 
                   <div class="card-art-frame">

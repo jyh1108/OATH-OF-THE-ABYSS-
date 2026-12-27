@@ -6017,3 +6017,40 @@
     height: 17px;
   }
 }
+
+/* =========================================================
+   v1.20 강화 카드(+) 프레임 · 에메랄드-골드 오라 · 이름 하이라이트
+   ========================================================= */
+.gothic-card.is-upgraded {
+  border-color: #4ade80 !important;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.85),
+    0 0 18px rgba(74, 222, 128, 0.45),
+    inset 0 0 0 1.5px rgba(134, 239, 172, 0.55) !important;
+}
+
+.gothic-card.is-upgraded .card-name-ribbon {
+  color: #86efac !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(74, 222, 128, 0.65);
+  border-color: rgba(74, 222, 128, 0.65);
+}
+
+.zoom-card-frame.is-upgraded {
+  border-color: #4ade80 !important;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.92),
+    0 0 28px rgba(74, 222, 128, 0.52),
+    inset 0 0 0 1.5px rgba(134, 239, 172, 0.58) !important;
+}
+
+.zoom-card-frame.is-upgraded .zoom-title-ribbon {
+  color: #86efac !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 10px rgba(74, 222, 128, 0.72);
+}
+
+.zoom-upg-tag {
+  font-style: normal;
+  font-weight: 900;
+  color: #15803d;
+  margin-left: 3px;
+}
