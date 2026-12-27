@@ -957,3 +957,113 @@
     font-size: 0.66rem;
   }
 }
+
+/* =========================================================
+   v1.19 떠돌이 상인 PNG 아이콘 · 새로고침 버튼 · 상단 골드 배너
+   ========================================================= */
+.merchant-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  vertical-align: middle;
+}
+
+.m-title-ico {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.merchant-gold-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.m-btn-ico {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  display: inline-block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.m-btn-ico.is-dim {
+  opacity: 0.62;
+  filter: grayscale(0.35);
+}
+
+.merchant-price-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.modal-box.merchant-modal-box .modal-actions {
+  flex-wrap: wrap;
+}
+
+.modal-box.merchant-modal-box .modal-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.btn-merchant-refresh {
+  background: linear-gradient(180deg, #9a671d 0%, #5c3a0e 100%) !important;
+  border: 1.5px solid #fbbf24 !important;
+  color: #fef9c3 !important;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.28);
+}
+
+.btn-merchant-refresh:hover:not(:disabled) {
+  filter: brightness(1.14);
+  border-color: #fef08a !important;
+}
+
+.btn-merchant-refresh:disabled {
+  opacity: 0.48;
+  filter: grayscale(0.45);
+}
+
+.stat-pill-ico {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.top-inline-ico {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+@media (max-height: 520px) {
+  .m-title-ico {
+    width: 19px;
+    height: 19px;
+  }
+  .m-btn-ico {
+    width: 14px;
+    height: 14px;
+  }
+  .modal-box.merchant-modal-box .modal-actions {
+    gap: 4px;
+  }
+  .modal-box.merchant-modal-box .modal-actions button {
+    gap: 4px;
+    padding: 4px 7px;
+    font-size: 0.64rem;
+  }
+}

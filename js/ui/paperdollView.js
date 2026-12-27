@@ -500,7 +500,8 @@ export function renderLeftEquipmentSheet({
                         data-slot-label="${emptyLabel}"
                         title="${emptyLabel} 벨트 슬롯 — 가방/창고에서 드래그하여 장착 (최대 3개)"
                       >
-                        <span class="belt-empty-ico">${emptyIcon}</span>
+                        <img class="belt-empty-png" src="./assets/icons/${bKey === "belt_potion" ? "loot_potion" : "loot_torch_oil"}.png" alt="${emptyLabel}" draggable="false" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
+                        <span class="belt-empty-ico" style="display:none;">${emptyIcon}</span>
                         <small>${fallbackLegacy}</small>
                       </button>
                     `;

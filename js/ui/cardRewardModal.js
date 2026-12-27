@@ -26,8 +26,8 @@ export function renderMerchantCardSlotHtml(offer, idx, accentColor, totalGold) {
   const btnText = isSold
     ? "✔ 구매 완료"
     : canAfford
-    ? `💰 ${offer.price}G 구매`
-    : `🔒 ${offer.price}G`;
+    ? `<img class="m-btn-ico" src="./assets/icons/icon_gold.png" alt="" /><span>${offer.price}G 구매</span>`
+    : `<img class="m-btn-ico is-dim" src="./assets/icons/icon_gold.png" alt="" /><span>🔒 ${offer.price}G</span>`;
 
   return `
     <div class="merchant-card-slot ${isSold ? "is-sold" : ""} ${!canAfford && !isSold ? "is-unaffordable" : ""}">

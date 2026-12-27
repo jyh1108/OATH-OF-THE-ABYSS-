@@ -2062,3 +2062,18 @@ border: 1.5px solid var(--accent-torch);
   background: rgba(16, 36, 28, 0.72);
   opacity: 0.82;
 }
+
+/* =========================================================
+   v1.19 3번 벨트 빈 슬롯 투명 PNG 실루엣
+   ========================================================= */
+.belt-cell.belt-equip-slot.empty .belt-empty-png {
+  width: 72%;
+  height: 72%;
+  max-width: 30px;
+  max-height: 30px;
+  object-fit: contain;
+  opacity: 0.34;
+  filter: grayscale(0.45);
+  pointer-events: none;
+  display: block;
+}

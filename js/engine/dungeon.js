@@ -1,5 +1,5 @@
 import { buildEquipmentDeckIds, calcBaseMaxHp, hasShieldEquipped, saveProfile, buildLobbyBagGrid, pushItemToFirstAvailableStash, resolveCharacterSignatureCardId, BAG_COLS, BAG_ROWS, BASE_MAX_WEIGHT } from "../state.js";
-import { createGrid, addItemToGrid, canPlaceAt, getGridStats } from "./gridInventory.js";
+import { createGrid, addItemToGrid, removeItemFromGrid, canPlaceAt, getGridStats } from "./gridInventory.js";
 import { generateFloorMap } from "./mapGenerator.js";
 import { ensureHideoutFields, getHideoutBonuses } from "./hideout.js";
 import { calcPerkTreeBonuses, getActiveKeystoneIds } from "./perkTree.js";
@@ -11,7 +11,8 @@ import {
   rollEquipmentInstance,
   getScaledItemValue,
   getSlotIcon,
-  canClassEquipItem
+  canClassEquipItem,
+  getConsumableBeltSlot
 } from "./equipmentStats.js";
 
 export function createDungeonRun(profile, data, mode = "normal") {
@@ -483,4 +484,107 @@ export function rollTreasureChestLootBundle({ data, floor = 1, classId = null, m
     rawItems.push(rollLootDrop(data, false, classId, mode, floor));
   }
   return rawItems.map(wrapLootEntry).filter(Boolean);
+}
+
+const CONSUMABLE_RARITY_RANK = {
+  poor: 0,
+  common: 1,
+  uncommon: 2,
+  rare: 3,
+  epic: 4,
+  legendary: 5
+};
+
+/**
+ * 3번 벨트(물약·횃불 기름) 소진 시 던전 인벤토리(가방 우선 → 안전보관함)에서 자동 보충 (v1.19)
+ * 우선순위: ① 방금 쓴 동일 아이템 → ② 동일 등급 → ③ 가장 높은 등급 → ④ 가방 우선(안전함 보존)
+ */
+export function autoRefillBeltSlotFromRun(run, beltSlotKey, data = null, preferredId = null) {
+  if (!run || !run.belt || (beltSlotKey !== "belt_potion" && beltSlotKey !== "belt_oil")) {
+    return null;
+  }
+  const existing = run.belt[beltSlotKey];
+  if (existing && existing.id && (existing.qty || 0) > 0) {
+    return null;
+  }
+
+  const grids = [
+    { zone: "bag", grid: run.bagGrid },
+    { zone: "safe", grid: run.safeGrid }
+  ].filter((g) => g.grid && Array.isArray(g.grid.items));
+
+  const tMap = (data && data.treasureMap) || {};
+  const prefDef = preferredId ? tMap[preferredId] : null;
+  const prefRarity = prefDef ? prefDef.rarity : null;
+
+  const candidates = [];
+  for (const { zone, grid } of grids) {
+    for (const it of grid.items) {
+      if (!it || (it.qty || 1) <= 0) continue;
+      if (getConsumableBeltSlot(it) !== beltSlotKey) continue;
+      candidates.push({ zone, grid, item: it });
+    }
+  }
+  if (candidates.length === 0) return null;
+
+  const scoreOf = (cand) => {
+    const it = cand.item;
+    const def = tMap[it.id] || it;
+    const rar = def.rarity || it.rarity || "common";
+    const exactMatch = preferredId && it.id === preferredId ? 1000 : 0;
+    const sameRar = prefRarity && rar === prefRarity ? 200 : 0;
+    const rarRank = (CONSUMABLE_RARITY_RANK[rar] ?? 1) * 20;
+    const bagPref = cand.zone === "bag" ? 5 : 0;
+    return exactMatch + sameRar + rarRank + bagPref;
+  };
+
+  candidates.sort((a, b) => scoreOf(b) - scoreOf(a));
+  const picked = candidates[0];
+  const chosenId = picked.item.id;
+  const chosenDef = tMap[chosenId] || picked.item;
+  const maxStack = Math.max(1, Math.min(3, chosenDef.maxStack || picked.item.maxStack || 3));
+
+  let movedQty = 0;
+  let touchedBag = false;
+
+  const takeFromEntry = (entry) => {
+    if (movedQty >= maxStack) return;
+    const avail = Math.max(1, entry.item.qty || 1);
+    const take = Math.min(maxStack - movedQty, avail);
+    if (take <= 0) return;
+    if (take >= avail) {
+      removeItemFromGrid(entry.grid, entry.item.uid);
+    } else {
+      entry.item.qty = avail - take;
+    }
+    movedQty += take;
+    if (entry.zone === "bag") touchedBag = true;
+  };
+
+  // 선택한 스택에서 먼저 장착하고, 3개 미만이면 동일 아이템 추가 스택으로 마저 보충
+  takeFromEntry(picked);
+  if (movedQty < maxStack) {
+    for (const { zone, grid } of grids) {
+      const sameStacks = grid.items.filter((it) => it && it.id === chosenId && (it.qty || 1) > 0);
+      for (const stItem of sameStacks) {
+        takeFromEntry({ zone, grid, item: stItem });
+        if (movedQty >= maxStack) break;
+      }
+      if (movedQty >= maxStack) break;
+    }
+  }
+
+  if (movedQty <= 0) return null;
+
+  run.belt[beltSlotKey] = { id: chosenId, qty: movedQty };
+  if (touchedBag) {
+    updateBurdenCards(run);
+  }
+  return {
+    id: chosenId,
+    name: chosenDef.name || picked.item.name || "소모품",
+    rarity: chosenDef.rarity || picked.item.rarity || "common",
+    qty: movedQty,
+    fromZone: picked.zone
+  };
 }

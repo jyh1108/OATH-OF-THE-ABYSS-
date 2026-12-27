@@ -1,7 +1,7 @@
 import { Unit } from "./unit.js";
 import { applyDamageReduction } from "./equipmentStats.js";
 import { DeckManager } from "./deck.js";
-import { consumeOneFromStack } from "./gridInventory.js";
+import { autoRefillBeltSlotFromRun } from "./dungeon.js";
 
 /**
  * 5칸 횡스크롤 멀티 몬스터(최대 3마리) + 확률 도망(1회 한정) 전투 세션 (v0.43)
@@ -3807,31 +3807,20 @@ export class CombatSession {
   }
 
   getCombatPotions() {
-    const grids = [
-      { zone: "bag", grid: this.run && this.run.bagGrid },
-      { zone: "safe", grid: this.run && this.run.safeGrid }
-    ].filter((g) => g.grid && Array.isArray(g.grid.items));
-
+    // v1.19: 3번 소모품 벨트에 직접 장착된 물약 · 횃불 기름만 전투 상단 퀵 바에 표시
     const rate = (this.hideout && this.hideout.consumableBonusRate) || 1.0;
     const tMap = (this.data && this.data.treasureMap) || {};
-    const byId = new Map();
+    const list = [];
 
-    const addEntry = (id, qty, fromBelt = false, beltSlotKey = null) => {
-      if (!id || qty <= 0) return;
+    const addBeltEntry = (beltSlotKey, slotObj) => {
+      if (!slotObj || !slotObj.id) return;
+      const qty = Math.max(0, Math.floor(Number(slotObj.qty) || 0));
+      if (qty <= 0) return;
+      const id = slotObj.id;
       const def = tMap[id];
-      const isPot = id === "loot_potion" || id.startsWith("loot_potion_") || (def && def.consumableSlot === "belt_potion");
-      const isOil = id === "loot_torch_oil" || id.startsWith("loot_torch_oil_") || (def && def.consumableSlot === "belt_oil");
+      const isPot = beltSlotKey === "belt_potion" || id === "loot_potion" || id.startsWith("loot_potion_") || (def && def.consumableSlot === "belt_potion");
+      const isOil = beltSlotKey === "belt_oil" || id === "loot_torch_oil" || id.startsWith("loot_torch_oil_") || (def && def.consumableSlot === "belt_oil");
       if (!isPot && !isOil) return;
-
-      const existing = byId.get(id);
-      if (existing) {
-        existing.count += qty;
-        if (fromBelt) {
-          existing.fromBelt = true;
-          existing.beltSlotKey = beltSlotKey;
-        }
-        return;
-      }
 
       const rar = (def && def.rarity) || "common";
       const baseAmt = isPot
@@ -3843,7 +3832,7 @@ export class CombatSession {
         ? (rar === "common" ? "치유 물약" : name.replace(" 치유 물약", " 물약"))
         : (rar === "common" ? "횃불 기름" : name.replace(" 횃불 기름", " 기름"));
 
-      byId.set(id, {
+      list.push({
         id,
         kind: isPot ? "heal" : "torch",
         rarity: rar,
@@ -3853,35 +3842,21 @@ export class CombatSession {
         imgSrc: `./assets/icons/${id}.png`,
         amount,
         count: qty,
-        fromBelt,
+        fromBelt: true,
         beltSlotKey,
         desc: isPot
-          ? `즉시 체력을 +${amount} 회복합니다. (행동력 소모 없음)`
-          : `즉시 횃불 밝기를 +${amount}% 복원합니다. (행동력 소모 없음)`
+          ? `즉시 체력을 +${amount} 회복합니다. (행동력 소모 없음 · 소진 시 인벤토리 자동 장착)`
+          : `즉시 횃불 밝기를 +${amount}% 복원합니다. (행동력 소모 없음 · 소진 시 인벤토리 자동 장착)`
       });
     };
 
-    // 1) 벨트 3번 장착 소모품 최우선 집계
     const belt = this.run && this.run.belt;
     if (belt) {
-      if (belt.belt_potion && belt.belt_potion.id) {
-        addEntry(belt.belt_potion.id, Math.max(1, belt.belt_potion.qty || 1), true, "belt_potion");
-      }
-      if (belt.belt_oil && belt.belt_oil.id) {
-        addEntry(belt.belt_oil.id, Math.max(1, belt.belt_oil.qty || 1), true, "belt_oil");
-      }
+      addBeltEntry("belt_potion", belt.belt_potion);
+      addBeltEntry("belt_oil", belt.belt_oil);
     }
 
-    // 2) 가방 · 안전보관함 소모품 추가 집계
-    for (const { grid } of grids) {
-      for (const it of grid.items) {
-        if (it && it.type === "consumable") {
-          addEntry(it.id, Math.max(1, it.qty || 1), false, null);
-        }
-      }
-    }
-
-    return Array.from(byId.values());
+    return list;
   }
 
   canUseCombatPotion(potionId) {
@@ -3906,13 +3881,15 @@ export class CombatSession {
     if (!check.ok) return { ok: false, reason: check.reason };
 
     let consumed = false;
-    // 1) 벨트 3번에서 먼저 소비
+    let emptiedBeltKey = null;
+    // v1.19: 3번 벨트 장착분만 소비하고, 마지막 1개 소진 시 인벤토리에서 자동 보충
     const belt = this.run && this.run.belt;
     if (belt) {
       for (const bk of ["belt_potion", "belt_oil"]) {
         if (belt[bk] && belt[bk].id === potionId && (belt[bk].qty || 0) > 0) {
           if (belt[bk].qty <= 1) {
             belt[bk] = null;
+            emptiedBeltKey = bk;
           } else {
             belt[bk] = { id: belt[bk].id, qty: belt[bk].qty - 1 };
           }
@@ -3921,22 +3898,12 @@ export class CombatSession {
         }
       }
     }
+    if (!consumed) return { ok: false, reason: "3번 벨트에 장착된 소모품이 없습니다." };
 
-    // 2) 없으면 가방 · 안전보관함에서 소비
-    if (!consumed) {
-      const grids = [this.run && this.run.bagGrid, this.run && this.run.safeGrid].filter(
-        (g) => g && Array.isArray(g.items)
-      );
-      for (const grid of grids) {
-        const stack = grid.items.find((it) => it && it.id === potionId);
-        if (stack) {
-          consumeOneFromStack(grid, stack.uid);
-          consumed = true;
-          break;
-        }
-      }
+    let autoRefilled = null;
+    if (emptiedBeltKey) {
+      autoRefilled = autoRefillBeltSlotFromRun(this.run, emptiedBeltKey, this.data, potionId);
     }
-    if (!consumed) return { ok: false, reason: "소모품을 찾을 수 없습니다." };
 
     const amount = check.potion.amount;
     if (check.potion.kind === "heal") {
@@ -3961,7 +3928,10 @@ export class CombatSession {
         enemyFx: {}
       });
     }
-    return { ok: true, reason: "" };
+    if (autoRefilled) {
+      this.addLog(`🔄 [${autoRefilled.name} ×${autoRefilled.qty}] 인벤토리에서 3번 벨트에 자동 장착!`);
+    }
+    return { ok: true, reason: "", autoRefilled };
   }
 
   useSkill(skillId) {

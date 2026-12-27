@@ -6001,3 +6001,19 @@
     font-size: 0.8rem;
   }
 }
+
+/* =========================================================
+   v1.19 전투 상단 3번 벨트 장착 소모품 PNG 아이콘 시인성 강화
+   ========================================================= */
+.cb-potion-btn.is-belt-pot .cb-potion-img {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85));
+}
+
+@media (max-height: 520px) {
+  .cb-potion-btn.is-belt-pot .cb-potion-img {
+    width: 17px;
+    height: 17px;
+  }
+}

@@ -61,6 +61,7 @@ import {
   rollCombatLootBundle,
   rollTreasureChestLootBundle,
   updateBurdenCards,
+  autoRefillBeltSlotFromRun,
   settleExtraction,
   settleDeath,
   pushRunLog
@@ -181,16 +182,8 @@ const mapRootEl = document.getElementById("map-root");
 const lootRootEl = document.getElementById("loot-root");
 
 function spendRunGold(amount) {
-  const total = app.profile.gold + app.run.goldEarned;
-  if (total < amount) return false;
-  if (app.run.goldEarned >= amount) {
-    app.run.goldEarned -= amount;
-  } else {
-    const rest = amount - app.run.goldEarned;
-    app.run.goldEarned = 0;
-    app.profile.gold -= rest;
-  }
-  saveProfile(app.profile);
+  if (!app.run || (app.run.goldEarned || 0) < amount) return false;
+  app.run.goldEarned -= amount;
   return true;
 }
 
@@ -223,7 +216,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.18";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.19";
       }
     }
   }
@@ -245,7 +238,7 @@ function renderTopStatus() {
     const curCls = app.data.classMap[app.profile.classId] || app.data.classes[0];
     html = `
       <span class="stat-pill">${curCls.icon} <strong>${app.profile.name}</strong></span>
-      <span class="stat-pill">💰 <strong>${app.profile.gold}G</strong></span>
+      <span class="stat-pill stat-pill-ico"><img class="top-inline-ico" src="./assets/icons/icon_gold.png" alt="" /><strong>${app.profile.gold.toLocaleString()}G</strong></span>
       <span class="stat-pill hide-narrow">🌀 ${app.profile.runsCleared} | 💀 ${app.profile.runsFailed}</span>
       <button id="btn-logout" class="btn-top-action">로그아웃</button>
     `;
@@ -261,7 +254,7 @@ function renderTopStatus() {
       <span class="stat-pill">❤️ ${curHp}/${curMaxHp}</span>
       ${swiftPillHtml}
       <span class="stat-pill">🔥 ${app.run.torch}%</span>
-      <span class="stat-pill">💰 ${app.run.goldEarned}G</span>
+      <span class="stat-pill stat-pill-ico"><img class="top-inline-ico" src="./assets/icons/icon_gold.png" alt="" />${app.run.goldEarned.toLocaleString()}G</span>
       <button id="btn-top-map" class="btn-top-action">🗺️ 지도</button>
       <button id="btn-top-deck" class="btn-top-action hide-narrow">🃏 덱 (${app.run.deckIds.length})</button>
       <button id="btn-top-inventory" class="btn-primary btn-top-action">
@@ -761,6 +754,7 @@ function render() {
       onUsePotion: (potionId) => {
         const res = app.combat.useCombatPotion(potionId);
         if (res.ok) {
+          saveProfile(app.profile);
           soundFx.playLoot();
           renderTopStatus();
           handleCombatUpdate();
@@ -1285,11 +1279,18 @@ function handleInvAction(action) {
     }
     if (bItem.qty <= 1) {
       app.profile.belt[sel.slotKey] = null;
-      app.run.selectedInv = null;
+      app.run.belt = app.profile.belt;
+      const refilled = autoRefillBeltSlotFromRun(app.run, sel.slotKey, app.data, bItem.id);
+      if (refilled) {
+        app.run.selectedInv = { zone: "equip", slotKey: sel.slotKey };
+        pushRunLog(app.run, `🔄 [${refilled.name} ×${refilled.qty}] 인벤토리에서 3번 벨트에 자동 장착했습니다.`);
+      } else {
+        app.run.selectedInv = null;
+      }
     } else {
       app.profile.belt[sel.slotKey] = { id: bItem.id, qty: bItem.qty - 1 };
+      app.run.belt = app.profile.belt;
     }
-    app.run.belt = app.profile.belt;
     saveProfile(app.profile);
     soundFx.playClick();
     render();
@@ -1529,31 +1530,70 @@ function openDungeonMerchant(cell) {
   }
 
   const cls = app.data.classMap[app.run.classId] || app.data.classes[0];
-  const totalGold = app.profile.gold + app.run.goldEarned;
+  // v1.19: 던전 떠돌이 상인은 이번 던전 탐험에서 번 골드(run.goldEarned)만 사용 가능
+  const runGold = Math.max(0, app.run.goldEarned || 0);
   const potDef = app.data.treasureMap.loot_potion;
   const potFits = Boolean(canAddItemToGrid(app.run.bagGrid, { kind: "treasure", ...potDef }));
   const removeCost = 30;
-  const canRemove = !cell.cardRemoved && app.run.deckIds.length > 4 && totalGold >= removeCost;
+  const canRemove = !cell.cardRemoved && app.run.deckIds.length > 4 && runGold >= removeCost;
+  const refreshCount = Math.max(0, Number(cell.merchantRefreshCount) || 0);
+  const refreshCost = 15 * Math.pow(2, refreshCount);
+  const canRefresh = runGold >= refreshCost;
 
   const accent = (cls && cls.themeColor) || "#e3963e";
   const cardsHtml = cell.merchantOffers
-    .map((offer, idx) => renderMerchantCardSlotHtml(offer, idx, accent, totalGold))
+    .map((offer, idx) => renderMerchantCardSlotHtml(offer, idx, accent, runGold))
     .join("");
 
+  const pngBtn = (iconFile, text) =>
+    `<img class="m-btn-ico" src="./assets/icons/${iconFile}" alt="" /><span>${text}</span>`;
+
   showModal({
-    title: `⚖️ 심연의 떠돌이 상인 (${cls.icon} ${cls.name} 전용 상품)`,
+    title: `<span class="merchant-title-wrap"><img class="m-title-ico" src="./assets/icons/icon_merchant.png" alt="" /> 심연의 떠돌이 상인 (${cls.icon} ${cls.name} 전용 상품)</span>`,
     boxClass: "merchant-modal-box",
     bodyHtml: `
       <p class="merchant-gold-banner">
-        사용 가능 골드: <strong style="color:var(--accent-torch);">${totalGold}G</strong>
-        <span class="muted">(탐험 ${app.run.goldEarned}G + 은신처 ${app.profile.gold}G)</span>
+        <img class="m-btn-ico" src="./assets/icons/icon_gold.png" alt="" />
+        탐험 보유 골드: <strong style="color:var(--accent-torch);">${runGold.toLocaleString()}G</strong>
+        <span class="muted">(던전 획득 골드 전용 · 은신처 금고 제외)</span>
       </p>
       <div class="merchant-card-stage" style="--draft-accent:${accent};">${cardsHtml}</div>
       ${!potFits ? '<p class="muted" style="color:#ff8585;margin-top:6px;font-size:0.76rem;text-align:center;">⚠️ 가방이 가득 차 물약은 구매할 수 없습니다.</p>' : ""}
     `,
     actions: [
       {
-        label: cell.cardRemoved ? "✂️ 카드 제거 완료" : `✂️ 덱 카드 1장 제거 (${removeCost}G)`,
+        labelHtml: pngBtn("icon_refresh.png", `새로고침 (${refreshCost.toLocaleString()}G)`),
+        className: "btn-merchant-refresh",
+        disabled: !canRefresh,
+        onClick: () => {
+          if (!spendRunGold(refreshCost)) return;
+          const prevSig = (cell.merchantOffers || []).map((o) => o && o.card && o.card.id).join(",");
+          let nextOffers = rollMerchantClassCards({
+            classId: app.run.classId,
+            data: app.data,
+            count: 3,
+            floor: app.run.floor
+          });
+          for (let retry = 0; retry < 3; retry++) {
+            const nextSig = nextOffers.map((o) => o && o.card && o.card.id).join(",");
+            if (nextSig !== prevSig) break;
+            nextOffers = rollMerchantClassCards({
+              classId: app.run.classId,
+              data: app.data,
+              count: 3,
+              floor: app.run.floor
+            });
+          }
+          cell.merchantOffers = nextOffers;
+          cell.merchantRefreshCount = refreshCount + 1;
+          soundFx.playCoin();
+          renderTopStatus();
+          openDungeonMerchant(cell);
+        }
+      },
+      {
+        labelHtml: pngBtn("icon_card_remove.png", cell.cardRemoved ? "카드 제거 완료" : `덱 카드 제거 (${removeCost}G)`),
+        className: "btn-merchant-svc",
         disabled: !canRemove,
         onClick: () => {
           showDeckViewerModal({
@@ -1573,9 +1613,9 @@ function openDungeonMerchant(cell) {
         }
       },
       {
-        label: cell.boughtPotion ? "🧪 물약 구매 완료" : potFits ? "🧪 응급 물약 (25G)" : "🧪 물약 (가방 가득)",
-        className: "btn-primary",
-        disabled: cell.boughtPotion || !potFits || totalGold < 25,
+        labelHtml: pngBtn("loot_potion.png", cell.boughtPotion ? "물약 구매 완료" : potFits ? "응급 물약 (25G)" : "물약 (가방 가득)"),
+        className: "btn-primary btn-merchant-svc",
+        disabled: cell.boughtPotion || !potFits || runGold < 25,
         onClick: () => {
           if (!canAddItemToGrid(app.run.bagGrid, { kind: "treasure", ...potDef })) return;
           if (!spendRunGold(25)) return;
@@ -1588,9 +1628,9 @@ function openDungeonMerchant(cell) {
         }
       },
       {
-        label: cell.boughtOil ? "🔥 기름 구매 완료" : "🔥 횃불 기름 +40% (20G)",
-        className: "btn-primary",
-        disabled: cell.boughtOil || totalGold < 20,
+        labelHtml: pngBtn("loot_torch_oil.png", cell.boughtOil ? "기름 구매 완료" : "횃불 기름 +40% (20G)"),
+        className: "btn-primary btn-merchant-svc",
+        disabled: cell.boughtOil || runGold < 20,
         onClick: () => {
           if (!spendRunGold(20)) return;
           app.run.torch = Math.min(100, app.run.torch + 40);
@@ -1601,9 +1641,9 @@ function openDungeonMerchant(cell) {
         }
       },
       {
-        label: cell.trainedStat ? "⚔️ 전술 훈련 완료" : "⚔️ 전술 훈련: 공격 +1 (35G)",
-        className: "btn-primary",
-        disabled: cell.trainedStat || totalGold < 35,
+        labelHtml: pngBtn("icon_training.png", cell.trainedStat ? "전술 훈련 완료" : "전술 훈련 +1 (35G)"),
+        className: "btn-primary btn-merchant-svc",
+        disabled: cell.trainedStat || runGold < 35,
         onClick: () => {
           if (!spendRunGold(35)) return;
           app.run.trainingAttackBonus = (app.run.trainingAttackBonus || 0) + 1;
