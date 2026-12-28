@@ -1,6 +1,20 @@
 # OATH OF THE ABYSS — 공식 패치노트
 
-> 현재 최신 버전: **v1.20**
+> 현재 최신 버전: **v1.21**
+
+## v1.21 — 전 게임 UI 아이콘 30종 고딕 투명 PNG 전면 교체 (총 50종 아이콘 체계 완성) (2026-12-27)
+로비·던전·지도·전투·인벤토리·하이드아웃·모닥불·상점·퍽 트리 전역에 남아 있던 시스템 이모지들을 다크 판타지 고딕 화풍의 192×192 투명 PNG 아이콘 30종으로 전면 교체해, 기존 소모품·재료·상인 PNG 20종과 함께 총 50종 통합 아이콘 체계를 완성했습니다.
+
+### 🎨 신규 192×192 다크 판타지 투명 PNG 아이콘 30종 탑재 (assets/icons/icon_*.png)
+- HUD · 인벤토리 · 던전 (10종): 체력 루비(icon_hp) · 횃불(icon_torch) · 양피지 지도(icon_map) · 카드 덱(icon_deck) · 가죽 배낭(icon_bag) · 창고 상자(icon_stash) · 안전함 자물쇠(icon_lock) · 탈출 포털(icon_portal) · 보물상자(icon_chest) · 전리품 주머니(icon_loot)
+- 전투 · 던전 방 · 상태이상 (10종): 교차 장검(icon_attack) · 강철 방패(icon_shield) · 행동력 번개(icon_energy) · 모닥불(icon_campfire) · 모루와 망치(icon_anvil) · 비전 수정구(icon_orb) · 해골(icon_skull) · 보스 왕관(icon_crown) · 맹독(icon_poison) · 출혈(icon_bleed)
+- 로비 · 성장 · 편의 (10종): 은신처 성채(icon_castle) · 결투장/거래소(icon_arena) · 퍽 트리(icon_tree) · 두루마리(icon_scroll) · 황금 별(icon_sparkle) · 경고 방패(icon_warning) · 표식 조준경(icon_target) · 은신/회피 망토(icon_evade) · 폭발/광폭(icon_blast) · 심연 하강 계단(icon_stairs)
+
+### ✨ 통합 UI PNG 아이콘 엔진 & 전 화면 자동 적용 (js/ui/uiIcons.js, lobbyView.js, lobbyHideoutView.js, dungeonView.js, mapView.js, main.js, css/lobby.css)
+- 중앙 아이콘 모듈(js/ui/uiIcons.js) 및 경량 전역 DOM 업그레이더를 도입해 로비·상단 바·전투·지도·인벤토리·전리품·퍽 트리·모달 전체의 이모지를 고화질 투명 PNG로 자동 치환 (로드 실패 시 원본 이모지 안전 폴백)
+- 모닥불 2택 선택지(모닥불/모루), 하이드아웃 6대 시설 목록·상세 패널, 던전 붉은 계단·모닥불 이정표, 로비 좌측 메뉴 7종에 맥락별 전용 PNG 아이콘과 비율 맞춤 스타일 적용
+
+---
 
 ## v1.20 — 던전 모닥불 선택지(휴식 / 카드 강화) & 전 카드 강화 수치(upgradedValues) 시스템 추가 (2026-12-27)
 던전 모닥불 방에 도착하면 휴식(최대 체력의 30% 회복) 또는 내 탐험 덱 카드 1장 강화 중 하나를 선택하도록 개편하고, 저주 카드를 제외한 전체 265종 카드에 강화 수치(upgradedValues)와 강화 전용 에메랄드-골드 연출을 탑재했습니다.

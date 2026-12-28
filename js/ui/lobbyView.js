@@ -14,6 +14,7 @@ import { renderHeroAltarArt } from "./heroArt.js";
 import { renderHeroPreviewLayers, bindHeroLayerLoaders } from "./heroLayerRenderer.js";
 import { renderModularCharacterCanvasHtml, mountModularCanvases } from "./modularCharacterBridge.js";
 import { soundFx } from "../soundFx.js";
+import { uiIconHtml } from "./uiIcons.js";
 import { renderLobbyInventory } from "./lobbyInventoryView.js";
 import { renderLobbyMerchants } from "./lobbyMerchantsView.js";
 import { renderLobbyHideout } from "./lobbyHideoutView.js";
@@ -187,7 +188,7 @@ export function renderLobby({
       <nav class="hub-nav-dock" aria-label="은신처 메뉴">
         <button class="hub-nav-btn ${selectedMenu === "pve" ? "active" : ""}" data-select-menu="pve">
           <div class="hub-nav-left">
-            <span class="hub-nav-icon">⚔️</span>
+            <span class="hub-nav-icon">${uiIconHtml("attack", { size: "nav", fallback: "⚔️" })}</span>
             <div class="hub-nav-text">
               <div class="hub-nav-title">PvE 모드</div>
               <div class="hub-nav-sub">심연 던전 출정</div>
@@ -198,7 +199,7 @@ export function renderLobby({
 
         <button class="hub-nav-btn ${selectedMenu === "pvp" ? "active" : ""}" data-select-menu="pvp">
           <div class="hub-nav-left">
-            <span class="hub-nav-icon">🛡️</span>
+            <span class="hub-nav-icon">${uiIconHtml("shield", { size: "nav", fallback: "🛡️" })}</span>
             <div class="hub-nav-text">
               <div class="hub-nav-title">PvP 모드</div>
               <div class="hub-nav-sub">고스트 · 결투</div>
@@ -209,7 +210,7 @@ export function renderLobby({
 
         <button class="hub-nav-btn ${selectedMenu === "hideout" ? "active" : ""}" data-select-menu="hideout">
           <div class="hub-nav-left">
-            <span class="hub-nav-icon">🏰</span>
+            <span class="hub-nav-icon">${uiIconHtml("castle", { size: "nav", fallback: "🏰" })}</span>
             <div class="hub-nav-text">
               <div class="hub-nav-title">하이드아웃</div>
               <div class="hub-nav-sub">증축 · 재료 제작</div>
@@ -224,7 +225,7 @@ export function renderLobby({
 
         <button class="hub-nav-btn ${selectedMenu === "merchants" ? "active" : ""}" data-select-menu="merchants">
           <div class="hub-nav-left">
-            <span class="hub-nav-icon">⚖️</span>
+            <span class="hub-nav-icon">${uiIconHtml("merchant", { size: "nav", fallback: "⚖️" })}</span>
             <div class="hub-nav-text">
               <div class="hub-nav-title">상인 · 퀘스트</div>
               <div class="hub-nav-sub">의뢰 · 대장간</div>
@@ -235,7 +236,7 @@ export function renderLobby({
 
         <button class="hub-nav-btn ${selectedMenu === "market" ? "active" : ""}" data-select-menu="market">
           <div class="hub-nav-left">
-            <span class="hub-nav-icon">🏛️</span>
+            <span class="hub-nav-icon">${uiIconHtml("arena", { size: "nav", fallback: "🏛️" })}</span>
             <div class="hub-nav-text">
               <div class="hub-nav-title">거래소</div>
               <div class="hub-nav-sub">유저 경매장</div>
@@ -246,7 +247,7 @@ export function renderLobby({
 
         <button class="hub-nav-btn ${selectedMenu === "skills" ? "active" : ""}" data-select-menu="skills">
           <div class="hub-nav-left">
-            <span class="hub-nav-icon">✨</span>
+            <span class="hub-nav-icon">${uiIconHtml("sparkle", { size: "nav", fallback: "✨" })}</span>
             <div class="hub-nav-text">
               <div class="hub-nav-title">고유 카드 · 퍽</div>
               <div class="hub-nav-sub">서약 카드 · 특성</div>
@@ -261,7 +262,7 @@ export function renderLobby({
 
         <button class="hub-nav-btn ${selectedMenu === "inventory" ? "active" : ""}" data-select-menu="inventory">
           <div class="hub-nav-left">
-            <span class="hub-nav-icon">🎒</span>
+            <span class="hub-nav-icon">${uiIconHtml("bag", { size: "nav", fallback: "🎒" })}</span>
             <div class="hub-nav-text">
               <div class="hub-nav-title">인벤토리</div>
               <div class="hub-nav-sub">장비 · 창고</div>

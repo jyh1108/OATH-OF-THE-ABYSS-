@@ -7,6 +7,7 @@ import {
   hasReadyTreasureChest,
   getNextPortalStepsRemaining
 } from "../engine/mapGenerator.js";
+import { uiIconHtml } from "./uiIcons.js";
 
 export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
   if (!isOpen || !run) {
@@ -78,7 +79,11 @@ export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
           : unclearedDanger
           ? "⚠️"
           : cell.type === "merchant"
-          ? "⚖️"
+          ? uiIconHtml("merchant", { size: "md", fallback: "⚖️" })
+          : cell.type === "stairs"
+          ? uiIconHtml("stairs", { size: "md", fallback: "🩸" })
+          : cell.type === "campfire" && !cell.cleared
+          ? uiIconHtml("campfire", { size: "md", fallback: "🔥" })
           : cell.cleared && cell.type !== "portal" && cell.type !== "stairs" && cell.type !== "start"
           ? "✓"
           : meta.icon;
@@ -150,7 +155,7 @@ export function renderMapOverlay({ root, run, data, isOpen, onClose }) {
         <span>⚠️ 몬스터</span>
         <span>⚖️ 상인</span>
         <span>🌀 탈출</span>
-        <span>🩸 하강</span>
+        <span>${uiIconHtml("stairs", { size: "sm", fallback: "🩸" })} 하강</span>
       </div>
     </div>
   `;

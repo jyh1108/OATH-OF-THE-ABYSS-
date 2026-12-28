@@ -12,6 +12,7 @@ import {
 } from "../engine/hideout.js";
 import { renderItemArtSvg } from "./itemArt.js";
 import { getRarityInfo } from "../engine/rarity.js";
+import { renderFacilityIconHtml } from "./uiIcons.js";
 
 let selectedFacilityId = null;
 let activeCraftFilter = "all"; // "all" | "ready" | "supply" | "equipment"
@@ -233,7 +234,7 @@ export function renderLobbyHideout({
             class="ho3-fac-item ${isSel ? "is-selected" : ""} ${chk.ok ? "is-ready" : ""} ${!nextDef ? "is-maxed" : ""}"
             data-select-fac="${fac.id}"
           >
-            <div class="ho3-fac-item-ico">${fac.icon}</div>
+            <div class="ho3-fac-item-ico">${renderFacilityIconHtml(fac, "lg")}</div>
             <div class="ho3-fac-item-mid">
               <div class="ho3-fac-item-top">
                 <strong>${fac.name}</strong>
@@ -376,7 +377,7 @@ export function renderLobbyHideout({
             ? `
           <section class="ho3-detail-pane" id="ho3-detail-scroll">
             <div class="ho3-detail-hero">
-              <div class="ho3-detail-ico-box">${selectedFac.icon}</div>
+              <div class="ho3-detail-ico-box">${renderFacilityIconHtml(selectedFac, "xl")}</div>
               <div class="ho3-detail-title-col">
                 <div class="ho3-detail-title-row">
                   <h3>${selectedFac.name}</h3>
@@ -470,7 +471,7 @@ export function renderLobbyHideout({
                           <div class="ho3-craft-title-col">
                             <div class="ho3-craft-name-row">
                               <strong class="rarity-${rarInfo.id}">${rec.name}</strong>
-                              <span class="ho3-req-pill">${fac ? fac.icon : ""} Lv.${rec.reqLevel}</span>
+                              <span class="ho3-req-pill">${fac ? renderFacilityIconHtml(fac, "sm") : ""} Lv.${rec.reqLevel}</span>
                             </div>
                             <span class="ho3-craft-desc">${isSupply ? "벨트 3번 또는 창고 즉시 지급" : rec.desc}</span>
                           </div>

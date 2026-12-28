@@ -3375,3 +3375,174 @@ box-shadow: var(--shadow-deep), inset 0 0 40px rgba(0, 0, 0, 0.6);
     font-size: 0.78rem;
   }
 }
+
+/* =========================================================
+   v1.21 전역 다크 판타지 투명 PNG UI 아이콘 스타일 (.ui-ico)
+   ========================================================= */
+.ui-ico {
+  display: inline-block;
+  vertical-align: -0.18em;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.72));
+}
+
+.ui-ico-inline {
+  width: 1.22em;
+  height: 1.22em;
+  margin-right: 0.14em;
+}
+
+.ui-ico-sm {
+  width: 16px;
+  height: 16px;
+  margin-right: 2px;
+}
+
+.ui-ico-md {
+  width: 20px;
+  height: 20px;
+  margin-right: 3px;
+}
+
+.ui-ico-nav {
+  width: 26px;
+  height: 26px;
+  vertical-align: middle;
+  margin-right: 0;
+}
+
+.ui-ico-lg {
+  width: 30px;
+  height: 30px;
+  vertical-align: middle;
+  margin-right: 0;
+}
+
+.ui-ico-xl {
+  width: 40px;
+  height: 40px;
+  vertical-align: middle;
+  margin-right: 0;
+}
+
+/* 좌측 로비 메뉴 아이콘 정렬 */
+.hub-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.hub-nav-icon .ui-ico {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+}
+
+/* 하이드아웃 시설 목록 & 상세 영웅 아이콘 */
+.ho3-fac-item-ico .ui-ico {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+}
+.ho3-detail-ico-box .ui-ico {
+  width: 42px;
+  height: 42px;
+  margin: 0;
+}
+
+/* 퍽 트리 / 핵심 퍽 소켓 아이콘 */
+.perk-tile-socket .ui-ico,
+.perk-ks-crest .ui-ico,
+.build-sec-emblem .ui-ico {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+/* 상단 바 버튼·배지 아이콘 정렬 */
+.top-status .stat-pill .ui-ico,
+.top-status .btn-top-action .ui-ico,
+#btn-top-combat-log .ui-ico {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  margin-right: 3px;
+}
+#btn-top-combat-log .ui-ico {
+  width: 18px;
+  height: 18px;
+  margin-right: 0;
+  vertical-align: middle;
+}
+
+/* 던전 우측 도구 아이콘 & 지도 셀 아이콘 */
+.explore-tool-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.explore-tool-icon .ui-ico {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+
+.fmap-icon .ui-ico {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.mm-cell .ui-ico {
+  width: 9px;
+  height: 9px;
+  margin: 0;
+  vertical-align: middle;
+  filter: none;
+}
+
+/* 전투 횃불 구슬 & 모닥불 선택지 대형 아이콘 */
+.cb-flame-orb .ui-ico {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+
+.campfire-choice-ico .ui-ico {
+  width: 38px;
+  height: 38px;
+  margin: 0;
+}
+
+@media (max-height: 520px) {
+  .hub-nav-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .hub-nav-icon .ui-ico {
+    width: 21px;
+    height: 21px;
+  }
+  .ho3-fac-item-ico .ui-ico {
+    width: 24px;
+    height: 24px;
+  }
+  .ho3-detail-ico-box .ui-ico {
+    width: 34px;
+    height: 34px;
+  }
+  .campfire-choice-ico .ui-ico {
+    width: 28px;
+    height: 28px;
+  }
+  .fmap-icon .ui-ico {
+    width: 14px;
+    height: 14px;
+  }
+}

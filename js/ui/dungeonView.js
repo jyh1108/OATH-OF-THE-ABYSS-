@@ -4,6 +4,7 @@ import { renderClassPortraitSvg } from "./heroArt.js";
 import { renderModularPortraitHtml } from "./modularCharacterBridge.js";
 import { renderDungeonSceneSvg } from "./dungeonSceneArt.js";
 import { soundFx } from "../soundFx.js";
+import { uiIconHtml } from "./uiIcons.js";
 
 let activeDungeonKeyHandler = null;
 let lastRenderedPosKey = null;
@@ -69,7 +70,7 @@ function resolvePassageVisual(dir, mapState, floorNum, darkWarn) {
       return { tone: "portal", icon: "🌀", badge: "탈출 포털", sub: "은신처로 귀환" };
     }
     if (targetCell.type === "stairs") {
-      return { tone: "stairs", icon: "🩸", badge: `${floorNum + 1}층 계단`, sub: "깊은 층으로 하강" };
+      return { tone: "stairs", icon: uiIconHtml("stairs", { size: "sm", fallback: "🩸" }), badge: `${floorNum + 1}층 계단`, sub: "깊은 층으로 하강" };
     }
     if (targetCell.type === "merchant") {
       return { tone: "merchant", icon: "⚖️", badge: "떠돌이 상인", sub: "카드 · 물약 거래" };
@@ -108,13 +109,13 @@ function resolvePassageVisual(dir, mapState, floorNum, darkWarn) {
     return { tone: "mystic", icon: "🔮", badge: "신비한 기운", sub: "제단의 속삭임" };
   }
   if (targetCell.type === "campfire") {
-    return { tone: "warm", icon: "🔥", badge: "따뜻한 온기", sub: "잔불의 냄새" };
+    return { tone: "warm", icon: uiIconHtml("campfire", { size: "sm", fallback: "🔥" }), badge: "따뜻한 온기", sub: "잔불의 냄새" };
   }
   if (targetCell.type === "portal") {
     return { tone: "portal", icon: "🌀", badge: "차원의 균열", sub: "푸른 빛줄기" };
   }
   if (targetCell.type === "stairs") {
-    return { tone: "stairs", icon: "🩸", badge: "심연의 냉기", sub: "아래로 향한 계단" };
+    return { tone: "stairs", icon: uiIconHtml("stairs", { size: "sm", fallback: "🩸" }), badge: "심연의 냉기", sub: "아래로 향한 계단" };
   }
 
   return { tone: "unknown", icon: "?", badge: "미탐험", sub: "어둠 속 통로" };
@@ -270,7 +271,7 @@ export function renderDungeon({
     );
   } else if (curCell.type === "stairs") {
     specialButtons.push(
-      `<button id="btn-room-special" class="btn-danger btn-shine dng-special-btn">🩸 붉은 계단으로 ${run.floor + 1}층 하강</button>`
+      `<button id="btn-room-special" class="btn-danger btn-shine dng-special-btn">${uiIconHtml("stairs", { size: "sm", fallback: "🩸" })} 붉은 계단으로 ${run.floor + 1}층 하강</button>`
     );
   } else if (curCell.type === "merchant") {
     specialButtons.push(

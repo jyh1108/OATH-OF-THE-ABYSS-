@@ -93,6 +93,7 @@ import {
 } from "./ui/cardRewardModal.js";
 import { getUpgradableRunCardCount } from "./engine/deck.js";
 import { fitCardsInContainer } from "./ui/cardTextFit.js";
+import { installGlobalUiIconObserver, uiIconHtml } from "./ui/uiIcons.js";
 
 const app = {
   data: null,
@@ -221,7 +222,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.20";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.21";
       }
     }
   }
@@ -1732,7 +1733,7 @@ function openCampfireChoiceModal(cell) {
   const canUpgrade = upgradableCount > 0;
 
   showModal({
-    title: "🔥 꺼져가는 모닥불",
+    title: `${uiIconHtml("campfire", { size: "md", fallback: "🔥" })} 꺼져가는 모닥불`,
     boxClass: "campfire-modal-box",
     dismissible: false,
     bodyHtml: `
@@ -1741,7 +1742,7 @@ function openCampfireChoiceModal(cell) {
       </p>
       <div class="campfire-choice-grid">
         <button type="button" id="btn-campfire-rest" class="campfire-choice-card is-rest">
-          <div class="campfire-choice-ico">🔥</div>
+          <div class="campfire-choice-ico">${uiIconHtml("campfire", { size: "xl", fallback: "🔥" })}</div>
           <strong class="campfire-choice-title">휴식</strong>
           <p class="campfire-choice-desc">
             최대 체력의 <strong>30% (+${baseHeal} HP)</strong>${bonusHeal > 0 ? ` <span class="campfire-bonus">+ 화로 ${bonusHeal}</span>` : ""} 회복
@@ -1757,7 +1758,7 @@ function openCampfireChoiceModal(cell) {
           class="campfire-choice-card is-upgrade ${canUpgrade ? "" : "is-disabled"}"
           ${canUpgrade ? "" : "disabled"}
         >
-          <div class="campfire-choice-ico">⚒️</div>
+          <div class="campfire-choice-ico">${uiIconHtml("anvil", { size: "xl", fallback: "⚒️" })}</div>
           <strong class="campfire-choice-title">강화</strong>
           <p class="campfire-choice-desc">
             ${
@@ -1876,7 +1877,7 @@ function triggerRoomEvent(cell) {
   if (cell.type === "stairs") {
     pushRunLog(app.run, `${app.run.floor + 1}층으로 내려가는 붉은 계단을 발견했습니다.`);
     showModal({
-      title: `🩸 붉은 계단 (${app.run.floor + 1}층 하강)`,
+      title: `${uiIconHtml("stairs", { size: "md", fallback: "🩸" })} 붉은 계단 (${app.run.floor + 1}층 하강)`,
       bodyHtml: "<p>더 깊은 층으로 내려가면 희귀 전용 카드와 공허의 파편 등 고가치 보상이 기다립니다. 사망 시 모든 장비를 잃습니다.</p>",
       actions: [
         { label: "아직 머무르기", onClick: render },
@@ -2404,6 +2405,7 @@ function initTouchSelectionGuard() {
 
 async function init() {
   initTouchSelectionGuard();
+  installGlobalUiIconObserver();
   app.screenMgr = initScreenManager();
   initAtmosphereCanvas();
   initPatchNotesButton();
