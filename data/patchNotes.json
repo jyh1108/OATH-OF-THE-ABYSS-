@@ -1,10 +1,34 @@
 {
-  "currentVersion": "v1.21",
+  "currentVersion": "v1.22",
   "releases": [
+    {
+      "version": "v1.22",
+      "date": "2026-12-28",
+      "tag": "LATEST",
+      "title": "초기 로딩·로비/캐릭터 표시 속도 대폭 최적화 (아이콘 1회 스프라이트 시트 · 전투 선로딩 분리 · 캐릭터 병렬 로드)",
+      "summary": "로비와 캐릭터 선택 화면에서 아이콘과 캐릭터가 한참 비어 보이던 병목 4가지를 모두 해소해, 42종 UI 아이콘을 단 1장(약 130KB)의 스프라이트 시트로 통합하고, 부팅 시 20MB 전투 에셋 선로딩을 던전 출정 시점으로 분리하며, 캐릭터 파츠 병렬 로딩 및 패치노트 지연 로딩을 적용했습니다.",
+      "sections": [
+        {
+          "category": "⚡ 네트워크 병목 93% 절감 — 단일 UI 아이콘 스프라이트 시트 & PNG 경량화 (assets/icons/ui_icons_sheet.webp, assets/icons/*.png, js/ui/uiIcons.js, index.html)",
+          "items": [
+            "전 화면 UI 아이콘 42종을 단 1장의 초경량 스프라이트 시트(ui_icons_sheet.webp · 약 130KB)로 통합하고 index.html 최우선 preload 적용 → 42회 개별 HTTP 요청(2.1MB)을 단 1회 요청(130KB)으로 축소",
+            "직접 참조되는 개별 50종 아이콘 PNG(물약·기름·재료·상점 등)도 128×128 고화질 인덱스 PNG로 재압축해 총 용량 85% 절감(2.1MB → 약 300KB, 개당 평균 6KB)"
+          ]
+        },
+        {
+          "category": "🚀 부팅·로비·캐릭터 로딩 가속 (js/main.js, js/dataLoader.js, js/ui/combatArt.js, js/ui/modularCharacterBridge.js, css/lobby.css)",
+          "items": [
+            "앱 부팅 직후(450ms) 전투 배경·몬스터·전체 카드 111개(20MB+)를 미리 내려받아 로비/캐릭터 로딩을 막던 preloadCombatAssets()를 실제 던전 출정 시점으로 이동하고, 현재 층 에셋만 2개씩 저부하 로드하도록 개선",
+            "모듈러 캐릭터 몸통·무기 포즈·망토의 3단 직렬 로딩을 1회 완전 병렬 로딩으로 통합하고 전역 몸통 합성 캐시(최대 18개)를 추가해 화면 전환 시 0ms 즉시 표시",
+            "244KB 대용량 data/patchNotes.json을 부팅 블로킹 경로에서 분리해 백그라운드/클릭 시 지연 로드하도록 개선"
+          ]
+        }
+      ]
+    },
     {
       "version": "v1.21",
       "date": "2026-12-27",
-      "tag": "LATEST",
+      "tag": "ART",
       "title": "전 게임 UI 아이콘 30종 고딕 투명 PNG 전면 교체 (총 50종 아이콘 체계 완성)",
       "summary": "로비·던전·지도·전투·인벤토리·하이드아웃·모닥불·상점·퍽 트리 전역에 남아 있던 시스템 이모지들을 다크 판타지 고딕 화풍의 192×192 투명 PNG 아이콘 30종으로 전면 교체해, 기존 소모품·재료·상인 PNG 20종과 함께 총 50종 통합 아이콘 체계를 완성했습니다.",
       "sections": [

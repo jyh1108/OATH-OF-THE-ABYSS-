@@ -299,7 +299,7 @@ export function renderModularCharacterCanvasHtml({
   const dims = getOptimalCanvasDims();
 
   return `
-    <div class="modular-char-host" data-modular-host="1">
+    <div class="modular-char-host is-loading" data-modular-host="1">
       <canvas
         class="${escapeAttr(className)}"
         width="${dims.w}"
@@ -321,6 +321,9 @@ export function renderModularCharacterCanvasHtml({
 // - 공격 순간에만 무기·손 포즈 레이어를 어깨/손 피벗 기준으로 독립 회전·이동·궤적 렌더링 + 50ms 히트스톱!
 // ==========================================================
 const mountedEntries = new Map();
+// v1.22 전역 정적 몸통 오프스크린 캐시 (로스터 -> 로비 -> 인벤토리 -> 전투 전환 시 0ms 재사용)
+const globalBodyCanvasCache = new Map();
+const MAX_GLOBAL_BODY_CACHE = 18;
 let capeIntervalId = null;
 let swingRafId = null;
 let globalCapeFrame = 0;
@@ -345,44 +348,79 @@ function drawFlippedImage(ctx, img, w, h, flipX) {
   }
 }
 
-async function ensureBodyAndPoseCached(entry) {
-  const { eq, flipX, w, h } = entry;
+function getOrSaveGlobalBodyCanvas(bodyKey, w, h, bodyImgs, flipX) {
+  let cached = globalBodyCanvasCache.get(bodyKey);
+  if (cached) return cached;
+  cached = createOffscreen(w, h);
+  for (const img of bodyImgs) {
+    drawFlippedImage(cached.ctx, img, w, h, flipX);
+  }
+  if (globalBodyCanvasCache.size >= MAX_GLOBAL_BODY_CACHE) {
+    const oldestKey = globalBodyCanvasCache.keys().next().value;
+    if (oldestKey) globalBodyCanvasCache.delete(oldestKey);
+  }
+  globalBodyCanvasCache.set(bodyKey, cached);
+  return cached;
+}
+
+/**
+ * v1.22: 몸통(5장) + 무기 포즈(1장) + 망토(1장)를 3단 직렬 대기 대신 단 1회 완전 병렬 로딩!
+ */
+async function ensureAllLayersReadyParallel(entry, frameIdx) {
+  const { eq, flipX, flutter, w, h } = entry;
   const bodyKey = `${eq.characterClass}|${eq.gender}|${eq.headgear}|${eq.armor}|${eq.pants}|${eq.boots}|${flipX}|${w}x${h}`;
   const poseKey = `${eq.pose}|${eq.hands || eq.armor}|${w}x${h}`;
 
-  if (entry.bodyKey !== bodyKey || !entry.bodyCache) {
-    const bodyPaths = modularRenderer.getStaticBodyLayerPaths(eq);
-    const bodyImgs = await Promise.all(bodyPaths.map((p) => modularRenderer.loadImage(p)));
-    if (!entry.bodyCache) entry.bodyCache = createOffscreen(w, h);
-    entry.bodyCache.ctx.clearRect(0, 0, w, h);
-    for (const img of bodyImgs) {
-      drawFlippedImage(entry.bodyCache.ctx, img, w, h, flipX);
-    }
+  const cachedGlobalBody = globalBodyCanvasCache.get(bodyKey);
+  const needBody = !cachedGlobalBody && (entry.bodyKey !== bodyKey || !entry.bodyCache);
+  const needPose = entry.poseKey !== poseKey || !entry.poseImg;
+  const hasCape = Boolean(eq.cape && eq.cape !== "none");
+  const capePath = hasCape
+    ? (flutter ? `parts/cape_anim/cape_${eq.cape}_f${frameIdx}.png` : `parts/cape/cape_${eq.cape}.png`)
+    : null;
+
+  if (cachedGlobalBody) {
+    entry.bodyCache = cachedGlobalBody;
     entry.bodyKey = bodyKey;
   }
 
-  if (entry.poseKey !== poseKey || !entry.poseImg) {
-    const posePath = modularRenderer.getWeaponPoseLayerPath(eq);
-    entry.poseImg = await modularRenderer.loadImage(posePath);
+  const bodyPromise = needBody
+    ? Promise.all(modularRenderer.getStaticBodyLayerPaths(eq).map((p) => modularRenderer.loadImage(p)))
+    : Promise.resolve(null);
+
+  const posePromise = needPose
+    ? modularRenderer.loadImage(modularRenderer.getWeaponPoseLayerPath(eq))
+    : Promise.resolve(entry.poseImg);
+
+  const capePromise = capePath
+    ? modularRenderer.loadImage(capePath)
+    : Promise.resolve(null);
+
+  const [bodyImgs, poseImg, capeImg] = await Promise.all([bodyPromise, posePromise, capePromise]);
+
+  if (bodyImgs) {
+    entry.bodyCache = getOrSaveGlobalBodyCanvas(bodyKey, w, h, bodyImgs, flipX);
+    entry.bodyKey = bodyKey;
+  }
+  if (needPose) {
+    entry.poseImg = poseImg;
     entry.poseKey = poseKey;
+  }
+  entry.cachedCapeImg = capeImg;
+
+  // 나머지 망토 애니메이션 3프레임은 최초 캐릭터가 화면에 그려진 뒤에 백그라운드 로드
+  if (hasCape && flutter && entry.preloadedCape !== eq.cape) {
+    entry.preloadedCape = eq.cape;
+    setTimeout(() => {
+      for (let f = 0; f < modularRenderer.capeFrames; f++) {
+        modularRenderer.loadImage(`parts/cape_anim/cape_${eq.cape}_f${f}.png`);
+      }
+    }, 220);
   }
 }
 
-async function resolveCapeImg(entry, frameIdx) {
-  const { eq, flutter } = entry;
-  if (!eq.cape || eq.cape === "none") return null;
-  const capePath = flutter
-    ? `parts/cape_anim/cape_${eq.cape}_f${frameIdx}.png`
-    : `parts/cape/cape_${eq.cape}.png`;
-  const img = await modularRenderer.loadImage(capePath);
-  if (flutter && entry.preloadedCape !== eq.cape) {
-    entry.preloadedCape = eq.cape;
-    for (let f = 0; f < modularRenderer.capeFrames; f++) {
-      modularRenderer.loadImage(`parts/cape_anim/cape_${eq.cape}_f${f}.png`);
-    }
-  }
-  entry.cachedCapeImg = img;
-  return img;
+async function ensureBodyAndPoseCached(entry) {
+  await ensureAllLayersReadyParallel(entry, globalCapeFrame);
 }
 
 /**
@@ -819,11 +857,15 @@ async function renderEntry(entry, frameIdx) {
   if (entry.drawing || !entry.canvas.isConnected) return;
   entry.drawing = true;
   try {
-    await ensureBodyAndPoseCached(entry);
-    await resolveCapeImg(entry, frameIdx);
+    await ensureAllLayersReadyParallel(entry, frameIdx);
     if (!entry.canvas.isConnected) return;
     if (!entry.swingAnim) {
       drawEntryFrameSync(entry, performance.now());
+    }
+    const hostEl = entry.canvas.closest(".modular-char-host");
+    if (hostEl) {
+      hostEl.classList.remove("is-loading");
+      hostEl.classList.add("is-loaded");
     }
     entry.hasDrawnOnce = true;
     entry.lastFrameIdx = frameIdx;

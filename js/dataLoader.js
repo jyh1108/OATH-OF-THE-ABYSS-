@@ -1,3 +1,19 @@
+let cachedPatchNotesPromise = null;
+
+/**
+ * 244KB 대용량 패치노트 JSON을 최초 부팅 경로에서 분리해 온디맨드/백그라운드 지연 로드 (v1.22)
+ */
+export function loadPatchNotesData() {
+  if (cachedPatchNotesPromise) return cachedPatchNotesPromise;
+  cachedPatchNotesPromise = fetch("./data/patchNotes.json")
+    .then((res) => {
+      if (!res.ok) throw new Error(`패치노트 로드 실패 (${res.status})`);
+      return res.json();
+    })
+    .catch(() => null);
+  return cachedPatchNotesPromise;
+}
+
 export async function loadGameData() {
   const files = {
     classes: "./data/classes.json",
@@ -8,7 +24,6 @@ export async function loadGameData() {
     enemies: "./data/enemies.json",
     quests: "./data/quests.json",
     hideout: "./data/hideout.json",
-    patchNotes: "./data/patchNotes.json",
     sprites: "./data/sprites.json"
   };
 
@@ -66,7 +81,7 @@ export async function loadGameData() {
     facilityMap,
     recipes,
     recipeMap,
-    patchNotes: raw.patchNotes,
+    patchNotes: null,
     sprites: raw.sprites
   };
 }

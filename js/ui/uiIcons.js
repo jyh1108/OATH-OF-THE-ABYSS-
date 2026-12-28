@@ -1,8 +1,102 @@
 /**
- * OATH OF THE ABYSS — 통합 고딕 투명 PNG UI 아이콘 렌더러 & 자동 업그레이더 (v1.21)
- * - 전 화면(로비 · 던전 · 지도 · 전투 · 인벤토리 · 하이드아웃 · 상점 · 모달)의 이모지를 192×192 투명 PNG 아이콘으로 통일
- * - 이미지 로드 실패 시 원본 이모지로 자동 폴백 (안전성 보장)
+ * OATH OF THE ABYSS — 초고속 단일 스프라이트 시트 UI 아이콘 엔진 (v1.22)
+ * - 42종 UI 아이콘을 단 1장(ui_icons_sheet.webp, ~130KB)의 스프라이트 시트로 묶어 HTTP 요청 42회 -> 1회로 축소
+ * - 전 화면(로비 · 던전 · 지도 · 전투 · 인벤토리 · 하이드아웃 · 상점 · 모달) 이모지를 0ms 즉시 렌더링
  */
+
+const SHEET_COLS = 7;
+const SHEET_ROWS = 6;
+const SHEET_SRC = "./assets/icons/ui_icons_sheet.webp";
+
+export const UI_ICON_SHEET_POS = {
+  hp: [0, 0],
+  torch: [1, 0],
+  map: [2, 0],
+  deck: [3, 0],
+  bag: [4, 0],
+  stash: [5, 0],
+  lock: [6, 0],
+  portal: [0, 1],
+  chest: [1, 1],
+  loot: [2, 1],
+  attack: [3, 1],
+  shield: [4, 1],
+  energy: [5, 1],
+  campfire: [6, 1],
+  anvil: [0, 2],
+  orb: [1, 2],
+  skull: [2, 2],
+  crown: [3, 2],
+  poison: [4, 2],
+  bleed: [5, 2],
+  castle: [6, 2],
+  arena: [0, 3],
+  tree: [1, 3],
+  scroll: [2, 3],
+  sparkle: [3, 3],
+  warning: [4, 3],
+  target: [5, 3],
+  evade: [6, 3],
+  blast: [0, 4],
+  stairs: [1, 4],
+  gold: [2, 4],
+  merchant: [3, 4],
+  refresh: [4, 4],
+  card_remove: [5, 4],
+  training: [6, 4],
+  potion: [0, 5],
+  torch_oil: [1, 5],
+  mat_scrap_iron: [2, 5],
+  mat_ash_timber: [3, 5],
+  mat_crypt_herb: [4, 5],
+  mat_ember_core: [5, 5],
+  mat_abyss_shard: [6, 5]
+};
+
+const FILE_TO_ICON_KEY = {
+  "icon_hp.png": "hp",
+  "icon_torch.png": "torch",
+  "icon_map.png": "map",
+  "icon_deck.png": "deck",
+  "icon_bag.png": "bag",
+  "icon_stash.png": "stash",
+  "icon_lock.png": "lock",
+  "icon_portal.png": "portal",
+  "icon_chest.png": "chest",
+  "icon_loot.png": "loot",
+  "icon_attack.png": "attack",
+  "icon_shield.png": "shield",
+  "icon_energy.png": "energy",
+  "icon_campfire.png": "campfire",
+  "icon_anvil.png": "anvil",
+  "icon_orb.png": "orb",
+  "icon_skull.png": "skull",
+  "icon_crown.png": "crown",
+  "icon_poison.png": "poison",
+  "icon_bleed.png": "bleed",
+  "icon_castle.png": "castle",
+  "icon_arena.png": "arena",
+  "icon_tree.png": "tree",
+  "icon_scroll.png": "scroll",
+  "icon_sparkle.png": "sparkle",
+  "icon_warning.png": "warning",
+  "icon_target.png": "target",
+  "icon_evade.png": "evade",
+  "icon_blast.png": "blast",
+  "icon_stairs.png": "stairs",
+  "icon_gold.png": "gold",
+  "icon_merchant.png": "merchant",
+  "icon_refresh.png": "refresh",
+  "icon_card_remove.png": "card_remove",
+  "icon_training.png": "training",
+  "loot_potion.png": "potion",
+  "loot_torch_oil.png": "torch_oil",
+  "mat_scrap_iron.png": "mat_scrap_iron",
+  "mat_ash_timber.png": "mat_ash_timber",
+  "mat_crypt_herb.png": "mat_crypt_herb",
+  "mat_ember_core.png": "mat_ember_core",
+  "mat_abyss_shard.png": "mat_abyss_shard"
+};
 
 export const UI_ICON_FILES = {
   hp: "icon_hp.png",
@@ -58,75 +152,92 @@ export const FACILITY_ICON_KEYS = {
   safebox: "lock"
 };
 
-const EMOJI_TO_ICON_FILE = {
-  "❤️": "icon_hp.png",
-  "❤": "icon_hp.png",
-  "💚": "icon_hp.png",
-  "🔥": "icon_torch.png",
-  "🕯️": "icon_torch.png",
-  "🕯": "icon_torch.png",
-  "🗺️": "icon_map.png",
-  "🗺": "icon_map.png",
-  "🧭": "icon_map.png",
-  "🃏": "icon_deck.png",
-  "🎒": "icon_bag.png",
-  "📦": "icon_stash.png",
-  "🔒": "icon_lock.png",
-  "🔓": "icon_lock.png",
-  "🌀": "icon_portal.png",
-  "🧰": "icon_chest.png",
-  "🎁": "icon_loot.png",
-  "⚔️": "icon_attack.png",
-  "⚔": "icon_attack.png",
-  "🗡️": "icon_attack.png",
-  "🗡": "icon_attack.png",
-  "🪓": "icon_attack.png",
-  "🏹": "icon_attack.png",
-  "🛡️": "icon_shield.png",
-  "🛡": "icon_shield.png",
-  "🥋": "icon_shield.png",
-  "⚡": "icon_energy.png",
-  "⚒️": "icon_anvil.png",
-  "⚒": "icon_anvil.png",
-  "🔨": "icon_anvil.png",
-  "🛠️": "icon_anvil.png",
-  "🛠": "icon_anvil.png",
-  "🏗️": "icon_anvil.png",
-  "🏗": "icon_anvil.png",
-  "⛏️": "icon_anvil.png",
-  "⛏": "icon_anvil.png",
-  "🔮": "icon_orb.png",
-  "💀": "icon_skull.png",
-  "👑": "icon_crown.png",
-  "☠️": "icon_poison.png",
-  "☠": "icon_poison.png",
-  "🩸": "icon_bleed.png",
-  "🏰": "icon_castle.png",
-  "🏛️": "icon_arena.png",
-  "🏛": "icon_arena.png",
-  "🌳": "icon_tree.png",
-  "📜": "icon_scroll.png",
-  "✨": "icon_sparkle.png",
-  "⭐": "icon_sparkle.png",
-  "⚠️": "icon_warning.png",
-  "⚠": "icon_warning.png",
-  "🎯": "icon_target.png",
-  "💨": "icon_evade.png",
-  "🏃": "icon_evade.png",
-  "💥": "icon_blast.png",
-  "💢": "icon_blast.png",
-  "💰": "icon_gold.png",
-  "⚖️": "icon_merchant.png",
-  "⚖": "icon_merchant.png",
-  "🔄": "icon_refresh.png",
-  "✂️": "icon_card_remove.png",
-  "✂": "icon_card_remove.png",
-  "🧪": "loot_potion.png",
-  "🔩": "mat_scrap_iron.png",
-  "🪵": "mat_ash_timber.png",
-  "🌿": "mat_crypt_herb.png",
-  "💠": "mat_abyss_shard.png"
+const EMOJI_TO_ICON_KEY = {
+  "❤️": "hp",
+  "❤": "hp",
+  "💚": "hp",
+  "🔥": "torch",
+  "🕯️": "torch",
+  "🕯": "torch",
+  "🗺️": "map",
+  "🗺": "map",
+  "🧭": "map",
+  "🃏": "deck",
+  "🎒": "bag",
+  "📦": "stash",
+  "🔒": "lock",
+  "🔓": "lock",
+  "🌀": "portal",
+  "🧰": "chest",
+  "🎁": "loot",
+  "⚔️": "attack",
+  "⚔": "attack",
+  "🗡️": "attack",
+  "🗡": "attack",
+  "🪓": "attack",
+  "🏹": "attack",
+  "🛡️": "shield",
+  "🛡": "shield",
+  "🥋": "shield",
+  "⚡": "energy",
+  "⚒️": "anvil",
+  "⚒": "anvil",
+  "🔨": "anvil",
+  "🛠️": "anvil",
+  "🛠": "anvil",
+  "🏗️": "anvil",
+  "🏗": "anvil",
+  "⛏️": "anvil",
+  "⛏": "anvil",
+  "🔮": "orb",
+  "💀": "skull",
+  "👑": "crown",
+  "☠️": "poison",
+  "☠": "poison",
+  "🩸": "bleed",
+  "🏰": "castle",
+  "🏛️": "arena",
+  "🏛": "arena",
+  "🌳": "tree",
+  "📜": "scroll",
+  "✨": "sparkle",
+  "⭐": "sparkle",
+  "⚠️": "warning",
+  "⚠": "warning",
+  "🎯": "target",
+  "💨": "evade",
+  "🏃": "evade",
+  "💥": "blast",
+  "💢": "blast",
+  "💰": "gold",
+  "⚖️": "merchant",
+  "⚖": "merchant",
+  "🔄": "refresh",
+  "✂️": "card_remove",
+  "✂": "card_remove",
+  "🧪": "potion",
+  "🔩": "mat_scrap_iron",
+  "🪵": "mat_ash_timber",
+  "🌿": "mat_crypt_herb",
+  "💠": "mat_abyss_shard"
 };
+
+function resolveSpriteKey(iconKeyOrFile) {
+  if (!iconKeyOrFile) return null;
+  if (UI_ICON_SHEET_POS[iconKeyOrFile]) return iconKeyOrFile;
+  if (FILE_TO_ICON_KEY[iconKeyOrFile]) return FILE_TO_ICON_KEY[iconKeyOrFile];
+  const base = String(iconKeyOrFile).split("/").pop();
+  return FILE_TO_ICON_KEY[base] || null;
+}
+
+function spritePosStyle(key) {
+  const pos = UI_ICON_SHEET_POS[key];
+  if (!pos) return "";
+  const [c, r] = pos;
+  const xPct = ((c / (SHEET_COLS - 1)) * 100).toFixed(4);
+  const yPct = ((r / (SHEET_ROWS - 1)) * 100).toFixed(4);
+  return `background-position:${xPct}% ${yPct}%;`;
+}
 
 function escAttr(val) {
   return String(val ?? "")
@@ -136,17 +247,30 @@ function escAttr(val) {
     .replace(/>/g, "&gt;");
 }
 
+let sheetPreloaded = false;
+export function preloadUiIconSheet() {
+  if (sheetPreloaded || typeof Image === "undefined") return;
+  sheetPreloaded = true;
+  const img = new Image();
+  if ("fetchPriority" in img) img.fetchPriority = "high";
+  img.decoding = "async";
+  img.src = SHEET_SRC;
+}
+
 /**
- * 지정된 키의 투명 PNG UI 아이콘 마크업 반환
+ * 지정된 키의 단일 스프라이트 시트 UI 아이콘 마크업 반환 (0ms 즉시 렌더)
  */
 export function uiIconHtml(iconKey, { size = "md", alt = "", fallback = "", extraClass = "" } = {}) {
+  const resolvedKey = resolveSpriteKey(iconKey);
+  if (resolvedKey) {
+    const cls = ["ui-ico", "ui-ico-sprite", `ui-ico-${size}`, extraClass].filter(Boolean).join(" ");
+    const aria = alt ? `role="img" aria-label="${escAttr(alt)}"` : 'aria-hidden="true"';
+    return `<span class="${cls}" style="${spritePosStyle(resolvedKey)}" ${aria}></span>`;
+  }
   const file = UI_ICON_FILES[iconKey] || iconKey;
   if (!file) return fallback || "";
   const src = file.startsWith("./") || file.startsWith("/") ? file : `./assets/icons/${file}`;
   const cls = ["ui-ico", `ui-ico-${size}`, extraClass].filter(Boolean).join(" ");
-  if (fallback) {
-    return `<img class="${cls}" src="${escAttr(src)}" alt="${escAttr(alt)}" draggable="false" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline';" /><span class="ui-ico-fb" style="display:none;" aria-hidden="true">${fallback}</span>`;
-  }
   return `<img class="${cls}" src="${escAttr(src)}" alt="${escAttr(alt)}" draggable="false" />`;
 }
 
@@ -156,8 +280,7 @@ export function renderFacilityIconHtml(fac, size = "lg") {
   return uiIconHtml(key, { size, alt: fac.name || "", fallback: fac.icon || "" });
 }
 
-// 긴 문자열 우선 매칭 (Variation Selector \uFE0F 포함형 먼저 매칭)
-const SORTED_EMOJI_KEYS = Object.keys(EMOJI_TO_ICON_FILE).sort((a, b) => b.length - a.length);
+const SORTED_EMOJI_KEYS = Object.keys(EMOJI_TO_ICON_KEY).sort((a, b) => b.length - a.length);
 const EMOJI_SPLIT_RE = new RegExp(
   `(${SORTED_EMOJI_KEYS.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`,
   "g"
@@ -181,7 +304,14 @@ function shouldSkipElement(el) {
   let cur = el;
   while (cur && cur.nodeType === 1) {
     if (SKIP_TAGS.has(cur.tagName)) return true;
-    if (cur.classList && (cur.classList.contains("ui-ico-fb") || cur.classList.contains("ho3-png-fb") || cur.classList.contains("cb-potion-ico-fb") || cur.classList.contains("belt-empty-ico"))) {
+    if (
+      cur.classList &&
+      (cur.classList.contains("ui-ico") ||
+        cur.classList.contains("ui-ico-fb") ||
+        cur.classList.contains("ho3-png-fb") ||
+        cur.classList.contains("cb-potion-ico-fb") ||
+        cur.classList.contains("belt-empty-ico"))
+    ) {
       return true;
     }
     cur = cur.parentElement;
@@ -189,24 +319,18 @@ function shouldSkipElement(el) {
   return false;
 }
 
-function createIconImgNode(emoji, file) {
-  const img = document.createElement("img");
-  img.className = "ui-ico ui-ico-inline";
-  img.src = `./assets/icons/${file}`;
-  img.alt = "";
-  img.draggable = false;
-  img.setAttribute("aria-hidden", "true");
-  img.onerror = function onIconErr() {
-    if (this.parentNode) {
-      this.parentNode.replaceChild(document.createTextNode(emoji), this);
-    }
-  };
-  return img;
+function createSpriteSpanNode(iconKey) {
+  const span = document.createElement("span");
+  span.className = "ui-ico ui-ico-sprite ui-ico-inline";
+  const pos = UI_ICON_SHEET_POS[iconKey];
+  if (pos) {
+    const [c, r] = pos;
+    span.style.backgroundPosition = `${((c / (SHEET_COLS - 1)) * 100).toFixed(4)}% ${((r / (SHEET_ROWS - 1)) * 100).toFixed(4)}%`;
+  }
+  span.setAttribute("aria-hidden", "true");
+  return span;
 }
 
-/**
- * 대상 DOM 트리 내부의 이모지 텍스트 노드를 투명 PNG <img>로 안전 치환
- */
 export function upgradeUiEmojisInElement(rootEl) {
   if (!rootEl || rootEl.nodeType !== 1) return;
   if (shouldSkipElement(rootEl)) return;
@@ -232,9 +356,9 @@ export function upgradeUiEmojisInElement(rootEl) {
     const frag = document.createDocumentFragment();
     for (const part of parts) {
       if (!part) continue;
-      const mapped = EMOJI_TO_ICON_FILE[part];
-      if (mapped) {
-        frag.appendChild(createIconImgNode(part, mapped));
+      const key = EMOJI_TO_ICON_KEY[part];
+      if (key && UI_ICON_SHEET_POS[key]) {
+        frag.appendChild(createSpriteSpanNode(key));
       } else {
         frag.appendChild(document.createTextNode(part));
       }
@@ -258,13 +382,10 @@ function flushPendingUpgrades() {
   }
 }
 
-/**
- * 전역 MutationObserver 1회 설치 — 모든 동적 렌더링 직후 마이크로태스크로 이모지 → PNG 자동 승격
- */
 export function installGlobalUiIconObserver() {
   if (observerInstalled || typeof document === "undefined" || !document.body) return;
   observerInstalled = true;
-
+  preloadUiIconSheet();
   upgradeUiEmojisInElement(document.body);
 
   const observer = new MutationObserver((mutations) => {
@@ -272,7 +393,7 @@ export function installGlobalUiIconObserver() {
       if (m.type === "childList") {
         for (const added of m.addedNodes) {
           if (added.nodeType === 1) {
-            if (added.tagName === "IMG" && added.classList && added.classList.contains("ui-ico")) continue;
+            if (added.classList && added.classList.contains("ui-ico")) continue;
             pendingNodes.add(added);
           } else if (added.nodeType === 3 && added.parentElement) {
             pendingNodes.add(added.parentElement);

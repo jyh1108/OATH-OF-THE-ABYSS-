@@ -3546,3 +3546,44 @@ box-shadow: var(--shadow-deep), inset 0 0 40px rgba(0, 0, 0, 0.6);
     height: 14px;
   }
 }
+
+/* =========================================================
+   v1.22 단일 UI 아이콘 스프라이트 시트 & 캐릭터 고속 로딩 표시
+   ========================================================= */
+.ui-ico-sprite {
+  background-image: url("../assets/icons/ui_icons_sheet.webp");
+  background-repeat: no-repeat;
+  background-size: 700% 600%;
+}
+
+.modular-char-host {
+  position: relative;
+}
+
+.modular-char-host.is-loading canvas {
+  opacity: 0;
+}
+
+.modular-char-host.is-loaded canvas {
+  opacity: 1;
+  transition: opacity 0.16s ease-out;
+}
+
+.modular-char-host.is-loading::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(250, 204, 21, 0.22);
+  border-top-color: #fbbf24;
+  animation: charHostSpin 0.75s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes charHostSpin {
+  to { transform: rotate(360deg); }
+}

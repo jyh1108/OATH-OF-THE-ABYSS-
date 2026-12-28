@@ -1,4 +1,4 @@
-import { loadGameData } from "./dataLoader.js";
+import { loadGameData, loadPatchNotesData } from "./dataLoader.js";
 import {
   loadAccount,
   saveAccount,
@@ -152,8 +152,12 @@ function initPatchNotesButton() {
   const btn = document.getElementById("btn-patch-notes");
   if (!btn) return;
   btn.innerHTML = ICON_PATCH_NOTES;
-  btn.addEventListener("click", () => {
-    if (!app.data || !app.data.patchNotes) return;
+  btn.addEventListener("click", async () => {
+    if (!app.data) return;
+    if (!app.data.patchNotes) {
+      app.data.patchNotes = await loadPatchNotesData();
+    }
+    if (!app.data.patchNotes) return;
     soundFx.playClick();
     app.mapOpen = false;
     app.inventoryOpen = false;
@@ -222,7 +226,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.21";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.22";
       }
     }
   }
@@ -811,6 +815,7 @@ function startDungeonRun(mode = "normal") {
   app.run = createDungeonRun(app.profile, app.data, chosenMode);
   preloadCardArtIds(app.run.deckIds, app.data);
   preloadFloor1MoveBackgrounds();
+  preloadCombatAssets(app.data, { floor: app.run.floor, delayMs: 1200 });
   app.inventoryOpen = false;
   app.mapOpen = false;
   app.lootSession = null;
@@ -1886,6 +1891,7 @@ function triggerRoomEvent(cell) {
           className: "btn-danger",
           onClick: () => {
             descendToNextFloor(app.run, app.data);
+            preloadCombatAssets(app.data, { floor: app.run.floor, delayMs: 800 });
             recordQuestEvent(app.profile, "floor", app.run.floor);
             render();
           }
@@ -2420,9 +2426,16 @@ async function init() {
   }
   try {
     app.data = await loadGameData();
-    preloadCombatAssets(app.data);
     ensureVfxInitialized();
     render();
+    // 244KB 패치노트는 초기 화면 렌더가 끝난 뒤 조용히 지연 로드
+    setTimeout(() => {
+      if (app.data && !app.data.patchNotes) {
+        loadPatchNotesData().then((pn) => {
+          if (pn && app.data) app.data.patchNotes = pn;
+        });
+      }
+    }, 3500);
   } catch (err) {
     rootEl.innerHTML = `
       <div class="panel" style="max-width:560px;margin:40px auto;">
