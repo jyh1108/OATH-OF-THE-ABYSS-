@@ -1,5 +1,7 @@
 import { ROOM_META, getDirectionChoices, hasUnclaimedLoot, hasReadyTreasureChest, getNextPortalStepsRemaining } from "../engine/mapGenerator.js";
 import { getGridStats } from "../engine/gridInventory.js";
+import { getRunTotalDeckCount } from "../engine/deck.js";
+import { getBeltSlotInstance } from "../state.js";
 import { renderClassPortraitSvg } from "./heroArt.js";
 import { renderModularPortraitHtml } from "./modularCharacterBridge.js";
 import { renderDungeonSceneSvg } from "./dungeonSceneArt.js";
@@ -205,6 +207,7 @@ export function renderDungeon({
   onOpenMap,
   onOpenInventory,
   onOpenDeck,
+  onUseBeltSlot,
   animateEnter = false,
   isOverlayActive
 }) {
@@ -369,8 +372,9 @@ export function renderDungeon({
 
           ${sceneInteractHtml}
 
-          <!-- 씬 하단 캐릭터 상태 & 횃불 HUD (좌하 영웅 ↔ 우하 횃불 대칭 배치 · 중앙은 남쪽 후퇴 공간 확보) -->
+          <!-- 씬 하단 캐릭터 상태 · 3번 벨트 퀵슬롯 & 횃불 HUD -->
           <div class="dng-hud-bottom is-immersive-bottom">
+            <div class="dng-hero-belt-group">
             <div class="dng-hero-badge">
               <div class="dng-hero-portrait" style="border-color:${cls.themeColor || "var(--accent-torch)"};">
                 ${renderModularPortraitHtml({ classId: cls.id, gender: (profile && profile.gender) || "male", locked: false, alt: run.characterName || cls.name, fallbackHtml: renderClassPortraitSvg(cls) })}
@@ -386,6 +390,49 @@ export function renderDungeon({
                   ${run.burdenCards > 0 ? `<span class="dng-burden-warn">🪨 짐 ${run.burdenCards}</span>` : ""}
                 </div>
               </div>
+            </div>
+
+            <div class="dng-belt-quick-bar" title="3번 소모품 벨트 — 탐험 중에도 클릭해 즉시 사용 가능 (인벤토리에서 장착/해제)">
+              ${(() => {
+                const rate = (run.hideoutBonuses && run.hideoutBonuses.consumableBonusRate) || 1.0;
+                const renderQuickBeltBtn = (bKey, defaultImg, emptyLabel) => {
+                  const bItem = getBeltSlotInstance(profile, bKey, data);
+                  if (!bItem) {
+                    return `
+                      <button
+                        type="button"
+                        class="dng-belt-btn is-empty"
+                        data-dng-belt-empty="${bKey}"
+                        title="${emptyLabel} 벨트 비어 있음 — 클릭하여 인벤토리에서 장착"
+                      >
+                        <img class="dng-belt-img is-dim" src="./assets/icons/${defaultImg}.png" alt="${emptyLabel}" draggable="false" />
+                        <span class="dng-belt-qty is-zero">0</span>
+                      </button>
+                    `;
+                  }
+                  const isPot = bKey === "belt_potion";
+                  const amt = Math.round((isPot ? (bItem.healAmount || 18) : (bItem.torchAmount || 35)) * rate);
+                  const fullBlocked = isPot ? run.hp >= run.maxHp : run.torch >= 100;
+                  const rar = bItem.rarity || "common";
+                  return `
+                    <button
+                      type="button"
+                      class="dng-belt-btn is-filled rarity-pot-${rar} ${fullBlocked ? "is-full-blocked" : ""}"
+                      data-dng-belt-use="${bKey}"
+                      title="${bItem.name} ×${bItem.qty} (${isPot ? `체력 +${amt}` : `횃불 +${amt}%`}) — 클릭하여 탐험 중 즉시 사용"
+                    >
+                      <img class="dng-belt-img" src="./assets/icons/${bItem.id}.png" alt="${bItem.name}" draggable="false" />
+                      <span class="dng-belt-val">${isPot ? `+${amt}` : `+${amt}%`}</span>
+                      <span class="dng-belt-qty">×${bItem.qty}</span>
+                    </button>
+                  `;
+                };
+                return (
+                  renderQuickBeltBtn("belt_potion", "loot_potion", "치유 물약") +
+                  renderQuickBeltBtn("belt_oil", "loot_torch_oil", "횃불 기름")
+                );
+              })()}
+            </div>
             </div>
 
             <div class="dng-torch-hud dng-torch-bottom ${darkWarn ? "danger" : ""}" title="횃불 30% 이하 시 적 행동 예고 및 통로 기운 감지 은폐">
@@ -429,7 +476,7 @@ export function renderDungeon({
               <span class="explore-tool-icon">🃏</span>
               <div class="tool-btn-text">
                 <strong>현재 탐험 덱</strong>
-                <span class="muted">${run.deckIds.length}장 (전용 획득 +${draftedCount})</span>
+                <span class="muted">${getRunTotalDeckCount(run, data)}장 (전용 획득 +${draftedCount})</span>
               </div>
             </button>
           </div>
@@ -535,6 +582,23 @@ export function renderDungeon({
         onOpenRoomLoot(curCell);
       });
     }
+  });
+
+  root.querySelectorAll("[data-dng-belt-use]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isStepTransitioning) return;
+      if (onUseBeltSlot) onUseBeltSlot(btn.dataset.dngBeltUse);
+    });
+  });
+
+  root.querySelectorAll("[data-dng-belt-empty]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isStepTransitioning) return;
+      soundFx.playClick();
+      if (onOpenInventory) onOpenInventory();
+    });
   });
 
   ["#btn-open-chest-scene", "#btn-open-chest-console"].forEach((sel) => {

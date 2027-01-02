@@ -1810,3 +1810,130 @@ flex-shrink: 0;
     bottom: 38px;
   }
 }
+
+/* =========================================================
+   v1.23 탐험 화면 하단 3번 벨트(물약 · 횃불 기름) 퀵 슬롯 & 초과 회복 경고
+   ========================================================= */
+.dng-hero-belt-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+  min-width: 0;
+}
+
+.dng-belt-quick-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: rgba(14, 12, 22, 0.86);
+  border: 1.2px solid rgba(148, 114, 60, 0.52);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.72);
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+.dng-belt-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(44, 24, 34, 0.94), rgba(20, 13, 22, 0.96));
+  border: 1.4px solid rgba(203, 213, 225, 0.65);
+  color: #fff6e6;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+}
+
+.dng-belt-btn:hover {
+  transform: translateY(-1px);
+  border-color: #fde047;
+}
+
+.dng-belt-btn.is-empty {
+  background: rgba(18, 16, 26, 0.82);
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.42);
+  opacity: 0.74;
+}
+
+.dng-belt-btn.is-full-blocked {
+  opacity: 0.62;
+  filter: grayscale(0.35);
+}
+
+.dng-belt-btn.rarity-pot-uncommon  { border-color: #4ade80; }
+.dng-belt-btn.rarity-pot-rare      { border-color: #38bdf8; }
+.dng-belt-btn.rarity-pot-epic      { border-color: #c084fc; }
+.dng-belt-btn.rarity-pot-legendary { border-color: #fb923c; }
+
+.dng-belt-img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.dng-belt-img.is-dim {
+  opacity: 0.36;
+  filter: grayscale(0.5);
+}
+
+.dng-belt-val {
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #fde68a;
+}
+
+.dng-belt-qty {
+  font-size: 0.62rem;
+  font-weight: 900;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.68);
+  color: #f8fafc;
+}
+
+.dng-belt-qty.is-zero {
+  color: #94a3b8;
+}
+
+.belt-overheal-warn {
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: rgba(127, 29, 29, 0.48);
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+@media (max-height: 520px) {
+  .dng-hero-belt-group {
+    gap: 5px;
+  }
+  .dng-belt-quick-bar {
+    padding: 3px 5px;
+    gap: 4px;
+  }
+  .dng-belt-btn {
+    padding: 3px 5px;
+    gap: 3px;
+  }
+  .dng-belt-img {
+    width: 17px;
+    height: 17px;
+  }
+  .dng-belt-val {
+    font-size: 0.58rem;
+  }
+  .dng-belt-qty {
+    font-size: 0.54rem;
+  }
+}

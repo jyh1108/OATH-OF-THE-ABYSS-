@@ -8,6 +8,7 @@ import { soundFx } from "../soundFx.js";
 import { fitCardsInContainer } from "./cardTextFit.js";
 import {
   ensureRunDeckCards,
+  getRunTotalDeckCount,
   canUpgradeCardDef,
   resolveCardObject,
   resolveRunDeckCard
@@ -256,7 +257,7 @@ export function showDeckViewerModal({
     <div class="deck-modal-box fx-enter" style="--draft-accent:${accent};">
       <div class="draft-modal-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
-          <h2>${isRemove ? `✂️ 덱에서 카드 1장 제거 (${removeCost}G)` : `🃏 현재 탐험 덱 (${runEntries.length}장${upgradedCount > 0 ? ` · ⚒️ 강화 ${upgradedCount}` : ""})`}</h2>
+          <h2>${isRemove ? `✂️ 덱에서 카드 1장 제거 (${removeCost}G)` : `🃏 현재 탐험 덱 (${getRunTotalDeckCount(run, data)}장${upgradedCount > 0 ? ` · ⚒️ 강화 ${upgradedCount}` : ""})`}</h2>
           <p class="muted" style="font-size:0.76rem;">
             ${
               isRemove
@@ -425,10 +426,14 @@ export function showCampfireUpgradeModal({
           <div>
             <h2>⚒️ 모닥불 제련 — 강화할 카드 1장 선택</h2>
             <p class="muted" style="font-size:0.76rem;">
-              강화 가능 <strong>${upgradableCount}장</strong> · 이번 던전 탐험 동안만 강화가 유지되며, 이미 강화된(+) 카드는 다시 강화할 수 없습니다.
+              현재 탐험 덱 <strong>${getRunTotalDeckCount(run, data)}장</strong> 중 강화 가능 <strong>${upgradableCount}장</strong> · 이미 강화된(+) 카드는 재강화 불가
             </p>
           </div>
           <button type="button" id="btn-back-campfire" class="btn-inv-tool">← 모닥불로 돌아가기</button>
+        </div>
+
+        <div class="campfire-temp-notice">
+          ⚠️ <strong>이번 탐험 한정 강화:</strong> 강화된 카드(<strong>+</strong>)는 이번 던전 탐험 동안만 유지되며, 탈출 성공 또는 사망으로 로비에 복귀하면 원래 카드로 초기화됩니다.
         </div>
 
         <div class="deck-viewer-grid">${cardsHtml}</div>
@@ -465,9 +470,9 @@ export function showCampfireUpgradeModal({
       <div class="deck-modal-box upgrade-confirm-box fx-enter" style="--draft-accent:${accent};">
         <div class="draft-modal-head" style="text-align:center;">
           <h2>⚒️ [${beforeCard.name}] → <span class="upg-name-hl">${afterCard.name}</span> 강화 확인</h2>
-          <p class="muted" style="font-size:0.76rem;">
-            이번 던전 탐험 동안 선택한 이 1장의 카드가 강화 상태로 유지됩니다. (모닥불 1회 사용 완료)
-          </p>
+          <div class="campfire-temp-notice is-compact">
+            ⚠️ <strong>이번 탐험 한정 강화:</strong> 선택한 이 1장만 강화되며, 탈출·사망 시 원래 카드로 돌아갑니다. (모닥불 사용 완료)
+          </div>
         </div>
 
         <div class="upgrade-compare-stage">

@@ -809,7 +809,13 @@
 }
 
 .gothic-card.card-fresh {
-  animation: gothicCardDeal 0.22s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  animation: gothicCardDeal 0.22s cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
+}
+.gothic-card.card-fresh:hover,
+.gothic-card.card-fresh.is-selected,
+.gothic-card.card-fresh.is-inspecting,
+.gothic-card.card-fresh.is-dragging {
+  animation: none;
 }
 
 @keyframes gothicCardDeal {
@@ -6053,4 +6059,98 @@
   font-weight: 900;
   color: #15803d;
   margin-left: 3px;
+}
+
+/* =========================================================
+   v1.23 비활성 카드 시인성 강화 · 사유 배지 · 행동력 초과 표기 · 물약 초과 회복 경고
+   ========================================================= */
+.gothic-card.card-unplayable {
+  opacity: 0.48;
+  filter: grayscale(0.72) brightness(0.76);
+  border-color: rgba(148, 86, 94, 0.72) !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(248, 113, 113, 0.28) !important;
+}
+
+.gothic-card.card-unplayable:hover,
+.gothic-card.card-unplayable.is-inspecting,
+.gothic-card.card-unplayable.is-selected {
+  opacity: 0.88;
+  filter: grayscale(0.28) brightness(0.92);
+}
+
+.card-blocked-pill {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  padding: 2px 4px;
+  border-radius: 5px;
+  background: rgba(15, 10, 16, 0.9);
+  border: 1px solid rgba(248, 113, 113, 0.72);
+  color: #fecaca;
+  font-size: 0.56rem;
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.energy-orb.is-overcap {
+  flex-direction: column;
+  gap: 0;
+  border-color: #fde047 !important;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.6), inset 0 0 12px rgba(56, 189, 248, 0.45) !important;
+}
+
+.energy-orb-val.is-overcap {
+  font-size: 1.08rem;
+  line-height: 1;
+  color: #fef08a;
+}
+
+.energy-orb-cap {
+  font-size: 0.52rem;
+  font-weight: 800;
+  line-height: 1.05;
+  color: #bae6fd;
+  letter-spacing: -0.02em;
+  margin-top: 1px;
+}
+
+.act-pop-warn {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(127, 29, 29, 0.55);
+  border: 1px solid rgba(248, 113, 113, 0.62);
+  color: #fecaca;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.act-pop-preview {
+  display: inline-block;
+  margin-top: 5px;
+  color: #bbf7d0;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+@media (max-height: 520px) {
+  .card-blocked-pill {
+    font-size: 0.48rem;
+    padding: 1px 3px;
+  }
+  .energy-orb-val.is-overcap {
+    font-size: 0.88rem;
+  }
+  .energy-orb-cap {
+    font-size: 0.44rem;
+  }
 }

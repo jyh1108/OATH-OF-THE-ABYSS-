@@ -527,7 +527,7 @@ export class CombatSession {
 
   attemptFlee() {
     if (!this.canFlee || this.fleeAttempted || this.status !== "ongoing") {
-      return { attempted: false, success: false, chance: 0 };
+      return { attempted: false, success: false, chance: 0, hpLoss: 0 };
     }
     const chance = this.getFleeChance();
     this.fleeAttempted = true;
@@ -537,19 +537,37 @@ export class CombatSession {
       this.run.hp = this.player.hp;
       this.status = "fled";
       this.addLog(`🏃 도망 성공! (성공률 ${chance}%) 이전 구역으로 빠져나왔습니다.`);
-      return { attempted: true, success: true, chance };
+      return { attempted: true, success: true, chance, hpLoss: 0 };
     }
 
-    this.addLog(`⚠️ 도망 실패! (성공률 ${chance}%) 적이 퇴로를 가로막고 반격합니다! (이번 전투 재도망 불가)`);
-    this.recordFx({
-      actor: "player",
-      playerHit: true,
-      playerPopup: "도망 실패!",
-      playerPopupKind: "dmg",
-      enemyFx: {}
-    });
+    const hpBeforeFlee = this.player.hp;
+    this.addLog(`⚠️ 도망 실패! (성공률 ${chance}%) 적이 퇴로를 가로막고 즉시 반격합니다!`);
     this.endPlayerTurn();
-    return { attempted: true, success: false, chance };
+    const hpLoss = Math.max(0, hpBeforeFlee - this.player.hp);
+    const dmgSummary =
+      hpLoss > 0
+        ? `적의 반격으로 체력 -${hpLoss} 피해 (❤️ ${this.player.hp}/${this.player.maxHp})`
+        : `적의 반격을 방어/회피함 (피해 없음 · ❤️ ${this.player.hp}/${this.player.maxHp})`;
+    this.addLog(`⚠️ 도망 실패 결과 (성공률 ${chance}%): ${dmgSummary} · 이번 전투 재도망 불가`);
+    if (this.lastFx) {
+      this.lastFx.fleeFailed = true;
+      this.lastFx.fleeChance = chance;
+      this.lastFx.fleeHpLoss = hpLoss;
+      this.lastFx.playerPopup = hpLoss > 0 ? `도망 실패! -${hpLoss}` : "도망 실패!";
+      this.lastFx.playerPopupKind = "dmg";
+    } else {
+      this.recordFx({
+        actor: "enemy",
+        fleeFailed: true,
+        fleeChance: chance,
+        fleeHpLoss: hpLoss,
+        playerHit: hpLoss > 0,
+        playerPopup: hpLoss > 0 ? `도망 실패! -${hpLoss}` : "도망 실패!",
+        playerPopupKind: "dmg",
+        enemyFx: {}
+      });
+    }
+    return { attempted: true, success: false, chance, hpLoss };
   }
 
   applyBurnToEnemy(targetUnit, baseAmount) {

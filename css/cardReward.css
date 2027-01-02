@@ -1318,3 +1318,37 @@
     width: 138px;
   }
 }
+
+/* =========================================================
+   v1.23 모닥불 강화 '이번 탐험 한정' 사전 안내 배지
+   ========================================================= */
+.campfire-temp-pill {
+  display: inline-block;
+  width: 100%;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(120, 53, 15, 0.42);
+  border: 1px solid rgba(251, 191, 36, 0.62);
+  color: #fde68a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.campfire-temp-notice {
+  margin-top: 10px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(120, 53, 15, 0.44), rgba(20, 83, 45, 0.36));
+  border: 1.2px solid rgba(251, 191, 36, 0.65);
+  color: #fef3c7;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.campfire-temp-notice.is-compact {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 0.73rem;
+}

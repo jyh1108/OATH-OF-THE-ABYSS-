@@ -91,7 +91,7 @@ import {
   showCampfireUpgradeModal,
   renderMerchantCardSlotHtml
 } from "./ui/cardRewardModal.js";
-import { getUpgradableRunCardCount } from "./engine/deck.js";
+import { getUpgradableRunCardCount, getRunTotalDeckCount } from "./engine/deck.js";
 import { fitCardsInContainer } from "./ui/cardTextFit.js";
 import { installGlobalUiIconObserver, uiIconHtml } from "./ui/uiIcons.js";
 
@@ -226,7 +226,7 @@ function renderTopStatus() {
     } else {
       topBrandTitleEl.textContent = "OATH OF THE ABYSS";
       if (topBrandSubEl) {
-        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.22";
+        topBrandSubEl.textContent = "다크 판타지 익스트랙션 덱빌딩 · v1.23";
       }
     }
   }
@@ -266,7 +266,7 @@ function renderTopStatus() {
       <span class="stat-pill">🔥 ${app.run.torch}%</span>
       <span class="stat-pill stat-pill-ico"><img class="top-inline-ico" src="./assets/icons/icon_gold.png" alt="" />${app.run.goldEarned.toLocaleString()}G</span>
       <button id="btn-top-map" class="btn-top-action">🗺️ 지도</button>
-      <button id="btn-top-deck" class="btn-top-action hide-narrow">🃏 덱 (${app.run.deckIds.length})</button>
+      <button id="btn-top-deck" class="btn-top-action hide-narrow">🃏 덱 (${getRunTotalDeckCount(app.run, app.data)})</button>
       <button id="btn-top-inventory" class="btn-primary btn-top-action">
         🎒 인벤토리 (${bagStats.usedCells}/${bagStats.totalCells})
       </button>
@@ -399,7 +399,8 @@ function renderLoot() {
       }
       soundFx.playLoot();
       updateBurdenCards(app.run);
-      renderTopStatus();
+      if (app.screen === "dungeon") render();
+      else renderTopStatus();
       renderLoot();
     },
     onTakeToSafe: (lootUid) => {
@@ -416,7 +417,8 @@ function renderLoot() {
         app.run.selectedInv = null;
       }
       soundFx.playLoot();
-      renderTopStatus();
+      if (app.screen === "dungeon") render();
+      else renderTopStatus();
       renderLoot();
     },
     onTakeAll: () => {
@@ -437,7 +439,8 @@ function renderLoot() {
       if (addedAny) {
         soundFx.playLoot();
         updateBurdenCards(app.run);
-        renderTopStatus();
+        if (app.screen === "dungeon") render();
+        else renderTopStatus();
       }
       renderLoot();
     },
@@ -729,6 +732,9 @@ function render() {
         renderMap();
         soundFx.playClick();
         showDeckViewerModal({ run: app.run, data: app.data, mode: "view" });
+      },
+      onUseBeltSlot: (beltSlotKey) => {
+        confirmAndUseDungeonBeltSlot(beltSlotKey);
       },
       animateEnter: isViewChanged,
       isOverlayActive: isAnyOverlayOpen
@@ -1248,6 +1254,96 @@ function handleInvDragMove({ fromZone, uid, toZone, spot }) {
   render();
 }
 
+
+function confirmAndUseDungeonBeltSlot(beltSlotKey) {
+  if (!app.run || app.screen !== "dungeon" || !isBeltSlotKey(beltSlotKey)) return;
+  const bItem = getBeltSlotInstance(app.profile, beltSlotKey, app.data);
+  if (!bItem) return;
+
+  const rate = (app.run.hideoutBonuses && app.run.hideoutBonuses.consumableBonusRate) || 1.0;
+  const isPot = getConsumableBeltSlot(bItem) === "belt_potion";
+  const effAmt = Math.round((isPot ? (bItem.healAmount || 18) : (bItem.torchAmount || 35)) * rate);
+
+  if (isPot && app.run.hp >= app.run.maxHp) {
+    soundFx.playClassSelect("locked");
+    showModal({
+      title: `🧪 ${bItem.name}`,
+      bodyHtml: `<p>체력이 이미 최대치(<strong>${app.run.hp}/${app.run.maxHp}</strong>)여서 치유 물약을 사용할 수 없습니다.</p>`,
+      actions: [{ label: "확인", className: "btn-primary" }]
+    });
+    return;
+  }
+  if (!isPot && app.run.torch >= 100) {
+    soundFx.playClassSelect("locked");
+    showModal({
+      title: `🔥 ${bItem.name}`,
+      bodyHtml: `<p>횃불 밝기가 이미 <strong>100%</strong>여서 횃불 기름을 사용할 수 없습니다.</p>`,
+      actions: [{ label: "확인", className: "btn-primary" }]
+    });
+    return;
+  }
+
+  const curVal = isPot ? app.run.hp : app.run.torch;
+  const maxVal = isPot ? app.run.maxHp : 100;
+  const afterVal = Math.min(maxVal, curVal + effAmt);
+  const actualGain = Math.max(0, afterVal - curVal);
+  const overflow = Math.max(0, curVal + effAmt - maxVal);
+  const unit = isPot ? " HP" : "%";
+
+  const overflowWarnHtml =
+    overflow > 0
+      ? `<p class="belt-overheal-warn">⚠️ 회복량(+${effAmt}${unit})이 최대치(${maxVal}${unit})를 넘어 <strong>초과분 ${overflow}${unit}는 버려집니다.</strong></p>`
+      : "";
+
+  soundFx.playClick();
+  showModal({
+    title: `${isPot ? "🧪" : "🔥"} ${bItem.name} 사용 (3번 벨트)`,
+    bodyHtml: `
+      <p>${bItem.desc}</p>
+      <p style="margin-top:8px;">
+        ${isPot ? "❤️ 체력" : "🔥 횃불"}: <strong>${curVal}/${maxVal}</strong> → <strong style="color:var(--accent-emerald);">${afterVal}/${maxVal}</strong> (+${actualGain}${unit})
+      </p>
+      ${overflowWarnHtml}
+      <p class="muted" style="margin-top:6px;font-size:0.74rem;">남은 수량: ×${bItem.qty} (소진 시 인벤토리에서 자동 보충)</p>
+    `,
+    actions: [
+      { label: "취소" },
+      {
+        label: `${isPot ? "🧪" : "🔥"} 사용하기`,
+        className: "btn-primary",
+        onClick: () => {
+          const liveItem = getBeltSlotInstance(app.profile, beltSlotKey, app.data);
+          if (!liveItem) return;
+          if (isPot) {
+            const before = app.run.hp;
+            app.run.hp = Math.min(app.run.maxHp, app.run.hp + effAmt);
+            pushRunLog(app.run, `🧪 [${liveItem.name}] 사용! 체력 +${app.run.hp - before} 회복 (${app.run.hp}/${app.run.maxHp})`);
+          } else {
+            const before = app.run.torch;
+            app.run.torch = Math.min(100, app.run.torch + effAmt);
+            pushRunLog(app.run, `🔥 [${liveItem.name}] 사용! 횃불 +${app.run.torch - before}% 복원 (${app.run.torch}%)`);
+          }
+          if (liveItem.qty <= 1) {
+            app.profile.belt[beltSlotKey] = null;
+            app.run.belt = app.profile.belt;
+            const refilled = autoRefillBeltSlotFromRun(app.run, beltSlotKey, app.data, liveItem.id);
+            if (refilled) {
+              pushRunLog(app.run, `🔄 [${refilled.name} ×${refilled.qty}] 인벤토리에서 3번 벨트에 자동 장착했습니다.`);
+            }
+          } else {
+            app.profile.belt[beltSlotKey] = { id: liveItem.id, qty: liveItem.qty - 1 };
+            app.run.belt = app.profile.belt;
+          }
+          updateBurdenCards(app.run);
+          saveProfile(app.profile);
+          soundFx.playLoot();
+          render();
+        }
+      }
+    ]
+  });
+}
+
 function handleInvAction(action) {
   if (!app.run || app.screen === "combat") return;
 
@@ -1359,6 +1455,7 @@ function handleInvAction(action) {
     const prevQty = Math.max(1, item.qty || 1);
     consumeOneFromStack(fromGrid, item.uid);
     if (prevQty <= 1) app.run.selectedInv = null;
+    updateBurdenCards(app.run);
     soundFx.playClick();
   } else if (action === "to-safe") {
     if (item.safeAllowed && canAddItemToGrid(app.run.safeGrid, item)) {
@@ -1775,10 +1872,11 @@ function openCampfireChoiceModal(cell) {
           <span class="campfire-choice-meta">
             ${
               canUpgrade
-                ? `✨ 강화 가능 카드 <strong>${upgradableCount}장</strong> · 이번 탐험 한정`
+                ? `✨ 강화 가능 <strong>${upgradableCount}장</strong> (전체 ${getRunTotalDeckCount(app.run, app.data)}장)`
                 : `🔒 모든 강화 가능 카드가 이미 강화됨`
             }
           </span>
+          ${canUpgrade ? `<span class="campfire-temp-pill">⚠️ 이번 탐험 한정 (탈출·사망 시 초기화)</span>` : ""}
         </button>
       </div>
     `,
@@ -2250,12 +2348,12 @@ function finalizeCombatVictory(wonCombat) {
       onPick: (card) => {
         addCardToRunDeck(app.run, card.id, false);
         app.run.draftedCardIds.push(card.id);
-        renderTopStatus();
+        render();
         openPostCombatLoot(` · 🃏 <strong>${card.icon} ${card.name}</strong> 덱 합류!`);
       },
       onSkip: (bonusG) => {
         app.run.goldEarned += bonusG;
-        renderTopStatus();
+        render();
         openPostCombatLoot(` · 카드 건너뛰기 (+${bonusG}G)`);
       }
     });

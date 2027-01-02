@@ -18,6 +18,17 @@ import { soundFx } from "../soundFx.js";
 
 let lastRenderedCombat = null;
 let prevHandUids = new Set();
+let lastFleeFailToastSeq = 0;
+
+function formatShortCardBlockReason(reason = "") {
+  const r = String(reason || "");
+  if (r.includes("행동력")) return "⚡ 행동력 부족";
+  if (r.includes("너무 가까움")) return "🎯 너무 가까움";
+  if (r.includes("사거리")) return "🎯 사거리 밖";
+  if (r.includes("횃불")) return "🔥 횃불 부족";
+  if (r.includes("전투 종료")) return "전투 종료";
+  return r ? r.slice(0, 12) : "사용 불가";
+}
 let lastPlayedFxSeq = 0;
 let logDrawerOpen = false;
 let tileInspectedUidMap = new Map();
@@ -706,6 +717,7 @@ export function renderCombat({
   if (isCombatIntro) {
     lastRenderedCombat = combat;
     prevHandUids = new Set();
+    lastFleeFailToastSeq = 0;
     lastPlayedFxSeq = 0;
     logDrawerOpen = false;
     tileInspectedUidMap.clear();
@@ -1125,7 +1137,7 @@ export function renderCombat({
                   </button>`
                 : ""
             }
-            <div class="energy-orb-wrap ${combat.energy === 0 ? "empty" : ""}" title="현재 행동력 ${combat.energy}/${combat.maxEnergy}">
+            <div class="energy-orb-wrap ${combat.energy === 0 ? "empty" : ""} ${combat.energy > combat.maxEnergy ? "is-overcap" : ""}" title="${combat.energy > combat.maxEnergy ? `현재 행동력 ${combat.energy} (기본 최대 ${combat.maxEnergy} · 추가 +${combat.energy - combat.maxEnergy})` : `현재 행동력 ${combat.energy}/${combat.maxEnergy}`}">
               <svg class="energy-flame-svg" viewBox="0 0 110 110" aria-hidden="true">
                 <defs>
                   <radialGradient id="ef_glow" cx="50%" cy="56%" r="50%">
@@ -1144,8 +1156,12 @@ export function renderCombat({
                 <path d="M22 66 Q12 44 28 32 Q24 44 34 38 Q40 16 55 4 Q66 20 64 34 Q78 24 84 40 Q96 46 88 68 Q82 92 55 96 Q28 92 22 66 Z" fill="url(#ef_flame)" opacity="0.85" />
                 <path d="M32 66 Q26 48 40 38 Q48 22 55 14 Q62 28 72 38 Q84 48 78 68 Q72 86 55 88 Q38 86 32 66 Z" fill="#bae6fd" opacity="0.55" />
               </svg>
-              <div class="energy-orb ${combat.energy === 0 ? "empty" : ""}">
-                <strong class="energy-orb-val">${combat.energy}/${combat.maxEnergy}</strong>
+              <div class="energy-orb ${combat.energy === 0 ? "empty" : ""} ${combat.energy > combat.maxEnergy ? "is-overcap" : ""}">
+                ${
+                  combat.energy > combat.maxEnergy
+                    ? `<strong class="energy-orb-val is-overcap">${combat.energy}</strong><span class="energy-orb-cap">(최대 ${combat.maxEnergy})</span>`
+                    : `<strong class="energy-orb-val">${combat.energy}/${combat.maxEnergy}</strong>`
+                }
               </div>
             </div>
           </div>
@@ -1191,6 +1207,7 @@ export function renderCombat({
 
                   <div class="card-art-frame">
                     ${renderCardArtSvg(card)}
+                    ${!check.ok ? `<span class="card-blocked-pill" title="${escapeAttr(check.reason || "사용 불가")}">${formatShortCardBlockReason(check.reason)}</span>` : ""}
                   </div>
 
                   <div class="card-name-ribbon">${card.name}</div>
@@ -1218,7 +1235,7 @@ export function renderCombat({
                 : ""
             }
             ${
-              combat.canFlee
+              combat.canFlee && combat.status === "ongoing"
                 ? `<button
                     type="button"
                     id="btn-flee-combat"
@@ -1226,7 +1243,7 @@ export function renderCombat({
                     title="${
                       canTryFlee
                         ? `이전 방으로 후퇴 시도 (성공 확률 ${fleeChance}%)`
-                        : "이번 전투에서 이미 도망을 시도했습니다 (1회 한정)"
+                        : escapeAttr(fleeCheck.reason || "도망할 수 없습니다")
                     }"
                   >
                     <span class="cb-skill-ico">🏃</span>
@@ -1459,11 +1476,29 @@ export function renderCombat({
         return;
       }
       const pot = check.potion;
+      let overWarnHtml = "";
+      if (pot.kind === "heal") {
+        const missingHp = Math.max(0, player.maxHp - player.hp);
+        const overflow = Math.max(0, pot.amount - missingHp);
+        const afterHp = Math.min(player.maxHp, player.hp + pot.amount);
+        overWarnHtml =
+          overflow > 0
+            ? `<br><span class="act-pop-warn">⚠️ 최대 체력(${player.maxHp}) 초과분 ${overflow} HP는 버려집니다. (❤️ ${player.hp} → ${afterHp})</span>`
+            : `<br><span class="act-pop-preview">❤️ ${player.hp}/${player.maxHp} → <strong>${afterHp}/${player.maxHp}</strong> (+${Math.min(pot.amount, missingHp)})</span>`;
+      } else if (pot.kind === "torch") {
+        const missingT = Math.max(0, 100 - run.torch);
+        const overflow = Math.max(0, pot.amount - missingT);
+        const afterT = Math.min(100, run.torch + pot.amount);
+        overWarnHtml =
+          overflow > 0
+            ? `<br><span class="act-pop-warn">⚠️ 최대 밝기(100%) 초과분 ${overflow}%는 버려집니다. (🔥 ${run.torch}% → ${afterT}%)</span>`
+            : `<br><span class="act-pop-preview">🔥 ${run.torch}% → <strong>${afterT}%</strong> (+${Math.min(pot.amount, missingT)}%)</span>`;
+      }
       openActionConfirm({
         icon: pot.icon,
         title: pot.name,
-        tag: `보유 ${pot.count}개 · 행동력 소모 없음`,
-        desc: pot.desc,
+        tag: `3번 벨트 장착 · 보유 ${pot.count}개 · 행동력 소모 없음`,
+        desc: `${pot.desc}${overWarnHtml}`,
         confirmLabel: `${pot.icon} 사용하기`,
         onConfirm: () => {
           const recheck = combat.canUseCombatPotion(pid);
@@ -1582,6 +1617,25 @@ export function renderCombat({
     requestAnimationFrame(() => playCombatFxSequence({ root, fx, combat }));
   } else {
     requestAnimationFrame(() => syncVfxCanvasLoop(root));
+  }
+
+  // v1.23: 드로우 애니메이션 종료 직후 .card-fresh 제거해 호버/드래그 transform 간섭 원천 차단
+  root.querySelectorAll(".gothic-card.card-fresh").forEach((el) => {
+    el.addEventListener("animationend", () => {
+      el.classList.remove("card-fresh");
+    }, { once: true });
+  });
+
+  // v1.23: 도망 실패 직후 화면 상단 알림 토스트 표시 (피해량 즉시 피드백)
+  if (fx && fx.fleeFailed && fx.seq && fx.seq !== lastFleeFailToastSeq && actionToast) {
+    lastFleeFailToastSeq = fx.seq;
+    const dmgTxt = fx.fleeHpLoss > 0 ? `적 반격으로 체력 -${fx.fleeHpLoss} 피해` : "적 반격을 방어/회피함";
+    actionToast.textContent = `⚠️ 도망 실패! (성공률 ${fx.fleeChance}%) ${dmgTxt}`;
+    actionToast.classList.remove("hidden");
+    if (actionToastTimer) clearTimeout(actionToastTimer);
+    actionToastTimer = setTimeout(() => {
+      actionToast.classList.add("hidden");
+    }, 2800);
   }
 
   prevHandUids = currentUids;

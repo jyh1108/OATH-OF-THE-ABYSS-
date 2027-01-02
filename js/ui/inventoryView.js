@@ -9,6 +9,7 @@ import {
 import { renderItemArtSvg } from "./itemArt.js";
 import { bindTetrisInventoryDrag, detachInventoryDrag } from "./gridDragController.js";
 import { soundFx } from "../soundFx.js";
+import { getRunTotalDeckCount } from "../engine/deck.js";
 
 let activeRunLeftTab = "equip"; // "equip" | "detail"
 
@@ -69,6 +70,18 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
       const bItem = getBeltSlotInstance(profile, sel.slotKey, data);
       if (!bItem) return "";
       const rarInfo = getRarityInfo(bItem.rarity);
+      const bRate = (run.hideoutBonuses && run.hideoutBonuses.consumableBonusRate) || 1.0;
+      const isPot = getConsumableBeltSlot(bItem) === "belt_potion";
+      const effAmt = Math.round((isPot ? (bItem.healAmount || 18) : (bItem.torchAmount || 35)) * bRate);
+      const overflow = isPot
+        ? Math.max(0, run.hp + effAmt - run.maxHp)
+        : Math.max(0, run.torch + effAmt - 100);
+      const isFull = isPot ? run.hp >= run.maxHp : run.torch >= 100;
+      const warnLine = isFull
+        ? `<p style="margin-top:3px;font-size:0.68rem;color:#fbbf24;">⚠️ 이미 ${isPot ? "체력이 가득 차 있습니다." : "횃불이 100%입니다."}</p>`
+        : overflow > 0
+        ? `<p style="margin-top:3px;font-size:0.68rem;color:#fca5a5;">⚠️ 회복량(+${effAmt}${isPot ? " HP" : "%"}) 중 최대치 초과분 <strong>${overflow}${isPot ? " HP" : "%"}</strong>는 버려집니다.</p>`
+        : "";
       return `
         <div class="inv-float-popover">
           <div class="insp-top-line">
@@ -76,12 +89,13 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
             <span class="rarity-pill rarity-${rarInfo.id}">${rarInfo.label}</span>
             <span class="badge">벨트 3 · ${bItem.qty}/${bItem.maxStack || 3}</span>
             <div style="margin-left:auto;display:flex;gap:5px;">
-              ${!readOnly ? `<button class="btn-primary btn-inv-tool" data-inv-action="use-belt">즉시 사용</button>` : ""}
+              ${!readOnly ? `<button class="btn-primary btn-inv-tool" data-inv-action="use-belt" ${isFull ? "disabled" : ""}>즉시 사용</button>` : ""}
               ${!readOnly ? `<button class="btn-inv-tool" data-inv-action="unequip-to-bag">🎒 해제</button>` : ""}
               <button class="btn-inv-tool" data-inv-action="clear-sel">✕</button>
             </div>
           </div>
-          <p class="muted" style="margin-top:3px;font-size:0.7rem;">${bItem.desc}</p>
+          <p class="muted" style="margin-top:3px;font-size:0.7rem;">${bItem.desc} · 탐험 하단 벨트·전투 우상단에서도 즉시 사용 가능</p>
+          ${warnLine}
         </div>
       `;
     }
@@ -128,6 +142,19 @@ function renderFloatingInspectorHtml({ profile, run, data, readOnly }) {
         <button class="btn-inv-tool" style="margin-left:auto;" data-inv-action="clear-sel">✕</button>
       </div>
       <p class="muted" style="margin-top:3px;font-size:0.7rem;">${selectedItem.desc}</p>
+      ${(() => {
+        const cSlot = getConsumableBeltSlot(selectedItem);
+        if (!cSlot) return "";
+        const cRate = (run.hideoutBonuses && run.hideoutBonuses.consumableBonusRate) || 1.0;
+        const tDef = data && data.treasureMap ? data.treasureMap[selectedItem.id] : null;
+        const isPot = cSlot === "belt_potion";
+        const effAmt = Math.round((isPot ? (selectedItem.healAmount || (tDef && tDef.healAmount) || 18) : (selectedItem.torchAmount || (tDef && tDef.torchAmount) || 35)) * cRate);
+        const overflow = isPot ? Math.max(0, run.hp + effAmt - run.maxHp) : Math.max(0, run.torch + effAmt - 100);
+        const isFull = isPot ? run.hp >= run.maxHp : run.torch >= 100;
+        if (isFull) return `<p style="margin-top:3px;font-size:0.68rem;color:#fbbf24;">⚠️ 이미 ${isPot ? "체력이 가득 차 있습니다." : "횃불이 100%입니다."}</p>`;
+        if (overflow > 0) return `<p style="margin-top:3px;font-size:0.68rem;color:#fca5a5;">⚠️ 즉시 사용 시 최대치 초과분 <strong>${overflow}${isPot ? " HP" : "%"}</strong>는 버려집니다.</p>`;
+        return "";
+      })()}
       ${eqDef ? renderEquipStatBlockHtml(eqDef, selectedItem.affixes, selectedItem.rarity, profile.classId) : ""}
       ${
         !readOnly
@@ -186,7 +213,7 @@ export function renderInventoryOverlay({
             run,
             maxHp: run.maxHp,
             currentHp: run.hp,
-            deckCount: run.deckIds.length,
+            deckCount: getRunTotalDeckCount(run, data),
             selected: run.selectedInv,
             activeLeftTab: activeRunLeftTab,
             readOnly,

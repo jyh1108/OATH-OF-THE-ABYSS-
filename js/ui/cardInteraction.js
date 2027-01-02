@@ -682,13 +682,15 @@ export function bindCombatCardInteractions({
         // ignore
       }
 
+      btn.classList.remove("card-fresh");
+      const liveCheck = combat.canPlayCard(card);
       applyCardPreview(card);
 
       const state = {
         pointerId: e.pointerId,
         btn,
         card,
-        check,
+        check: liveCheck,
         targeted: isTargetedCard(card),
         wasTouch: isTouchEvent(e),
         startX: e.clientX,
@@ -708,7 +710,7 @@ export function bindCombatCardInteractions({
         drag.mode = "hold";
         btn.classList.add("is-inspecting");
         soundFx.playClick();
-        showZoomPreview(card, check);
+        showZoomPreview(card, state.check);
       }, 145);
 
       drag = state;

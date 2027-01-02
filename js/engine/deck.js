@@ -96,6 +96,19 @@ export function resolveRunDeckCard(entry, cardMap) {
   return resolveCardObject(baseDef, upgraded);
 }
 
+/**
+ * 현재 탐험 덱의 실제 총 장수(일반 덱 카드 + 선천성 고유 카드) 단일 기준 (v1.23)
+ */
+export function getRunTotalDeckCount(run, data = null) {
+  if (!run) return 0;
+  const baseCount = ensureRunDeckCards(run).length;
+  const hasSig = Boolean(
+    run.signatureCardId &&
+      (!data || !data.cardMap || data.cardMap[run.signatureCardId])
+  );
+  return baseCount + (hasSig ? 1 : 0);
+}
+
 export function getUpgradableRunCardCount(run, data) {
   if (!run || !data || !data.cardMap) return 0;
   let count = 0;
